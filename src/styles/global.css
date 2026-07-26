@@ -1,0 +1,116 @@
+@import "../design-system/tokens.css";
+
+/* The approved font files live in the repository root's fonts/ source set and
+   are bundled into the web app under public/fonts/. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-VariableFont_opsz,wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans-Italic-VariableFont_opsz,wght.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Londrina Solid";
+  src: url("/fonts/LondrinaSolid-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Londrina Solid";
+  src: url("/fonts/LondrinaSolid-Black.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Teachers";
+  src: url("/fonts/Teachers-VariableFont_wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Teachers";
+  src: url("/fonts/Teachers-Italic-VariableFont_wght.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  accent-color: var(--color-focus-ring);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-block-size: 100%;
+  background: var(--color-limestone);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-synthesis: none;
+  font-variant-numeric: proportional-nums;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 20rem;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--color-limestone);
+  color: var(--color-ink);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+#root { min-block-size: 100dvh; }
+
+button, input, textarea, select { font: inherit; }
+
+button, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+img, picture, svg, canvas { display: block; max-inline-size: 100%; }
+img { block-size: auto; }
+
+/* Fallback focus treatment; component-specific rings remain more precise. */
+:where(a, button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 0.1875rem solid var(--color-focus-ring);
+  outline-offset: 0.25rem;
+}
+
+::selection { background: var(--color-brass); color: var(--color-warm-charcoal); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

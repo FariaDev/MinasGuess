@@ -1,0 +1,115 @@
+:root {
+  /* Tipografia: caderno legível no corpo, editorial nos lugares e números. */
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-display: "Teachers", "DM Sans", system-ui, sans-serif;
+  --font-ui: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Mata e calcário: a paleta aprovada, com a Tinta elevada para não pesar as superfícies. */
+  --color-chalk: oklch(0.972 0.016 88);
+  --color-limestone: oklch(0.925 0.030 88);
+  --color-warm-charcoal: oklch(0.315 0.030 165);
+  --color-identity-green: oklch(0.360 0.073 161);
+  --color-brass: oklch(0.760 0.145 83);
+  --color-ink: oklch(0.315 0.030 165);
+  --color-mata: var(--color-identity-green);
+  --color-folha: oklch(0.475 0.078 158);
+  --color-papel: var(--color-chalk);
+  --color-latao: var(--color-brass);
+  --color-barro: oklch(0.555 0.115 39);
+  --color-noite: var(--color-warm-charcoal);
+
+  /* Aliases de produto: mantidos para as telas e primitivas existentes. */
+  --color-cream: var(--color-papel);
+  --color-green-950: var(--color-identity-green);
+  --color-green-700: var(--color-folha);
+  --color-gold-strong: var(--color-latao);
+  --color-success: var(--color-folha);
+  --color-error: var(--color-barro);
+
+  /* Papéis semânticos para novas superfícies sem quebrar os nomes históricos. */
+  --color-paper: var(--color-papel);
+  --color-paper-deep: var(--color-limestone);
+  --color-paper-edge: oklch(0.360 0.073 161 / 0.22);
+  --color-forest: var(--color-mata);
+  --color-forest-deep: var(--color-noite);
+  --color-forest-mid: var(--color-folha);
+  --color-route: var(--color-latao);
+  --color-route-strong: oklch(0.500 0.115 83);
+  --color-clay: var(--color-barro);
+  --color-surface-page: var(--color-limestone);
+  --color-surface-paper: var(--color-chalk);
+  --color-surface-dark: var(--color-warm-charcoal);
+  --color-content-primary: var(--color-ink);
+  --color-content-secondary: var(--color-folha);
+  --color-content-on-dark: var(--color-chalk);
+  --color-focus-ring: var(--color-latao);
+  --color-focus-halo: oklch(0.760 0.145 83 / 0.22);
+
+  --color-text-muted: oklch(0.858 0.026 89.229);
+  --color-text-on-light: var(--color-folha);
+  --color-mode-copy: oklch(0.886 0.025 89.224);
+  --color-quiet-border: oklch(0.360 0.073 161 / 0.18);
+  --color-light-border: oklch(0.972 0.016 88 / 0.22);
+  --color-light-border-strong: oklch(0.972 0.016 88 / 0.58);
+  --color-chalk-soft: oklch(0.972 0.016 88 / 0.14);
+  --color-chalk-faint: oklch(0.972 0.016 88 / 0.08);
+  --color-brass-halo: oklch(0.760 0.145 83 / 0.22);
+  --color-shadow-ink: oklch(0.315 0.030 165 / 0.08);
+  --color-success-surface: color-mix(in oklch, var(--color-folha) 12%, var(--color-papel));
+  --color-note-surface: color-mix(in oklch, var(--color-latao) 13%, var(--color-papel));
+  --color-current-surface: color-mix(in oklch, var(--color-latao) 18%, var(--color-papel));
+
+  /* Escala de espaçamento em rem para respeitar zoom e leitura confortável. */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --safe-inline: max(1.25rem, env(safe-area-inset-left));
+  --safe-block: max(1.25rem, env(safe-area-inset-top));
+  --size-touch-min: 2.75rem;
+  --size-touch: 3rem;
+  --measure-readable: 40rem;
+  --measure-wide: 84rem;
+
+  /* Papel e molduras: poucos raios, bordas suaves e elevação discreta. */
+  --radius-none: 0;
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-paper: 0.875rem;
+  --radius-pill: 999px;
+  --shadow-border: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px oklch(0 0 0 / 0.04);
+  --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px oklch(0 0 0 / 0.06);
+  --shadow-raised: 0 1.25rem 3.75rem oklch(0 0 0 / 0.24);
+  --shadow-paper: 0 0.5rem 1.5rem oklch(0.226 0.033 168.032 / 0.15);
+
+  /* Hierarquia tipográfica: nenhum papel de interface depende de texto minúsculo. */
+  --font-size-1: 0.875rem;
+  --font-size-2: 1.125rem;
+  --font-size-3: clamp(1.5rem, 3vw, 2.25rem);
+  --font-size-body: 1rem;
+  --font-size-caption: 0.875rem;
+  --font-size-display: clamp(3rem, 8vw, 6rem);
+  --font-size-title: clamp(2rem, 5vw, 3.5rem);
+  --line-height-tight: 0.95;
+  --line-height-body: 1.5;
+  --line-height-readable: 1.65;
+  --tracking-caps: 0.1em;
+  --tracking-tight: -0.04em;
+
+  /* Movimento curto e interrompível; --motion-fast é alias de compatibilidade. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --motion-press: 140ms;
+  --motion-state: 180ms;
+  --motion-screen: 220ms;
+  --motion-fast: var(--motion-press);
+}

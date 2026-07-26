@@ -1,0 +1,102 @@
+import { expect, test, type Page } from '@playwright/test'
+
+test('completes Challenge with the real six-round flow and keeps local keys separate', async ({ page }) => {
+  await prepareChallenge(page, true)
+  await startChallenge(page)
+
+  await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
+  await expect(page.getByLabel(/Rodada: rodada 1 de 6, 00:15, Tempo total: 01:30/)).toBeVisible()
+  await expect(page.getByText(/Uma pista · bônus por tempo restante/i)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Usar dica' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Mostrar pista 2' })).toHaveCount(0)
+  await expectQuizFits(page)
+
+  for (let round = 1; round <= 6; round += 1) {
+    await answerCurrentCityCorrectly(page)
+    await page.clock.runFor(250)
+    const next = page.getByRole('button', { name: round === 6 ? 'Ver resultado' : 'Próxima rodada' })
+    await expect(next).toBeEnabled()
+    await next.click()
+    if (round < 6) await expect(page.getByLabel(new RegExp(`Rodada: rodada ${round + 1} de 6`))).toBeVisible()
+  }
+
+  await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
+  await expect(page.getByText(/^\+\d+$/)).toBeVisible()
+  await expect(page.getByText('6/6', { exact: true })).toBeVisible()
+  await expect(page.getByText('Top 5 · Desafio', { exact: true })).toBeVisible()
+
+  const keys = await page.evaluate(() => ({
+    classic: JSON.parse(localStorage.getItem('minasguess_ranking_classic_6r') ?? 'null'),
+    challenge: JSON.parse(localStorage.getItem('minasguess_ranking_challenge_6r') ?? 'null'),
+  }))
+  expect(keys.classic?.[0]?.id).toBe('classic-seed')
+  expect(keys.challenge?.[0]?.mode).toBe('challenge')
+
+  await page.getByRole('button', { name: 'Jogar novamente' }).click()
+  await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
+  await expectQuizFits(page)
+  await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
+  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+})
+
+test('ends a Challenge round after 15 seconds and advances with unanswered history', async ({ page }) => {
+  await prepareChallenge(page)
+  await startChallenge(page)
+
+  await page.clock.fastForward(15_000)
+  await expect(page.getByText('Tempo encerrado')).toBeVisible()
+  await page.clock.runFor(250)
+  await page.getByRole('button', { name: 'Próxima rodada' }).click()
+  await expect(page.getByLabel(/Rodada: rodada 2 de 6, 00:15/)).toBeVisible()
+  await expectQuizFits(page)
+})
+
+test('ends Challenge on the 90-second total timeout without a speed bonus', async ({ page }) => {
+  await prepareChallenge(page)
+  await startChallenge(page)
+
+  await page.clock.fastForward(90_000)
+  await expect(page.getByRole('heading', { name: 'Partida encerrada.' })).toBeVisible()
+  await expect(page.getByTestId('result-status')).toContainText('Tempo esgotado')
+  await expect(page.getByTestId('result-route-stop-1')).toHaveAttribute('data-route-state', 'timeout')
+  await expect(page.getByText('+0', { exact: true })).toBeVisible()
+  await expect(page.getByText(/sem bônus de velocidade/i)).toBeVisible()
+  await page.getByRole('button', { name: 'Jogar novamente' }).click()
+  await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
+  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+})
+
+async function prepareChallenge(page: Page, seedClassic = false) {
+  await page.addInitScript((withClassicSeed) => {
+    Math.random = () => 0.999
+    if (withClassicSeed) localStorage.setItem('minasguess_ranking_classic_6r', JSON.stringify([{ id: 'classic-seed', mode: 'classic', score: 10, hits: 1, total: 6, elapsed: 10, remaining: 0, bonus: 0, status: 'completed', history: [true], cityOrder: [], date: '2026-07-12' }]))
+  }, seedClassic)
+  await page.clock.install({ time: new Date('2026-07-12T00:00:00.000Z') })
+  await page.goto('/')
+}
+
+async function startChallenge(page: Page) {
+  await page.getByRole('button', { name: 'Jogar agora' }).first().click()
+  await page.getByRole('button', { name: 'Desafio' }).click()
+  await expect(page.getByRole('heading', { name: 'Confie no primeiro olhar.' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: 'Começar Desafio' }).click()
+  await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
+}
+
+async function answerCurrentCityCorrectly(page: Page) {
+  const correctOption = await page.locator('[data-screen="quiz"] [data-correct-option]').getAttribute('data-correct-option')
+  if (!correctOption) throw new Error('Current Challenge round did not expose its deterministic answer index')
+  await page.getByRole('button', { name: new RegExp(`Alternativa ${correctOption}:`) }).click()
+}
+
+async function expectQuizFits(page: Page) {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
+  await expect(page.getByTestId('quiz-continue')).toHaveCount(0)
+  await expect.poll(() => page.getByTestId('quiz-neutral-status').evaluate((status) => {
+    const rect = status.getBoundingClientRect()
+    return rect.top >= 0 && rect.bottom <= window.innerHeight
+  })).toBe(true)
+}

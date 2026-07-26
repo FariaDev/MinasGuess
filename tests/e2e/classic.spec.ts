@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test'
+
+test('completes deterministic Classic at every responsive target and returns through replay/home', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0.999 })
+  await page.goto('/?screen=home')
+  await page.getByRole('button', { name: 'Jogar agora' }).first().click()
+  await page.getByRole('button', { name: 'Clássico' }).click()
+  await expect(page.getByRole('heading', { name: 'Olhe com calma.' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
+  await page.getByRole('button', { name: 'Escolher outro modo' }).click()
+  await expect(page).toHaveURL(/\?screen=modes$/)
+  await expect(page.getByRole('heading', { name: 'Escolha seu ritmo.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Começar Clássico' }).click()
+  await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
+
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
+  await expect(page.getByTestId('quiz-continue')).toHaveCount(0)
+  await expect.poll(() => page.getByTestId('quiz-neutral-status').evaluate((status) => {
+    const rect = status.getBoundingClientRect()
+    return rect.top >= 0 && rect.bottom <= window.innerHeight
+  })).toBe(true)
+
+  await page.getByRole('button', { name: 'Usar dica' }).click()
+  const closeHint = page.getByRole('button', { name: 'Fechar dica' })
+  if (await closeHint.isVisible()) {
+    await page.getByRole('button', { name: 'Usar próxima · −25' }).click()
+    await expect(page.getByRole('dialog').getByText(/Dica 2 · −50 pontos/i)).toBeVisible()
+    await closeHint.click()
+  } else {
+    await page.getByRole('button', { name: 'Usar próxima dica' }).click()
+  }
+  await expect.poll(() => page.getByText(/−50 pontos/).evaluateAll((elements) => elements.some((element) => {
+    const rect = element.getBoundingClientRect()
+    return rect.width > 0 && rect.height > 0
+  }))).toBe(true)
+  const decisionHeightBeforeAnswer = await page.getByTestId('quiz-decision-card').evaluate((card) => card.getBoundingClientRect().height)
+  const photoGeometryBeforeAnswer = await page.getByTestId('clue-frame').evaluate((photo) => {
+    const rect = photo.getBoundingClientRect()
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+  })
+  await page.getByRole('button', { name: /Alternativa 2: Itajubá/i }).click()
+  await expect(page.getByText('Não foi dessa vez')).toBeVisible()
+  await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card, expectedHeight) => Math.abs(card.getBoundingClientRect().height - expectedHeight), decisionHeightBeforeAnswer)).toBeLessThanOrEqual(8)
+  expect(await page.getByTestId('clue-frame').evaluate((photo) => {
+    const rect = photo.getBoundingClientRect()
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+  })).toEqual(photoGeometryBeforeAnswer)
+  expect(await page.getByTestId('quiz-feedback').evaluate((feedback) => [
+    getComputedStyle(feedback).transform,
+    getComputedStyle(feedback.firstElementChild!).transform,
+  ])).toEqual(['none', 'none'])
+  await continueFromFeedback(page, 1)
+
+  for (let round = 1; round < 6; round += 1) {
+    await answerCurrentCityCorrectly(page)
+    if (round === 2) await expect(page.getByText('Resposta certa')).toBeVisible()
+    await continueFromFeedback(page, round === 5 ? null : round + 1)
+  }
+
+  await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
+  await expect(page.getByTestId('result-status')).toContainText('5/6 cidades reconhecidas')
+  await expect(page.getByTestId('result-route-stop-1')).toHaveAttribute('data-route-state', 'wrong')
+  await expect(page.getByTestId('result-route-stop-2')).toHaveAttribute('data-route-state', 'correct')
+  await expect(page.getByText('5/6', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
+  await expect(page.getByLabel(/Novo carimbo/i)).toBeVisible()
+  const secondRound = page.getByTestId('result-route-stop-2').getByRole('button')
+  await secondRound.click()
+  await expect(secondRound).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('result-history-detail')).toContainText('Rodada 2')
+
+  await page.getByRole('button', { name: 'Jogar novamente' }).click()
+  await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
+  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+})
+
+async function answerCurrentCityCorrectly(page: Page) {
+  const quiz = page.locator('[data-screen="quiz"] [data-correct-option]')
+  const correctOption = await quiz.getAttribute('data-correct-option')
+  if (!correctOption) throw new Error('Current round did not expose its deterministic answer index')
+  await page.getByRole('button', { name: new RegExp(`Alternativa ${correctOption}:`) }).click()
+}
+
+async function continueFromFeedback(page: Page, nextRoundIndex: number | null) {
+  const continueButton = page.getByRole('button', { name: nextRoundIndex === null ? 'Ver resultado' : 'Próxima rodada' })
+  await expect(continueButton).toBeEnabled()
+  await continueButton.click()
+  if (nextRoundIndex !== null) {
+    await expect(page.getByLabel(new RegExp(`Rodada: rodada ${nextRoundIndex + 1} de 6`))).toBeVisible()
+  }
+}

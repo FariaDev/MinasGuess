@@ -1,0 +1,83 @@
+import manifestJson from '../../content/generated/content-manifest.json'
+import { describe, expect, it, vi } from 'vitest'
+import { finishMatch } from './finish-match'
+import { createBrowserAudioAdapter, type AudioElementLike } from '../../audio'
+import { contentManifestSchema } from '../../content/schema'
+import type { GameResult } from '../../game-core/types'
+import type { StorageLike } from '../../persistence/storage'
+
+const content = contentManifestSchema.parse(manifestJson)
+
+describe('finish match command', () => {
+  it('keeps repeated finalization idempotent across ranking, stamp, and real result playback', async () => {
+    const storage = memory()
+    const createAudio = vi.fn((src: string) => fakeAudio(src))
+    const audio = createBrowserAudioAdapter({ createAudio })
+    await audio.unlock()
+    const result: GameResult = {
+      mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id),
+      score: 600, hits: 6, elapsedMs: 4_000, remainingMs: null, speedBonus: 0, history: [true, false, true, null, false, false],
+    }
+    const request = { result, resultId: 'same-result', date: '2026-07-10T00:00:00.000Z', content, storage, audio }
+    const first = finishMatch(request)
+    const second = finishMatch(request)
+
+    expect(first.ranking?.entries).toHaveLength(1)
+    expect(second.ranking?.entries).toHaveLength(1)
+    expect(second.travelStamp?.newCityIds).toEqual([])
+    expect(createAudio).toHaveBeenCalledTimes(1)
+    expect(createAudio).toHaveBeenLastCalledWith('/audio/mg_audio_vitoria_final.mp3')
+  })
+
+  it.each([
+    ['timeout', 0, '/audio/mg_audio_derrota_suspense.mp3'],
+    ['completed', 6, '/audio/mg_audio_vitoria_final.mp3'],
+    ['completed', 5, '/audio/mg_audio_vitoria_final.mp3'],
+    ['completed', 2, '/audio/mg_audio_derrota_final.mp3'],
+  ] as const)('uses Construct result cue for %s', async (status, hits, asset) => {
+    const createAudio = vi.fn((src: string) => fakeAudio(src))
+    const audio = createBrowserAudioAdapter({ createAudio })
+    await audio.unlock()
+    const result = fixtureResult(status, hits)
+    finishMatch({ result, resultId: `${status}-${hits}`, date: '', content, storage: memory(), audio })
+    expect(createAudio).toHaveBeenCalledWith(asset)
+  })
+
+  it('records Challenge under its own ranking key and plays the perfect-result cue', async () => {
+    const storage = memory()
+    const createAudio = vi.fn((src: string) => fakeAudio(src))
+    const audio = createBrowserAudioAdapter({ createAudio })
+    await audio.unlock()
+    const result: GameResult = {
+      mode: 'challenge', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id),
+      score: 1_045, hits: 6, elapsedMs: 1_500, remainingMs: 88_500, speedBonus: 445, history: [true, true, true, true, true, true],
+    }
+
+    const output = finishMatch({ result, resultId: 'challenge-result', date: '2026-07-12', content, storage, audio })
+
+    expect(output.ranking?.entries[0]).toMatchObject({ id: 'challenge-result', mode: 'challenge', score: 1_045, bonus: 445 })
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(JSON.parse(storage.getItem('minasguess_ranking_challenge_6r') ?? '[]')[0].mode).toBe('challenge')
+    expect(createAudio).toHaveBeenCalledWith('/audio/mg_audio_vitoria_final.mp3')
+  })
+
+  it('suppresses preview/test effects completely when requested', () => {
+    const storage = memory()
+    const result: GameResult = { mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits: 1, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [true] }
+    const output = finishMatch({ result, resultId: 'preview', date: '', content, storage, suppressEffects: true })
+
+    expect(output).toEqual({ ranking: null, travelStamp: null })
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+  })
+})
+
+function memory(): StorageLike { const values = new Map<string, string>(); return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } } }
+
+function fixtureResult(status: GameResult['status'], hits: number): GameResult {
+  return { mode: 'classic', status, cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [] }
+}
+
+function fakeAudio(src: string): AudioElementLike & { src: string } {
+  return { src, loop: false, volume: 1, play: vi.fn(async () => undefined) as unknown as () => Promise<void>, pause: vi.fn() as unknown as () => void }
+}

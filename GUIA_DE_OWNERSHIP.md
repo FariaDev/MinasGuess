@@ -1,0 +1,874 @@
+# Guia de ownership técnico do MinasGuess Web
+
+Este é o guia permanente de Lucas para entender, revisar e apresentar a
+aplicação web do MinasGuess. Ele também é o ponto de continuidade entre threads:
+depois de cada implementação relevante, o agente deve atualizar as partes
+afetadas e acrescentar uma entrada curta no registro final.
+
+O fluxo de trabalho continua sendo orientado à entrega. Quando Lucas autorizar
+uma implementação, o agente deve primeiro implementar e validar. A explicação
+vem depois do resultado pronto; ela não substitui o trabalho nem exige que Lucas
+passe por uma aula ou questionário antes de o agente codar.
+
+```text
+implementar -> validar -> atualizar este guia -> explicar
+```
+
+## 1. Contexto honesto do projeto
+
+O MinasGuess começou como um jogo no Construct 3. A versão web foi criada para
+facilitar manutenção, publicação, testes e evolução fora do editor visual.
+
+Lucas está entrando no segundo período de Engenharia de Software e estudou
+formalmente principalmente C++. A migração para React e TypeScript foi feita com
+forte assistência de IA. A meta de ownership não é fingir autoria manual de cada
+linha: é conseguir explicar as decisões, localizar responsabilidades, revisar
+mudanças, executar validações e reconhecer os limites do próprio entendimento.
+
+Uma forma precisa de explicar isso ao orientador é:
+
+> O jogo começou no Construct 3. Para facilitar manutenção, publicação e
+> evolução, decidi migrá-lo para uma aplicação web. Como eu ainda não havia
+> estudado TypeScript e React formalmente, usei IA intensivamente na
+> implementação. Eu defini e revisei o comportamento esperado, acompanho as
+> validações e estou assumindo progressivamente o código. Não afirmo que escrevi
+> manualmente todas as linhas, mas consigo explicar o fluxo principal, as regras
+> e como o projeto é verificado.
+
+## 2. Vocabulário mínimo
+
+### JavaScript, TypeScript e React
+
+- **JavaScript** é a linguagem executada pelo navegador.
+- **TypeScript** é JavaScript com um sistema de tipos que detecta muitos erros
+  antes da execução. Vite transforma o TypeScript em JavaScript para o
+  navegador.
+- **React** é uma biblioteca para descrever e atualizar interfaces por meio de
+  componentes e estado.
+- **CSS** cuida principalmente da apresentação visual. React não substitui CSS.
+
+### `.ts`, `.tsx` e JSX
+
+- `.ts` é TypeScript sem JSX. É comum em regras, tipos, persistência e scripts.
+- `.tsx` é TypeScript com permissão para escrever JSX.
+- JSX é uma descrição da interface, como `<button>Responder</button>`.
+- Um componente React é normalmente uma função que recebe `props` e devolve
+  JSX.
+
+O componente não altera o DOM diretamente. React executa o componente, compara
+o JSX novo com o anterior e atualiza somente o DOM necessário.
+
+### Estado e evento
+
+- **Estado** descreve como o jogo está agora.
+- **Evento** descreve algo que aconteceu ou foi solicitado.
+- **Reducer** combina o estado anterior com o evento e devolve o próximo estado.
+
+Modelo:
+
+```text
+estado anterior + evento -> reducer -> próximo estado
+```
+
+Um evento não precisa vir de clique. `tick`, por exemplo, vem do relógio.
+
+## 3. Arquitetura em uma frase
+
+> `Quiz` comunica a ação, `App` despacha, `session/api` encaminha e mantém o
+> núcleo, o reducer calcula, `App` guarda o novo estado e React renderiza.
+
+## 4. Mapa da arquitetura
+
+```mermaid
+flowchart TD
+    A["source/<br/>rodadas, fontes, imagens e áudios mestres"]
+    B["scripts/<br/>verificação e geração"]
+    C["src/content/generated/<br/>manifesto e atribuições"]
+    D["public/content e public/audio<br/>assets para o navegador"]
+    E["main.tsx"]
+    F["App.tsx<br/>orquestração e efeitos"]
+    G["session.ts / game-core/api.ts<br/>fachada e estado interno"]
+    H["game-core/reducer.ts<br/>transições e regras"]
+    I["screens/*.tsx<br/>interface React"]
+    J["persistence/<br/>ranking e progresso local"]
+    K["React DOM"]
+
+    A --> B
+    B --> C
+    B --> D
+    E --> F
+    C --> F
+    F --> G
+    G --> H
+    H --> G
+    G --> F
+    F --> I
+    I --> F
+    F --> J
+    F --> K
+    I --> K
+    D --> K
+```
+
+### Responsabilidades principais
+
+| Área | Responsabilidade | Arquivos principais |
+| --- | --- | --- |
+| Entrada | Entregar o HTML e montar React | `index.html`, `src/main.tsx` |
+| Orquestração | Conectar telas, núcleo, timer, áudio, URL e efeitos | `src/app/App.tsx` |
+| Sessão | Oferecer operações convenientes sobre o núcleo | `src/app/session.ts` |
+| Núcleo | Manter estado interno e despachar ao reducer | `src/game-core/api.ts` |
+| Regras | Calcular transições, resposta, tempo e fim | `src/game-core/reducer.ts`, `rules.ts` |
+| Tipos | Definir estados, eventos e resultados possíveis | `src/game-core/types.ts` |
+| Seleção | Sortear seis cidades distintas | `src/game-core/selection.ts` |
+| Interface | Renderizar Home, modos, instruções, quiz e resultado | `src/screens/*.tsx` |
+| Conteúdo | Validar e resolver cidades, imagens e atribuições | `src/content/` |
+| Persistência | Ler e escrever ranking e carimbos no navegador | `src/persistence/` |
+| Áudio | Desbloquear e tocar efeitos sonoros | `src/audio/` |
+| Finalização | Gravar ranking/carimbo e selecionar áudio final | `src/app/commands/finish-match.ts` |
+
+## 5. Fluxo completo de uma resposta
+
+### Passo 1: React mostra o Quiz
+
+`App.tsx` guarda o estado React em `gameState`. Quando a fase é
+`active-round` ou `answered-feedback`, `App` inclui `<Quiz />` na árvore e passa
+`content`, `state` e callbacks.
+
+### Passo 2: o jogador escolhe uma alternativa
+
+`Quiz.tsx` recebe o clique e chama:
+
+```text
+onAnswer(optionIndex)
+```
+
+`Quiz` não calcula a resposta e não altera o estado principal.
+
+### Passo 3: App cria o evento do jogo
+
+O callback definido em `App.tsx` despacha um evento equivalente a:
+
+```text
+{ type: "answer", optionIndex: 2, atMs: tempoAtual }
+```
+
+O clique do navegador e o `GameEvent` não são a mesma coisa: o clique inicia a
+ação; `App` traduz essa intenção para um evento do domínio do jogo.
+
+### Passo 4: session/api chamam o reducer
+
+`session.ts` encaminha o evento ao core. `game-core/api.ts` chama:
+
+```text
+reduceGame(estadoAtual, evento, conteúdo)
+```
+
+O reducer é passivo: ele não manda atualizações sozinho. Ele recebe argumentos e
+devolve um valor.
+
+### Passo 5: o reducer avalia a resposta
+
+Em `game-core/reducer.ts`, a função de resposta:
+
+- encontra a cidade atual;
+- valida o índice escolhido;
+- compara com `correctOptionIndex`;
+- soma pontos se houver acerto;
+- incrementa `hits` se houver acerto;
+- registra `true`, `false` ou `null` no histórico;
+- devolve a fase `answered-feedback`.
+
+Significado de `outcome`:
+
+```text
+true  -> resposta correta
+false -> resposta errada
+null  -> tempo esgotado sem resposta
+```
+
+### Passo 6: o novo estado retorna
+
+```text
+reducer -> api -> session -> App
+```
+
+`App` chama `setGameState(next)`. Isso informa ao React que existe uma nova
+fotografia do jogo.
+
+### Passo 7: React renderiza novamente
+
+React executa `App` e `Quiz` novamente com as props atuais. `Quiz` devolve JSX
+de feedback. React compara esse JSX com o anterior e atualiza o DOM.
+
+Fluxo resumido:
+
+```text
+clique
+-> Quiz chama onAnswer
+-> App cria e despacha GameEvent
+-> session/api chamam reducer
+-> reducer devolve novo GameState
+-> App chama setGameState
+-> React executa Quiz novamente
+-> DOM mostra o feedback
+```
+
+## 6. Fluxo de uma partida
+
+```text
+menu
+-> open-mode-selection
+mode-selection
+-> select-mode
+instructions
+-> start
+active-round
+-> answer ou timeout da rodada
+answered-feedback
+-> continue
+active-round da próxima cidade
+-> finish na sexta rodada
+result-completed
+```
+
+Se o tempo total do Desafio chegar a zero, a fase vira `result-timeout`.
+
+O `roundIndex` começa em zero:
+
+```text
+índice 0 -> rodada 1
+índice 5 -> rodada 6
+```
+
+A cidade atual é encontrada por:
+
+```text
+cityOrder[roundIndex] -> cityId -> objeto completo no conteúdo
+```
+
+Ao avançar de rodada, `score`, `hits`, `history` e `cityOrder` continuam.
+`roundRemainingMs`, `hintIndex`, `roundPenalty` e `imageIndex` reiniciam.
+
+## 7. Onde localizar cada tipo de mudança
+
+### Interface
+
+Comece em:
+
+- `src/screens/Home.tsx`
+- `src/screens/ModeSelection.tsx`
+- `src/screens/Instructions.tsx`
+- `src/screens/Quiz.tsx`
+- `src/screens/Result.tsx`
+- o `.module.css` de mesmo nome
+
+Se a pergunta for “qual tela aparece?”, “quais props ela recebe?” ou “qual
+callback é chamado?”, veja também `src/app/App.tsx`.
+
+### Regras do jogo
+
+Comece em:
+
+- `src/game-core/rules.ts` para constantes e fórmulas;
+- `src/game-core/reducer.ts` para transições;
+- `src/game-core/types.ts` para estados e eventos;
+- `src/game-core/selection.ts` para sorteio.
+
+Exemplos:
+
+- pontuação errada: `rules.ts` e função de resposta em `reducer.ts`;
+- tela mostra pontuação errada, mas o estado está certo: `Quiz.tsx` ou
+  `Result.tsx`;
+- fase errada depois de um evento: `reducer.ts`;
+- cidade repetida: `selection.ts`.
+
+### Conteúdo
+
+Fontes editoriais:
+
+- `source/files/classic_rounds.json`
+- `source/assets/city_images/sources.json`
+- imagens originais registradas sob `source/images/`
+
+Pipeline:
+
+- `scripts/content-pipeline.ts`
+- `scripts/content-check.mjs`
+- `scripts/generate-content.ts`
+
+Derivados utilizados pelo navegador:
+
+- `src/content/generated/content-manifest.json`
+- `src/content/generated/attributions.json`
+- `public/content/images/`
+
+Não edite os derivados manualmente. Altere a fonte correta e regenere.
+
+### Persistência
+
+- `src/persistence/storage.ts`: interface segura sobre `localStorage`;
+- `src/persistence/ranking.ts`: ranking por modo;
+- `src/persistence/travel-stamp.ts`: cidades descobertas;
+- `src/app/commands/finish-match.ts`: aciona a persistência no final.
+
+Não existe backend, login ou banco remoto. Os dados ficam no navegador atual.
+Limpar o armazenamento do navegador remove ranking e progresso.
+
+### Áudio
+
+- `src/audio/manifest.ts` relaciona cada cue semântico aos oito efeitos
+  derivados publicados em `public/audio/`;
+- `src/audio/browser-adapter.ts` desbloqueia o áudio após interação, impede o
+  mesmo `cueId` de tocar duas vezes e reproduz o arquivo correspondente;
+- `src/app/App.tsx` emite cues de navegação, seleção, transição, resposta e
+  timeout de rodada;
+- `src/app/commands/finish-match.ts` escolhe o efeito final: suspense para
+  timeout, trombone de derrota para zero a dois acertos e aplauso da plateia
+  para três a seis acertos;
+- `src/screens/Result.tsx` decide o tratamento visual pelo mesmo limite:
+  vitória recebe confetti decorativo e derrota recebe um breve balanço do
+  placar e do marcador. `Result.module.css` desativa esses movimentos quando o
+  navegador pede movimento reduzido.
+
+O áudio não decide pontuação nem altera a partida. Ele apenas reage a eventos e
+resultados já calculados pelo núcleo.
+
+#### Como funciona a mudança de vitória e derrota final
+
+A implementação separa quatro responsabilidades. Essa divisão é importante
+porque permite trocar um som ou uma animação sem mexer na regra que calcula a
+pontuação.
+
+| Responsabilidade | Arquivo | O que mudou |
+| --- | --- | --- |
+| Preparar os MP3 publicados | `scripts/audio-sync.mjs` | O aplauso externo gera `mg_audio_vitoria_final.mp3`; o trombone externo gera `mg_audio_derrota_final.mp3`. O script recodifica ambos para MP3 96 kbps e remove derivados que não pertencem mais à lista oficial. |
+| Relacionar intenção e arquivo | `src/audio/manifest.ts` | `finalVictory` aponta para o aplauso e `finalDefeat` aponta para o trombone. Os cues curtos de acerto e erro continuam separados. |
+| Escolher o som do resultado | `src/app/commands/finish-match.ts` | Timeout usa `suspenseDefeat`; uma partida concluída com pelo menos metade das respostas corretas usa `finalVictory`; abaixo disso usa `finalDefeat`. |
+| Mostrar o tratamento visual | `src/screens/Result.tsx` e `Result.module.css` | Vitória renderiza confetti; derrota troca o marcador para `×` e anima brevemente o placar; timeout não recebe nenhum dos dois tratamentos. |
+
+Com seis rodadas, `Math.ceil(6 / 2)` resulta em `3`. Portanto:
+
+```text
+timeout               -> suspense, sem confetti
+partida com 0–2 acertos -> trombone + balanço de derrota
+partida com 3–6 acertos -> aplauso + confetti
+```
+
+O caminho do som final é:
+
+```text
+reducer termina a partida e produz GameResult
+-> App reconhece a fase de resultado
+-> finishMatch recebe o GameResult
+-> resultCue observa status, hits e total de cidades
+-> retorna finalVictory, finalDefeat ou suspenseDefeat
+-> browser-adapter consulta CUE_MAP
+-> navegador reproduz o MP3
+```
+
+`finishMatch` usa o identificador `result:<resultId>` ao pedir a reprodução.
+O adapter deduplica esse identificador para o efeito não tocar novamente caso
+React execute o fluxo de finalização mais de uma vez.
+
+O confetti não é um vídeo nem uma biblioteca externa. `Result.tsx` possui uma
+lista determinística de partículas. Cada item define posição horizontal,
+atraso e duração. React cria os elementos decorativos somente na vitória, e o
+CSS aplica queda, rotação, cores da paleta e variações de deslocamento.
+
+Dois detalhes impedem que essa decoração atrapalhe o uso:
+
+- `aria-hidden="true"` evita que leitores de tela anunciem partículas sem
+  significado;
+- `pointer-events: none` impede que a camada sobreposta bloqueie botões.
+
+Na derrota, React não cria confetti. A classe `defeat` ativa duas animações CSS
+curtas: `defeat-settle` move e estabiliza o bloco da pontuação, enquanto
+`defeat-mark` balança o marcador `×`. Se o sistema operacional ou navegador
+estiver configurado para reduzir movimento, a media query
+`prefers-reduced-motion: reduce` remove confetti e essas animações.
+
+Esta mudança não alterou:
+
+- cálculo de pontos, acertos ou bônus no `game-core`;
+- ranking, carimbo de viagem ou histórico;
+- efeitos curtos tocados durante cada rodada;
+- a decisão de manter o jogo sem música e sem botão próprio de mute.
+
+Existe uma duplicação intencional a observar: `finish-match.ts` usa o limite de
+metade dos acertos para escolher o áudio, e `Result.tsx` usa o mesmo limite para
+escolher o visual. Se a definição de vitória mudar, os dois pontos e seus testes
+precisam ser atualizados juntos. Uma futura refatoração pode extrair essa
+classificação para uma função compartilhada quando houver uma segunda regra ou
+outro consumidor que justifique a abstração.
+
+## 8. Como os testes verificam o jogo
+
+Testes não provam ausência de bugs. Cada camada responde a uma pergunta
+diferente.
+
+### TypeScript
+
+```bash
+npm run typecheck
+```
+
+Verifica incompatibilidades de tipos, propriedades ausentes, estados
+impossíveis e vários acessos inseguros. Não executa a partida.
+
+### ESLint
+
+```bash
+npm run lint
+```
+
+Procura padrões problemáticos, variáveis inutilizadas e uso incorreto de hooks.
+Não valida a regra de pontuação.
+
+### Testes unitários e de integração leve
+
+```bash
+npm run test:run
+```
+
+Mapa atual:
+
+- `game-core/game-core.test.ts`: fases, sorteio, pontuação, dicas, timers,
+  timeout, replay e guardas;
+- `app/session.test.ts`: conexão entre sessão e núcleo;
+- `app/App.test.tsx`: integração React, navegação, áudio, partida, persistência,
+  replay e Home;
+- `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
+- `content/content.test.ts`: contrato de 18 cidades, 36 imagens e atribuições;
+- `persistence/persistence.test.ts`: dados antigos, inválidos, ordenação e
+  falhas de storage;
+- `audio/browser-adapter.test.ts`: desbloqueio, mapeamento e deduplicação;
+- `screens/Credits.test.tsx`: crédito da equipe;
+- `screens/Result.test.tsx`: separação entre confetti de vitória, tratamento de
+  derrota e timeout;
+- `test/architecture.test.ts`: presença de camadas e uma proteção estrutural
+  básica.
+
+Limitação conhecida: o teste de arquitetura é superficial. Gates verdes não
+garantem automaticamente boa arquitetura.
+
+### Testes E2E com Playwright
+
+```bash
+npm run test:e2e
+```
+
+Eles abrem a aplicação em um navegador e interagem como uma pessoa:
+
+- `classic.spec.ts`: seis rodadas, resultado, replay e Home;
+- `challenge.spec.ts`: fluxo do Desafio e timeouts;
+- `all-cities-content.spec.ts`: todas as 18 cidades e seus conteúdos;
+- `accessibility.spec.ts`: verificações estruturais Axe;
+- `cross-browser.spec.ts`: Firefox e WebKit;
+- `image-viewer.spec.ts`: visualizador, zoom, fechamento e crédito;
+- demais specs: Home, marca, responsividade e capturas visuais.
+
+E2E é mais próximo do uso real, mas é mais lento e ainda não substitui teste
+manual em aparelho real.
+
+### Conteúdo e áudio
+
+```bash
+npm run content:check
+npm run audio:check
+```
+
+Esses comandos verificam paridade com as fontes versionadas em `source/` e a
+integridade dos derivados.
+
+### Gate local completo
+
+```bash
+npm run qa:local
+```
+
+Esse gate cobre a aplicação web independente. O validador do Construct pertence
+ao repositório histórico separado e não é requisito para evoluir esta versão.
+
+## 9. Como revisar uma implementação feita por agente
+
+O agente implementa e valida antes de ensinar a mudança. A revisão de ownership
+acontece no handoff, sem interromper o fluxo de desenvolvimento.
+
+Depois de qualquer mudança, Lucas deve conseguir responder:
+
+1. Qual comportamento mudou?
+2. Quais arquivos foram alterados?
+3. Por que a mudança pertence a esses arquivos?
+4. Qual é o novo fluxo de evento e estado?
+5. Quais testes protegem esse comportamento?
+6. O que ainda pode dar errado?
+
+Se uma explicação não responder isso, ela ainda não transfere ownership.
+
+## 10. Checklist rápido para apresentação
+
+Antes de apresentar, saber explicar sem decorar código:
+
+- por que o projeto saiu do Construct para web;
+- diferença entre TypeScript, React, `.ts`, `.tsx` e JSX;
+- fluxo `Quiz -> App -> session/api -> reducer -> App -> React`;
+- diferença entre estado e evento;
+- onde ficam interface, regras, conteúdo e persistência;
+- por que não existe backend;
+- diferença entre typecheck, unitário e E2E;
+- quais partes foram fortemente assistidas por IA;
+- uma limitação ou risco atual sem tentar escondê-lo.
+
+## 11. Registro contínuo de implementações
+
+Agentes devem acrescentar entradas curtas e factuais. Não copiar diffs inteiros.
+Se uma mudança alterar um fluxo descrito acima, atualizar também a seção
+correspondente.
+
+### Modelo
+
+```text
+### AAAA-MM-DD — Nome curto
+
+- Comportamento:
+- Arquivos:
+- Fluxo:
+- Validação:
+- Riscos ou limites:
+```
+
+As entradas abaixo anteriores à separação preservam caminhos históricos. O
+material de pesquisa citado em `research/` foi congelado em
+`FariaDev/MinasGuess-Construct-Archive`, dentro de `archive/web-research/`; ele
+não integra o código ativo deste repositório.
+
+### 2026-07-25 — Criação do guia de ownership
+
+- Comportamento: nenhuma mudança no jogo; documentação de arquitetura,
+  aprendizado e validação consolidada, com fluxo obrigatório de implementação
+  antes da explicação.
+- Arquivos: `GUIA_DE_OWNERSHIP.md` e regras de continuidade em `AGENTS.md`.
+- Fluxo: documentado o caminho de resposta, fases, conteúdo, persistência e
+  testes.
+- Validação: revisão de links, caminhos, comandos e diff documental.
+- Riscos ou limites: o guia é uma fotografia do código atual e deve ser
+  atualizado junto com futuras implementações.
+
+### 2026-07-25 — Wordmark estável nas navbars
+
+- Comportamento: a assinatura `MinasGuess` permanece visível ao passar o mouse,
+  focar ou pressionar a marca; a navbar não troca mais o texto pelo monograma.
+- Arquivos: `src/brand/Brand.tsx`, `src/brand/Brand.module.css` e
+  `tests/e2e/brand.spec.ts`.
+- Fluxo: todas as telas que usam `BrandNavbarMark` recebem o mesmo wordmark
+  estático, enquanto `BrandMonogram` continua disponível para usos próprios.
+- Validação: teste E2E de marca ajustado para proteger a estabilidade visual,
+  além dos gates web executados após a mudança.
+- Riscos ou limites: a preferência estética entre wordmark isolado e monograma
+  acompanhado de texto continua sendo uma decisão de marca, não de correção.
+
+### 2026-07-25 — Remoção da música de fundo atual
+
+- Comportamento: a aplicação não inicia nem mantém música no menu ou durante a
+  partida; cliques e efeitos de resposta e resultado continuam disponíveis.
+- Arquivos: `src/audio/manifest.ts`, `src/audio/browser-adapter.ts`,
+  `src/app/App.tsx`, testes de áudio e aplicação, `scripts/audio-sync.mjs`,
+  `README.md` e o derivado removido de `public/audio/`.
+- Fluxo: interações ainda desbloqueiam áudio no navegador e enviam cues
+  semânticos ao adapter, mas não existe mais uma operação de música em loop.
+- Validação: testes do adapter e da aplicação, `audio:check` e gates gerais
+  executados após a mudança.
+- Riscos ou limites: ainda não existe uma música substituta; os efeitos finais
+  atuais cobrem timeout e vitória perfeita, mas não todos os resultados.
+
+### 2026-07-25 — Protótipos musicais gratuitos
+
+- Comportamento: nenhuma mudança no jogo; três direções instrumentais foram
+  compostas no Strudel e exportadas para comparação antes da integração.
+- Arquivos: `research/audio-prototypes/`, com fontes reproduzíveis e WAVs de
+  audição, além da pesquisa em `research/free-music-and-sfx-tools.md`.
+- Fluxo: o código de cada composição é aberto no Strudel, validado em reprodução
+  e exportado como WAV; somente uma futura escolha aprovada poderá entrar em
+  `public/audio/` e no manifesto da aplicação.
+- Validação: as três fontes chegaram ao estado de reprodução sem erro no
+  Strudel; os WAVs foram conferidos com `ffprobe` como PCM estéreo, 48 kHz e 16
+  bits.
+- Riscos ou limites: são rascunhos sem mixagem, normalização ou fechamento de
+  loop final, e a avaliação estética ainda depende de escuta humana.
+
+### 2026-07-25 — Protótipo musical estruturado
+
+- Comportamento: nenhuma mudança no jogo; a direção musical `09` é uma
+  composição original de 37,5 segundos, sem bateria, organizada em intro, tema
+  A, variação, tema B, retorno e saída. A referência foi ampliada para a
+  linguagem eletrônica minimalista de C418 sem reproduzir uma faixa específica.
+- Arquivos: fonte reproduzível `09-mapa-em-movimento.strudel.js`, três renders
+  WAV versionados e instruções em `research/audio-prototypes/`.
+- Fluxo: baixo saw filtrado, subgrave triangle, arpejos pulse/square, leads e uma
+  resposta FM semelhante a celesta criam ritmo por movimento melódico; o
+  Strudel exporta cada ajuste com nome novo, e somente uma escolha aprovada
+  poderá entrar em `public/audio/` e no manifesto da aplicação.
+- Validação: reprodução e três exportações completas sem erros no Strudel; o
+  `v3` foi conferido como PCM estéreo, 48 kHz, 16 bits e 37,5 segundos, com
+  volume médio de -25,5 dB e pico de -6,8 dB; validador central encerrado com
+  `VALIDATION_OK`.
+- Riscos ou limites: a avaliação estética continua humana; os timbres descritos
+  como Moog ou celesta são aproximações sintetizadas, e a faixa ainda não tem
+  fechamento de loop nem integração com a partida.
+
+### 2026-07-25 — Direção musical orgânica e mais animada
+
+- Comportamento: nenhuma mudança no jogo; a direção `10` abandona a estética
+  retrô da `09` e propõe 46,4 segundos de piano e síntese macia a cerca de 124
+  BPM, com groove leve e bateria não dominante.
+- Arquivos: fonte reproduzível `10-janela-aberta.strudel.js`, render recomendado
+  `minasguess-10-janela-aberta-v2.wav` e instruções em
+  `research/audio-prototypes/`.
+- Fluxo: piano elétrico por FM, piano, pad e baixo formam a música; uma pulsação
+  grave de seno e ruído agudo filtrado entram discretamente no trecho central.
+  O WAV continua apenas em pesquisa até Lucas aprovar uma direção.
+- Validação: reprodução e exportação completas sem erro novo no Strudel; WAV
+  conferido como PCM estéreo, 48 kHz, 16 bits e 46,4 segundos, com volume médio
+  de -22,6 dB e pico de -5,8 dB.
+- Riscos ou limites: gosto musical depende de escuta humana; o sample de piano
+  do Strudel ainda exige confirmação de licença ou substituição antes de
+  publicação, e a faixa não tem fechamento de loop nem integração com o jogo.
+
+### 2026-07-25 — Microdireções editáveis no GarageBand
+
+- Comportamento: nenhuma mudança no jogo; três trechos de 11,9 a 12 segundos
+  isolam direções orgânica, eletrônica e híbrida para descobrir a identidade
+  musical antes de desenvolver uma faixa completa.
+- Arquivos: gerador `15-direcoes-garageband.midi.js`, três fontes `.mid`, três
+  projetos em `research/audio-prototypes/garageband-projects/`, exports brutos e
+  cópias `review-v1` em `research/audio-prototypes/renders/`.
+- Fluxo: o gerador cria faixas MIDI separadas; o GarageBand converte os programas
+  em instrumentos editáveis e exporta WAV; as cópias de revisão igualam o pico e
+  limitam a audição a 12 segundos. Nenhum arquivo entra em `public/audio/`.
+- Validação: os três MIDIs foram reconhecidos como Standard MIDI format 1; os
+  projetos abriram com três instrumentos cada; os WAVs de revisão são PCM
+  estéreo, 44,1 kHz e 16 bits, com pico de -3,1 dB e durações de 11,9, 12 e 12
+  segundos.
+- Riscos ou limites: a escolha continua estética e humana; nenhuma direção foi
+  aprovada, mixada como faixa final, preparada para loop ou integrada ao jogo.
+
+### 2026-07-25 — Mapa em movimento sem camada ambiente
+
+- Comportamento: nenhuma mudança no jogo; a revisão `v2` da direção B mantém
+  piano FM e baixo, mas remove completamente a região `Pad quente`.
+- Arquivos: novo projeto
+  `research/audio-prototypes/garageband-projects/15b-mapa-em-movimento-sem-ambiente.band`,
+  novo export bruto e nova cópia de 12 segundos em
+  `research/audio-prototypes/renders/`; a `review-v1` foi preservada.
+- Fluxo: a região do pad foi apagada somente da cópia do projeto; o GarageBand
+  exportou o WAV bruto, e a cópia de revisão recebeu -3 dB e fade final curto.
+- Validação: WAV de revisão PCM estéreo, 44,1 kHz, 16 bits, 12 segundos, volume
+  médio de -20,5 dB e pico de -3,1 dB; validação geral do projeto executada.
+- Riscos ou limites: a direção ainda depende de aprovação por escuta e não foi
+  preparada para loop, finalizada como música completa ou integrada ao jogo.
+
+### 2026-07-25 — Mapa na estrada com timbres naturais
+
+- Comportamento: nenhuma mudança no jogo; a direção `16` desenvolve a ideia da
+  B sem ambiente em 12 compassos e 23,7 segundos, mantendo o groove rápido com
+  uma variação melódica na segunda metade.
+- Arquivos: novo gerador `16-mapa-na-estrada.midi.js`, novo MIDI, projeto
+  GarageBand em `research/audio-prototypes/garageband-projects/16-mapa-na-estrada.band`
+  e exports bruto e `review-v1` em `research/audio-prototypes/renders/`.
+- Fluxo: o gerador cria pistas separadas de violão, baixo e quatro ataques de
+  madeira; o GarageBand as mapeia para `Acoustic Guitar`,
+  `Upright Studio Bass` e `SoCal`; o WAV de revisão recebe -3 dB e fade curto.
+- Validação: MIDI reconhecido como Standard MIDI format 1 com quatro tracks;
+  projeto aberto a 124 BPM com três instrumentos; WAV de revisão PCM estéreo,
+  44,1 kHz, 16 bits, 23,7 segundos, média de -20,6 dB e pico de -3,1 dB.
+- Riscos ou limites: a articulação ainda vem de instrumentos virtuais e depende
+  de aprovação por escuta; não existe mix final, fechamento de loop ou
+  integração com o jogo.
+
+### 2026-07-25 — Mapa em movimento estendido nos timbres originais
+
+- Comportamento: nenhuma mudança no jogo; a direção `17` estende a B sem
+  ambiente para 12 compassos e 23,8 segundos, mantendo a instrumentação e a
+  grade rítmica que funcionaram no trecho curto.
+- Arquivos: novo gerador `17-mapa-em-movimento-estendido.midi.js`, novo MIDI,
+  projeto GarageBand em
+  `research/audio-prototypes/garageband-projects/17-mapa-em-movimento-estendido.band`
+  e exports bruto e `review-v1` em `research/audio-prototypes/renders/`.
+- Fluxo: a primeira metade conserva a frase da B; a segunda altera somente as
+  alturas sobre os mesmos quatro ataques regulares por compasso; o GarageBand
+  mapeia as duas pistas para `FM Piano` e `Metro Bass`.
+- Validação: MIDI reconhecido como Standard MIDI format 1 com três tracks;
+  projeto aberto a 128 BPM com dois instrumentos; WAV de revisão PCM estéreo,
+  44,1 kHz, 16 bits, 23,8 segundos, média de -20,4 dB e pico de -3,1 dB.
+- Riscos ou limites: a extensão ainda depende de aprovação por escuta; não
+  existe mix final, fechamento de loop ou integração com o jogo.
+
+### 2026-07-25 — Progressão após a introdução aprovada
+
+- Comportamento: nenhuma mudança no jogo; a direção `18` preserva literalmente
+  os 12 compassos da direção `17` como introdução e acrescenta uma seção A de
+  12 compassos com progressão harmônica explícita.
+- Arquivos: novo gerador `18-mapa-em-movimento-progressao.midi.js`, novo MIDI,
+  projeto GarageBand em
+  `research/audio-prototypes/garageband-projects/18-mapa-em-movimento-progressao.band`
+  e exports bruto e `review-v1` em `research/audio-prototypes/renders/`.
+- Fluxo: os mesmos `FM Piano` e `Metro Bass`, a 128 BPM, atravessam
+  `D → A/C# → Bm → G → D/F# → Em → G → A` e depois
+  `D → Bm → G → A`; o segundo ataque do baixo da seção A cai no terceiro tempo
+  para reforçar o pulso, e o último Lá prepara o retorno a Ré.
+- Validação: MIDI reconhecido como Standard MIDI format 1 com três tracks;
+  projeto aberto no GarageBand com dois instrumentos, 128 BPM e metrônomo
+  desligado; WAV bruto PCM estéreo, 44,1 kHz, 16 bits e 47,55 segundos; revisão
+  PCM estéreo de 26,25 segundos, média de -20,4 dB e pico de -3,1 dB.
+- Riscos ou limites: a progressão depende de aprovação por escuta e ainda não
+  possui mix final nem fechamento de loop; nenhum áudio foi integrado à
+  aplicação.
+
+### 2026-07-25 — Progressão com crescimento de instrumentação
+
+- Comportamento: nenhuma mudança no jogo; a direção `19` usa os 12 compassos da
+  direção `17` como introdução e acrescenta violão e percussão somente na seção
+  de progressão.
+- Arquivos: novo gerador `19-mapa-em-movimento-cresce.midi.js`, novo MIDI,
+  projeto GarageBand em
+  `research/audio-prototypes/garageband-projects/19-mapa-em-movimento-cresce.band`
+  e exports bruto e `review-v1` em `research/audio-prototypes/renders/`.
+- Fluxo: `FM Piano` e `Metro Bass` continuam da introdução à seção A; no
+  compasso 13, `Acoustic Guitar` passa a sustentar dois acordes por compasso,
+  sem assumir a melodia, e `SoCal` toca somente bumbo no primeiro tempo e aro no
+  terceiro. Todos os ataques estruturais permanecem presos à grade.
+- Validação: MIDI reconhecido como Standard MIDI format 1 com cinco tracks;
+  projeto aberto no GarageBand a 128 BPM com quatro instrumentos e metrônomo
+  desligado; WAV bruto PCM estéreo, 44,1 kHz, 16 bits e 47,47 segundos; revisão
+  PCM estéreo de 26,25 segundos, média de -20,8 dB e pico de -3,1 dB.
+- Riscos ou limites: timbre, balanço e adequação estética dos novos instrumentos
+  ainda dependem de aprovação humana; não existe mix final, fechamento de loop
+  ou integração com a aplicação.
+
+### 2026-07-25 — Retorno ao arranjo de Passos largos no BandLab
+
+- Comportamento: nenhuma mudança no jogo; a direção `20` combina quatro
+  compassos baseados no começo da direção `17` com o corpo completo da direção
+  `14`, descartando a progressão e os instrumentos das tentativas `18` e `19`.
+- Arquivos: novo gerador
+  `20-passos-largos-com-abertura.bandlab.midi.js`, novo MIDI e exports bruto e
+  `review-v1` em `research/audio-prototypes/renders/`; projeto editável salvo no
+  BandLab com ID `4a3451e9-8cd1-4844-b6de-ca8abb2248f0`.
+- Fluxo: piano FM e baixo macio fazem a abertura; no quinto compasso entram
+  violão de acordes abertos e baixo em fundamental/quinta, enquanto o piano
+  elétrico começa somente dois compassos depois. O arranjo inteiro permanece a
+  120 BPM e não usa bateria.
+- Validação: MIDI reconhecido como Standard MIDI format 1 com seis tracks;
+  importação corrigida e conferida visualmente até o compasso 16 no BandLab;
+  WAV bruto PCM estéreo, 44,1 kHz, 16 bits e 32,15 segundos; revisão PCM estéreo
+  de 28 segundos, média de -19,4 dB e pico de -3,1 dB.
+- Riscos ou limites: a transição entre os dois conjuntos de timbres ainda
+  depende de aprovação por escuta; não existe mix final, fechamento de loop ou
+  integração com a aplicação.
+
+### 2026-07-25 — Jogo somente com efeitos sonoros
+
+- Comportamento: a pesquisa musical foi encerrada sem integração; o botão de
+  ativar ou desativar som foi removido de todas as telas, e os efeitos continuam
+  tocando após a primeira interação do navegador.
+- Arquivos: `src/app/App.tsx`, `src/audio/`, componentes de `src/screens/`,
+  testes de aplicação e áudio, e o histórico em
+  `research/audio-prototypes/README.md`.
+- Ferramenta: os rascunhos históricos foram preservados somente no repositório
+  de arquivo e deixaram de fazer parte do escopo do ESLint da aplicação.
+- Fluxo: a interação desbloqueia o áudio, `App` envia um cue semântico e o
+  adapter resolve e toca o efeito; não existe música, estado de mute nem
+  preferência de áudio no `localStorage`.
+- Validação: typecheck, testes direcionados de aplicação e adapter, gates web e
+  validador central executados após a mudança.
+- Riscos ou limites: sem controle de mute próprio, o volume ou silêncio dos
+  efeitos passa a depender dos controles do navegador e do sistema operacional.
+
+### 2026-07-25 — Cobertura sonora completa da partida
+
+- Comportamento: seleção de modo, entrada na partida e avanço entre rodadas
+  passam a usar seus cues próprios; toda partida encerrada recebe um efeito
+  compatível com timeout, faixa de acertos ou resultado perfeito.
+- Arquivos: `scripts/audio-sync.mjs`, `src/audio/manifest.ts`,
+  `src/app/App.tsx`, `src/app/commands/finish-match.ts`, testes relacionados,
+  `README.md` e os sete derivados em `public/audio/`.
+- Fluxo: `App` ou `finishMatch` emite um cue semântico com identificador único;
+  o adapter deduplica, consulta o manifesto e reproduz o MP3 derivado do WAV
+  mestre em `source/files/`; `audio:sync` diferencia os mestres curtos
+  idênticos com afinação mais alta na seleção e cauda filtrada na transição.
+- Validação: `audio:sync` gerou sete arquivos; `audio:check`, typecheck, build,
+  lint, 46 testes Vitest e 180 testes E2E passaram, com 12 casos pulados
+  intencionalmente pela matriz.
+- Riscos ou limites: os sete WAVs mestres foram reaproveitados como aprovados;
+  gosto, volume percebido e equilíbrio entre efeitos ainda exigem escuta em
+  aparelho real.
+
+### 2026-07-25 — Trombone exclusivo da derrota final
+
+- Comportamento: partidas concluídas com zero a dois acertos usam o
+  `wah wah sad trombone`; erros durante as rodadas continuam com a derrota
+  curta e timeouts continuam com suspense.
+- Arquivos: fonte e licença em `assets/audio-sources/`, derivado
+  `public/audio/mg_audio_derrota_final.mp3`, `scripts/audio-sync.mjs`,
+  `src/audio/manifest.ts`, `src/app/commands/finish-match.ts`, teste de
+  finalização e documentação.
+- Fluxo: `finishMatch` emite `finalDefeat`; o manifesto aponta esse cue somente
+  para o trombone externo CC0, enquanto `selectDefeat` permanece ligado ao
+  efeito curto próprio.
+- Validação: fonte e derivado conferidos com FFprobe; `audio:sync`,
+  `audio:check`, typecheck, build, lint e 46 testes Vitest passaram; a matriz
+  E2E terminou com 179 casos verdes, 12 pulados e um flake de fonte no
+  ultrawide, que passou ao ser repetido isoladamente.
+- Riscos ou limites: o efeito dura 5,2 segundos e ainda depende de escuta no
+  contexto real; a nova vitória final continua pendente de escolha humana.
+
+### 2026-07-25 — Vitória com aplauso e resultado com efeitos visuais
+
+- Comportamento: partidas concluídas com três a seis acertos usam o aplauso
+  `Voice_Crowd_Small_Expression_Applause_Cheer_Stereo` e exibem confetti;
+  derrotas com zero a dois mantêm o trombone e recebem um breve efeito de queda
+  e balanço no placar. Timeout permanece separado e sem confetti.
+- Arquivos: fonte e licença em `assets/audio-sources/`, derivado
+  `public/audio/mg_audio_vitoria_final.mp3`, sincronização e manifesto de áudio,
+  `finish-match.ts`, `Result.tsx`, `Result.module.css`, testes e documentação.
+- Fluxo: `finishMatch` converte o resultado já calculado em `finalVictory` ou
+  `finalDefeat`; o manifesto aponta para o MP3 correspondente. Em paralelo, a
+  tela `Result` classifica o mesmo total de acertos e renderiza apenas o efeito
+  visual pertinente, sem capturar cliques nem alterar a pontuação.
+- Validação: `audio:sync`, `audio:check`, typecheck, testes direcionados, gates
+  web e validador central executados após a mudança.
+- Riscos ou limites: volume percebido, duração e intensidade do confetti ainda
+  dependem de avaliação humana no navegador e nos alto-falantes finais.
+
+### 2026-07-26 — Explicação de ownership dos efeitos finais
+
+- Comportamento: nenhuma mudança adicional no jogo; a implementação já
+  entregue de aplauso, trombone, confetti e animação de derrota foi explicada
+  em detalhe na seção de áudio.
+- Arquivos: somente `GUIA_DE_OWNERSHIP.md`.
+- Fluxo: documentadas as fronteiras entre `audio-sync`, manifesto, comando de
+  finalização, adapter de áudio e tela de resultado.
+- Validação: caminhos, nomes de cues, limite de acertos, acessibilidade,
+  movimento reduzido e testes foram comparados com o código atual; verificação
+  de whitespace executada após a edição.
+- Riscos ou limites: o limite de vitória ainda é expresso tanto em
+  `finish-match.ts` quanto em `Result.tsx` e deve permanecer sincronizado.
+
+### 2026-07-26 — Separação definitiva entre web e Construct
+
+- Comportamento: nenhuma regra do jogo mudou; a versão web passou a ser um
+  repositório autônomo e a única implementação ativa, enquanto o Construct e as
+  pesquisas históricas foram congelados em um repositório privado separado.
+- Arquivos: fontes independentes em `source/`, scripts de conteúdo e áudio,
+  verificador de release, documentação da raiz, workflow de CI e teste de
+  arquitetura.
+- Fluxo: `source/` guarda rodadas, metadados, imagens originais e WAVs mestres;
+  os scripts validam ou geram os manifestos e assets derivados usados por
+  `src/` e `public/`, sem acessar diretórios acima da raiz do repositório.
+- Validação: paridade dos arquivos-fonte, conteúdo, áudio, TypeScript, lint,
+  Vitest, build, metadados de release e E2E são executados no próprio
+  repositório web.
+- Riscos ou limites: publicação no GitHub e provas em clones limpos dependem de
+  autenticação remota válida; testes verdes não substituem a revisão manual em
+  Safari e aparelhos reais.

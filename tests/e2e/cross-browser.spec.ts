@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test'
+
+test('runs the public Home, Credits and first Classic answer flow', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /Reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.locator('[data-testid="atlas-clue-viewer"] img')).toHaveJSProperty('complete', true)
+
+  await page.getByRole('button', { name: 'Créditos, fontes e licenças' }).click()
+  await expect(page).toHaveURL(/screen=credits/)
+  await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()
+  await page.getByRole('button', { name: /voltar/i }).click()
+
+  await page.getByRole('button', { name: 'Jogar agora' }).first().click()
+  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Começar Clássico' }).click()
+  await expect(page.getByRole('heading', { name: /Onde é esse lugar/i })).toBeVisible()
+
+  const clue = page.getByTestId('clue-frame').locator('img')
+  await expect(clue).toBeVisible()
+  await expect.poll(() => clue.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+  await page.getByRole('button', { name: /Alternativa 1:/i }).click()
+  await expect(page.getByTestId('quiz-continue')).toBeVisible()
+})

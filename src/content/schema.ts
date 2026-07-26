@@ -1,0 +1,75 @@
+import { z } from 'zod'
+
+const routeSchema = z.string().startsWith('/')
+
+export const responsiveVariantSchema = z.object({
+  width: z.number().int().positive(),
+  avif: routeSchema,
+  webp: routeSchema,
+  integrity: z.object({
+    avif: z.string().regex(/^[a-f0-9]{64}$/),
+    webp: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict(),
+}).strict()
+
+export const contentAssetSchema = z.object({
+  id: z.string().min(1),
+  cityId: z.string().min(1),
+  order: z.number().int().nonnegative(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  alt: z.string().min(1),
+  variants: z.array(responsiveVariantSchema).min(1),
+  fallback: z.object({
+    src: routeSchema,
+    width: z.number().int().positive(),
+    integrity: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict(),
+  attributionId: z.string().min(1),
+}).strict()
+
+export const contentCitySchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  question: z.string().min(1),
+  curiosity: z.string().min(1),
+  options: z.array(z.string().min(1)).length(4),
+  correctOptionIndex: z.number().int().min(1).max(4),
+  hints: z.array(z.string().min(1)).max(2),
+  imageIds: z.array(z.string().min(1)).min(1),
+}).strict()
+
+export const contentManifestSchema = z.object({
+  schemaVersion: z.literal(1),
+  sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  cities: z.array(contentCitySchema).length(18),
+  assets: z.array(contentAssetSchema).length(36),
+}).strict()
+
+export const attributionSchema = z.object({
+  id: z.string().min(1),
+  cityId: z.string().min(1),
+  city: z.string().min(1),
+  title: z.string().min(1),
+  sourceUrl: z.string().url(),
+  imageUrl: z.string().url(),
+  author: z.string().min(1),
+  credit: z.string().min(1),
+  license: z.object({
+    name: z.string().min(1),
+    url: z.string().url().nullable(),
+    terms: z.string().min(1),
+    attributionRequired: z.boolean(),
+  }).strict(),
+}).strict()
+
+export const attributionBundleSchema = z.object({
+  schemaVersion: z.literal(1),
+  sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  attributions: z.array(attributionSchema).length(36),
+}).strict()
+
+export type ContentManifest = z.infer<typeof contentManifestSchema>
+export type ContentAsset = z.infer<typeof contentAssetSchema>
+export type ContentCity = z.infer<typeof contentCitySchema>
+export type AttributionBundle = z.infer<typeof attributionBundleSchema>

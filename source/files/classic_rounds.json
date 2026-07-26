@@ -1,0 +1,545 @@
+{
+  "classicModeRounds": [
+    {
+      "id": "santa-rita-do-sapucai",
+      "cidadeCorreta": "Santa Rita do Sapucaí",
+      "opcoes": [
+        "Santa Rita do Sapucaí",
+        "Itajubá",
+        "Pouso Alegre",
+        "Elói Mendes"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Santa Rita une tecnologia e montanha: o Inatel virou símbolo do Vale da Eletrônica.",
+      "dicas": [
+        "Pense em uma cidade sul-mineira muito ligada à tecnologia.",
+        "Inatel, telecomunicações e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_santa_rita",
+      "observacaoSprite": "Frame 0 revisado em 2026-06-16 após teste no preview real; luminosidade ajustada para melhorar leitura do Inatel noturno.",
+      "imagem": "Img_santa_rita",
+      "imagens": [
+        {
+          "sprite": "Img_santa_rita",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_santa_rita",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "varginha",
+      "cidadeCorreta": "Varginha",
+      "opcoes": [
+        "Três Pontas",
+        "Varginha",
+        "Poços de Caldas",
+        "Lavras"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Varginha vai além do ET: a estação e a nave em formato de disco voador misturam memória ferroviária e cultura pop local.",
+      "dicas": [
+        "Procure uma cidade média, comercial e bem urbana no Sul de Minas.",
+        "Estação ferroviária e Nave Espacial de Varginha são pistas da cidade."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_varginha",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_varginha",
+      "imagens": [
+        {
+          "sprite": "Img_varginha",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_varginha",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "pocos-de-caldas",
+      "cidadeCorreta": "Poços de Caldas",
+      "opcoes": [
+        "Poços de Caldas",
+        "Caxambu",
+        "Pouso Alegre",
+        "Itamonte"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Poços tem cara de estância clássica: jardins, teleférico, Palace Casino e águas termais no mesmo passeio.",
+      "dicas": [
+        "Pense em uma estância turística com jardins, arquitetura histórica e águas termais.",
+        "Parque José Affonso Junqueira, teleférico ou Palace Casino apontam para Poços de Caldas."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_pocos_de_caldas",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_pocos_de_caldas",
+      "imagens": [
+        {
+          "sprite": "Img_pocos_de_caldas",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_pocos_de_caldas",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "tres-pontas",
+      "cidadeCorreta": "Três Pontas",
+      "opcoes": [
+        "Machado",
+        "Três Pontas",
+        "Varginha",
+        "Elói Mendes"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Três Pontas carrega serra no nome e na paisagem, junto com café, música e devoção ao Padre Victor.",
+      "dicas": [
+        "Olhe para a serra: ela não é só paisagem, é identidade da cidade.",
+        "Serra de Três Pontas ou Igreja Matriz Nossa Senhora d'Ajuda fecham a resposta."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_tres_pontas",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_tres_pontas",
+      "imagens": [
+        {
+          "sprite": "Img_tres_pontas",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_tres_pontas",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "itajuba",
+      "cidadeCorreta": "Itajubá",
+      "opcoes": [
+        "Santa Rita do Sapucaí",
+        "Itamonte",
+        "Itajubá",
+        "Pouso Alegre"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "Itajubá é uma cidade de vale e engenharia, com a UNIFEI e a Pedra Aguda como pistas fortes.",
+      "dicas": [
+        "Pense em uma cidade universitária cercada por montanhas.",
+        "UNIFEI, engenharia, campus tradicional e Pedra Aguda apontam para Itajubá."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_itajuba",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_itajuba",
+      "imagens": [
+        {
+          "sprite": "Img_itajuba",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_itajuba",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "eloi-mendes",
+      "cidadeCorreta": "Elói Mendes",
+      "opcoes": [
+        "Varginha",
+        "Elói Mendes",
+        "Machado",
+        "Três Pontas"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Elói Mendes tem ritmo de cidade menor, centro religioso marcante e paisagem de interior perto de Varginha.",
+      "dicas": [
+        "Pense em uma cidade menor da região de Varginha.",
+        "Igreja Matriz e Cristo local puxam para Elói Mendes."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_eloi_mendes",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_eloi_mendes",
+      "imagens": [
+        {
+          "sprite": "Img_eloi_mendes",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_eloi_mendes",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "pouso-alegre",
+      "cidadeCorreta": "Pouso Alegre",
+      "opcoes": [
+        "Pouso Alegre",
+        "Poços de Caldas",
+        "Lavras",
+        "Itajubá"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Pouso Alegre é um polo regional: Theatro Municipal, catedral e praça central entregam seu lado urbano e histórico.",
+      "dicas": [
+        "Pense em uma das cidades mais urbanas do Sul de Minas.",
+        "Theatro Municipal, Catedral e Praça Senador José Bento apontam para Pouso Alegre."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_pouso_alegre",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_pouso_alegre",
+      "imagens": [
+        {
+          "sprite": "Img_pouso_alegre",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_pouso_alegre",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "caxambu",
+      "cidadeCorreta": "Caxambu",
+      "opcoes": [
+        "Caxambu",
+        "Poços de Caldas",
+        "São Thomé das Letras",
+        "Itamonte"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Caxambu é Circuito das Águas em modo clássico: fontes minerais, parque e turismo de saúde no centro da cidade.",
+      "dicas": [
+        "Pense em uma estância menor, muito ligada a fontes minerais.",
+        "Parque das Águas e suas alamedas apontam para Caxambu."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_caxambu",
+      "observacaoSprite": "Frames revisados em 2026-06-16 com imagens Wikimedia Commons do Parque das Águas.",
+      "imagem": "Img_caxambu",
+      "imagens": [
+        {
+          "sprite": "Img_caxambu",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_caxambu",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "itamonte",
+      "cidadeCorreta": "Itamonte",
+      "opcoes": [
+        "Itajubá",
+        "Itamonte",
+        "Caxambu",
+        "São Thomé das Letras"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Itamonte fica na porta da Mantiqueira, com igreja de centro, estrada de serra, trilhas e clima de montanha alta.",
+      "dicas": [
+        "Observe a Igreja Matriz, montanhas altas e clima rural.",
+        "Mantiqueira, Itatiaia e Igreja Matriz apontam para Itamonte."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_itamonte",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_itamonte",
+      "imagens": [
+        {
+          "sprite": "Img_itamonte",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_itamonte",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "lavras",
+      "cidadeCorreta": "Lavras",
+      "opcoes": [
+        "Lavras",
+        "Machado",
+        "Pouso Alegre",
+        "Itajubá"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Lavras pode aparecer pelo lado universitário da UFLA ou pelo centro histórico, não só por jardins de campus.",
+      "dicas": [
+        "Pense em uma cidade universitária importante do Sul de Minas.",
+        "UFLA e Igreja do Rosário ajudam a fechar em Lavras."
+      ],
+      "observacaoConteudo": "Texto e imagens revisados em 2026-06-15 a partir da curadoria expandida.",
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_lavras",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_lavras",
+      "imagens": [
+        {
+          "sprite": "Img_lavras",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_lavras",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "machado",
+      "cidadeCorreta": "Machado",
+      "opcoes": [
+        "Elói Mendes",
+        "Machado",
+        "Três Pontas",
+        "Lavras"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Machado combina café, vida de cidade média e devoção ao Santuário Menino Jesus de Praga.",
+      "dicas": [
+        "Pense em uma cidade cafeeira entre Lavras, Varginha e Alfenas.",
+        "Ponte do Rio Sapucaí e Santuário Menino Jesus de Praga apontam para Machado."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_machado",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_machado",
+      "imagens": [
+        {
+          "sprite": "Img_machado",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_machado",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "sao-thome-das-letras",
+      "cidadeCorreta": "São Thomé das Letras",
+      "opcoes": [
+        "São Thomé das Letras",
+        "Caxambu",
+        "Itamonte",
+        "Poços de Caldas"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "São Thomé joga com pedra, mirante e mistério: a Casa da Pirâmide é uma pista quase cinematográfica.",
+      "dicas": [
+        "Procure construções de pedra, mirantes e clima místico.",
+        "Casa da Pirâmide e paisagens de pedra apontam para São Thomé das Letras."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_sao_thome_das_letras",
+      "observacaoSprite": "Imagem enviada pela equipe no Banco de imagens.zip e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_sao_thome_das_letras",
+      "imagens": [
+        {
+          "sprite": "Img_sao_thome_das_letras",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_sao_thome_das_letras",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "extrema",
+      "cidadeCorreta": "Extrema",
+      "opcoes": [
+        "Extrema",
+        "Itamonte",
+        "Poços de Caldas",
+        "Gonçalves"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Extrema fica na Mantiqueira e aparece muito pelo turismo de natureza, trilhas e cachoeiras.",
+      "dicas": [
+        "Pense em uma cidade na divisa com São Paulo, cheia de turismo de aventura.",
+        "Cachoeira do Salto e paisagens da Mantiqueira apontam para Extrema."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_extrema",
+      "observacaoSprite": "Imagem Wikimedia Commons baixada, cortada e registrada em assets/city_images/sources.json.",
+      "imagem": "Img_extrema",
+      "imagens": [
+        {
+          "sprite": "Img_extrema",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_extrema",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "goncalves",
+      "cidadeCorreta": "Gonçalves",
+      "opcoes": [
+        "Gonçalves",
+        "Maria da Fé",
+        "Caxambu",
+        "Passa Quatro"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Gonçalves tem cara de Mantiqueira calma: cachoeira, estrada rural e paisagem de montanha.",
+      "dicas": [
+        "Pense em turismo de montanha mais rural e menos urbano.",
+        "Cachoeiras e vista serrana combinam com Gonçalves."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_goncalves",
+      "observacaoSprite": "Cidade nova integrada em 2026-06-16 com imagens Wikimedia Commons.",
+      "imagem": "Img_goncalves",
+      "imagens": [
+        {
+          "sprite": "Img_goncalves",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_goncalves",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "passa-quatro",
+      "cidadeCorreta": "Passa Quatro",
+      "opcoes": [
+        "Passa Quatro",
+        "Itajubá",
+        "Maria da Fé",
+        "Caxambu"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Passa Quatro combina Mantiqueira, ferrovia turística e memória histórica no Túnel da Mantiqueira.",
+      "dicas": [
+        "Pense em trem turístico e estrada de ferro na Serra da Mantiqueira.",
+        "ABPF, Túnel da Mantiqueira e trem a vapor apontam para Passa Quatro."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_passa_quatro",
+      "observacaoSprite": "Cidade nova integrada em 2026-06-16 com imagens Wikimedia Commons.",
+      "imagem": "Img_passa_quatro",
+      "imagens": [
+        {
+          "sprite": "Img_passa_quatro",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_passa_quatro",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "baependi",
+      "cidadeCorreta": "Baependi",
+      "opcoes": [
+        "Baependi",
+        "Caxambu",
+        "Lavras",
+        "São Thomé das Letras"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Baependi tem identidade religiosa forte ligada a Nhá Chica e também paisagens de água e serra.",
+      "dicas": [
+        "Pense em uma cidade histórica e religiosa perto de Caxambu.",
+        "Santuário da Conceição e Nhá Chica levam a Baependi."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_baependi",
+      "observacaoSprite": "Cidade nova integrada em 2026-06-16 com imagens Wikimedia Commons.",
+      "imagem": "Img_baependi",
+      "imagens": [
+        {
+          "sprite": "Img_baependi",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_baependi",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "maria-da-fe",
+      "cidadeCorreta": "Maria da Fé",
+      "opcoes": [
+        "Maria da Fé",
+        "Gonçalves",
+        "Passa Quatro",
+        "Itajubá"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Maria da Fé é lembrada pelo frio, pela altitude e pelo cultivo de oliveiras que virou marca local.",
+      "dicas": [
+        "Pense em uma cidade alta, fria e pequena na Mantiqueira.",
+        "Oliveiras, estação e clima de altitude apontam para Maria da Fé."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_maria_da_fe",
+      "observacaoSprite": "Frame 0 substituído no Plano 073 por olival em Maria da Fé extraído de vídeo Wikimedia Commons CC BY 3.0; frame 1 mantém a estação ferroviária.",
+      "imagem": "Img_maria_da_fe",
+      "imagens": [
+        {
+          "sprite": "Img_maria_da_fe",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_maria_da_fe",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "andradas",
+      "cidadeCorreta": "Andradas",
+      "opcoes": [
+        "Andradas",
+        "Poços de Caldas",
+        "Três Pontas",
+        "Extrema"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Andradas ganha personalidade pelo Pico do Gavião, ponto famoso para voo livre na serra.",
+      "dicas": [
+        "Pense em uma cidade com paisagem de serra e decolagem de parapente.",
+        "Pico do Gavião e voo livre apontam para Andradas."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_andradas",
+      "observacaoSprite": "Cidade nova integrada em 2026-06-16 com imagens Wikimedia Commons.",
+      "imagem": "Img_andradas",
+      "imagens": [
+        {
+          "sprite": "Img_andradas",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_andradas",
+          "frame": 1
+        }
+      ]
+    }
+  ]
+}

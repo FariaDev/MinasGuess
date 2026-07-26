@@ -1,0 +1,51 @@
+import type { BrowserAudioAdapter } from '../../audio'
+import type { ContentManifest } from '../../content/schema'
+import type { GameResult } from '../../game-core/types'
+import type { RankingAttempt } from '../../persistence/ranking'
+import { createRankingRepository } from '../../persistence/ranking'
+import { createTravelStampRepository } from '../../persistence/travel-stamp'
+import type { StorageLike } from '../../persistence/storage'
+
+export type FinishMatchRequest = Readonly<{
+  result: GameResult
+  resultId: string
+  date: string
+  content: ContentManifest
+  storage?: StorageLike | null
+  audio?: Pick<BrowserAudioAdapter, 'playCue'>
+  suppressEffects?: boolean
+}>
+
+export function finishMatch(request: FinishMatchRequest) {
+  if (request.suppressEffects) return { ranking: null, travelStamp: null }
+  const attempt = attemptFor(request)
+  const ranking = createRankingRepository(request.storage).record(attempt)
+  const cityNames = Object.fromEntries(request.content.cities.map((city) => [city.id, city.name]))
+  const travelStamp = createTravelStampRepository(request.storage, request.content.cities.length).apply(attempt, cityNames)
+  const cue = resultCue(request.result)
+  if (cue) void request.audio?.playCue(cue, `result:${request.resultId}`)
+  return { ranking, travelStamp }
+}
+
+function resultCue(result: GameResult): 'suspenseDefeat' | 'finalVictory' | 'finalDefeat' {
+  if (result.status === 'timeout') return 'suspenseDefeat'
+  return result.hits >= Math.ceil(result.cityOrder.length / 2) ? 'finalVictory' : 'finalDefeat'
+}
+
+function attemptFor(request: FinishMatchRequest): RankingAttempt {
+  const result = request.result
+  return {
+    id: request.resultId,
+    mode: result.mode,
+    score: result.score,
+    hits: result.hits,
+    total: result.cityOrder.length,
+    elapsed: result.elapsedMs / 1_000,
+    remaining: (result.remainingMs ?? 0) / 1_000,
+    bonus: result.speedBonus,
+    status: result.status,
+    history: result.history,
+    cityOrder: result.cityOrder,
+    date: request.date,
+  }
+}

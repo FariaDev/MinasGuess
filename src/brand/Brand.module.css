@@ -1,0 +1,33 @@
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--color-ink);
+  font-family: "Londrina Solid", var(--font-display);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.guess {
+  color: var(--color-latao);
+  -webkit-text-stroke: 0.025em var(--color-ink);
+  paint-order: stroke fill;
+  text-shadow: 0.035em 0.045em 0 var(--color-ink);
+}
+
+.monogram {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.navbarMark {
+  display: inline-flex;
+  align-items: center;
+  min-width: max-content;
+  line-height: 1;
+}

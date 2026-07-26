@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { createRankingRepository, type RankingAttempt } from './ranking'
+import { createTravelStampRepository } from './travel-stamp'
+import type { StorageLike } from './storage'
+
+describe('local persistence adapters', () => {
+  it('safely handles missing, malformed, and legacy ranking storage', () => {
+    expect(createRankingRepository(null).read('classic')).toEqual([])
+    const storage = memory({ minasguess_ranking_classic_6r: '{broken' })
+    expect(createRankingRepository(storage).read('classic')).toEqual([])
+    storage.setItem('minasguess_ranking_classic_6r', JSON.stringify([{ id: 'old', score: '20', hits: '1', elapsed: '7' }]))
+    expect(createRankingRepository(storage).read('classic')[0]).toMatchObject({ id: 'old', mode: 'classic', score: 20, hits: 1, elapsed: 7 })
+  })
+
+  it('upserts idempotently, preserves date, sorts, trims, and keeps current attempt visible', () => {
+    const storage = memory()
+    const repository = createRankingRepository(storage)
+    for (let index = 0; index < 11; index += 1) repository.record(attempt(`high-${index}`, 100 - index, 6 - (index % 2), index))
+    const result = repository.record(attempt('current', 0, 0, 99, 'new-date'))
+
+    expect(result.entries).toHaveLength(10)
+    expect(result.position).toBe(11)
+    expect(result.label).toBe('Rank local')
+    expect(result.displayEntries).toHaveLength(5)
+    expect(result.displayEntries.at(-1)?.id).toBe('current')
+    repository.record(attempt('high-0', 200, 6, 1, 'replacement-date'))
+    expect(repository.read('classic').find((entry) => entry.id === 'high-0')?.date).toBe('2026-07-10T00:00:00.000Z')
+  })
+
+  it('discovers unique correct cities, supports suppression, legacy data, and reload idempotence', () => {
+    const storage = memory({ minasguess_travel_progress_v1: JSON.stringify({ version: 1, partidasJogadas: 2, discoveredCities: { old: 'Antiga' } }) })
+    const repository = createTravelStampRepository(storage, 18)
+    const first = repository.apply(attempt('result-1', 0, 0, 0, undefined, [true, false, true], ['a', 'b', 'a']), { a: 'Cidade A', b: 'Cidade B' })
+    expect(first.newCityIds).toEqual(['a'])
+    expect(repository.read()).toMatchObject({ partidasJogadas: 3, discoveredCities: { old: 'Antiga', a: 'Cidade A' } })
+    const reloaded = createTravelStampRepository(storage, 18)
+    expect(reloaded.apply(attempt('result-1', 0, 0, 0, undefined, [true], ['a']), { a: 'Cidade A' }).newCityIds).toEqual([])
+    expect(reloaded.read().partidasJogadas).toBe(3)
+    reloaded.apply(attempt('preview', 0, 0, 0, undefined, [true], ['b']), { b: 'Cidade B' }, true)
+    expect(reloaded.read().discoveredCities.b).toBeUndefined()
+  })
+
+  it('does not fail when storage access throws', () => {
+    const broken: StorageLike = { getItem: () => { throw new Error('no storage') }, setItem: () => { throw new Error('no storage') } }
+    expect(createRankingRepository(broken).record(attempt('safe', 1, 1, 1)).entries[0]?.id).toBe('safe')
+    expect(createTravelStampRepository(broken, 18).apply(attempt('safe-travel', 0, 0, 0, undefined, [true], ['a']), { a: 'A' }).newCityIds).toEqual(['a'])
+  })
+})
+
+function attempt(id: string, score: number, hits: number, elapsed: number, date = '2026-07-10T00:00:00.000Z', history: readonly (true | false | null)[] = [], cityOrder: readonly string[] = []): RankingAttempt {
+  return { id, mode: 'classic', score, hits, total: Math.max(6, history.length), elapsed, remaining: 0, bonus: 0, status: 'completed', history, cityOrder, date }
+}
+
+function memory(seed: Record<string, string> = {}): StorageLike {
+  const values = new Map(Object.entries(seed))
+  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } }
+}

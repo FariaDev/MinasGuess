@@ -1,0 +1,140 @@
+@keyframes feedback-enter {
+  from { opacity: 0; transform: translateY(0.375rem) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes feedback-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.actionButton,
+.answerOption {
+  transition:
+    transform var(--motion-press) var(--ease-out),
+    background-color var(--motion-state) var(--ease-out),
+    border-color var(--motion-state) var(--ease-out),
+    color var(--motion-state) var(--ease-out),
+    box-shadow var(--motion-state) var(--ease-out);
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3rem;
+  border: 0.125rem solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 800;
+  line-height: 1.1;
+  padding-inline: var(--space-5);
+  text-wrap: nowrap;
+  user-select: none;
+}
+
+.actionButton:focus-visible, .answerOption:focus-visible { outline: 0.1875rem solid var(--color-latao); outline-offset: 0.25rem; box-shadow: 0 0 0 0.375rem var(--color-brass-halo); }
+.tonegold { background: var(--color-latao); color: var(--color-noite); }
+.tonepaper { background: var(--color-papel); color: var(--color-ink); }
+.tonequiet { background: transparent; border-color: oklch(0.980 0.022 87.149 / 0.64); color: var(--color-papel); }
+
+.answerOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 3.5rem; border: 0.125rem solid color-mix(in oklch, var(--color-papel) 25%, transparent); border-radius: var(--radius-paper); background: var(--color-chalk-faint); color: var(--color-papel); cursor: pointer; padding: var(--space-3) var(--space-4); text-align: start; }
+
+@media (hover: hover) and (pointer: fine) {
+  .actionButton:not(:disabled):hover { transform: translateY(-0.0625rem); box-shadow: 0 0.45rem 0 oklch(0.226 0.033 168.032 / 0.22); }
+  .answerOption:not(:disabled):hover { border-color: var(--color-latao); background: var(--color-chalk-soft); }
+}
+
+.actionButton:not(:disabled):active,
+.answerOption:not(:disabled):active { transform: scale(0.96); }
+.actionButton:disabled,
+.answerOption:disabled { cursor: not-allowed; opacity: 0.62; }
+.answerCopy { display: grid; gap: 0.2rem; min-inline-size: 0; }
+.answerCopy strong { overflow-wrap: break-word; font-size: var(--font-size-body); line-height: 1.25; }
+.answerCopy small { color: var(--color-text-muted); font-size: var(--font-size-1); font-weight: 700; }
+.answerMarker { display: grid; place-items: center; inline-size: 2rem; aspect-ratio: 1; border: 0.125rem solid oklch(0.980 0.022 87.149 / 0.48); border-radius: 50%; color: var(--color-papel); font-family: var(--font-display); font-size: 1rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.answercorrect { border-color: var(--color-folha); background: color-mix(in oklch, var(--color-folha) 38%, transparent); }
+.answercorrect .answerMarker { border-radius: 0.35rem; background: var(--color-folha); }
+.answerwrong { border-color: var(--color-barro); background: color-mix(in oklch, var(--color-barro) 28%, transparent); }
+.answerwrong .answerMarker { border-radius: 0.35rem; background: var(--color-barro); }
+
+.progressTimer { display: grid; gap: var(--space-3); }
+.progressTimer > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.progressTimer span, .progressTimer strong { font-size: var(--font-size-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.progressTimer strong { font-variant-numeric: tabular-nums; }
+.progressTimer strong { color: var(--color-latao); }
+:global([data-screen="quiz"]) .progressTimer strong { color: var(--color-identity-green); }
+.timerSecondary { margin-block-start: -0.5rem; }
+.timerSecondary strong { color: var(--color-latao) !important; }
+.routeStops { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.routeStops::before { content: ''; position: absolute; z-index: -1; inset-inline: 8.333%; inset-block-start: 1.125rem; border-block-start: 0.125rem dashed oklch(0.766 0.104 83.077 / 0.48); }
+.routeStops li { display: grid; place-items: center; min-block-size: 2.75rem; }
+.routeStops li > span:first-child { display: grid; place-items: center; inline-size: 2.25rem; aspect-ratio: 1; border: 0.125rem solid color-mix(in oklch, var(--color-mata) 36%, transparent); border-radius: 50%; background: var(--color-noite); color: var(--color-chalk); font-family: var(--font-display); font-size: 1rem; font-weight: 900; transition: transform var(--motion-state) var(--ease-out), border-color var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out); }
+.routeStops .routeDone > span:first-child { border-color: var(--color-latao); background: var(--color-latao); color: var(--color-noite); }
+.routeStops .routeCurrent > span:first-child { transform: scale(1.06); border-color: var(--color-latao); color: var(--color-latao); box-shadow: 0 0 0 0.25rem oklch(0.766 0.104 83.077 / 0.2); }
+.routeStops .routeUpcoming > span:first-child { border-style: dashed; border-color: color-mix(in oklch, var(--color-mata) 60%, transparent); background: transparent; color: color-mix(in oklch, var(--color-mata) 82%, transparent); }
+.routeState { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.clueFrame { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); min-block-size: 0; margin: 0; padding: var(--space-2); border-radius: var(--radius-card); background: var(--color-papel); color: var(--color-ink); box-shadow: var(--shadow-paper); }
+.clueFrame > .clueMedia { display: flex; flex-direction: column; min-block-size: 0; block-size: auto; overflow: hidden; border-radius: calc(var(--radius-card) - var(--space-2)); background: var(--color-noite); }
+.clueVisual { min-block-size: 0; flex: 1 1 auto; overflow: hidden; }
+.clueVisual > picture { display: block; block-size: 100%; }
+.clueFrame img { display: block; inline-size: 100%; block-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--object-position, 50% 50%); outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.clueControls { display: flex; flex: 0 0 auto; min-block-size: 2.75rem; align-items: center; justify-content: center; gap: var(--space-3); border-block-start: 1px solid var(--color-light-border); background: color-mix(in oklch, var(--color-noite) 92%, transparent); color: var(--color-chalk); font-size: var(--font-size-1); font-weight: 850; padding: var(--space-1) var(--space-2); }
+.clueControls > span { display: grid; min-block-size: 2.75rem; place-items: center; }
+.clueFrame figcaption { min-block-size: 1.5rem; padding: 0 var(--space-2) var(--space-1); font-size: var(--font-size-1); font-weight: 700; }
+
+.feedbackPanel { display: grid; gap: var(--space-1); border-inline-start: 0.3125rem solid var(--color-folha); border-radius: var(--radius-paper); padding: var(--space-4); background: var(--color-success-surface); color: var(--color-ink); animation: feedback-enter var(--motion-state) var(--ease-out) both; }
+.feedbackPanel p, .feedbackPanel strong { margin: 0; }
+.feedbackPanel p { line-height: 1.35; text-wrap: pretty; }
+.feedbackCuriosity { border-block-start: 1px solid color-mix(in oklch, var(--color-mata) 18%, transparent); padding-block-start: var(--space-1); }
+.feedbackCuriosity strong { color: var(--color-identity-green); }
+.feedbackcorrect { border-color: var(--color-folha); background: var(--color-success-surface); }
+.feedbackwrong { border-color: var(--color-barro); background: color-mix(in oklch, var(--color-barro) 10%, var(--color-papel)); }
+.feedbacktimeout { border-color: var(--color-latao); background: var(--color-note-surface); }
+.feedbacknote { border-color: var(--color-latao); background: var(--color-note-surface); }
+
+.resultStat { display: grid; gap: var(--space-1); padding: var(--space-3); border-inline-start: 0.125rem solid var(--color-latao); }
+.resultStat span, .resultStat small { font-size: var(--font-size-1); font-weight: 700; }
+.resultStat strong { font-family: var(--font-display); font-size: clamp(1.75rem, 5vw, 3rem); line-height: 1; font-variant-numeric: tabular-nums; }
+
+.travelStamp { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 0.125rem dashed var(--color-latao); border-radius: var(--radius-paper); background: var(--color-noite); color: var(--color-papel); }
+.travelStamp > span { display: grid; place-items: center; inline-size: 3.5rem; aspect-ratio: 1; border: 0.125rem solid var(--color-latao); border-radius: 50%; color: var(--color-latao); font-family: var(--font-display); font-weight: 900; transform: rotate(-8deg); }
+.travelStamp p, .travelStamp strong, .travelStamp small { display: block; margin: 0; }
+.travelStamp p, .travelStamp small { font-size: var(--font-size-1); }
+.travelStamp strong { font-family: var(--font-display); font-size: 1.25rem; text-wrap: balance; }
+
+@media (max-width: 42rem) {
+  .answerOption { min-block-size: 3rem; padding-block: 0.25rem; }
+  .feedbackPanel { padding: 0.125rem 0.75rem; }
+  .feedbackPanel p { font-size: 0.875rem; line-height: 1.2; }
+}
+
+@media (min-width: 43rem) and (max-height: 48rem) {
+  .actionButton { min-block-size: 2.75rem; }
+  .answerOption { min-block-size: 2.75rem; padding-block: 0.375rem; }
+  .feedbackPanel { padding: 0.25rem 0.75rem; }
+  .feedbackPanel p { font-size: 0.875rem; line-height: 1.2; }
+  :global([data-screen="quiz"]) .progressTimer { gap: var(--space-1); }
+  :global([data-screen="quiz"]) .timerSecondary { margin-block-start: -0.25rem; }
+  :global([data-screen="quiz"]) .progressTimer span,
+  :global([data-screen="quiz"]) .progressTimer strong { line-height: 1.1; }
+  :global([data-screen="quiz"]) .progressTimer .routeStops { margin-block-start: -0.25rem; }
+  :global([data-screen="quiz"]) .progressTimer .routeStops li { min-block-size: 2rem; }
+  :global([data-screen="quiz"]) .progressTimer .routeStops li > span:first-child { inline-size: 2rem; }
+  :global([data-screen="quiz"]) .progressTimer .routeStops::before { inset-block-start: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedbackPanel { animation: feedback-fade 160ms var(--ease-out) both; }
+  .actionButton,
+  .answerOption,
+  .routeStops li > span {
+    transform: none;
+    transition-property: background-color, border-color, color, box-shadow, opacity;
+  }
+  .actionButton:active,
+  .answerOption:active,
+  .actionButton:not(:disabled):hover,
+  .routeStops .routeCurrent > span:first-child { transform: none; }
+}

@@ -1,0 +1,85 @@
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import attributionsJson from './generated/attributions.json'
+import manifestJson from './generated/content-manifest.json'
+import { currentClueMedia, prefetchNextLikelyClue } from './asset-loader'
+import { attributionBundleSchema, contentManifestSchema } from './schema'
+import { requiresAssetRegeneration } from '../../scripts/content-pipeline'
+
+const manifest = contentManifestSchema.parse(manifestJson)
+const attributions = attributionBundleSchema.parse(attributionsJson)
+
+describe('generated MinasGuess content', () => {
+  it('preserves the 18-city, 36-image content contract', () => {
+    expect(manifest.cities).toHaveLength(18)
+    expect(manifest.assets).toHaveLength(36)
+    expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(18)
+    expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(36)
+    expect(manifest.cities.every((city) => city.options.length === 4 && city.imageIds.length === 2 && city.curiosity.length > 0)).toBe(true)
+    expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)
+  })
+
+  it('keeps primary and secondary image ordering without Construct runtime keys', () => {
+    for (const city of manifest.cities) {
+      const orderedAssets = city.imageIds.map((id) => manifest.assets.find((asset) => asset.id === id))
+      expect(orderedAssets.map((asset) => asset?.order)).toEqual([0, 1])
+    }
+
+    const keys = collectKeys({ manifest, attributions })
+    expect([...keys].some((key) => /^(sprite|animation|frame|sid|objecttype|construct)$/i.test(key))).toBe(false)
+  })
+
+  it('carries the oracle curiosity into the derived editorial manifest', () => {
+    expect(manifest.cities.find((city) => city.id === 'santa-rita-do-sapucai')?.curiosity).toContain('Inatel')
+    expect(manifest.cities.every((city) => city.curiosity.trim().length > 0)).toBe(true)
+  })
+
+  it('keeps a reviewable attribution entry for every published asset', () => {
+    expect(attributions.attributions).toHaveLength(36)
+    expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.license.name && entry.license.terms)).toBe(true)
+    expect(attributions.attributions.filter((entry) => entry.license.url === null).map((entry) => entry.license.name)).toEqual(['Public domain'])
+  })
+
+  it('returns only the current clue and prefetches one likely next primary clue', () => {
+    const city = manifest.cities[0]
+    if (!city) throw new Error('Fixture city is missing')
+    const current = currentClueMedia(manifest, city.id)
+    const preloaded: string[] = []
+
+    prefetchNextLikelyClue(manifest, city.id, { preload: (url) => preloaded.push(url) })
+
+    expect(current.sources).toHaveLength(6)
+    expect(current.fallback).toContain(`/content/images/${city.imageIds[0]}/fallback.jpg`)
+    expect(preloaded).toEqual([expect.stringContaining(`/content/images/${city.imageIds[0]}/1280.avif`)])
+  })
+
+  it('records the SHA-256 of fallback bytes, not a decoded string', async () => {
+    const asset = manifest.assets[0]
+    if (!asset) throw new Error('Fixture asset is missing')
+    const fallbackPath = resolve(process.cwd(), 'public', asset.fallback.src.slice(1))
+    const digest = createHash('sha256').update(await readFile(fallbackPath)).digest('hex')
+
+    expect(digest).toBe(asset.fallback.integrity)
+  })
+
+  it('regenerates stale generated output instead of accepting a new marker', () => {
+    expect(requiresAssetRegeneration(false, false)).toBe(true)
+    expect(requiresAssetRegeneration(false, true)).toBe(false)
+    expect(requiresAssetRegeneration(true, false)).toBe(false)
+  })
+})
+
+function collectKeys(value: unknown, keys = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectKeys(item, keys))
+    return keys
+  }
+  if (!value || typeof value !== 'object') return keys
+  for (const [key, child] of Object.entries(value)) {
+    keys.add(key)
+    collectKeys(child, keys)
+  }
+  return keys
+}

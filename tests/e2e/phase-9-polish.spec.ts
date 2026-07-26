@@ -1,0 +1,103 @@
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { expect, test, type Page } from '@playwright/test'
+
+const reviewDirectory = resolve(process.cwd(), 'review', 'automated-current')
+
+const states = [
+  { id: 'home', kind: 'full' as const },
+  { id: 'instructions', kind: 'full' as const },
+  { id: 'classic-quiz', kind: 'viewport' as const },
+  { id: 'classic-correct-feedback', kind: 'viewport' as const },
+  { id: 'classic-wrong-feedback', kind: 'viewport' as const },
+  { id: 'challenge-quiz', kind: 'viewport' as const },
+  { id: 'challenge-correct-feedback', kind: 'viewport' as const },
+  { id: 'challenge-timeout-feedback', kind: 'viewport' as const },
+  { id: 'result', kind: 'full' as const },
+  { id: 'result-timeout', kind: 'full' as const },
+  { id: 'credits', kind: 'full' as const },
+] as const
+
+for (const state of states) {
+  test(`captures Phase 9 polish ${state.id}`, async ({ page }, testInfo) => {
+    await page.addInitScript(() => { Math.random = () => 0.999 })
+    await page.clock.install({ time: new Date('2026-07-12T00:00:00.000Z') })
+    await page.goto(state.id === 'home' || state.id === 'result' || state.id === 'credits' ? `/?screen=${state.id}` : '/')
+
+    if (state.id === 'credits') {
+      await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()
+    } else if (state.id === 'instructions') {
+      await page.getByRole('button', { name: 'Jogar agora' }).first().click()
+      await page.getByRole('button', { name: 'Clássico' }).click()
+      await expect(page.getByRole('heading', { name: 'Olhe com calma.' })).toBeVisible()
+    } else if (state.id === 'classic-quiz' || state.id === 'classic-correct-feedback' || state.id === 'classic-wrong-feedback') {
+      await startClassic(page)
+      if (state.id === 'classic-correct-feedback') await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
+      if (state.id === 'classic-wrong-feedback') await page.getByRole('button', { name: /Alternativa 2: Itajubá/i }).click()
+      await expect(page.getByRole('heading', { name: /Onde é esse lugar/i })).toBeVisible()
+    } else if (state.id === 'challenge-quiz' || state.id === 'challenge-correct-feedback' || state.id === 'challenge-timeout-feedback') {
+      await startChallenge(page)
+      if (state.id === 'challenge-correct-feedback') await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
+      if (state.id === 'challenge-timeout-feedback') await page.clock.fastForward(15_000)
+    } else if (state.id === 'result-timeout') {
+      await startChallenge(page)
+      await page.clock.fastForward(90_000)
+    }
+
+    if (state.id.includes('feedback')) {
+      await expect(page.getByRole('heading', { name: /Curiosidade/i })).toHaveCount(0)
+      if (['desktop', 'desktop-low', 'ultrawide'].includes(testInfo.project.name)) {
+        await expect(page.getByTestId('quiz-photo-note')).toBeVisible()
+      } else {
+        await expect(page.getByText('Curiosidade')).toBeVisible()
+      }
+    }
+    if (state.kind === 'viewport' && !['instructions', 'result', 'credits', 'home'].includes(state.id)) {
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+      const status = state.id.includes('feedback') ? page.getByTestId('quiz-continue') : page.getByTestId('quiz-neutral-status')
+      await expect.poll(() => status.evaluate((element) => {
+        const rect = element.getBoundingClientRect()
+        return rect.top >= 0 && rect.bottom <= window.innerHeight
+      })).toBe(true)
+    }
+    if (state.id === 'result' || state.id === 'result-timeout') await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
+    if (state.id === 'credits') await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()
+    if (state.id === 'home') await expect(page.getByRole('heading', { name: /Reconhece Minas só de olhar/i })).toBeVisible()
+
+    await waitForImages(page)
+    await page.evaluate(async () => {
+      await Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished))
+    })
+    await mkdir(reviewDirectory, { recursive: true })
+    await page.screenshot({
+      path: resolve(reviewDirectory, `${state.id}-${testInfo.project.name}.png`),
+      fullPage: state.kind === 'full',
+    })
+  })
+}
+
+async function startChallenge(page: Page) {
+  await page.getByRole('button', { name: 'Jogar agora' }).first().click()
+  await page.getByRole('button', { name: 'Desafio' }).click()
+  await expect(page.getByRole('button', { name: 'Começar Desafio' })).toBeVisible()
+  await page.getByRole('button', { name: 'Começar Desafio' }).click()
+  await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
+}
+
+async function startClassic(page: Page) {
+  await page.getByRole('button', { name: 'Jogar agora' }).first().click()
+  await page.getByRole('button', { name: 'Clássico' }).click()
+  await expect(page.getByRole('button', { name: 'Começar Clássico' })).toBeVisible()
+  await page.getByRole('button', { name: 'Começar Clássico' }).click()
+  await expect(page.locator('[data-screen="quiz"] [data-mode="classic"]')).toHaveCount(1)
+}
+
+async function waitForImages(page: Page) {
+  const images = page.locator('img')
+  const count = await images.count()
+  for (let index = 0; index < count; index += 1) {
+    await images.nth(index).scrollIntoViewIfNeeded()
+    await expect.poll(() => images.nth(index).evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+}

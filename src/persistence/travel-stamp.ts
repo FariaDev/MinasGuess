@@ -1,0 +1,76 @@
+import type { RankingAttempt } from './ranking'
+import { readJson, type StorageLike, writeJson } from './storage'
+
+export const TRAVEL_PROGRESS_KEY = 'minasguess_travel_progress_v1'
+
+export type TravelProgress = Readonly<{
+  version: 1
+  partidasJogadas: number
+  discoveredCities: Readonly<Record<string, string>>
+  processedResultIds: readonly string[]
+}>
+
+export type TravelStampSummary = Readonly<{
+  title: string
+  city: string
+  progress: string
+  newCityIds: readonly string[]
+}>
+
+export function createTravelStampRepository(storage: StorageLike | null | undefined, totalCities: number) {
+  const read = (): TravelProgress => normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
+
+  const apply = (attempt: RankingAttempt, cityNames: Readonly<Record<string, string>>, suppressed = false): TravelStampSummary => {
+    const progress = read()
+    if (suppressed || progress.processedResultIds.includes(attempt.id)) return summary(progress, [], totalCities)
+
+    const discoveredCities = { ...progress.discoveredCities }
+    const newCityIds: string[] = []
+    for (const [index, hit] of attempt.history.entries()) {
+      if (hit !== true) continue
+      const cityId = attempt.history[index] === true ? attemptCityId(attempt, index) : ''
+      const cityName = cityNames[cityId]
+      if (cityId && cityName && !discoveredCities[cityId]) {
+        discoveredCities[cityId] = cityName
+        newCityIds.push(cityId)
+      }
+    }
+    const next: TravelProgress = {
+      version: 1,
+      partidasJogadas: progress.partidasJogadas + 1,
+      discoveredCities,
+      processedResultIds: [...progress.processedResultIds, attempt.id],
+    }
+    writeJson(storage, TRAVEL_PROGRESS_KEY, next)
+    return summary(next, newCityIds, totalCities)
+  }
+
+  return { read, apply }
+}
+
+function attemptCityId(attempt: RankingAttempt, index: number): string {
+  return attempt.cityOrder[index] ?? ''
+}
+
+function normaliseProgress(value: unknown): TravelProgress {
+  const item = value && typeof value === 'object' ? value as Record<string, unknown> : {}
+  const rawCities = item.discoveredCities && typeof item.discoveredCities === 'object' && !Array.isArray(item.discoveredCities)
+    ? item.discoveredCities as Record<string, unknown>
+    : {}
+  const discoveredCities = Object.fromEntries(Object.entries(rawCities).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && Boolean(entry[0])))
+  const processedResultIds = Array.isArray(item.processedResultIds)
+    ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
+    : []
+  return { version: 1, partidasJogadas: Math.max(0, Math.floor(Number(item.partidasJogadas) || 0)), discoveredCities, processedResultIds }
+}
+
+function summary(progress: TravelProgress, newCityIds: readonly string[], totalCities: number): TravelStampSummary {
+  const count = Object.keys(progress.discoveredCities).length
+  const first = newCityIds[0]
+  return {
+    title: newCityIds.length === 1 ? 'Novo carimbo' : newCityIds.length > 1 ? `Novos carimbos: ${newCityIds.length}` : 'Passaporte MG',
+    city: first ? progress.discoveredCities[first] ?? first : count ? 'Continue descobrindo Minas' : 'Acerte uma cidade para carimbar',
+    progress: `Cidades descobertas: ${count}/${Math.max(totalCities, count)}`,
+    newCityIds,
+  }
+}

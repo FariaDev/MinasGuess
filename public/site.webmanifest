@@ -1,0 +1,24 @@
+{
+  "name": "MinasGuess — Caderno de viagem pelo Sul de Minas",
+  "short_name": "MinasGuess",
+  "description": "Observe fotografias, decifre pistas e descubra cidades do Sul de Minas.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#efe6d0",
+  "theme_color": "#0d4930",
+  "icons": [
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
