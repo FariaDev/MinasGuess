@@ -37,12 +37,13 @@ const mechanicsSteps = [
   { title: 'Descubra', description: 'Confira o destino correto e conheça uma curiosidade local antes de avançar.', example: 'Resposta + curiosidade' },
 ] as const
 
-export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, onChooseMode, onCredits }: Readonly<{
+export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, onChooseMode, onCollection, onCredits }: Readonly<{
   featureMedia: ClueMedia
   secondaryMedia: ClueMedia
   demoCuriosity: string
   showcase: readonly HomeShowcaseItem[]
   onChooseMode: () => void
+  onCollection: () => void
   onCredits: () => void
 }>) {
   const [demoAnswer, setDemoAnswer] = useState<number | null>(null)
@@ -58,6 +59,7 @@ export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, on
         <a href="#atlas-modos">Modos</a>
         <a href="#atlas-cidades">Cidades</a>
       </nav>
+      <button className={styles.collectionButton} onClick={onCollection}>Coleção</button>
     </header>
 
     <section className={styles.hero} id="atlas-inicio">
@@ -192,7 +194,10 @@ export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, on
 
     <footer className={styles.footer}>
       <span>MinasGuess · Sul de Minas Gerais</span>
-      <button type="button" onClick={onCredits}>Créditos, fontes e licenças</button>
+      <div>
+        <button type="button" onClick={onCollection}>Coleção</button>
+        <button type="button" onClick={onCredits}>Créditos, fontes e licenças</button>
+      </div>
     </footer>
   </main>
 }

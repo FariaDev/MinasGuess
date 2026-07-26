@@ -35,6 +35,7 @@
 }
 
 .appShell[data-screen="home"] .siteHeader,
+.appShell[data-screen="collection"] .siteHeader,
 .appShell[data-screen="modes"] .siteHeader,
 .appShell[data-screen="instructions"] .siteHeader,
 .appShell[data-screen="quiz"] .siteHeader,

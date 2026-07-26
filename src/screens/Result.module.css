@@ -312,6 +312,24 @@
 .stampWrap :global([data-testid="travel-stamp"] small) { color: var(--result-green); }
 .stampWrap :global([data-testid="travel-stamp"] strong) { color: var(--result-ink); }
 
+.collectionButton {
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--result-green);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 850;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--result-green) 42%, transparent);
+  text-underline-offset: 0.3rem;
+}
+
+.collectionButton:hover { color: var(--result-clay); text-decoration-color: currentColor; }
+.collectionButton:focus-visible { outline: 3px solid var(--result-clay); outline-offset: 3px; }
+
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);

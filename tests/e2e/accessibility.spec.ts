@@ -8,6 +8,7 @@ const screens = [
   { id: 'quiz', url: '/?screen=quiz', heading: /Onde é esse lugar/i },
   { id: 'result', url: '/?screen=result', heading: /Partida concluída/i },
   { id: 'credits', url: '/?screen=credits', heading: 'Créditos' },
+  { id: 'collection', url: '/?screen=collection', heading: 'Sua coleção.' },
 ] as const
 
 for (const screen of screens) {

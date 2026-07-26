@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
+import type { FetimonId } from '../collectibles/catalog'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentCity, type ContentManifest } from '../content/schema'
 import { currentClueMedia } from '../content/asset-loader'
@@ -7,15 +8,17 @@ import { currentCity } from '../game-core'
 import { ActionButton, AnswerOption, ClueFrame, FeedbackPanel, ProgressTimer } from '../design-system/Primitives'
 import primitiveStyles from '../design-system/Primitives.module.css'
 import styles from './Quiz.module.css'
-import { ResponsiveImage } from './ResponsiveImage'
+import { ClueScene } from './ClueScene'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
 import type { RoundState } from './types'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
-export function Quiz({ content, state, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
+export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
   state: RoundState
+  foundFetimonIds: readonly FetimonId[]
+  onDiscoverFetimon: (id: FetimonId) => void
   onAnswer: (optionIndex: number) => void
   onHint: () => void
   onNavigateImage: (direction: -1 | 1) => void
@@ -125,7 +128,17 @@ export function Quiz({ content, state, onAnswer, onHint, onNavigateImage, onCont
           onClick={() => { if (index !== state.imageIndex) onNavigateImage(index > state.imageIndex ? 1 : -1) }}
         >{index + 1}</button>) : undefined}
       >
-        <ResponsiveImage media={media} objectPosition={objectPositionFor(city)} sizes="(max-width: 62rem) 100vw, 70vw" loading="eager" fetchPriority="high" />
+        <ClueScene
+          media={media}
+          objectPosition={objectPositionFor(city)}
+          sizes="(max-width: 62rem) 100vw, 70vw"
+          loading="eager"
+          fetchPriority="high"
+          collectiblesEnabled={!isChallenge}
+          foundFetimonIds={foundFetimonIds}
+          onDiscoverFetimon={onDiscoverFetimon}
+          onAfterKeyboardDiscover={() => imageViewerTriggerRef.current?.focus()}
+        />
         <button className={styles.expandImageButton} data-testid="quiz-expand-image" onClick={() => setImageViewerOpen(true)} ref={imageViewerTriggerRef}>Ampliar imagem</button>
         {feedbackState && !answerSettling ? <aside className={styles.photoNote} aria-hidden="true" data-testid="quiz-photo-note">
           <span>Nota sobre a fotografia</span>
@@ -193,7 +206,15 @@ export function Quiz({ content, state, onAnswer, onHint, onNavigateImage, onCont
       </section>
     </div>
 
-    {imageViewerOpen ? <ImageViewer media={media} credit={imageCredit} revealSource={answered} onClose={closeImageViewer} /> : null}
+    {imageViewerOpen ? <ImageViewer
+      media={media}
+      credit={imageCredit}
+      revealSource={answered}
+      collectiblesEnabled={!isChallenge}
+      foundFetimonIds={foundFetimonIds}
+      onDiscoverFetimon={onDiscoverFetimon}
+      onClose={closeImageViewer}
+    /> : null}
   </section>
 }
 

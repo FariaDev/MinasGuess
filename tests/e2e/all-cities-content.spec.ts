@@ -19,7 +19,7 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
       await startClassic(page)
 
       for (let round = 0; round < 6; round += 1) {
-        const image = page.locator('[data-testid="clue-visual"] img')
+        const image = page.locator('[data-testid="clue-visual"] picture > img')
         await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true)
         const firstSource = await image.getAttribute('src')
         const imageCredit = page.getByTestId('quiz-image-credit')

@@ -33,7 +33,7 @@ describe('web application slice', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     await act(async () => { await Promise.resolve() })
     expect(audio.unlock).toHaveBeenCalled()
-    expect(audio.playCue).toHaveBeenCalledWith('click', 'navigation:mode-selection')
+    expect(audio.playCue).toHaveBeenCalledWith('click', interactionCue('navigation:mode-selection'))
   })
 
   it('keeps browser audio alive through the StrictMode development remount', async () => {
@@ -70,12 +70,12 @@ describe('web application slice', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
     await act(async () => { await Promise.resolve() })
-    expect(audio.playCue).toHaveBeenCalledWith('select', 'mode:classic')
+    expect(audio.playCue).toHaveBeenCalledWith('select', interactionCue('mode:classic'))
     expect(screen.getByRole('heading', { name: 'Olhe com calma.' })).toBeVisible()
     expect(window.location.search).toBe('?screen=instructions&mode=classic')
     fireEvent.click(screen.getByRole('button', { name: 'Começar Clássico' }))
     await act(async () => { await Promise.resolve() })
-    expect(audio.playCue).toHaveBeenCalledWith('transition', 'start:classic')
+    expect(audio.playCue).toHaveBeenCalledWith('transition', interactionCue('start:classic'))
     expect(screen.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Usar dica' })).toBeVisible()
 
@@ -89,7 +89,7 @@ describe('web application slice', () => {
     expect(screen.queryByTestId('quiz-neutral-status')).not.toBeInTheDocument()
     expect(screen.getByTestId('quiz-continue')).toBeDisabled()
     await act(async () => { await Promise.resolve() })
-    expect(audio.playCue).toHaveBeenCalledWith('selectDefeat', 'answer:0:2')
+    expect(audio.playCue).toHaveBeenCalledWith('selectDefeat', interactionCue('answer:0:2'))
 
     act(() => {
       nowMs += 250
@@ -100,7 +100,7 @@ describe('web application slice', () => {
     fireEvent.click(continueButton)
     await act(async () => { await Promise.resolve() })
     expect(screen.getByLabelText('Rodada: rodada 2 de 6, 00:30')).toBeVisible()
-    expect(audio.playCue).toHaveBeenCalledWith('transition', 'round:1')
+    expect(audio.playCue).toHaveBeenCalledWith('transition', interactionCue('round:1'))
     expect(audio.unlock).toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
@@ -135,7 +135,7 @@ describe('web application slice', () => {
     })
     expect(screen.getByText('Tempo encerrado')).toBeVisible()
     await act(async () => { await Promise.resolve() })
-    expect(audio.playCue).toHaveBeenCalledWith('suspenseDefeat', 'round-timeout:0')
+    expect(audio.playCue).toHaveBeenCalledWith('suspenseDefeat', interactionCue('round-timeout:0'))
   })
 
   it('lets people compare clues and mode previews on Home', () => {
@@ -149,6 +149,90 @@ describe('web application slice', () => {
     fireEvent.click(challengePreview)
     expect(challengePreview).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it('discovers Lobino in Varginha, persists it, and exposes it in the Collection', async () => {
+    vi.useFakeTimers()
+    const storage = memory()
+    const audio = fakeAudio()
+    render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar Clássico' }))
+    expect(screen.queryByRole('button', { name: 'Fetimon escondido: Lobino' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
+    expect(storage.getItem('minasguess_fetimon_collection_v1')).toContain('lobino')
+    act(() => { vi.advanceTimersByTime(160) })
+
+    expect(screen.queryByRole('button', { name: 'Fetimon escondido: Lobino' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('collection-notice')).toHaveTextContent('Lobino encontrado!')
+    await act(async () => { await Promise.resolve() })
+    expect(audio.playCue).toHaveBeenCalledWith('selectVictory', interactionCue('fetimon:lobino'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Coleção' })[0]!)
+    expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    expect(screen.getByText('Lobino')).toBeVisible()
+    expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
+  })
+
+  it('keeps Fetimons out of Challenge clues', () => {
+    render(<App dependencies={{ rng: { next: () => 0 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Desafio' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar Desafio' }))
+
+    expect(screen.queryByRole('button', { name: /Fetimon escondido/i })).not.toBeInTheDocument()
+  })
+
+  it('keeps a Fetimon discovery when its scene unmounts during the exit animation', () => {
+    vi.useFakeTimers()
+    const storage = memory()
+    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
+
+    expect(storage.getItem('minasguess_fetimon_collection_v1')).toContain('lobino')
+  })
+
+  it('plays repeated round cues again after Jogar novamente', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const audio = deduplicatingAudio()
+    render(<App dependencies={{
+      audio,
+      clock: { nowMs: () => nowMs },
+      rng: { next: () => 0.999 },
+      resultId: () => 'replay-audio-result',
+    }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar Clássico' }))
+
+    for (let round = 0; round < 6; round += 1) {
+      fireEvent.click(screen.getByTestId('answer-option-1'))
+      await act(async () => { await Promise.resolve() })
+      nowMs += 250
+      act(() => { vi.advanceTimersByTime(250) })
+      fireEvent.click(screen.getByTestId('quiz-continue'))
+    }
+
+    expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
+    fireEvent.click(screen.getByTestId('answer-option-1'))
+    await act(async () => { await Promise.resolve() })
+
+    expect(audio.playedCueIds.filter((cueId) => cueId.startsWith('answer:0:1:interaction:'))).toHaveLength(2)
+  })
 })
 
 function memory(): StorageLike {
@@ -156,10 +240,29 @@ function memory(): StorageLike {
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } }
 }
 
+function interactionCue(cueId: string) {
+  return expect.stringMatching(new RegExp(`^${cueId}:interaction:\\d+$`))
+}
+
 function fakeAudio(): BrowserAudioAdapter & { playCue: ReturnType<typeof vi.fn> } {
   return {
     unlock: vi.fn(async () => undefined),
     playCue: vi.fn(async () => undefined),
+    dispose: vi.fn(),
+  }
+}
+
+function deduplicatingAudio(): BrowserAudioAdapter & { playedCueIds: string[] } {
+  const seen = new Set<string>()
+  const playedCueIds: string[] = []
+  return {
+    playedCueIds,
+    unlock: vi.fn(async () => undefined),
+    playCue: vi.fn(async (_cue, cueId) => {
+      if (seen.has(cueId)) return
+      seen.add(cueId)
+      playedCueIds.push(cueId)
+    }),
     dispose: vi.fn(),
   }
 }

@@ -3,8 +3,11 @@ import type { ContentAsset, ContentManifest } from './schema'
 export type ResponsiveSource = Readonly<{ src: string; type: 'image/avif' | 'image/webp'; width: number }>
 
 export type ClueMedia = Readonly<{
+  assetId: string
   alt: string
   fallback: string
+  width: number
+  height: number
   sources: readonly ResponsiveSource[]
 }>
 
@@ -28,7 +31,14 @@ export function currentClueMedia(manifest: ContentManifest, cityId: string, imag
     { src: variant.webp, type: 'image/webp' as const, width: variant.width },
   ])
 
-  return { alt: asset.alt, fallback: asset.fallback.src, sources }
+  return {
+    assetId: asset.id,
+    alt: asset.alt,
+    fallback: asset.fallback.src,
+    width: asset.width,
+    height: asset.height,
+    sources,
+  }
 }
 
 export function prefetchNextLikelyClue(manifest: ContentManifest, nextCityId: string, prefetcher: ImagePrefetcher): void {

@@ -3,15 +3,20 @@ import manifestJson from '../content/generated/content-manifest.json'
 import { currentClueMedia, prefetchNextLikelyClue } from '../content/asset-loader'
 import { contentManifestSchema } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
+import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
+import { CollectionNotice } from '../design-system/CollectionNotice'
+import { travelStampNotice, type CollectionNoticeMessage } from '../design-system/collection-notice-message'
 import { currentCity } from '../game-core'
 import type { GameClock, GameEvent, GameMode, GameRng, GameState } from '../game-core'
 import { finishMatch } from './commands/finish-match'
+import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
 import type { StorageLike } from '../persistence/storage'
+import { createTravelStampRepository } from '../persistence/travel-stamp'
 import { createGameSession, createReviewResult, type GameSession } from './session'
-import { Credits, Home, Instructions, ModeSelection, Quiz, Result, ScreenShell, type RoundState } from '../screens'
+import { Collection, Credits, Home, Instructions, ModeSelection, Quiz, Result, ScreenShell, type RoundState } from '../screens'
 
-type TechnicalScreen = 'home' | 'modes' | 'instructions' | 'quiz' | 'result' | 'credits'
-type InformationalScreen = 'credits' | null
+type TechnicalScreen = 'home' | 'modes' | 'instructions' | 'quiz' | 'result' | 'credits' | 'collection'
+type InformationalScreen = 'credits' | 'collection' | null
 
 const content = contentManifestSchema.parse(manifestJson)
 const featureCity = content.cities.find((city) => city.id === 'pocos-de-caldas') ?? content.cities[0]!
@@ -41,6 +46,8 @@ type Runtime = Readonly<{
   resultId: () => string
   date: () => string
   reviewMode: boolean
+  fetimons: ReturnType<typeof createFetimonCollectionRepository>
+  travel: ReturnType<typeof createTravelStampRepository>
 }>
 
 type FinishOutput = ReturnType<typeof finishMatch>
@@ -48,13 +55,21 @@ type FinishOutput = ReturnType<typeof finishMatch>
 export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
   const [runtime] = useState(() => createRuntime(dependencies))
   const [gameState, setGameState] = useState<GameState>(() => initialState(runtime))
-  const [informationalScreen, setInformationalScreen] = useState<InformationalScreen>(() => screenFromLocation() === 'credits' ? 'credits' : null)
+  const [informationalScreen, setInformationalScreen] = useState<InformationalScreen>(() => {
+    const route = screenFromLocation()
+    return route === 'credits' || route === 'collection' ? route : null
+  })
   const [finishOutput, setFinishOutput] = useState<FinishOutput | null>(null)
   const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(null)
+  const [fetimonProgress, setFetimonProgress] = useState(() => runtime.fetimons.read())
+  const [travelProgress, setTravelProgress] = useState(() => runtime.travel.read())
+  const [notices, setNotices] = useState<readonly CollectionNoticeMessage[]>([])
   const resultIdRef = useRef<string | null>(null)
   const finalizedResultIdRef = useRef<string | null>(null)
   const previousPhaseRef = useRef<GameState['phase'] | null>(null)
   const audioDisposeTimerRef = useRef<number | null>(null)
+  const noticeSequenceRef = useRef(0)
+  const userCueSequenceRef = useRef(0)
   const roundActive = isRoundState(gameState)
   const prefetchCityId = roundActive ? gameState.cityOrder[gameState.roundIndex + 1] : undefined
   const feedbackDeadline = gameState.phase === 'answered-feedback' ? gameState.continueAvailableAtMs : null
@@ -73,8 +88,19 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }, [runtime, updateUrlFor])
 
   const userCue = useCallback((cue: Parameters<BrowserAudioAdapter['playCue']>[0], cueId: string) => {
-    void runtime.audio.unlock().then(() => runtime.audio.playCue(cue, cueId))
+    userCueSequenceRef.current += 1
+    const occurrenceId = `${cueId}:interaction:${userCueSequenceRef.current}`
+    void runtime.audio.unlock().then(() => runtime.audio.playCue(cue, occurrenceId))
   }, [runtime])
+
+  const enqueueNotice = useCallback((notice: Omit<CollectionNoticeMessage, 'id'>) => {
+    noticeSequenceRef.current += 1
+    setNotices((current) => [...current, { ...notice, id: `collection-notice-${noticeSequenceRef.current}` }])
+  }, [])
+
+  const dismissNotice = useCallback(() => {
+    setNotices((current) => current.slice(1))
+  }, [])
 
   const selectMode = useCallback((mode: GameMode) => {
     setInformationalScreen(null)
@@ -151,9 +177,20 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       content: runtime.content,
       storage: runtime.effectStorage,
       audio: runtime.audio,
+      travel: runtime.travel,
     })
     setFinishOutput(output)
-  }, [gameState, runtime])
+    if (output.travelProgress) setTravelProgress(output.travelProgress)
+    const newCityIds = output.travelStamp?.newCityIds ?? []
+    if (output.travelProgress && newCityIds.length > 0) {
+      const discoveredCount = Object.keys(output.travelProgress.discoveredCities).length
+      const newCityNames = newCityIds.map((cityId) => (
+        runtime.content.cities.find((city) => city.id === cityId)?.name ?? cityId
+      ))
+      const notice = travelStampNotice(newCityNames, discoveredCount, runtime.content.cities.length)
+      if (notice) enqueueNotice(notice)
+    }
+  }, [enqueueNotice, gameState, runtime])
 
   useEffect(() => {
     if (!roundActive) return
@@ -197,9 +234,40 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     userCue('click', 'navigation:mode-selection')
     dispatch({ type: 'open-mode-selection' })
   }
-  const openCredits = () => {
-    setInformationalScreen('credits')
-    window.history.replaceState({}, '', '?screen=credits')
+  const openInformational = (screen: Exclude<InformationalScreen, null>) => {
+    if (screen === 'collection') {
+      setFetimonProgress(runtime.fetimons.read())
+      setTravelProgress(runtime.travel.read())
+    }
+    setInformationalScreen(screen)
+    window.history.replaceState({}, '', `?screen=${screen}`)
+  }
+  const closeInformational = () => {
+    setInformationalScreen(null)
+    updateUrlFor(gameState)
+  }
+  const playFromCollection = () => {
+    setInformationalScreen(null)
+    resultIdRef.current = null
+    finalizedResultIdRef.current = null
+    setCurrentAttemptId(null)
+    setFinishOutput(null)
+    userCue('click', 'collection:play')
+    runtime.session.home()
+    const next = runtime.session.dispatch({ type: 'open-mode-selection' })
+    setGameState(next)
+    updateUrlFor(next)
+  }
+  const discoverFetimon = (id: FetimonId) => {
+    const discovery = runtime.fetimons.discover(id)
+    if (!discovery.isNew) return
+    setFetimonProgress(discovery.progress)
+    const fetimon = fetimonById(id)
+    userCue('selectVictory', `fetimon:${id}`)
+    enqueueNotice({
+      title: `${fetimon.name} encontrado!`,
+      message: `Adicionado à Coleção FETIN · ${discovery.progress.foundIds.length}/${FETIMONS.length} encontrados.`,
+    })
   }
   const continueRound = () => {
     if (!isRoundState(gameState)) return
@@ -211,12 +279,14 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     dispatch({ type: isLastRound ? 'finish' : 'continue', atMs })
   }
   return <ScreenShell screen={currentScreen} onHome={goHome}>
-    {informationalScreen === 'credits' ? <Credits onBack={goHome} /> : null}
-    {!informationalScreen && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} demoCuriosity={featureCity.curiosity} showcase={homeShowcase} onChooseMode={openModeSelection} onCredits={openCredits} /> : null}
+    {informationalScreen === 'credits' ? <Credits onBack={closeInformational} /> : null}
+    {informationalScreen === 'collection' ? <Collection cities={content.cities} fetimons={fetimonProgress} travel={travelProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
+    {!informationalScreen && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} demoCuriosity={featureCity.curiosity} showcase={homeShowcase} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={selectMode} onBack={goHome} /> : null}
     {!informationalScreen && gameState.phase === 'instructions' ? <Instructions mode={gameState.mode} featureMedia={featureMedia} onHome={goHome} onChooseMode={openModeSelection} onStart={() => startMode(gameState.mode)} /> : null}
-    {!informationalScreen && isRoundState(gameState) ? <Quiz content={content} state={gameState} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
-    {!informationalScreen && isResultState(gameState) ? <Result content={content} state={gameState} currentAttemptId={currentAttemptId} ranking={finishOutput?.ranking ?? null} travelStamp={finishOutput?.travelStamp ?? null} onReplay={replay} onHome={goHome} /> : null}
+    {!informationalScreen && isRoundState(gameState) ? <Quiz content={content} state={gameState} foundFetimonIds={fetimonProgress.foundIds} onDiscoverFetimon={discoverFetimon} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
+    {!informationalScreen && isResultState(gameState) ? <Result content={content} state={gameState} currentAttemptId={currentAttemptId} ranking={finishOutput?.ranking ?? null} travelStamp={finishOutput?.travelStamp ?? null} onReplay={replay} onCollection={() => openInformational('collection')} onHome={goHome} /> : null}
+    {notices[0] ? <CollectionNotice key={notices[0].id} notice={notices[0]} onDone={dismissNotice} /> : null}
   </ScreenShell>
 }
 
@@ -225,6 +295,7 @@ function createRuntime(overrides: AppDependencies): Runtime {
   const route = screenFromLocation()
   const storage = overrides.storage === undefined ? browserStorage() : overrides.storage
   const reviewMode = route === 'quiz' || route === 'result'
+  const effectStorage = reviewMode ? createMemoryStorage() : storage
   const session = createGameSession(content, {
     clock: overrides.clock ?? { nowMs: () => Date.now() },
     rng: overrides.rng ?? { next: () => Math.random() },
@@ -233,12 +304,14 @@ function createRuntime(overrides: AppDependencies): Runtime {
     content,
     session,
     storage,
-    effectStorage: reviewMode ? createMemoryStorage() : storage,
+    effectStorage,
     audio: overrides.audio ?? createDefaultAudio(),
     clock: overrides.clock ?? { nowMs: () => Date.now() },
     resultId: overrides.resultId ?? defaultResultId,
     date: overrides.date ?? (() => new Date().toISOString()),
     reviewMode,
+    fetimons: createFetimonCollectionRepository(effectStorage),
+    travel: createTravelStampRepository(effectStorage, content.cities.length),
   }
 }
 
@@ -279,7 +352,7 @@ function defaultResultId(): string {
 
 function screenFromLocation(): TechnicalScreen {
   const screen = new URLSearchParams(window.location.search).get('screen')
-  return screen === 'modes' || screen === 'instructions' || screen === 'quiz' || screen === 'result' || screen === 'credits' ? screen : 'home'
+  return screen === 'modes' || screen === 'instructions' || screen === 'quiz' || screen === 'result' || screen === 'credits' || screen === 'collection' ? screen : 'home'
 }
 
 function technicalScreenFor(state: GameState): TechnicalScreen {

@@ -66,7 +66,7 @@ describe('finish match command', () => {
     const result: GameResult = { mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits: 1, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [true] }
     const output = finishMatch({ result, resultId: 'preview', date: '', content, storage, suppressEffects: true })
 
-    expect(output).toEqual({ ranking: null, travelStamp: null })
+    expect(output).toEqual({ ranking: null, travelStamp: null, travelProgress: null })
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
   })

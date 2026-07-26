@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
+import { fetimonPlacementForImage, type FetimonId } from '../collectibles/catalog'
 import type { ClueMedia } from '../content/asset-loader'
+import { FetimonOverlay } from './FetimonOverlay'
 import styles from './ImageViewer.module.css'
 
 export type ImageCredit = Readonly<{
@@ -19,10 +21,13 @@ type Gesture =
   | Readonly<{ kind: 'pinch'; distance: number; scale: number }>
   | null
 
-export function ImageViewer({ media, credit, revealSource, onClose }: Readonly<{
+export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, foundFetimonIds, onDiscoverFetimon, onClose }: Readonly<{
   media: ClueMedia
   credit: ImageCredit
   revealSource: boolean
+  collectiblesEnabled: boolean
+  foundFetimonIds: readonly FetimonId[]
+  onDiscoverFetimon: (id: FetimonId) => void
   onClose: () => void
 }>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -33,6 +38,7 @@ export function ImageViewer({ media, credit, revealSource, onClose }: Readonly<{
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const imageSource = largestImageSource(media)
+  const placement = collectiblesEnabled ? fetimonPlacementForImage(media.assetId) : null
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -171,12 +177,23 @@ export function ImageViewer({ media, credit, revealSource, onClose }: Readonly<{
       ref={viewportRef}
       tabIndex={0}
     >
-      <img
-        alt={media.alt}
-        draggable="false"
-        src={imageSource}
-        style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})` }}
-      />
+      <div
+        className={styles.imageScene}
+        data-testid="image-viewer-scene"
+        style={{
+          '--scene-ratio': media.width / media.height,
+          aspectRatio: `${media.width} / ${media.height}`,
+          transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
+        } as CSSProperties}
+      >
+        <img alt={media.alt} draggable="false" src={imageSource} />
+        <FetimonOverlay
+          placement={placement}
+          foundFetimonIds={foundFetimonIds}
+          onDiscoverFetimon={onDiscoverFetimon}
+          onAfterKeyboardDiscover={() => viewportRef.current?.focus()}
+        />
+      </div>
     </div>
 
     <footer className={styles.credit} data-testid="image-viewer-credit">

@@ -13,18 +13,21 @@ export type FinishMatchRequest = Readonly<{
   content: ContentManifest
   storage?: StorageLike | null
   audio?: Pick<BrowserAudioAdapter, 'playCue'>
+  travel?: ReturnType<typeof createTravelStampRepository>
   suppressEffects?: boolean
 }>
 
 export function finishMatch(request: FinishMatchRequest) {
-  if (request.suppressEffects) return { ranking: null, travelStamp: null }
+  if (request.suppressEffects) return { ranking: null, travelStamp: null, travelProgress: null }
   const attempt = attemptFor(request)
   const ranking = createRankingRepository(request.storage).record(attempt)
   const cityNames = Object.fromEntries(request.content.cities.map((city) => [city.id, city.name]))
-  const travelStamp = createTravelStampRepository(request.storage, request.content.cities.length).apply(attempt, cityNames)
+  const travelRepository = request.travel ?? createTravelStampRepository(request.storage, request.content.cities.length)
+  const travelStamp = travelRepository.apply(attempt, cityNames)
+  const travelProgress = travelRepository.read()
   const cue = resultCue(request.result)
   if (cue) void request.audio?.playCue(cue, `result:${request.resultId}`)
-  return { ranking, travelStamp }
+  return { ranking, travelStamp, travelProgress }
 }
 
 function resultCue(result: GameResult): 'suspenseDefeat' | 'finalVictory' | 'finalDefeat' {

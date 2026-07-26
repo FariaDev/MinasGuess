@@ -190,8 +190,8 @@
 
 .photoFrame :global([data-testid="clue-visual"]) { position: relative; min-height: 0; }
 .photoFrame :global([data-testid="clue-visual"] picture),
-.photoFrame :global([data-testid="clue-visual"] img) { display: block; width: 100%; height: 100%; }
-.photoFrame :global([data-testid="clue-visual"] img) { object-fit: cover; object-position: var(--object-position, 50% 50%); }
+.photoFrame :global([data-testid="clue-visual"] picture > img) { display: block; width: 100%; height: 100%; }
+.photoFrame :global([data-testid="clue-visual"] picture > img) { object-fit: cover; object-position: var(--object-position, 50% 50%); }
 
 .photoFrame :global([data-testid="clue-controls"]) {
   position: absolute;

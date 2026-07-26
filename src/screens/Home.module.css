@@ -19,7 +19,7 @@
   z-index: 30;
   top: 0;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 2rem;
   min-height: 5rem;
@@ -64,6 +64,25 @@
   text-decoration-color: currentColor;
 }
 
+.collectionButton {
+  min-width: 6.5rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 850;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: box-shadow 160ms ease-out, transform 160ms ease-out;
+}
+
+.collectionButton:hover { box-shadow: 1px 1px 0 var(--ink); transform: translate(2px, 2px); }
+.collectionButton:active { transform: scale(0.96); }
+
 .primaryButton,
 .secondaryButton {
   display: inline-flex;
@@ -98,6 +117,7 @@
 .secondaryButton:focus-visible,
 .brand:focus-visible,
 .navbar nav a:focus-visible,
+.collectionButton:focus-visible,
 .demoOptions button:focus-visible {
   outline: 3px solid var(--clay);
   outline-offset: 4px;
@@ -708,6 +728,8 @@
   transition: color 160ms ease-out, text-decoration-color 160ms ease-out;
 }
 
+.footer > div { display: flex; align-items: center; gap: 0.75rem; }
+
 .footer button:hover { color: var(--sun); text-decoration-color: currentColor; }
 .footer button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
@@ -771,6 +793,7 @@
   .finalCta { min-height: 31rem; }
   .finalCta .primaryButton { width: 100%; min-width: 0; }
   .footer { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+  .footer > div { align-items: flex-start; flex-direction: column; gap: 0; }
 }
 
 @media (max-width: 42rem) {

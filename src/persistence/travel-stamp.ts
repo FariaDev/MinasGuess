@@ -18,7 +18,12 @@ export type TravelStampSummary = Readonly<{
 }>
 
 export function createTravelStampRepository(storage: StorageLike | null | undefined, totalCities: number) {
-  const read = (): TravelProgress => normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
+  let sessionProgress = normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
+
+  const read = (): TravelProgress => {
+    sessionProgress = mergeProgress(sessionProgress, normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY)))
+    return sessionProgress
+  }
 
   const apply = (attempt: RankingAttempt, cityNames: Readonly<Record<string, string>>, suppressed = false): TravelStampSummary => {
     const progress = read()
@@ -41,11 +46,21 @@ export function createTravelStampRepository(storage: StorageLike | null | undefi
       discoveredCities,
       processedResultIds: [...progress.processedResultIds, attempt.id],
     }
+    sessionProgress = next
     writeJson(storage, TRAVEL_PROGRESS_KEY, next)
     return summary(next, newCityIds, totalCities)
   }
 
   return { read, apply }
+}
+
+function mergeProgress(first: TravelProgress, second: TravelProgress): TravelProgress {
+  return {
+    version: 1,
+    partidasJogadas: Math.max(first.partidasJogadas, second.partidasJogadas),
+    discoveredCities: { ...first.discoveredCities, ...second.discoveredCities },
+    processedResultIds: [...new Set([...first.processedResultIds, ...second.processedResultIds])],
+  }
 }
 
 function attemptCityId(attempt: RankingAttempt, index: number): string {

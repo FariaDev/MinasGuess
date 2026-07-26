@@ -21,7 +21,7 @@ test('opens the Quiz photo full screen, zooms it, closes accessibly, and shows r
   const viewport = page.getByTestId('image-viewer-viewport')
   await viewport.hover()
   await page.mouse.wheel(0, 100)
-  await expect(viewer.getByRole('img')).toHaveAttribute('style', /translate3d\(0px, -/)
+  await expect(page.getByTestId('image-viewer-scene')).toHaveAttribute('style', /translate3d\(0px, -/)
   await viewport.dblclick()
   await expect(viewer.getByRole('button', { name: 'Restaurar zoom' })).toHaveText('100%')
 

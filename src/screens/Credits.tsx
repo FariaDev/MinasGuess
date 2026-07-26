@@ -35,6 +35,7 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
         <dl className={styles.tools}>
           <dt>Contexto e ferramentas</dt>
           <dd>FETIN · INATEL</dd>
+          <dd>Mascotes FETIN · uso autorizado pela equipe da FETIN</dd>
           <dd>Construct 3 · OpenAI/Codex · FFmpeg · edição de imagens</dd>
         </dl>
       </section>

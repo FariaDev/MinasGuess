@@ -43,7 +43,9 @@ describe('local persistence adapters', () => {
   it('does not fail when storage access throws', () => {
     const broken: StorageLike = { getItem: () => { throw new Error('no storage') }, setItem: () => { throw new Error('no storage') } }
     expect(createRankingRepository(broken).record(attempt('safe', 1, 1, 1)).entries[0]?.id).toBe('safe')
-    expect(createTravelStampRepository(broken, 18).apply(attempt('safe-travel', 0, 0, 0, undefined, [true], ['a']), { a: 'A' }).newCityIds).toEqual(['a'])
+    const safeTravel = createTravelStampRepository(broken, 18)
+    expect(safeTravel.apply(attempt('safe-travel', 0, 0, 0, undefined, [true], ['a']), { a: 'A' }).newCityIds).toEqual(['a'])
+    expect(safeTravel.read().discoveredCities).toEqual({ a: 'A' })
   })
 })
 

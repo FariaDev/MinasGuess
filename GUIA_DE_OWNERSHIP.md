@@ -90,8 +90,10 @@ flowchart TD
     G["session.ts / game-core/api.ts<br/>fachada e estado interno"]
     H["game-core/reducer.ts<br/>transições e regras"]
     I["screens/*.tsx<br/>interface React"]
-    J["persistence/<br/>ranking e progresso local"]
+    J["persistence/<br/>ranking, Passaporte e Fetimons"]
     K["React DOM"]
+    L["collectibles/<br/>catálogo e posicionamentos"]
+    M["public/collectibles/<br/>PNGs autorizados"]
 
     A --> B
     B --> C
@@ -104,10 +106,13 @@ flowchart TD
     G --> F
     F --> I
     I --> F
+    L --> F
+    L --> I
     F --> J
     F --> K
     I --> K
     D --> K
+    M --> K
 ```
 
 ### Responsabilidades principais
@@ -121,9 +126,10 @@ flowchart TD
 | Regras | Calcular transições, resposta, tempo e fim | `src/game-core/reducer.ts`, `rules.ts` |
 | Tipos | Definir estados, eventos e resultados possíveis | `src/game-core/types.ts` |
 | Seleção | Sortear seis cidades distintas | `src/game-core/selection.ts` |
-| Interface | Renderizar Home, modos, instruções, quiz e resultado | `src/screens/*.tsx` |
+| Interface | Renderizar Home, modos, instruções, quiz, resultado e Coleção | `src/screens/*.tsx` |
+| Colecionáveis | Definir Fetimons e suas colocações sem alterar as fotografias | `src/collectibles/catalog.ts`, `public/collectibles/` |
 | Conteúdo | Validar e resolver cidades, imagens e atribuições | `src/content/` |
-| Persistência | Ler e escrever ranking e carimbos no navegador | `src/persistence/` |
+| Persistência | Ler e escrever ranking, carimbos e Fetimons no navegador | `src/persistence/` |
 | Áudio | Desbloquear e tocar efeitos sonoros | `src/audio/` |
 | Finalização | Gravar ranking/carimbo e selecionar áudio final | `src/app/commands/finish-match.ts` |
 
@@ -261,6 +267,11 @@ Comece em:
 - `src/screens/Instructions.tsx`
 - `src/screens/Quiz.tsx`
 - `src/screens/Result.tsx`
+- `src/screens/Collection.tsx`
+- `src/screens/ClueScene.tsx`, `src/screens/FetimonOverlay.tsx` e
+  `src/screens/FetimonSpot.tsx`
+- `src/screens/photo-geometry.ts` para alinhar sobreposições ao recorte real
+  produzido por `object-fit: cover`
 - o `.module.css` de mesmo nome
 
 Se a pergunta for “qual tela aparece?”, “quais props ela recebe?” ou “qual
@@ -309,11 +320,20 @@ Não edite os derivados manualmente. Altere a fonte correta e regenere.
 
 - `src/persistence/storage.ts`: interface segura sobre `localStorage`;
 - `src/persistence/ranking.ts`: ranking por modo;
-- `src/persistence/travel-stamp.ts`: cidades descobertas;
+- `src/persistence/travel-stamp.ts`: cidades descobertas, usando
+  `minasguess_travel_progress_v1`;
+- `src/persistence/fetimon-collection.ts`: Fetimons encontrados, usando
+  `minasguess_fetimon_collection_v1`;
 - `src/app/commands/finish-match.ts`: aciona a persistência no final.
 
 Não existe backend, login ou banco remoto. Os dados ficam no navegador atual.
-Limpar o armazenamento do navegador remove ranking e progresso.
+Limpar o armazenamento do navegador remove ranking e progresso. A descoberta de
+um Fetimon continua válida na sessão mesmo se o `localStorage` falhar, mas pode
+ser perdida ao recarregar.
+
+O Passaporte e a Coleção FETIN são conceitos diferentes na persistência. Uma
+cidade correta inédita continua sendo o próprio carimbo do Passaporte; não há
+um segundo registro de “selo”.
 
 ### Áudio
 
@@ -322,7 +342,9 @@ Limpar o armazenamento do navegador remove ranking e progresso.
 - `src/audio/browser-adapter.ts` desbloqueia o áudio após interação, impede o
   mesmo `cueId` de tocar duas vezes e reproduz o arquivo correspondente;
 - `src/app/App.tsx` emite cues de navegação, seleção, transição, resposta e
-  timeout de rodada;
+  timeout de rodada. Cada chamada causada por uma interação recebe um sufixo
+  de ocorrência único, para que uma revanche possa tocar novamente a mesma
+  ação sem perder a proteção contra duplicação do adapter;
 - `src/app/commands/finish-match.ts` escolhe o efeito final: suspense para
   timeout, trombone de derrota para zero a dois acertos e aplauso da plateia
   para três a seis acertos;
@@ -437,15 +459,21 @@ Mapa atual:
   timeout, replay e guardas;
 - `app/session.test.ts`: conexão entre sessão e núcleo;
 - `app/App.test.tsx`: integração React, navegação, áudio, partida, persistência,
-  replay e Home;
+  replay, Home e descoberta de Fetimon;
 - `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
 - `content/content.test.ts`: contrato de 18 cidades, 36 imagens e atribuições;
 - `persistence/persistence.test.ts`: dados antigos, inválidos, ordenação e
   falhas de storage;
+- `persistence/fetimon-collection.test.ts`: normalização, deduplicação,
+  indisponibilidade de storage e persistência entre instâncias;
+- `design-system/CollectionNotice.test.tsx`: mensagens de carimbo e pausa do
+  aviso durante interação;
 - `audio/browser-adapter.test.ts`: desbloqueio, mapeamento e deduplicação;
 - `screens/Credits.test.tsx`: crédito da equipe;
 - `screens/Result.test.tsx`: separação entre confetti de vitória, tratamento de
   derrota e timeout;
+- `screens/Collection.test.tsx`: cartões encontrados, silhuetas e cidades sem
+  revelar conteúdo bloqueado;
 - `test/architecture.test.ts`: presença de camadas e uma proteção estrutural
   básica.
 
@@ -466,6 +494,12 @@ Eles abrem a aplicação em um navegador e interagem como uma pessoa:
 - `accessibility.spec.ts`: verificações estruturais Axe;
 - `cross-browser.spec.ts`: Firefox e WebKit;
 - `image-viewer.spec.ts`: visualizador, zoom, fechamento e crédito;
+- `collection.spec.ts`: descoberta, foco, persistência, Coleção responsiva e
+  exclusão no Desafio;
+- `App.test.tsx`: também protege a repetição dos efeitos depois de
+  `Jogar novamente`;
+- `photo-geometry.test.ts`: protege o alinhamento entre foto recortada e plano
+  dos Fetimons;
 - demais specs: Home, marca, responsividade e capturas visuais.
 
 E2E é mais próximo do uso real, mas é mais lento e ainda não substitui teste
@@ -872,3 +906,70 @@ não integra o código ativo deste repositório.
 - Riscos ou limites: os dois repositórios privados e a prova em clone remoto
   limpo foram concluídos; testes verdes não substituem a revisão manual em
   Safari e aparelhos reais.
+
+### 2026-07-26 — Coleção FETIN e avisos de descobertas
+
+- Comportamento: Lobino, Tourelo e Capirina aparecem como PNGs sobrepostos
+  somente à segunda pista configurada do modo Clássico, somem após a descoberta
+  e passam a integrar uma Coleção local junto às 18 posições do Passaporte MG.
+  Fetimons e novos carimbos geram avisos globais enfileirados.
+- Arquivos: catálogo em `src/collectibles/`, persistência em
+  `src/persistence/fetimon-collection.ts`, componentes `ClueScene`,
+  `FetimonSpot`, `Collection`, `CollectionNotice`, integrações em `App`, `Home`,
+  `Quiz`, `ImageViewer` e `Result`, PNGs em `public/collectibles/fetimons/` e
+  testes correspondentes.
+- Fluxo: `ClueScene` relaciona o `assetId` da fotografia ao posicionamento; o
+  clique persiste imediatamente a descoberta, reutiliza
+  `selectVictory`, atualiza o snapshot e enfileira o aviso. A finalização
+  idempotente da partida continua sendo a única responsável por novos carimbos
+  e fornece o snapshot atualizado à Coleção.
+- Validação: `content:check`, `audio:check`, typecheck, build, lint, 61 testes
+  Vitest e o gate completo com 189 testes E2E passaram; 28 casos foram pulados
+  intencionalmente pela matriz de projetos. Coleção e mascotes foram revisados
+  em desktop, mobile, pista normal e visualizador ampliado.
+- Riscos ou limites: os posicionamentos são percentuais e podem exigir ajuste
+  fino após observação em aparelhos reais; a coleção é exclusiva do navegador
+  e desaparece quando seu armazenamento é limpo.
+
+### 2026-07-26 — Fetimons mais integrados às fotografias
+
+- Comportamento: os três Fetimons ficaram visualmente menores e foram
+  reposicionados junto às linhas da nave, dos galhos e da sombra do túnel. No
+  layout compacto, cada um recebe uma âncora própria para não disputar espaço
+  com os controles sobre a fotografia.
+- Arquivos: `src/collectibles/catalog.ts`, `src/screens/FetimonSpot.tsx`,
+  `src/screens/FetimonSpot.module.css` e este guia.
+- Fluxo: o catálogo separa a largura clicável da escala visível da arte; o
+  botão continua com no mínimo 44 × 44px, enquanto o PNG integral pode ocupar
+  uma área menor dentro dele. As âncoras compactas entram abaixo de `42rem`.
+- Validação: revisão visual das três fotografias, Quiz desktop, mobile de
+  360 × 740 e visualizador; build, lint e 61 testes Vitest passaram, além dos
+  quatro fluxos aplicáveis de `collection.spec.ts` em desktop e mobile.
+- Riscos ou limites: a percepção de dificuldade continua subjetiva e deve ser
+  confirmada com pessoas que ainda não conhecem os esconderijos.
+
+### 2026-07-26 — Áudio de revanche e geometria dos Fetimons
+
+- Comportamento: efeitos acionados por interação voltam a tocar normalmente
+  depois de `Jogar novamente`; Fetimons acompanham o tamanho e o deslocamento
+  reais da foto com `cover`, sem ficar presos ao percentual do quadro
+  recortado. As âncoras compactas foram movidas para a nave, o banco sob as
+  árvores e o interior do túnel.
+- Arquivos: `src/app/App.tsx`, `src/app/App.test.tsx`,
+  `src/screens/ClueScene.tsx`, `src/screens/ClueScene.module.css`,
+  `src/screens/photo-geometry.ts`, seu teste,
+  `src/collectibles/catalog.ts` e este guia.
+- Fluxo: `App` acrescenta um contador de ocorrência aos cues de interação; os
+  identificadores idempotentes da finalização continuam estáveis. `ClueScene`
+  observa o quadro, calcula o plano de `object-fit: cover` a partir das
+  dimensões originais e posiciona o botão do Fetimon nesse plano.
+  `FetimonOverlay` compartilha a regra de visibilidade entre Quiz e
+  visualizador: a persistência ocorre no clique, enquanto somente a saída
+  visual e a devolução de foco aguardam até 160 ms.
+- Validação: reprodução vermelha e correção verde da revanche, teste unitário
+  da geometria, revisão visual em 1280 × 800 e 360 × 740 e `qa:local` completo:
+  65 testes Vitest e 189 E2E passaram; 28 E2E foram pulados
+  intencionalmente pela matriz.
+- Riscos ou limites: a dificuldade visual ainda é subjetiva; aparelhos reais
+  podem motivar pequenos ajustes de âncora, mas o recorte responsivo não deve
+  mais deslocar o mascote da fotografia.

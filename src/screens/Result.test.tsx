@@ -45,6 +45,7 @@ function renderResult(result: GameResult) {
     ranking={null}
     travelStamp={null}
     onReplay={vi.fn()}
+    onCollection={vi.fn()}
     onHome={vi.fn()}
   />)
 }

@@ -15,13 +15,14 @@ const CONFETTI_PARTICLES = [
   [88, 0.34, 1.9], [93, 0.2, 2.18], [97, 0.1, 1.8],
 ] as const
 
-export function Result({ content, state, currentAttemptId, ranking, travelStamp, onReplay, onHome }: Readonly<{
+export function Result({ content, state, currentAttemptId, ranking, travelStamp, onReplay, onCollection, onHome }: Readonly<{
   content: ContentManifest
   state: ResultState
   currentAttemptId: string | null
   ranking: RankingProjection | null
   travelStamp: TravelStampSummary | null
   onReplay: () => void
+  onCollection: () => void
   onHome: () => void
 }>) {
   const result = state.result
@@ -100,6 +101,7 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
 
       <div className={styles.stampWrap} data-testid="result-travel-stamp">
         <TravelStamp summary={stampSummary} />
+        <button className={styles.collectionButton} onClick={onCollection}>Ver coleção</button>
       </div>
     </section>
 
