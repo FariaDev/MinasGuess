@@ -869,6 +869,6 @@ não integra o código ativo deste repositório.
 - Validação: paridade dos arquivos-fonte, conteúdo, áudio, TypeScript, lint,
   Vitest, build, metadados de release e E2E são executados no próprio
   repositório web.
-- Riscos ou limites: publicação no GitHub e provas em clones limpos dependem de
-  autenticação remota válida; testes verdes não substituem a revisão manual em
+- Riscos ou limites: os dois repositórios privados e a prova em clone remoto
+  limpo foram concluídos; testes verdes não substituem a revisão manual em
   Safari e aparelhos reais.
