@@ -317,16 +317,8 @@
 }
 
 @media (max-width: 42rem) {
-  .credits { gap: var(--space-4); }
-  .masthead h1 { font-size: clamp(3rem, 16vw, 4.5rem); }
-  .sourceSummary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-  .sourceSummary strong { font-size: 1.35rem; }
-  .sourceList { grid-template-columns: 1fr; }
-  .teamList div { grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.2fr); }
-}
-
-@media (max-width: 42rem) {
   .credits { gap: 1.25rem; }
+  .masthead h1 { font-size: clamp(3rem, 16vw, 4.5rem); }
   .masthead { gap: 1rem; padding-block-end: 0.5rem; border: 0; }
   .standfirst { font-size: 1rem; line-height: 1.4; }
   .colophonGrid { gap: 1.75rem; }
@@ -335,7 +327,10 @@
   .teamList { gap: 0.15rem; }
   .teamList div { padding: 0.65rem 0.8rem; }
   .tools { padding: 0.8rem; }
-  .sourceSummary { padding: 0.9rem; }
+  .sourceSummary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: 0.9rem; }
+  .sourceSummary strong { font-size: 1.35rem; }
+  .sourceList { grid-template-columns: 1fr; }
+  .teamList div { grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.2fr); }
   .licenseNote { padding: 0.8rem; }
   .sourceDetails summary { padding-inline: 0.75rem; }
   .routeFacts { padding-block-start: 0; border: 0; }

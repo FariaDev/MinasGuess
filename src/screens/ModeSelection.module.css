@@ -360,19 +360,29 @@
 }
 
 @media (max-width: 45rem) and (max-height: 45rem) {
-  .intro p { display: none; }
   .intro h1 { font-size: clamp(2.45rem, 7vh, 2.9rem); }
   .card { padding-block: 0.75rem; }
   .description { line-height: 1.2; }
 }
 
 @media (max-width: 22rem) {
-  .intro p,
-  .description { display: none; }
   .intro h1 { font-size: 2.65rem; }
   .grid { align-content: start; }
   .title { font-size: 2.15rem; }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-height: 40rem) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  .grid {
+    align-content: start;
+    max-height: none;
+    padding-block-end: 1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

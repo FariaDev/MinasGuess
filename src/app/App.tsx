@@ -280,7 +280,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   return <ScreenShell screen={currentScreen} onHome={goHome}>
     {informationalScreen === 'credits' ? <Credits onBack={closeInformational} /> : null}
-    {informationalScreen === 'collection' ? <Collection cities={content.cities} fetimons={fetimonProgress} travel={travelProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
+    {informationalScreen === 'collection' ? <Collection content={content} fetimons={fetimonProgress} travel={travelProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
     {!informationalScreen && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} demoCuriosity={featureCity.curiosity} showcase={homeShowcase} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={selectMode} onBack={goHome} /> : null}
     {!informationalScreen && gameState.phase === 'instructions' ? <Instructions mode={gameState.mode} featureMedia={featureMedia} onHome={goHome} onChooseMode={openModeSelection} onStart={() => startMode(gameState.mode)} /> : null}

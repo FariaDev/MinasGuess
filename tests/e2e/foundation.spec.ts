@@ -18,13 +18,17 @@ test('keeps review navigation hidden and assigns scroll intentionally', async ({
 
   await page.goto('/?screen=quiz')
   await expect(page.locator('nav')).toHaveCount(0)
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
   await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
   await expect(page.getByTestId('quiz-continue')).toHaveCount(0)
-  await expect.poll(() => page.getByTestId('quiz-neutral-status').evaluate((status) => {
-    const rect = status.getBoundingClientRect()
-    return rect.top >= 0 && rect.bottom <= window.innerHeight
-  })).toBe(true)
+  if (testInfo.project.name === 'mobile') {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    await expect.poll(() => page.getByTestId('quiz-header').evaluate((header) => getComputedStyle(header).position)).toBe('sticky')
+    await expect.poll(() => page.getByTestId('clue-visual').evaluate((photo) => photo.getBoundingClientRect().height)).toBeGreaterThanOrEqual(280)
+    await page.getByTestId('quiz-decision-card').scrollIntoViewIfNeeded()
+    await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
+  } else {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  }
 })
 
 test('keeps compact mobile screens unclipped and removes repeated Quiz metadata', async ({ page }, testInfo) => {
@@ -43,10 +47,10 @@ test('keeps compact mobile screens unclipped and removes repeated Quiz metadata'
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
 
   await page.getByRole('button', { name: 'Começar Clássico' }).click()
-  await expect(page.getByTestId('quiz-round-label')).toBeHidden()
+  await expect(page.getByTestId('quiz-round-label')).toBeVisible()
   await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
   await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => card.scrollHeight - card.clientHeight)).toBeLessThanOrEqual(1)
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeGreaterThan(8)
 })
 
 test('honors reduced motion without hiding Quiz feedback', async ({ page }, testInfo) => {

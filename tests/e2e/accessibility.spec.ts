@@ -25,6 +25,46 @@ for (const screen of screens) {
   })
 }
 
+test('City Notebook and enlarged photograph have no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Nested dialog accessibility runs once on desktop')
+  await page.addInitScript(() => {
+    window.localStorage.setItem('minasguess_travel_progress_v1', JSON.stringify({
+      version: 1,
+      partidasJogadas: 1,
+      discoveredCities: { varginha: 'Varginha' },
+      processedResultIds: ['axe-result'],
+    }))
+  })
+  await page.goto('/?screen=collection')
+  await page.getByRole('button', { name: 'Abrir caderno de Varginha' }).click()
+  await expectAxeClean(page)
+  await page.getByRole('button', { name: 'Ampliar fotografia' }).first().click()
+  await expectAxeClean(page)
+})
+
+test('manual result sharing fallback has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Manual sharing accessibility runs once on desktop')
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('clipboard blocked') } },
+    })
+  })
+  await page.goto('/?screen=result')
+  await page.getByTestId('result-share').click()
+  await expect(page.getByTestId('result-share-manual')).toBeVisible()
+  await expectAxeClean(page)
+})
+
+async function expectAxeClean(page: import('@playwright/test').Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .disableRules(['color-contrast'])
+    .analyze()
+  expect(results.violations, formatViolations(results.violations)).toEqual([])
+}
+
 function formatViolations(violations: readonly { id: string; help: string; nodes: readonly { target: readonly unknown[] }[] }[]) {
   return violations.map((violation) => `${violation.id}: ${violation.help}\n${violation.nodes.map((node) => `  ${node.target.join(' ')}`).join('\n')}`).join('\n\n')
 }

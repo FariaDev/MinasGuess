@@ -277,6 +277,39 @@ Comece em:
 Se a pergunta for “qual tela aparece?”, “quais props ela recebe?” ou “qual
 callback é chamado?”, veja também `src/app/App.tsx`.
 
+### Arquitetura visual responsiva
+
+O desktop preserva a composição editorial a partir de `62rem`. Entre `42rem` e
+`61.999rem`, as telas usam a composição intermediária. Até `42rem`, a
+responsabilidade muda por tipo de conteúdo:
+
+- Home e Coleção usam faixas horizontais com CSS nativo para reduzir a altura
+  sem remover itens;
+- Quiz usa rolagem vertical do documento, cabeçalho sticky e fotografia com
+  altura visual mínima de `18rem`;
+- Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
+  ranking somente por CSS no telefone; os conteúdos continuam no DOM e abertos
+  no desktop;
+- Modos e instruções preservam a composição sem rolagem quando cabe e liberam
+  rolagem vertical abaixo de `40rem` de altura;
+- `App.module.css` é responsável pelo shell, safe areas independentes à
+  esquerda e à direita e pela diferença entre altura fixa no desktop e altura
+  automática no Quiz mobile.
+
+O visualizador de imagem continua sendo modal e restaura o foco no botão que o
+abriu. Enquanto o `<dialog>` está ativo, `ImageViewer.tsx` bloqueia a rolagem do
+documento; fora dele, o Quiz mobile deixa a página rolar normalmente.
+
+O Caderno da Cidade acrescenta uma segunda origem para esse mesmo visualizador.
+`Collection.tsx` mantém apenas o ID da cidade selecionada e abre
+`CityNotebook.tsx` para carimbos já conquistados. O Caderno usa `<dialog>`
+nativo, mostra curiosidade, duas fotografias e atribuições, e permanece aberto
+por baixo do `ImageViewer`; por isso, Escape fecha primeiro a fotografia e
+somente uma nova ação fecha o Caderno. Cada fechamento devolve o foco ao botão
+que abriu a camada correspondente. Em telefones, o Caderno ocupa quase toda a
+tela, rola internamente e remove temporariamente a largura mínima do documento
+para continuar legível com texto ampliado.
+
 ### Regras do jogo
 
 Comece em:
@@ -334,6 +367,33 @@ ser perdida ao recarregar.
 O Passaporte e a Coleção FETIN são conceitos diferentes na persistência. Uma
 cidade correta inédita continua sendo o próprio carimbo do Passaporte; não há
 um segundo registro de “selo”.
+
+O Caderno não cria persistência nova. `src/content/city-notebook.ts` combina,
+em memória, o manifesto e o pacote de atribuições para a cidade escolhida. O
+objeto resultante contém somente `id`, nome, curiosidade, duas mídias ordenadas
+e créditos; perguntas, alternativas e dicas não atravessam essa fronteira.
+Carimbos bloqueados continuam no DOM e focalizáveis com `aria-disabled`, mas
+não executam abertura nem recebem o conteúdo editorial de outra cidade.
+
+### Compartilhamento do Resultado
+
+`src/screens/result-share.ts` possui a regra pura que transforma `GameResult`
+em um placar de texto sem spoilers. O histórico usa quadrados verdes, vermelhos
+e brancos; não inclui nomes, alternativas, ranking, data ou dados do aparelho.
+A URL é sempre a Home pública formada por `window.location.origin` e
+`import.meta.env.BASE_URL`, sem query nem hash.
+
+`Result.tsx` entrega esse payload em três níveis, sempre nesta ordem:
+
+```text
+navigator.share
+-> navigator.clipboard.writeText
+-> textarea somente leitura para seleção manual
+```
+
+`AbortError` representa cancelamento voluntário e encerra silenciosamente o
+fluxo. Outras falhas tentam o próximo nível. Esse estado é temporário e não
+altera replay, retorno à Home, ranking, carimbo ou qualquer regra da partida.
 
 ### Áudio
 
@@ -462,6 +522,8 @@ Mapa atual:
   replay, Home e descoberta de Fetimon;
 - `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
 - `content/content.test.ts`: contrato de 18 cidades, 36 imagens e atribuições;
+- `content/city-notebook.test.ts`: cidade, duas imagens em ordem, créditos,
+  ausência de spoilers e erros de vínculo editorial;
 - `persistence/persistence.test.ts`: dados antigos, inválidos, ordenação e
   falhas de storage;
 - `persistence/fetimon-collection.test.ts`: normalização, deduplicação,
@@ -470,10 +532,12 @@ Mapa atual:
   aviso durante interação;
 - `audio/browser-adapter.test.ts`: desbloqueio, mapeamento e deduplicação;
 - `screens/Credits.test.tsx`: crédito da equipe;
-- `screens/Result.test.tsx`: separação entre confetti de vitória, tratamento de
-  derrota e timeout;
-- `screens/Collection.test.tsx`: cartões encontrados, silhuetas e cidades sem
-  revelar conteúdo bloqueado;
+- `screens/result-share.test.ts`: texto de Clássico e Desafio, timeout, URL e
+  cadeia Web Share, clipboard, cancelamento e seleção manual;
+- `screens/Result.test.tsx`: efeitos finais, painéis mobile, compartilhamento e
+  callbacks preservados;
+- `screens/Collection.test.tsx`: cartões, bloqueio sem revelação, Caderno,
+  visualizador aninhado e restauração de foco;
 - `test/architecture.test.ts`: presença de camadas e uma proteção estrutural
   básica.
 
@@ -491,11 +555,18 @@ Eles abrem a aplicação em um navegador e interagem como uma pessoa:
 - `classic.spec.ts`: seis rodadas, resultado, replay e Home;
 - `challenge.spec.ts`: fluxo do Desafio e timeouts;
 - `all-cities-content.spec.ts`: todas as 18 cidades e seus conteúdos;
-- `accessibility.spec.ts`: verificações estruturais Axe;
+- `accessibility.spec.ts`: verificações estruturais Axe, inclusive Caderno,
+  visualizador aberto e fallback manual;
 - `cross-browser.spec.ts`: Firefox e WebKit;
 - `image-viewer.spec.ts`: visualizador, zoom, fechamento e crédito;
-- `collection.spec.ts`: descoberta, foco, persistência, Coleção responsiva e
-  exclusão no Desafio;
+- `collection.spec.ts`: descoberta, foco, persistência, Caderno, fotografia
+  ampliada, texto a 200%, Coleção responsiva e exclusão no Desafio;
+- `result-share.spec.ts`: payload nativo sem spoilers, clipboard, cancelamento,
+  seleção manual, alvos de toque e limite de altura mobile;
+- `mobile-experience.spec.ts`: Home compacta e suas três faixas, telas baixas,
+  fotografia e cabeçalho sticky do Quiz, expansão do Resultado, matrizes da
+  Coleção, limites de altura, ausência de overflow horizontal e ampliação de
+  texto;
 - `App.test.tsx`: também protege a repetição dos efeitos depois de
   `Jogar novamente`;
 - `photo-geometry.test.ts`: protege o alinhamento entre foto recortada e plano
@@ -973,3 +1044,54 @@ não integra o código ativo deste repositório.
 - Riscos ou limites: a dificuldade visual ainda é subjetiva; aparelhos reais
   podem motivar pequenos ajustes de âncora, mas o recorte responsivo não deve
   mais deslocar o mascote da fotografia.
+
+### 2026-07-26 — Revisão responsiva mobile-first
+
+- Comportamento: Home e Coleção usam faixas horizontais nativas; o Quiz mobile
+  prioriza a fotografia e rola pelo documento com cronômetro sticky; percurso e
+  ranking começam recolhidos somente no Resultado de telefone; telas baixas
+  podem rolar sem esconder descrições.
+- Arquivos: shell em `src/app/App.module.css`; telas e CSS Modules de Home,
+  Modos, Instruções, Quiz, ImageViewer, Resultado, Coleção e Créditos; testes de
+  tela, `foundation.spec.ts` e `mobile-experience.spec.ts`.
+- Fluxo: nenhuma ação pública ou evento do jogo mudou. O Quiz apenas observa o
+  feedback renderizado depois dos 160 ms existentes e, se necessário, o traz
+  para a viewport sem mover foco. Os painéis do Resultado mantêm estado React
+  temporário e são forçados abertos pelo CSS desktop.
+- Validação: conteúdo, áudio, build, lint, Vitest, E2E, `qa:local`, revisão
+  visual nos breakpoints definidos e verificação do diff.
+- Riscos ou limites: faixas horizontais dependem de gesto ou teclado e exigem
+  teste final em aparelhos reais; a composição desktop foi preservada por
+  media queries, mas continua coberta também por regressão visual automatizada.
+
+### 2026-07-26 — Correção de sobreposições no mobile
+
+- Comportamento: o marcador numérico dos modos permanece dentro da faixa da
+  Home; “Ver coleção” e “Seu percurso” ocupam blocos separados no Resultado; e
+  número, nome e texto auxiliar dos carimbos não se sobrepõem na Coleção.
+- Arquivos: `Home.module.css`, `Result.module.css`, `Collection.module.css`,
+  `mobile-experience.spec.ts` e este guia.
+- Fluxo: apenas a geometria abaixo de `42rem` mudou. Regras, estado, callbacks,
+  conteúdo e composição desktop permanecem iguais.
+- Validação: revisão no navegador em 360 × 740, contratos geométricos E2E,
+  conteúdo, áudio, build, lint e 66 testes Vitest passaram.
+
+### 2026-07-26 — Caderno da Cidade e compartilhamento de resultado
+
+- Comportamento: cada carimbo descoberto abre um Caderno editorial temporário
+  com curiosidade, duas fotografias, créditos e ampliação; o Resultado oferece
+  Web Share, cópia e seleção manual de um placar sem spoilers.
+- Arquivos: modelo em `src/content/city-notebook.ts`; componentes
+  `CityNotebook`, `Collection` e `ImageViewer`; helper `result-share.ts`;
+  integração e CSS de `Result`; testes Vitest, Playwright e Axe associados.
+- Fluxo: a Coleção passa o manifesto completo, resolve somente a cidade
+  escolhida e restaura o foco ao fechar. O Resultado gera a URL pública da Home
+  e tenta compartilhar, copiar ou expor o mesmo texto em campo somente leitura;
+  cancelamento nativo não aciona fallback.
+- Validação: contratos puros, integração React, foco em diálogos aninhados,
+  acessibilidade, overflow, texto a 200%, alvos de 44 px e altura mobile foram
+  adicionados às suítes. O `qa:local` final passou com 88 testes Vitest e
+  200 testes E2E aprovados; 72 casos E2E foram pulados intencionalmente pela
+  matriz de projetos.
+- Riscos ou limites: Web Share e clipboard dependem das permissões e suporte do
+  navegador; por isso o último nível continua disponível para seleção manual.

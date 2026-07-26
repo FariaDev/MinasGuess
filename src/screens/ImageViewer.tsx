@@ -21,7 +21,7 @@ type Gesture =
   | Readonly<{ kind: 'pinch'; distance: number; scale: number }>
   | null
 
-export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, foundFetimonIds, onDiscoverFetimon, onClose }: Readonly<{
+export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, foundFetimonIds, onDiscoverFetimon, onClose, title = 'Imagem da pista', ariaLabel = 'Imagem da pista em tela cheia' }: Readonly<{
   media: ClueMedia
   credit: ImageCredit
   revealSource: boolean
@@ -29,6 +29,8 @@ export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, 
   foundFetimonIds: readonly FetimonId[]
   onDiscoverFetimon: (id: FetimonId) => void
   onClose: () => void
+  title?: string
+  ariaLabel?: string
 }>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -42,9 +44,15 @@ export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, 
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
+    const previousOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    if (dialog && !dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    }
     return () => {
-      if (dialog?.open) dialog.close()
+      if (dialog?.open && typeof dialog.close === 'function') dialog.close()
+      document.documentElement.style.overflow = previousOverflow
     }
   }, [])
 
@@ -143,7 +151,7 @@ export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, 
   }
 
   return <dialog
-    aria-label="Imagem da pista em tela cheia"
+    aria-label={ariaLabel}
     className={styles.dialog}
     data-testid="image-viewer"
     onCancel={(event) => { event.preventDefault(); onClose() }}
@@ -151,7 +159,7 @@ export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, 
   >
     <header className={styles.toolbar}>
       <div>
-        <strong>Imagem da pista</strong>
+        <strong>{title}</strong>
         <span>Role ou arraste para explorar quando houver zoom.</span>
       </div>
       <div className={styles.zoomControls} aria-label="Controles de zoom">

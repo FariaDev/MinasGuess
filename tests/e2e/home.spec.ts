@@ -20,10 +20,10 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
 
   await page.getByRole('button', { name: 'Mostrar pista 2' }).click()
   await expect(page.getByTestId('atlas-clue-viewer')).toContainText('Pista 2 de 2')
-  await expect(page.getByTestId('atlas-contact-sheet')).not.toContainText(/Poços de Caldas|Varginha|Itajubá|Lavras|Caxambu|Passa Quatro/)
+  await expect(page.getByTestId('home-cities-rail')).not.toContainText(/Poços de Caldas|Varginha|Itajubá|Lavras|Caxambu|Passa Quatro/)
 
-  await expect(page.getByTestId('atlas-step-explorer')).toContainText('No Clássico, alterne entre dois pontos de vista')
-  await expect(page.getByTestId('atlas-step-explorer').locator('article')).toHaveCount(4)
+  await expect(page.getByTestId('home-mechanics-rail')).toContainText('No Clássico, alterne entre dois pontos de vista')
+  await expect(page.getByTestId('home-mechanics-rail').locator('article')).toHaveCount(4)
 
   await page.getByRole('link', { name: 'Experimentar uma rodada' }).click()
   await page.getByRole('button', { name: /Poços de Caldas/ }).click()
@@ -39,7 +39,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   const challengePreview = page.getByRole('button', { name: 'Ver modo Desafio' })
   await challengePreview.click()
   await expect(challengePreview).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByTestId('atlas-mode-stops')).toContainText('Selecionado para comparar')
+  await expect(page.getByTestId('home-modes-rail')).toContainText('Selecionado para comparar')
 
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href]')].every((target) => {

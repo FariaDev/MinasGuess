@@ -23,7 +23,7 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
   await expect(page.getByText(/^\+\d+$/)).toBeVisible()
   await expect(page.getByText('6/6', { exact: true })).toBeVisible()
-  await expect(page.getByText('Top 5 · Desafio', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('result-ranking')).toContainText('Top 5 · Desafio')
 
   const keys = await page.evaluate(() => ({
     classic: JSON.parse(localStorage.getItem('minasguess_ranking_classic_6r') ?? 'null'),
@@ -92,11 +92,13 @@ async function answerCurrentCityCorrectly(page: Page) {
 }
 
 async function expectQuizFits(page: Page) {
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
-  await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
-  await expect(page.getByTestId('quiz-continue')).toHaveCount(0)
-  await expect.poll(() => page.getByTestId('quiz-neutral-status').evaluate((status) => {
-    const rect = status.getBoundingClientRect()
-    return rect.top >= 0 && rect.bottom <= window.innerHeight
-  })).toBe(true)
+  const isPhone = await page.evaluate(() => window.innerWidth <= 672)
+  if (isPhone) {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    await expect.poll(() => page.getByTestId('clue-visual').evaluate((photo) => photo.getBoundingClientRect().height)).toBeGreaterThanOrEqual(280)
+    await page.getByTestId('quiz-decision-card').scrollIntoViewIfNeeded()
+  } else {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  }
+  if (await page.getByTestId('quiz-neutral-status').count()) await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
 }

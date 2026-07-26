@@ -1,0 +1,70 @@
+import { currentClueMedia, type ClueMedia } from './asset-loader'
+import type { AttributionBundle, ContentManifest } from './schema'
+
+export type CityNotebookImage = Readonly<{
+  order: number
+  media: ClueMedia
+  credit: {
+    title: string
+    author: string
+    credit: string
+    sourceUrl: string
+    licenseName: string
+    licenseUrl: string | null
+  }
+}>
+
+export type CityNotebookEntry = Readonly<{
+  id: string
+  name: string
+  curiosity: string
+  images: readonly CityNotebookImage[]
+}>
+
+export function cityNotebookEntry(
+  content: ContentManifest,
+  attributions: AttributionBundle,
+  cityId: string,
+): CityNotebookEntry {
+  const city = content.cities.find((candidate) => candidate.id === cityId)
+  if (!city) throw new Error(`City notebook city not found: ${cityId}`)
+  if (city.imageIds.length !== 2) {
+    throw new Error(`City notebook requires exactly two images: city=${cityId}, found=${city.imageIds.length}`)
+  }
+
+  const images = city.imageIds.map((imageId, order) => {
+    const asset = content.assets.find((candidate) => candidate.id === imageId)
+    if (!asset) throw new Error(`City notebook image asset not found: city=${cityId}, image=${imageId}`)
+    if (asset.cityId !== cityId) {
+      throw new Error(`City notebook image belongs to another city: city=${cityId}, image=${imageId}, assetCity=${asset.cityId}`)
+    }
+
+    const attribution = attributions.attributions.find((candidate) => candidate.id === asset.attributionId)
+    if (!attribution) {
+      throw new Error(`City notebook attribution not found: city=${cityId}, image=${imageId}, attribution=${asset.attributionId}`)
+    }
+    if (attribution.cityId !== cityId) {
+      throw new Error(`City notebook attribution belongs to another city: city=${cityId}, image=${imageId}, attributionCity=${attribution.cityId}`)
+    }
+
+    return {
+      order,
+      media: currentClueMedia(content, cityId, order),
+      credit: {
+        title: attribution.title,
+        author: attribution.author,
+        credit: attribution.credit,
+        sourceUrl: attribution.sourceUrl,
+        licenseName: attribution.license.name,
+        licenseUrl: attribution.license.url,
+      },
+    }
+  })
+
+  return {
+    id: city.id,
+    name: city.name,
+    curiosity: city.curiosity,
+    images,
+  }
+}

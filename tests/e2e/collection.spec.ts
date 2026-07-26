@@ -93,6 +93,63 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
   await expect(page).toHaveURL(/\?screen=result$/)
 })
 
+test('opens a discovered City Notebook by pointer and keyboard with nested photo focus restoration', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-low', 'City Notebook interaction runs once on desktop-low')
+  await seedDiscoveredVarginha(page)
+
+  const trigger = page.getByRole('button', { name: 'Abrir caderno de Varginha' })
+  await trigger.click()
+  const notebook = page.getByTestId('city-notebook')
+  await expect(notebook).toBeVisible()
+  await expect(notebook).toContainText('Varginha vai além do ET')
+  await expect(page.getByTestId('city-notebook-photo-1')).toBeVisible()
+  await expect(page.getByTestId('city-notebook-photo-2')).toBeVisible()
+  await expect(notebook.getByText('Autor')).toHaveCount(2)
+  await expect(notebook.getByRole('link', { name: 'Ver fonte' })).toHaveCount(2)
+
+  const expand = notebook.getByRole('button', { name: 'Ampliar fotografia' }).first()
+  await expand.click()
+  await expect(page.getByTestId('image-viewer')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('image-viewer')).toHaveCount(0)
+  await expect(notebook).toBeVisible()
+  await expect(expand).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(notebook).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('city-notebook')).toBeVisible()
+  await page.getByTestId('city-notebook-close').click()
+  await expect(trigger).toBeFocused()
+
+  const locked = page.getByRole('button', { name: /não descoberta, caderno bloqueado/i }).first()
+  await expect(locked).toHaveAttribute('aria-disabled', 'true')
+  await locked.click({ force: true })
+  await expect(page.getByTestId('city-notebook')).toHaveCount(0)
+  await expect(page.locator('[data-city-card]')).toHaveCount(18)
+})
+
+test('keeps the City Notebook within narrow, landscape, and 200% text viewports', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-low', 'Responsive notebook matrix runs once on desktop-low')
+  await seedDiscoveredVarginha(page)
+
+  for (const viewport of [{ width: 360, height: 740 }, { width: 740, height: 360 }]) {
+    await page.setViewportSize(viewport)
+    await page.getByRole('button', { name: 'Abrir caderno de Varginha' }).click()
+    await expect(page.getByTestId('city-notebook')).toBeVisible()
+    expect(await documentHasHorizontalOverflow(page)).toBe(false)
+    await page.getByTestId('city-notebook-close').click()
+  }
+
+  await page.setViewportSize({ width: 393, height: 851 })
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.getByRole('button', { name: 'Abrir caderno de Varginha' }).click()
+  await expect(page.getByText('Varginha vai além do ET')).toBeVisible()
+  expect(await documentHasHorizontalOverflow(page)).toBe(false)
+})
+
 async function useVarginhaSeed(page: Page) {
   await page.addInitScript(() => { Math.random = () => 0 })
   await page.goto('/')
@@ -107,4 +164,20 @@ async function startClassic(page: Page) {
   await page.getByRole('button', { name: 'Clássico' }).click()
   await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.getByTestId('quiz-screen')).toBeVisible()
+}
+
+async function seedDiscoveredVarginha(page: Page) {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('minasguess_travel_progress_v1', JSON.stringify({
+      version: 1,
+      partidasJogadas: 1,
+      discoveredCities: { varginha: 'Varginha' },
+      processedResultIds: ['e2e-result'],
+    }))
+  })
+  await page.goto('/?screen=collection')
+}
+
+async function documentHasHorizontalOverflow(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)
 }

@@ -58,12 +58,36 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
   const [decisionHeight, setDecisionHeight] = useState<number | null>(null)
   const [answerSettling, setAnswerSettling] = useState(false)
   const decisionCardRef = useRef<HTMLElement>(null)
+  const feedbackRef = useRef<HTMLDivElement>(null)
+  const continuationRef = useRef<HTMLDivElement>(null)
   const imageViewerTriggerRef = useRef<HTMLButtonElement>(null)
   const settleTimerRef = useRef<number | null>(null)
 
   useEffect(() => () => {
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
   }, [])
+
+  useEffect(() => {
+    if (!answered || answerSettling) return
+    const feedback = feedbackRef.current
+    const continuation = continuationRef.current
+    if (!feedback) return
+
+    const frame = window.requestAnimationFrame(() => {
+      const feedbackRect = feedback.getBoundingClientRect()
+      const continuationRect = continuation?.getBoundingClientRect()
+      const feedbackOutside = feedbackRect.top < 0 || feedbackRect.bottom > window.innerHeight
+      const continuationOutside = Boolean(continuationRect && (continuationRect.top < 0 || continuationRect.bottom > window.innerHeight))
+
+      if (feedbackOutside || continuationOutside) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const target = continuationOutside && continuation ? continuation : feedback
+        target.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' })
+      }
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [answered, answerSettling])
 
   const submitAnswer = (optionIndex: number) => {
     const currentHeight = decisionCardRef.current?.getBoundingClientRect().height
@@ -189,7 +213,7 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
           })}
         </div>
 
-        {feedbackKind && feedbackTitle && !answerSettling ? <div className={styles.feedback} data-testid="quiz-feedback">
+        {feedbackKind && feedbackTitle && !answerSettling ? <div className={styles.feedback} data-testid="quiz-feedback" ref={feedbackRef}>
           <FeedbackPanel kind={feedbackKind}>
             <strong data-testid="quiz-feedback-title"><span aria-hidden="true">{feedbackIcon}</span> {feedbackTitle}</strong>
             <p>{feedbackState?.outcome === true ? `${city.name} registrada por ${Math.max(0, 100 - state.roundPenalty)} pontos.` : `A resposta era ${city.name}.`}</p>
@@ -197,7 +221,7 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
           </FeedbackPanel>
         </div> : null}
 
-        {answered && !answerSettling ? <div className={styles.continuation} data-testid="quiz-continuation">
+        {answered && !answerSettling ? <div className={styles.continuation} data-testid="quiz-continuation" ref={continuationRef}>
           <ActionButton onClick={onContinue} disabled={!continueReady} data-testid="quiz-continue">
             {continueReady ? (isFinalRound ? 'Ver resultado' : 'Próxima rodada') : 'Próxima parada em instantes'}
           </ActionButton>

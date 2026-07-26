@@ -152,20 +152,28 @@
   list-style: none;
 }
 
-.stampGrid li {
+.stampGrid li { min-width: 0; }
+
+.stampGrid li > button {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 0.25rem 0.65rem;
+  width: 100%;
   min-height: 9rem;
   padding: 0.9rem;
   border: 2px solid var(--collection-ink);
   border-radius: 14px;
   background: var(--collection-cream);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  transition: box-shadow 170ms ease-out, transform 170ms ease-out;
 }
 
-.stampGrid li > span { align-self: start; color: var(--collection-clay); font-size: 0.875rem; font-weight: 900; }
-.stampGrid li > div {
+.stampGrid li > button > span { align-self: start; color: var(--collection-clay); font-size: 0.875rem; font-weight: 900; }
+.stampGrid li > button > div {
   grid-row: span 2;
   display: grid;
   place-items: center;
@@ -181,11 +189,17 @@
 }
 .stampGrid strong { align-self: end; font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; line-height: 1; }
 .stampGrid small { align-self: start; color: var(--collection-green); font-size: 0.875rem; line-height: 1.2; }
-.stampFound { background: var(--collection-forest) !important; color: var(--collection-cream); }
+.stampFound > button { background: var(--collection-forest); color: var(--collection-cream); }
 .stampFound strong { color: var(--collection-cream); }
 .stampFound small { color: color-mix(in oklch, var(--collection-cream) 72%, transparent); }
-.stampLocked { border-style: dashed !important; opacity: 0.68; }
-.stampLocked > div { color: var(--collection-green) !important; }
+.stampLocked > button { border-style: dashed; opacity: 0.68; cursor: default; }
+.stampLocked > button > div { color: var(--collection-green); }
+.stampFound > button:hover { box-shadow: 4px 4px 0 var(--collection-ink); transform: translate(-2px, -2px); }
+.stampFound > button:active { transform: scale(0.96); }
+.stampGrid li > button:focus-visible {
+  outline: 3px solid var(--collection-clay);
+  outline-offset: 4px;
+}
 
 .callToAction {
   display: flex;
@@ -235,16 +249,105 @@
   .callToAction button { width: 100%; }
 }
 
-@media (max-width: 38rem) {
-  .screen { gap: 3.5rem; }
-  .hero h1 { font-size: clamp(4rem, 20vw, 5.6rem); }
+@media (max-width: 42rem) {
+  .screen { min-width: 0; gap: 2.25rem; overflow-x: clip; padding-block-end: 2.5rem; }
+  .topbar { min-height: 3rem; }
+  .brand { font-size: 2rem; }
+  .hero { gap: 1rem; padding-block: 0.5rem 1.25rem; }
+  .hero h1 { font-size: clamp(3.75rem, 18vw, 5.2rem); }
+  .hero > p { margin-bottom: 0; font-size: 0.95rem; line-height: 1.4; }
   .sectionHeading { align-items: start; }
   .sectionHeading h2 { font-size: 2.8rem; }
-  .stampGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stampGrid li { min-height: 8rem; padding: 0.75rem; }
+  .fetimonSection,
+  .passportSection { gap: 1rem; }
+
+  .fetimonGrid,
+  .stampGrid {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    contain: inline-size;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scroll-snap-type: inline mandatory;
+  }
+  .fetimonGrid:focus-visible,
+  .stampGrid:focus-visible,
+  .fetimonCard:focus-visible {
+    outline: 3px solid var(--collection-clay);
+    outline-offset: 4px;
+  }
+
+  .fetimonGrid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 18rem);
+    gap: 0.9rem;
+    padding: 0.25rem 0.55rem 0.9rem 0.1rem;
+  }
+  .fetimonCard {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(12rem, 1fr) auto;
+    align-items: stretch;
+    min-height: 20.5rem;
+    padding: 1rem;
+    scroll-snap-align: start;
+  }
+  .cardIndex { grid-column: auto; }
+  .fetimonArt { grid-row: auto; padding: 0.75rem; }
+  .fetimonArt img { width: min(100%, 15rem); }
+  .fetimonCard > div:last-child { grid-column: auto; grid-row: auto; }
+
+  .stampGrid {
+    grid-template-columns: none;
+    grid-template-rows: repeat(3, 7.75rem);
+    grid-auto-flow: column;
+    grid-auto-columns: 9.5rem;
+    gap: 0.65rem;
+    padding: 0.2rem 0.4rem 0.8rem 0.1rem;
+  }
+  .stampGrid li {
+    height: 7.75rem;
+    scroll-snap-align: start;
+  }
+  .stampGrid li > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    min-height: 0;
+    height: 7.75rem;
+    padding: 0.6rem 0.7rem;
+  }
+  .stampGrid li > button > span {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .stampGrid li > button > div {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .stampGrid strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: -webkit-box;
+    align-self: start;
+    overflow: hidden;
+    line-height: 1.05;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .stampGrid small {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    font-size: 0.78rem;
+  }
+  .callToAction button { min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .screen { animation: none; }
-  .callToAction button { transition: none; }
+  .callToAction button,
+  .stampGrid li > button { transition: none; }
+  .stampGrid li > button:hover,
+  .stampGrid li > button:active { transform: none; }
 }

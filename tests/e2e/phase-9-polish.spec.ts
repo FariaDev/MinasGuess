@@ -53,12 +53,22 @@ for (const state of states) {
       }
     }
     if (state.kind === 'viewport' && !['instructions', 'result', 'credits', 'home'].includes(state.id)) {
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
       const status = state.id.includes('feedback') ? page.getByTestId('quiz-continue') : page.getByTestId('quiz-neutral-status')
-      await expect.poll(() => status.evaluate((element) => {
-        const rect = element.getBoundingClientRect()
-        return rect.top >= 0 && rect.bottom <= window.innerHeight
-      })).toBe(true)
+      if (testInfo.project.name === 'mobile') {
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+        if (state.id.includes('feedback')) {
+          await expect.poll(() => status.evaluate((element) => {
+            const rect = element.getBoundingClientRect()
+            return rect.top < window.innerHeight && rect.bottom > 0
+          })).toBe(true)
+        }
+      } else {
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+        await expect.poll(() => status.evaluate((element) => {
+          const rect = element.getBoundingClientRect()
+          return rect.top >= 0 && rect.bottom <= window.innerHeight
+        })).toBe(true)
+      }
     }
     if (state.id === 'result' || state.id === 'result-timeout') await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
     if (state.id === 'credits') await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()

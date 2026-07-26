@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
@@ -7,8 +7,18 @@ import { Result } from './Result'
 import type { ResultState } from './types'
 
 const content = contentManifestSchema.parse(manifestJson)
+const navigatorDescriptors = {
+  share: Object.getOwnPropertyDescriptor(navigator, 'share'),
+  canShare: Object.getOwnPropertyDescriptor(navigator, 'canShare'),
+  clipboard: Object.getOwnPropertyDescriptor(navigator, 'clipboard'),
+}
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  restoreNavigator('share')
+  restoreNavigator('canShare')
+  restoreNavigator('clipboard')
+})
 
 describe('result celebration and defeat feedback', () => {
   it('shows confetti only for a completed result with at least half of the answers correct', () => {
@@ -31,9 +41,84 @@ describe('result celebration and defeat feedback', () => {
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'timeout')
     expect(screen.queryByTestId('result-confetti')).not.toBeInTheDocument()
   })
+
+  it('keeps secondary panels in the DOM and exposes temporary mobile expansion controls', () => {
+    renderResult(fixtureResult('completed', 6))
+
+    const historyToggle = screen.getByTestId('result-history-toggle')
+    const rankingToggle = screen.getByTestId('result-ranking-toggle')
+    expect(historyToggle).toHaveAttribute('aria-expanded', 'false')
+    expect(rankingToggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByTestId('result-route')).toBeInTheDocument()
+    expect(screen.getByText('Registrando tentativa local…')).toBeInTheDocument()
+
+    fireEvent.click(historyToggle)
+    fireEvent.click(rankingToggle)
+
+    expect(historyToggle).toHaveAttribute('aria-expanded', 'true')
+    expect(rankingToggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByTestId('result-history')).toHaveAttribute('data-mobile-expanded', 'true')
+    expect(screen.getByTestId('result-ranking')).toHaveAttribute('data-mobile-expanded', 'true')
+  })
+
+  it('shares a spoiler-free result with the native API', async () => {
+    const share = vi.fn(async (data: ShareData) => { void data })
+    stubNavigator('share', share)
+    stubNavigator('canShare', vi.fn(() => true))
+    renderResult(fixtureResult('completed', 5))
+
+    fireEvent.click(screen.getByTestId('result-share'))
+
+    await waitFor(() => expect(share).toHaveBeenCalledOnce())
+    expect(share.mock.calls[0]![0]).toMatchObject({
+      title: 'MinasGuess — Clássico',
+      url: `${window.location.origin}/`,
+    })
+    const serialized = JSON.stringify(share.mock.calls[0]![0])
+    content.cities.slice(0, 6).forEach((city) => expect(serialized).not.toContain(city.name))
+    expect(screen.getByTestId('result-share-status')).toHaveTextContent('Resultado compartilhado.')
+  })
+
+  it('falls back to clipboard and then to manual selection without breaking navigation', async () => {
+    const onReplay = vi.fn()
+    const onHome = vi.fn()
+    stubNavigator('share', vi.fn(async () => { throw new Error('native unavailable') }))
+    stubNavigator('clipboard', { writeText: vi.fn(async () => { throw new Error('clipboard unavailable') }) })
+    renderResult(fixtureResult('completed', 3), { onReplay, onHome })
+
+    fireEvent.click(screen.getByTestId('result-share'))
+
+    await waitFor(() => expect(screen.getByTestId('result-share-manual')).toBeVisible())
+    expect((screen.getByTestId('result-share-manual') as HTMLTextAreaElement).value).toContain('MinasGuess — Clássico')
+    expect(screen.getByTestId('result-share-status')).toHaveTextContent('Selecione o texto abaixo')
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao começo' }))
+    expect(onReplay).toHaveBeenCalledOnce()
+    expect(onHome).toHaveBeenCalledOnce()
+  })
+
+  it('copies when Web Share is absent and keeps cancellation quiet', async () => {
+    const writeText = vi.fn(async () => undefined)
+    stubNavigator('share', undefined)
+    stubNavigator('clipboard', { writeText })
+    const { unmount } = renderResult(fixtureResult('completed', 4))
+
+    fireEvent.click(screen.getByTestId('result-share'))
+    await waitFor(() => expect(screen.getByTestId('result-share-status')).toHaveTextContent('Resultado copiado.'))
+    expect(writeText).toHaveBeenCalledOnce()
+
+    unmount()
+    stubNavigator('share', vi.fn(async () => { throw Object.assign(new Error('cancelled'), { name: 'AbortError' }) }))
+    stubNavigator('clipboard', { writeText: vi.fn(async () => undefined) })
+    renderResult(fixtureResult('completed', 4))
+    fireEvent.click(screen.getByTestId('result-share'))
+    await waitFor(() => expect(screen.getByTestId('result-share')).toHaveTextContent('Compartilhar resultado'))
+    expect(screen.queryByTestId('result-share-status')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('result-share-manual')).not.toBeInTheDocument()
+  })
 })
 
-function renderResult(result: GameResult) {
+function renderResult(result: GameResult, callbacks: { onReplay?: () => void; onHome?: () => void } = {}) {
   const state: ResultState = {
     phase: result.status === 'timeout' ? 'result-timeout' : 'result-completed',
     result,
@@ -44,10 +129,20 @@ function renderResult(result: GameResult) {
     currentAttemptId={null}
     ranking={null}
     travelStamp={null}
-    onReplay={vi.fn()}
+    onReplay={callbacks.onReplay ?? vi.fn()}
     onCollection={vi.fn()}
-    onHome={vi.fn()}
+    onHome={callbacks.onHome ?? vi.fn()}
   />)
+}
+
+function stubNavigator(property: 'share' | 'canShare' | 'clipboard', value: unknown) {
+  Object.defineProperty(navigator, property, { configurable: true, value })
+}
+
+function restoreNavigator(property: keyof typeof navigatorDescriptors) {
+  const descriptor = navigatorDescriptors[property]
+  if (descriptor) Object.defineProperty(navigator, property, descriptor)
+  else delete (navigator as unknown as Record<string, unknown>)[property]
 }
 
 function fixtureResult(status: GameResult['status'], hits: number): GameResult {

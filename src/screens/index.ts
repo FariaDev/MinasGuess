@@ -1,4 +1,5 @@
 export { Collection } from './Collection'
+export { CityNotebook } from './CityNotebook'
 export { Credits } from './Credits'
 export { Home, type HomeShowcaseItem } from './Home'
 export { Instructions } from './Instructions'

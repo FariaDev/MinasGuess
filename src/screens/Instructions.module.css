@@ -441,6 +441,20 @@
   }
 }
 
+@media (max-height: 40rem) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+  .layout {
+    grid-template-rows: auto auto auto;
+    min-height: auto;
+    padding-block-end: 1rem;
+  }
+  .preview { min-height: 10rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .start,
   .changeMode { transition: none; }

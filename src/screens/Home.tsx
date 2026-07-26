@@ -132,7 +132,13 @@ export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, on
         <h2 id="atlas-mechanics-title">O jogo em quatro passos.</h2>
         <p>Uma estrutura curta, repetida por seis cidades sorteadas a cada partida.</p>
       </div>
-      <div className={styles.editorialSteps} data-testid="atlas-step-explorer">
+      <div
+        aria-label="Etapas da mecânica do jogo"
+        className={styles.editorialSteps}
+        data-testid="home-mechanics-rail"
+        role="region"
+        tabIndex={0}
+      >
         {mechanicsSteps.map((step, index) => <article className={styles.editorialStep} key={step.title}>
           <span>{String(index + 1).padStart(2, '0')}</span>
           <div>
@@ -149,7 +155,13 @@ export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, on
         <h2 id="atlas-modes-title">Dois ritmos para o mesmo olhar.</h2>
         <p>Escolha entre observar com ajuda ou responder contra o relógio.</p>
       </div>
-      <div className={styles.modeStops} data-testid="atlas-mode-stops">
+      <div
+        aria-label="Modos de jogo"
+        className={styles.modeStops}
+        data-testid="home-modes-rail"
+        role="region"
+        tabIndex={0}
+      >
         {modePreviews.map((mode, index) => <button
           aria-label={`Ver modo ${mode.label}`}
           aria-pressed={activeMode === mode.id}
@@ -176,7 +188,13 @@ export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, on
         <h2 id="atlas-cities-title">Dezoito cidades no banco atual.</h2>
         <p>Arquitetura, relevo, praças e detalhes cotidianos viram material de investigação.</p>
       </div>
-      <div className={styles.contactSheet} data-testid="atlas-contact-sheet">
+      <div
+        aria-label="Amostra de cidades do banco fotográfico"
+        className={styles.contactSheet}
+        data-testid="home-cities-rail"
+        role="region"
+        tabIndex={0}
+      >
         {showcase.map(({ city, media }, index) => <figure key={city.id} data-sheet-index={index + 1}>
           <ResponsiveImage media={media} sizes="(max-width: 48rem) 88vw, 32vw" />
           <figcaption><span>{String(index + 1).padStart(2, '0')}</span><strong>Pista do banco fotográfico</strong></figcaption>

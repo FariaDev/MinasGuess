@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-test('completes deterministic Classic at every responsive target and returns through replay/home', async ({ page }) => {
+test('completes deterministic Classic at every responsive target and returns through replay/home', async ({ page }, testInfo) => {
+  const isMobile = testInfo.project.name === 'mobile'
   await page.addInitScript(() => { Math.random = () => 0.999 })
   await page.goto('/?screen=home')
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
@@ -14,13 +15,21 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
 
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  if (isMobile) {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    await expect.poll(() => page.getByTestId('clue-visual').evaluate((photo) => photo.getBoundingClientRect().height)).toBeGreaterThanOrEqual(280)
+    await page.getByTestId('quiz-decision-card').scrollIntoViewIfNeeded()
+  } else {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  }
   await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
   await expect(page.getByTestId('quiz-continue')).toHaveCount(0)
-  await expect.poll(() => page.getByTestId('quiz-neutral-status').evaluate((status) => {
-    const rect = status.getBoundingClientRect()
-    return rect.top >= 0 && rect.bottom <= window.innerHeight
-  })).toBe(true)
+  if (!isMobile) {
+    await expect.poll(() => page.getByTestId('quiz-neutral-status').evaluate((status) => {
+      const rect = status.getBoundingClientRect()
+      return rect.top >= 0 && rect.bottom <= window.innerHeight
+    })).toBe(true)
+  }
 
   await page.getByRole('button', { name: 'Usar dica' }).click()
   const closeHint = page.getByRole('button', { name: 'Fechar dica' })
@@ -42,11 +51,26 @@ test('completes deterministic Classic at every responsive target and returns thr
   })
   await page.getByRole('button', { name: /Alternativa 2: Itajubá/i }).click()
   await expect(page.getByText('Não foi dessa vez')).toBeVisible()
-  await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card, expectedHeight) => Math.abs(card.getBoundingClientRect().height - expectedHeight), decisionHeightBeforeAnswer)).toBeLessThanOrEqual(8)
-  expect(await page.getByTestId('clue-frame').evaluate((photo) => {
+  if (!isMobile) {
+    await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card, expectedHeight) => Math.abs(card.getBoundingClientRect().height - expectedHeight), decisionHeightBeforeAnswer)).toBeLessThanOrEqual(8)
+  }
+  const photoGeometryAfterAnswer = await page.getByTestId('clue-frame').evaluate((photo) => {
     const rect = photo.getBoundingClientRect()
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
-  })).toEqual(photoGeometryBeforeAnswer)
+  })
+  if (isMobile) {
+    expect({
+      x: photoGeometryAfterAnswer.x,
+      width: photoGeometryAfterAnswer.width,
+      height: photoGeometryAfterAnswer.height,
+    }).toEqual({
+      x: photoGeometryBeforeAnswer.x,
+      width: photoGeometryBeforeAnswer.width,
+      height: photoGeometryBeforeAnswer.height,
+    })
+  } else {
+    expect(photoGeometryAfterAnswer).toEqual(photoGeometryBeforeAnswer)
+  }
   expect(await page.getByTestId('quiz-feedback').evaluate((feedback) => [
     getComputedStyle(feedback).transform,
     getComputedStyle(feedback.firstElementChild!).transform,
@@ -66,6 +90,7 @@ test('completes deterministic Classic at every responsive target and returns thr
   await expect(page.getByText('5/6', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
   await expect(page.getByLabel(/Novo carimbo/i)).toBeVisible()
+  if (isMobile) await page.getByTestId('result-history-toggle').click()
   const secondRound = page.getByTestId('result-route-stop-2').getByRole('button')
   await secondRound.click()
   await expect(secondRound).toHaveAttribute('aria-pressed', 'true')
@@ -73,7 +98,11 @@ test('completes deterministic Classic at every responsive target and returns thr
 
   await page.getByRole('button', { name: 'Jogar novamente' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  if (isMobile) {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  } else {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  }
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
   await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
 })

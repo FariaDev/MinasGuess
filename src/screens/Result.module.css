@@ -221,6 +221,7 @@
 }
 
 .replayButton,
+.shareButton,
 .textButton {
   min-height: 54px;
   padding-inline: 1.25rem;
@@ -235,9 +236,11 @@
 }
 
 .replayButton { background: var(--result-sun); }
+.shareButton { background: var(--result-forest); color: var(--result-cream); }
 .textButton { background: var(--result-cream); }
 
 .replayButton:not(:disabled):hover,
+.shareButton:not(:disabled):hover,
 .textButton:hover {
   background: color-mix(in oklch, var(--result-sun) 72%, var(--result-cream));
   box-shadow: 2px 2px 0 var(--result-ink);
@@ -245,7 +248,34 @@
 }
 
 .replayButton:active,
+.shareButton:active,
 .textButton:active { transform: scale(0.96); }
+.shareButton:disabled { cursor: wait; opacity: 0.7; }
+
+.shareFeedback {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.shareFeedback p {
+  min-height: 1.35rem;
+  margin: 0;
+  color: var(--result-green);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.shareManual {
+  width: min(100%, 42rem);
+  min-height: 10rem;
+  padding: 0.85rem;
+  resize: vertical;
+  border: 2px solid var(--result-ink);
+  border-radius: 12px;
+  background: var(--result-cream);
+  color: var(--result-ink);
+  line-height: 1.45;
+}
 
 .summaryBand {
   display: grid;
@@ -354,6 +384,13 @@
 }
 
 .cardHeader > div { display: grid; gap: 0.35rem; }
+
+.panelToggle { display: none; }
+
+.panelContent {
+  display: grid;
+  gap: 1rem;
+}
 
 .cardHeader h2 {
   margin: 0;
@@ -558,7 +595,9 @@
 
 .brand:focus-visible,
 .replayButton:focus-visible,
+.shareButton:focus-visible,
 .textButton:focus-visible,
+.shareManual:focus-visible,
 .historySelector button:focus-visible {
   outline: 3px solid var(--result-clay);
   outline-offset: 4px;
@@ -585,71 +624,100 @@
 }
 
 @media (max-width: 42rem) {
-  .screen { gap: 1.25rem; padding-block-end: 3rem; }
-  .topbar { min-height: 3rem; }
+  .screen { gap: 0.7rem; padding-block-end: 1.4rem; }
+  .topbar { min-height: 2.5rem; padding: 0; }
   .topbar > span { display: none; }
   .brand { font-size: 2rem; }
-
-  .recordHeader {
-    gap: 1.25rem;
-    padding: 0.75rem 0 1.25rem;
-  }
-  .recordHeading { gap: 0.55rem; }
-  .recordHeading h1 { font-size: clamp(3.5rem, 16vw, 4.8rem); }
-  .intro { font-size: 0.95rem; line-height: 1.4; }
+  .recordHeader { gap: 0.65rem; padding-block: 0.2rem 0.5rem; }
+  .recordHeading { gap: 0.45rem; }
+  .recordHeading h1 { font-size: clamp(3.15rem, 14vw, 4rem); }
+  .intro { font-size: 0.9rem; line-height: 1.35; }
+  .scoreBlock { min-height: 6rem; }
   .scoreBlock { padding: 1rem; border-radius: 16px; }
 
-  .actions { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .replayButton { grid-column: 1 / -1; min-height: 52px; }
   .replayButton,
+  .shareButton,
   .textButton { width: 100%; }
-
-  .metricSection { padding-block: 1rem; }
-  .card { padding-block-start: 1rem; }
-  .metricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .metricGrid > div { min-height: 5rem; padding: 0.55rem 0.65rem; }
-  .metricGrid > div > strong { font-size: 2.5rem; }
-
-  .cardHeader {
-    align-items: start;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-
-  .cardHeader span { text-align: start; }
-  .historySelector { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.3rem; }
-  .historySelector button { min-height: 4rem; padding-inline: 0.2rem; }
-  .historySpotlight { min-height: 9rem; }
-  .historySpotlight p { line-height: 1.35; }
-}
-
-@media (max-width: 42rem) {
-  .screen { gap: 1rem; padding-block-end: 2.5rem; }
-  .topbar { min-height: 2.75rem; padding: 0; }
-  .recordHeader { gap: 0.9rem; padding-block: 0.35rem 0.75rem; }
-  .recordHeading { gap: 0.45rem; }
-  .recordHeading h1 { font-size: clamp(3.35rem, 15vw, 4.25rem); }
-  .intro { font-size: 0.9rem; line-height: 1.35; }
-  .scoreBlock { min-height: 6.75rem; }
-
-  .actions { gap: 0.25rem; }
-  .replayButton { min-height: 52px; }
+  .shareButton,
   .textButton {
-    min-height: 44px;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
+    min-height: 45px;
+    padding-inline: 0.65rem;
+    font-size: 0.88rem;
   }
-
-  .summaryBand { gap: 0.55rem; }
+  .summaryBand { gap: 0.5rem; }
   .metricSection { gap: 0.45rem; padding: 0.85rem; border-radius: 17px; }
+  .metricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metricGrid > div { min-height: 4.5rem; padding: 0.4rem 0.55rem; }
-  .stampWrap :global([data-testid="travel-stamp"]) { min-height: 5.75rem; padding: 0.65rem; }
+  .stampWrap { display: grid; gap: 0.25rem; }
+  .stampWrap :global([data-testid="travel-stamp"]) { height: auto; min-height: 5.75rem; padding: 0.65rem; }
   .stampWrap :global([data-testid="travel-stamp"] > span) { width: 3rem; }
 
   .columns { gap: 1.25rem; }
   .card { gap: 0.75rem; padding-block-start: 0.5rem; }
-  .cardHeader { gap: 0.25rem; padding-block-end: 0.35rem; }
+  .cardHeader {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-block-end: 0.35rem;
+  }
   .cardHeader h2 { font-size: 2.65rem; }
+  .cardHeader > span { display: none; }
+  .panelToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 0.8rem;
+    border: 2px solid var(--result-ink);
+    border-radius: 14px;
+    background: var(--result-cream);
+    color: var(--result-ink);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 850;
+    text-align: start;
+  }
+  .panelToggle b {
+    color: var(--result-clay);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .panelToggle:focus-visible {
+    outline: 3px solid var(--result-clay);
+    outline-offset: 3px;
+  }
+  .card[data-mobile-expanded="false"] .panelContent { display: none; }
+  .card[data-mobile-expanded="false"] {
+    gap: 0;
+    padding-block-start: 0;
+  }
+  .card[data-mobile-expanded="false"] .cardHeader {
+    position: relative;
+    padding-block-end: 0;
+  }
+  .card[data-mobile-expanded="false"] .cardHeader > div {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 0.8rem;
+    max-width: calc(100% - 3.5rem);
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+  .card[data-mobile-expanded="false"] .cardHeader > div .sectionLabel { display: none; }
+  .card[data-mobile-expanded="false"] .cardHeader h2 {
+    overflow: hidden;
+    font-family: Inter, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 850;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .card[data-mobile-expanded="false"] .panelToggle > span { visibility: hidden; }
   .historySelector button { min-height: 3.5rem; border-radius: 13px; }
   .historySelector button > span { width: 1.8rem; height: 1.8rem; }
   .historySpotlight { min-height: 7.25rem; padding: 0.85rem 1rem; border-radius: 17px; }
@@ -658,16 +726,24 @@
   .rankEntry { min-height: 4.25rem; padding: 0.6rem 0.7rem; }
 }
 
+@media (max-width: 23rem) {
+  .actions { grid-template-columns: 1fr; }
+  .replayButton { grid-column: auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screen { animation: none; }
   .confetti { display: none; }
   .defeat .scoreBlock,
   .defeat .statusMark { animation: none; }
   .replayButton,
+  .shareButton,
   .textButton,
   .historySelector button { transition: none; }
   .replayButton:hover,
   .replayButton:active,
+  .shareButton:hover,
+  .shareButton:active,
   .textButton:hover,
   .textButton:active,
   .historySelector button:active { transform: none; }

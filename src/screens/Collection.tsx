@@ -1,20 +1,36 @@
+import { useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
-import type { ContentCity } from '../content/schema'
+import { cityNotebookEntry } from '../content/city-notebook'
+import attributionBundleJson from '../content/generated/attributions.json'
+import { attributionBundleSchema, type ContentManifest } from '../content/schema'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
 import type { TravelProgress } from '../persistence/travel-stamp'
+import { CityNotebook } from './CityNotebook'
 import styles from './Collection.module.css'
 
-export function Collection({ cities, fetimons, travel, onBack, onPlay }: Readonly<{
-  cities: readonly ContentCity[]
+const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
+
+export function Collection({ content, fetimons, travel, onBack, onPlay }: Readonly<{
+  content: ContentManifest
   fetimons: FetimonCollectionProgress
   travel: TravelProgress
   onBack: () => void
   onPlay: () => void
 }>) {
+  const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
+  const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const foundCount = fetimons.foundIds.length
   const discoveredCount = Object.keys(travel.discoveredCities).length
   const noProgress = foundCount === 0 && discoveredCount === 0
+  const selectedEntry = selectedCityId
+    ? cityNotebookEntry(content, attributionBundle, selectedCityId)
+    : null
+
+  const closeNotebook = () => {
+    setSelectedCityId(null)
+    window.requestAnimationFrame(() => notebookTriggerRef.current?.focus())
+  }
 
   return <section className={styles.screen} aria-labelledby="collection-title" data-testid="collection-screen">
     <nav className={styles.topbar} aria-label="Navegação da coleção">
@@ -38,7 +54,13 @@ export function Collection({ cities, fetimons, travel, onBack, onPlay }: Readonl
         </div>
         <strong aria-label={`${foundCount} de ${FETIMONS.length} Fetimons encontrados`}>{foundCount}/{FETIMONS.length}</strong>
       </div>
-      <div className={styles.fetimonGrid}>
+      <div
+        aria-label="Fetimons da coleção"
+        className={styles.fetimonGrid}
+        data-testid="collection-fetimon-rail"
+        role="region"
+        tabIndex={0}
+      >
         {FETIMONS.map((fetimon, index) => {
           const found = fetimons.foundIds.includes(fetimon.id)
           return <article
@@ -46,6 +68,7 @@ export function Collection({ cities, fetimons, travel, onBack, onPlay }: Readonl
             data-found={found ? 'true' : 'false'}
             data-fetimon-card={fetimon.id}
             key={fetimon.id}
+            tabIndex={0}
           >
             <span className={styles.cardIndex}>{String(index + 1).padStart(2, '0')}</span>
             <div className={styles.fetimonArt}>
@@ -70,17 +93,37 @@ export function Collection({ cities, fetimons, travel, onBack, onPlay }: Readonl
           <p className={styles.eyebrow}>Passaporte MG</p>
           <h2 id="passport-collection-title">Cidades descobertas</h2>
         </div>
-        <strong aria-label={`${discoveredCount} de ${cities.length} cidades descobertas`}>{discoveredCount}/{cities.length}</strong>
+        <strong aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}>{discoveredCount}/{content.cities.length}</strong>
       </div>
-      <ol className={styles.stampGrid}>
-        {cities.map((city, index) => {
+      <ol
+        aria-label="Carimbos do Passaporte MG"
+        className={styles.stampGrid}
+        data-testid="collection-passport-rail"
+        tabIndex={0}
+      >
+        {content.cities.map((city, index) => {
           const discoveredName = travel.discoveredCities[city.id]
           const found = Boolean(discoveredName)
           return <li className={found ? styles.stampFound : styles.stampLocked} data-city-card={city.id} data-found={found ? 'true' : 'false'} key={city.id}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <div aria-hidden="true">MG</div>
-            <strong>{found ? discoveredName : 'Cidade não descoberta'}</strong>
-            <small>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
+            <button
+              aria-disabled={found ? undefined : 'true'}
+              aria-haspopup={found ? 'dialog' : undefined}
+              aria-label={found ? `Abrir caderno de ${city.name}` : `Cidade ${index + 1} não descoberta, caderno bloqueado`}
+              onClick={(event) => {
+                if (!found) return
+                notebookTriggerRef.current = event.currentTarget
+                setSelectedCityId(city.id)
+              }}
+              onFocus={(event) => {
+                const item = event.currentTarget.closest('li')
+                if (typeof item?.scrollIntoView === 'function') item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+              }}
+            >
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div aria-hidden="true">MG</div>
+              <strong>{found ? discoveredName : 'Cidade não descoberta'}</strong>
+              <small>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
+            </button>
           </li>
         })}
       </ol>
@@ -93,5 +136,6 @@ export function Collection({ cities, fetimons, travel, onBack, onPlay }: Readonl
       </div>
       <button onClick={onPlay}>Jogar para descobrir</button>
     </footer> : null}
+    {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
   </section>
 }

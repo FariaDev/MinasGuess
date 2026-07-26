@@ -74,8 +74,25 @@
 }
 
 @media (max-width: 42rem) {
-  .appShell { padding-inline: var(--safe-inline); }
-  .appShell[data-screen="quiz"] { padding-block-end: var(--space-3); }
+  .appShell {
+    padding-inline-start: max(1rem, env(safe-area-inset-left));
+    padding-inline-end: max(1rem, env(safe-area-inset-right));
+  }
+  .appShell[data-screen="quiz"] {
+    block-size: auto;
+    min-block-size: 100dvh;
+    overflow: visible;
+    padding-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+  }
   .siteHeader { margin-block-end: var(--space-3); }
   .wordmark { min-block-size: 2.75rem; }
+}
+
+@media (max-height: 40rem) {
+  .appShell[data-screen="modes"],
+  .appShell[data-screen="instructions"] {
+    block-size: auto;
+    min-block-size: 100dvh;
+    overflow-y: auto;
+  }
 }
