@@ -1095,3 +1095,22 @@ não integra o código ativo deste repositório.
   matriz de projetos.
 - Riscos ou limites: Web Share e clipboard dependem das permissões e suporte do
   navegador; por isso o último nível continua disponível para seleção manual.
+
+### 2026-07-26 — Protótipo musical reproduzível com Lutier
+
+- Comportamento: nenhuma mudança no jogo; `Rota Aberta` é uma faixa de avaliação
+  com 39,5 segundos, criada como música de fundo leve antes de qualquer
+  reintrodução de trilha no runtime.
+- Arquivos: fontes `.synth` e `.score`, WAV mestre, MP3 de audição e instruções
+  em `research/lutier-prototype/`; avaliação técnica e de licença em
+  `research/lutier-evaluation.md`.
+- Fluxo: o Lutier no commit fixado recebe instrumentos/mix e partitura em texto,
+  renderiza deterministicamente com seed `42` e entrega somente arquivos de
+  pesquisa. Nada foi acrescentado a `public/audio/`, `audio-sync`, manifesto ou
+  adapter React.
+- Validação: 31 testes DSP e quatro testes golden do Lutier passaram; o render
+  final é PCM estéreo 44,1 kHz/16 bits, -21,5 LUFS e -1,5 dBTP. Fontes
+  versionadas foram rerenderizadas e comparadas byte a byte com o mestre.
+- Riscos ou limites: a faixa ainda depende de avaliação por escuta, não possui
+  fechamento de loop, preserva alguma sobreposição entre piano e kalimba e não
+  deve ser integrada antes de uma decisão musical e da clarificação da licença.
