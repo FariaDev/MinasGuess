@@ -11,15 +11,17 @@ import styles from './Quiz.module.css'
 import { ClueScene } from './ClueScene'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
 import { pickFeedbackCopy } from './quiz-feedback-copy'
+import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
-export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
+export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
   state: RoundState
   foundFetimonIds: readonly FetimonId[]
   onDiscoverFetimon: (id: FetimonId) => void
+  onRareLineHeard?: (cityId: string) => void
   onAnswer: (optionIndex: number) => void
   onHint: () => void
   onNavigateImage: (direction: -1 | 1) => void
@@ -55,6 +57,13 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
     : null
   const feedbackTitle = feedbackCopy?.title ?? null
   const feedbackBody = feedbackCopy?.body ?? null
+  const rareLine = feedbackKind
+    ? pickRareLineReveal({
+      cityId: city.id,
+      roundIndex: state.roundIndex,
+      outcome: feedbackKind,
+    })
+    : null
   const feedbackIcon = feedbackState
     ? feedbackState.outcome === true ? '✓' : feedbackState.outcome === false ? '×' : '◷'
     : ''
@@ -73,6 +82,15 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
   useEffect(() => () => {
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
   }, [])
+
+  const rareLineReportKeyRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!rareLine || !answered || answerSettling) return
+    const key = `${city.id}:${state.roundIndex}:${feedbackKind}`
+    if (rareLineReportKeyRef.current === key) return
+    rareLineReportKeyRef.current = key
+    onRareLineHeard?.(city.id)
+  }, [answerSettling, answered, city.id, feedbackKind, onRareLineHeard, rareLine, state.roundIndex])
 
   useEffect(() => {
     if (!answered || answerSettling) return
@@ -225,6 +243,7 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
             <strong data-testid="quiz-feedback-title"><span aria-hidden="true">{feedbackIcon}</span> {feedbackTitle}</strong>
             <p data-testid="quiz-feedback-body">{feedbackBody}</p>
             <p className={primitiveStyles.feedbackCuriosity}><strong>Curiosidade</strong> {city.curiosity}</p>
+            {rareLine ? <p className={primitiveStyles.feedbackCuriosity} data-testid="quiz-rare-line"><strong>Fala da estrada</strong> {rareLine}</p> : null}
           </FeedbackPanel>
         </div> : null}
 

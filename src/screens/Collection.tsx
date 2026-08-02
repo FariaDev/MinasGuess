@@ -9,6 +9,10 @@ import {
   type AchievementProgress,
 } from '../persistence/achievements'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
+import {
+  SECRET_CATALOG,
+  type SecretsProgress,
+} from '../persistence/secrets'
 import type { TravelProgress } from '../persistence/travel-stamp'
 import { CityNotebook } from './CityNotebook'
 import styles from './Collection.module.css'
@@ -16,11 +20,12 @@ import { passportSealLabel } from './passport-seal'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
-export function Collection({ content, fetimons, travel, achievements, onBack, onPlay }: Readonly<{
+export function Collection({ content, fetimons, travel, achievements, secrets, onBack, onPlay }: Readonly<{
   content: ContentManifest
   fetimons: FetimonCollectionProgress
   travel: TravelProgress
   achievements: AchievementProgress
+  secrets: SecretsProgress
   onBack: () => void
   onPlay: () => void
 }>) {
@@ -29,7 +34,8 @@ export function Collection({ content, fetimons, travel, achievements, onBack, on
   const foundCount = fetimons.foundIds.length
   const discoveredCount = Object.keys(travel.discoveredCities).length
   const achievementCount = achievements.unlockedIds.length
-  const noProgress = foundCount === 0 && discoveredCount === 0 && achievementCount === 0
+  const secretCount = secrets.unlockedIds.length
+  const noProgress = foundCount === 0 && discoveredCount === 0 && achievementCount === 0 && secretCount === 0
   const selectedEntry = selectedCityId
     ? cityNotebookEntry(content, attributionBundle, selectedCityId)
     : null
@@ -50,8 +56,38 @@ export function Collection({ content, fetimons, travel, achievements, onBack, on
         <p className={styles.eyebrow}>Descobertas deste navegador</p>
         <h1 id="collection-title">Sua coleção.</h1>
       </div>
-      <p>Os Fetimons aparecem em pistas especiais. Cada cidade reconhecida pela primeira vez também ganha um lugar permanente no Passaporte MG. Conquistas cosméticas registram rotas especiais neste navegador.</p>
+      <p>Os Fetimons aparecem em pistas especiais. Cada cidade reconhecida pela primeira vez também ganha um lugar permanente no Passaporte MG. Conquistas e segredos registram rotas e descobertas ocultas neste navegador.</p>
     </header>
+
+    <section className={styles.achievementSection} aria-labelledby="secret-collection-title">
+      <div className={styles.sectionHeading}>
+        <div>
+          <p className={styles.eyebrow}>Descobertas ocultas</p>
+          <h2 id="secret-collection-title">Segredos</h2>
+        </div>
+        <strong aria-label={`${secretCount} de ${SECRET_CATALOG.length} segredos`}>{secretCount}/{SECRET_CATALOG.length}</strong>
+      </div>
+      <ul
+        aria-label="Segredos da coleção"
+        className={styles.achievementGrid}
+        data-testid="collection-secret-rail"
+      >
+        {SECRET_CATALOG.map((secret, index) => {
+          const unlocked = secrets.unlockedIds.includes(secret.id)
+          return <li
+            className={unlocked ? styles.achievementFound : styles.achievementLocked}
+            data-secret-card={secret.id}
+            data-found={unlocked ? 'true' : 'false'}
+            key={secret.id}
+          >
+            <span className={styles.achievementIndex}>{String(index + 1).padStart(2, '0')}</span>
+            <span className={styles.achievementSeal} aria-hidden="true">{unlocked ? 'OK' : '??'}</span>
+            <strong className={styles.achievementName}>{unlocked ? secret.title : 'Segredo escondido'}</strong>
+            <small className={styles.achievementMeta}>{unlocked ? secret.description : 'Continue explorando'}</small>
+          </li>
+        })}
+      </ul>
+    </section>
 
     <section className={styles.achievementSection} aria-labelledby="achievement-collection-title">
       <div className={styles.sectionHeading}>

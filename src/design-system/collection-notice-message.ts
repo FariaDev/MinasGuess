@@ -28,3 +28,39 @@ export function achievementNotice(
     message: `Coleção · ${unlockedCount}/${totalAchievements} conquistas.`,
   }
 }
+
+export function secretNotice(
+  title: string,
+  unlockedCount: number,
+  totalSecrets: number,
+): Omit<CollectionNoticeMessage, 'id'> {
+  return {
+    title: `Segredo: ${title}.`,
+    message: `Coleção · ${unlockedCount}/${totalSecrets} segredos.`,
+  }
+}
+
+/** One toast for one unlock, or a batch title when several unlock together. */
+export function batchProgressNotice(input: Readonly<{
+  kind: 'conquistas' | 'segredos'
+  titles: readonly string[]
+  unlockedCount: number
+  total: number
+}>): Omit<CollectionNoticeMessage, 'id'> | null {
+  if (input.titles.length === 0) return null
+  if (input.titles.length === 1) {
+    return input.kind === 'conquistas'
+      ? achievementNotice(input.titles[0]!, input.unlockedCount, input.total)
+      : secretNotice(input.titles[0]!, input.unlockedCount, input.total)
+  }
+  if (input.kind === 'conquistas') {
+    return {
+      title: `Conquistas: ${input.titles.length} desbloqueadas.`,
+      message: `Coleção · ${input.unlockedCount}/${input.total} conquistas.`,
+    }
+  }
+  return {
+    title: `Segredos: ${input.titles.length} descobertos.`,
+    message: `Coleção · ${input.unlockedCount}/${input.total} segredos.`,
+  }
+}

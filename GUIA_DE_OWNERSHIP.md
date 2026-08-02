@@ -1380,3 +1380,22 @@ não integra o código ativo deste repositório.
   `CollectionNotice.tsx`, `App.tsx`, testes e E2E classic/challenge.
 - Validação: unitários de Result, Collection e CollectionNotice; typecheck e
   lint.
+
+### 2026-08-02 — Frases raras e contador de segredos
+
+- Comportamento: no feedback do Quiz, além da curiosidade, ~22% das rodadas
+  revelam uma “Fala da estrada” estável por cidade. Oito segredos cosméticos
+  (falas raras 1/5/10, passaporte 10/30, três Fetimons, clássico+desafio,
+  arquivo da rota perfeita) ficam em `localStorage` e na Coleção sem spoiler
+  quando bloqueados. Toasts de conquista/segredo no fim da partida são
+  agregados (1 item ou “N desbloqueadas”); o segredo perfect não gera toast se
+  a conquista Queijim Supremo já avisou o 6/6. Abrir a Coleção faz sync
+  silencioso de passaporte/Fetimons para quem já tinha progresso antigo.
+- Arquivos: `city-rare-lines.ts`, `quiz-rare-line.ts`, `secrets.ts`, `Quiz.tsx`,
+  `App.tsx`, `Collection.tsx`, notices e testes.
+- Fluxo: `pickRareLineReveal` decide a fala; `recordRareLine` e `applyMatch` /
+  `syncCollections` atualizam segredos no `App` sem alterar pontuação.
+- Validação: testes de linhas, reveal, secrets, notices, Collection e App;
+  typecheck e lint.
+- Riscos ou limites: chance ~22% pode exigir várias partidas para ver a fala;
+  copy das 30 linhas é editorial e pode ser refinada sem pipeline.

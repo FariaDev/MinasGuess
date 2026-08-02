@@ -5,12 +5,17 @@ import { contentManifestSchema } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
 import { CollectionNotice } from '../design-system/CollectionNotice'
-import { achievementNotice, travelStampNotice, type CollectionNoticeMessage } from '../design-system/collection-notice-message'
+import {
+  batchProgressNotice,
+  travelStampNotice,
+  type CollectionNoticeMessage,
+} from '../design-system/collection-notice-message'
 import { currentCity } from '../game-core'
 import type { GameClock, GameEvent, GameMode, GameRng, GameState } from '../game-core'
 import { finishMatch } from './commands/finish-match'
 import { ACHIEVEMENT_CATALOG, createAchievementRepository } from '../persistence/achievements'
 import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
+import { SECRET_CATALOG, createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
 import { createTravelStampRepository } from '../persistence/travel-stamp'
 import { createGameSession, createReviewResult, type GameSession } from './session'
@@ -50,6 +55,7 @@ type Runtime = Readonly<{
   fetimons: ReturnType<typeof createFetimonCollectionRepository>
   travel: ReturnType<typeof createTravelStampRepository>
   achievements: ReturnType<typeof createAchievementRepository>
+  secrets: ReturnType<typeof createSecretsRepository>
 }>
 
 type FinishOutput = ReturnType<typeof finishMatch>
@@ -66,6 +72,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const [fetimonProgress, setFetimonProgress] = useState(() => runtime.fetimons.read())
   const [travelProgress, setTravelProgress] = useState(() => runtime.travel.read())
   const [achievementProgress, setAchievementProgress] = useState(() => runtime.achievements.read())
+  const [secretsProgress, setSecretsProgress] = useState(() => runtime.secrets.read())
   const [notices, setNotices] = useState<readonly CollectionNoticeMessage[]>([])
   const resultIdRef = useRef<string | null>(null)
   const finalizedResultIdRef = useRef<string | null>(null)
@@ -195,21 +202,56 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     if (output.travelProgress) setTravelProgress(output.travelProgress)
     if (output.achievements) setAchievementProgress(output.achievements)
     const newCityIds = output.travelStamp?.newCityIds ?? []
+    const discoveredCount = output.travelProgress
+      ? Object.keys(output.travelProgress.discoveredCities).length
+      : Object.keys(runtime.travel.read().discoveredCities).length
     if (output.travelProgress && newCityIds.length > 0) {
-      const discoveredCount = Object.keys(output.travelProgress.discoveredCities).length
       const newCityNames = newCityIds.map((cityId) => (
         runtime.content.cities.find((city) => city.id === cityId)?.name ?? cityId
       ))
       const notice = travelStampNotice(newCityNames, discoveredCount, runtime.content.cities.length)
       if (notice) enqueueNotice(notice)
     }
-    for (const unlocked of output.newlyUnlockedAchievements) {
-      enqueueNotice(achievementNotice(
-        unlocked.title,
-        output.achievements?.unlockedIds.length ?? 0,
-        ACHIEVEMENT_CATALOG.length,
-      ))
-    }
+    const achievementBatch = batchProgressNotice({
+      kind: 'conquistas',
+      titles: output.newlyUnlockedAchievements.map((item) => item.title),
+      unlockedCount: output.achievements?.unlockedIds.length ?? 0,
+      total: ACHIEVEMENT_CATALOG.length,
+    })
+    if (achievementBatch) enqueueNotice(achievementBatch)
+
+    const secretsResult = runtime.secrets.applyMatch(
+      {
+        id: resultId,
+        mode: gameState.result.mode,
+        score: gameState.result.score,
+        hits: gameState.result.hits,
+        total: gameState.result.cityOrder.length,
+        elapsed: gameState.result.elapsedMs / 1_000,
+        remaining: (gameState.result.remainingMs ?? 0) / 1_000,
+        bonus: gameState.result.speedBonus,
+        status: gameState.result.status,
+        history: gameState.result.history,
+        cityOrder: gameState.result.cityOrder,
+        date: runtime.date(),
+      },
+      {
+        discoveredCount,
+        fetimonCount: runtime.fetimons.read().foundIds.length,
+      },
+    )
+    setSecretsProgress(secretsResult.progress)
+    const unlockedPerfectAchievement = output.newlyUnlockedAchievements.some((item) => item.id === 'perfect-run')
+    const secretTitlesForNotice = secretsResult.newlyUnlocked
+      .filter((item) => !(item.id === 'perfect-secret' && unlockedPerfectAchievement))
+      .map((item) => item.title)
+    const secretBatch = batchProgressNotice({
+      kind: 'segredos',
+      titles: secretTitlesForNotice,
+      unlockedCount: secretsResult.progress.unlockedIds.length,
+      total: SECRET_CATALOG.length,
+    })
+    if (secretBatch) enqueueNotice(secretBatch)
   }, [enqueueNotice, gameState, runtime])
 
   useEffect(() => {
@@ -257,9 +299,17 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   const openInformational = (screen: Exclude<InformationalScreen, null>) => {
     if (screen === 'collection') {
-      setFetimonProgress(runtime.fetimons.read())
+      const fetimons = runtime.fetimons.read()
+      const travel = runtime.travel.read()
+      // Silent catch-up for passport/Fetimon secrets from progress already on this browser.
+      const synced = runtime.secrets.syncCollections({
+        discoveredCount: Object.keys(travel.discoveredCities).length,
+        fetimonCount: fetimons.foundIds.length,
+      })
+      setFetimonProgress(fetimons)
       setAchievementProgress(runtime.achievements.read())
-      setTravelProgress(runtime.travel.read())
+      setTravelProgress(travel)
+      setSecretsProgress(synced.progress)
     }
     clearNotices()
     setInformationalScreen(screen)
@@ -292,7 +342,31 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       title: `${fetimon.name} encontrado!`,
       message: `Adicionado à Coleção FETIN · ${discovery.progress.foundIds.length}/${FETIMONS.length} encontrados.`,
     })
+    const secretsResult = runtime.secrets.syncCollections({
+      discoveredCount: Object.keys(runtime.travel.read().discoveredCities).length,
+      fetimonCount: discovery.progress.foundIds.length,
+    })
+    setSecretsProgress(secretsResult.progress)
+    const secretBatch = batchProgressNotice({
+      kind: 'segredos',
+      titles: secretsResult.newlyUnlocked.map((item) => item.title),
+      unlockedCount: secretsResult.progress.unlockedIds.length,
+      total: SECRET_CATALOG.length,
+    })
+    if (secretBatch) enqueueNotice(secretBatch)
   }
+  const hearRareLine = useCallback((cityId: string) => {
+    if (runtime.secrets.read().rareLineCityIds.includes(cityId)) return
+    const secretsResult = runtime.secrets.recordRareLine(cityId)
+    setSecretsProgress(secretsResult.progress)
+    const secretBatch = batchProgressNotice({
+      kind: 'segredos',
+      titles: secretsResult.newlyUnlocked.map((item) => item.title),
+      unlockedCount: secretsResult.progress.unlockedIds.length,
+      total: SECRET_CATALOG.length,
+    })
+    if (secretBatch) enqueueNotice(secretBatch)
+  }, [enqueueNotice, runtime])
   const continueRound = () => {
     if (!isRoundState(gameState)) return
     const atMs = gameState.phase === 'answered-feedback'
@@ -304,11 +378,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   return <ScreenShell screen={currentScreen} onHome={goHome}>
     {informationalScreen === 'credits' ? <Credits onBack={closeInformational} /> : null}
-    {informationalScreen === 'collection' ? <Collection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
+    {informationalScreen === 'collection' ? <Collection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
     {!informationalScreen && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} demoCuriosity={featureCity.curiosity} showcase={homeShowcase} cityCount={content.cities.length} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={selectMode} onBack={goHome} /> : null}
     {!informationalScreen && gameState.phase === 'instructions' ? <Instructions mode={gameState.mode} featureMedia={featureMedia} onHome={goHome} onChooseMode={openModeSelection} onStart={() => startMode(gameState.mode)} /> : null}
-    {!informationalScreen && isRoundState(gameState) ? <Quiz content={content} state={gameState} foundFetimonIds={fetimonProgress.foundIds} onDiscoverFetimon={discoverFetimon} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
+    {!informationalScreen && isRoundState(gameState) ? <Quiz content={content} state={gameState} foundFetimonIds={fetimonProgress.foundIds} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
     {!informationalScreen && isResultState(gameState) ? <Result content={content} state={gameState} currentAttemptId={currentAttemptId} ranking={finishOutput?.ranking ?? null} travelStamp={finishOutput?.travelStamp ?? null} onReplay={replay} onCollection={() => openInformational('collection')} onHome={goHome} /> : null}
     {notices[0] ? <CollectionNotice key={notices[0].id} notice={notices[0]} onDone={dismissNotice} /> : null}
   </ScreenShell>
@@ -337,6 +411,7 @@ function createRuntime(overrides: AppDependencies): Runtime {
     fetimons: createFetimonCollectionRepository(effectStorage),
     travel: createTravelStampRepository(effectStorage, content.cities.length),
     achievements: createAchievementRepository(effectStorage),
+    secrets: createSecretsRepository(effectStorage),
   }
 }
 

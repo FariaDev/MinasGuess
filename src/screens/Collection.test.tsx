@@ -3,10 +3,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
 import type { AchievementProgress } from '../persistence/achievements'
+import type { SecretsProgress } from '../persistence/secrets'
 import { Collection } from './Collection'
 
 const content = contentManifestSchema.parse(manifestJson)
 const emptyAchievements: AchievementProgress = { version: 1, unlockedIds: [], processedResultIds: [] }
+const emptySecrets: SecretsProgress = {
+  version: 1,
+  unlockedIds: [],
+  rareLineCityIds: [],
+  modesCompleted: {},
+  processedResultIds: [],
+}
 
 afterEach(cleanup)
 
@@ -22,6 +30,13 @@ describe('collection screen', () => {
         processedResultIds: ['result-1'],
       }}
       achievements={{ version: 1, unlockedIds: ['first-trip'], processedResultIds: ['result-1'] }}
+      secrets={{
+        version: 1,
+        unlockedIds: ['rare-first'],
+        rareLineCityIds: ['varginha'],
+        modesCompleted: {},
+        processedResultIds: [],
+      }}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)
@@ -39,6 +54,8 @@ describe('collection screen', () => {
     expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(30)
     expect(screen.getByText('Primeira viagem')).toBeVisible()
     expect(screen.getAllByText('Conquista escondida')).toHaveLength(4)
+    expect(screen.getByText('Primeira fala da estrada')).toBeVisible()
+    expect(screen.getAllByText('Segredo escondido')).toHaveLength(7)
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Jogar para descobrir' })).not.toBeInTheDocument()
   })
@@ -60,6 +77,7 @@ describe('collection screen', () => {
         processedResultIds: ['result-1', 'result-2'],
       }}
       achievements={emptyAchievements}
+      secrets={emptySecrets}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)
@@ -94,6 +112,7 @@ describe('collection screen', () => {
       fetimons={{ version: 1, foundIds: [] }}
       travel={{ version: 1, partidasJogadas: 0, discoveredCities: {}, processedResultIds: [] }}
       achievements={emptyAchievements}
+      secrets={emptySecrets}
       onBack={onBack}
       onPlay={onPlay}
     />)
@@ -115,6 +134,7 @@ describe('collection screen', () => {
         processedResultIds: ['result-1'],
       }}
       achievements={emptyAchievements}
+      secrets={emptySecrets}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)
@@ -154,6 +174,7 @@ describe('collection screen', () => {
         processedResultIds: ['result-1'],
       }}
       achievements={emptyAchievements}
+      secrets={emptySecrets}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)

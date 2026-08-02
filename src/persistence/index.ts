@@ -1,5 +1,6 @@
 export * from './achievements'
 export * from './fetimon-collection'
 export * from './ranking'
+export * from './secrets'
 export * from './storage'
 export * from './travel-stamp'

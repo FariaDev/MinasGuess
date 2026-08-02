@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CollectionNotice } from './CollectionNotice'
-import { travelStampNotice } from './collection-notice-message'
+import { batchProgressNotice, travelStampNotice } from './collection-notice-message'
 
 afterEach(() => {
   cleanup()
@@ -19,6 +19,28 @@ describe('collection notices', () => {
       message: 'Passaporte MG · 7/30 cidades.',
     })
     expect(travelStampNotice([], 6, 30)).toBeNull()
+  })
+
+  it('batches multiple achievement or secret unlocks into one notice', () => {
+    expect(batchProgressNotice({
+      kind: 'conquistas',
+      titles: ['Primeira viagem'],
+      unlockedCount: 1,
+      total: 5,
+    })).toEqual({
+      title: 'Conquista: Primeira viagem.',
+      message: 'Coleção · 1/5 conquistas.',
+    })
+    expect(batchProgressNotice({
+      kind: 'segredos',
+      titles: ['Primeira fala da estrada', 'Dez carimbos no bolso'],
+      unlockedCount: 2,
+      total: 8,
+    })).toEqual({
+      title: 'Segredos: 2 descobertos.',
+      message: 'Coleção · 2/8 segredos.',
+    })
+    expect(batchProgressNotice({ kind: 'conquistas', titles: [], unlockedCount: 0, total: 5 })).toBeNull()
   })
 
   it('auto-dismisses after the display window without hover pause', () => {
