@@ -17,7 +17,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_santa_rita",
-      "observacaoSprite": "Frame 0 revisado em 2026-06-16 após teste no preview real; luminosidade ajustada para melhorar leitura do Inatel noturno.",
+      "observacaoSprite": "Par Gate B 2026-08-02: frame 0 fachada do Inatel e frame 1 microeletrônica no Inatel; crops 1290×1006 sem upscale, alinhados às dicas de tecnologia.",
       "imagem": "Img_santa_rita",
       "imagens": [
         {

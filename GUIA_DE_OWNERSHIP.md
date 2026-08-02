@@ -1251,3 +1251,26 @@ não integra o código ativo deste repositório.
   em 1280×800 e 360×740. A auditoria cruzada confirmou 60 hashes únicos, 60
   linhas no relatório e nenhum erro de metadados, direitos, derivados ou
   marcadores de origem.
+
+### 2026-08-02 — Gate B: novo par fotográfico de Santa Rita do Sapucaí
+
+- Comportamento: as duas pistas de Santa Rita passam a ser a fachada do Inatel
+  e a microeletrônica no laboratório (Wesley Sousa / ASCOM-SEAPC-MCTI, CC BY
+  2.0). IDs, ordem, regras, dicas de tecnologia e curiosidade do Inatel
+  permanecem. A cidade segue no catálogo, Coleção, Créditos e no sorteio das
+  partidas (sem denylist).
+- Arquivos: `source/images/img_santa_rita-animation 1-000.png` e
+  `1-001.png`; registros em `source/assets/city_images/sources.json`; nota em
+  `source/files/classic_rounds.json`; derivados regenerados por
+  `content:generate`; relatório
+  `research/santa-rita-photo-gate-b-2026-08-02.md` e
+  `research/minasguess-image-quality-rights-audit.md`.
+- Fluxo: fontes editoriais → `content:generate` → manifesto, atribuições e
+  variantes em `public/content/images/`. Nenhum PNG derivado foi editado à
+  mão.
+- Validação: `content:check` com 30 cidades, 60 ativos, 360 variantes e 60
+  direitos; `audio:check`, build, lint e 88 testes Vitest passaram; `qa:local`
+  com 202 E2E e 80 skips de matriz.
+- Riscos ou limites: a segunda pista é temática (eletrônica), não geográfica
+  isolada; o letreiro do Inatel ficou como reserva documentada e não entrou no
+  par ativo.
