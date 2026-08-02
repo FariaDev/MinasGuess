@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
-import sharp from 'sharp'
+import sharp, { type Metadata } from 'sharp'
 import {
   attributionBundleSchema,
   contentManifestSchema,
@@ -24,6 +24,22 @@ const ATTRIBUTIONS_PATH = resolve(WEB_ROOT, 'src/content/generated/attributions.
 const PUBLIC_ROOT = resolve(WEB_ROOT, 'public')
 const IMAGE_ROOT = resolve(PUBLIC_ROOT, 'content/images')
 const FORBIDDEN_RUNTIME_KEY = /^(?:sprite|animation|frame|sid|objecttype|construct)$/i
+const CITY_COUNT = 30
+const ACTIVE_IMAGE_COUNT = CITY_COUNT * 2
+const HINT_COUNT = 2
+const SOURCE_WIDTH = 1290
+const SOURCE_HEIGHT = 1006
+const ALLOWED_SOURCE_TYPES = new Set(['wikimedia-commons', 'flickr'])
+const ALLOWED_LICENSES = new Set([
+  'Public domain',
+  'CC0',
+  'CC BY 2.0',
+  'CC BY 3.0',
+  'CC BY 4.0',
+  'CC BY-SA 2.0',
+  'CC BY-SA 3.0',
+  'CC BY-SA 4.0',
+])
 
 type RawImage = { sprite?: unknown; frame?: unknown }
 type RawRound = {
@@ -50,9 +66,13 @@ type RawSource = {
   licenseUrl?: unknown
   usageTerms?: unknown
   attributionRequired?: unknown
+  sourceType?: unknown
+  copyrightRisk?: unknown
+  processing?: unknown
   spriteFile?: unknown
   width?: unknown
   height?: unknown
+  mime?: unknown
 }
 
 type Input = { rounds: RawRound[]; sources: RawSource[]; sourceDigest: string }
@@ -77,12 +97,14 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
       if (requiredString(source.cityId, 'source cityId') !== cityId) {
         throw new Error(`Source city mismatch for ${cityId} image ${order + 1}`)
       }
+      assertSourceRights(source, cityId, order)
 
       const assetId = requiredString(source.id, 'source id')
       const originalPath = resolve(PROJECT_ROOT, requiredString(source.spriteFile, 'source file'))
       await fileExists(originalPath, `Missing active original image: ${originalPath}`)
       const width = requiredPositiveInteger(source.width, 'source width')
       const height = requiredPositiveInteger(source.height, 'source height')
+      await validateSourceImage(originalPath, source, assetId)
       const assetDirectory = resolve(IMAGE_ROOT, assetId)
       const sourceMarker = resolve(assetDirectory, '.source-sha256')
       const variants: ContentManifest['assets'][number]['variants'] = []
@@ -118,6 +140,9 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
         const webpRoute = publicRoute(webpFile)
         await fileExists(avifFile, `Missing AVIF variant: ${avifRoute}`)
         await fileExists(webpFile, `Missing WebP variant: ${webpRoute}`)
+        const expectedHeight = Math.round(SOURCE_HEIGHT * variantWidth / SOURCE_WIDTH)
+        await validateGeneratedImage(avifFile, assetId, 'heif', variantWidth, expectedHeight)
+        await validateGeneratedImage(webpFile, assetId, 'webp', variantWidth, expectedHeight)
         variants.push({
           width: variantWidth,
           avif: avifRoute,
@@ -127,6 +152,13 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
       }
 
       await fileExists(fallbackFile, `Missing JPEG fallback: ${publicRoute(fallbackFile)}`)
+      await validateGeneratedImage(
+        fallbackFile,
+        assetId,
+        'jpeg',
+        FALLBACK_WIDTH,
+        Math.round(SOURCE_HEIGHT * FALLBACK_WIDTH / SOURCE_WIDTH),
+      )
 
       assets.push({
         id: assetId,
@@ -143,14 +175,20 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
       attributions.push(attributionFor(source, assetId, cityId))
     }
 
+    const cityName = requiredString(rawRound.cidadeCorreta, `city name for ${cityId}`)
+    const options = requiredStringArray(rawRound.opcoes, `options for ${cityId}`, 4)
+    const correctOptionIndex = requiredPositiveInteger(rawRound.indiceCorreto, `correct option for ${cityId}`)
+    const hints = requiredStringArray(rawRound.dicas, `hints for ${cityId}`, HINT_COUNT)
+    assertEditorialRound(cityId, cityName, options, correctOptionIndex, hints)
+
     cities.push({
       id: cityId,
-      name: requiredString(rawRound.cidadeCorreta, `city name for ${cityId}`),
+      name: cityName,
       question: requiredString(rawRound.pergunta, `question for ${cityId}`),
       curiosity: requiredString(rawRound.curiosidade, `curiosity for ${cityId}`),
-      options: requiredStringArray(rawRound.opcoes, `options for ${cityId}`, 4),
-      correctOptionIndex: requiredPositiveInteger(rawRound.indiceCorreto, `correct option for ${cityId}`),
-      hints: requiredStringArray(rawRound.dicas, `hints for ${cityId}`),
+      options,
+      correctOptionIndex,
+      hints,
       imageIds,
     })
   }
@@ -162,7 +200,7 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
   await writeOrCheck(MANIFEST_PATH, manifest, check)
   await writeOrCheck(ATTRIBUTIONS_PATH, attributionBundle, check)
 
-  console.log(`CONTENT_${check ? 'CHECK' : 'GENERATE'}_OK cities=${manifest.cities.length} assets=${manifest.assets.length} variants=${manifest.assets.length * VARIANT_WIDTHS.length * 2} fallback=${manifest.assets.length}`)
+  console.log(`CONTENT_${check ? 'CHECK' : 'GENERATE'}_OK cities=${manifest.cities.length} assets=${manifest.assets.length} variants=${manifest.assets.length * VARIANT_WIDTHS.length * 2} fallback=${manifest.assets.length} quality=${manifest.assets.length} rights=${attributionBundle.attributions.length}`)
 }
 
 async function readInput(): Promise<Input> {
@@ -173,7 +211,7 @@ async function readInput(): Promise<Input> {
   const parsedSources = JSON.parse(sourcesText) as unknown
   const rounds = requiredArray<RawRound>(parsedRounds.classicModeRounds, 'classicModeRounds')
   const sources = requiredArray<RawSource>(parsedSources, 'image sources')
-  if (rounds.length !== 18 || sources.length !== 36) throw new Error(`Expected 18 rounds and 36 sources, received ${rounds.length} and ${sources.length}`)
+  if (rounds.length !== CITY_COUNT || sources.length !== ACTIVE_IMAGE_COUNT) throw new Error(`Expected ${CITY_COUNT} rounds and ${ACTIVE_IMAGE_COUNT} sources, received ${rounds.length} and ${sources.length}`)
   return { rounds, sources, sourceDigest: sha256(`${roundsText}\n${sourcesText}`) }
 }
 
@@ -181,6 +219,91 @@ function sourceFileFor(image: RawImage): string {
   const sprite = requiredString(image.sprite, 'image sprite')
   const frame = requiredPositiveInteger(Number(image.frame) + 1, 'image frame plus one') - 1
   return `images/${sprite.toLowerCase()}-animation 1-${String(frame).padStart(3, '0')}.png`
+}
+
+function assertSourceRights(source: RawSource, cityId: string, order: number): void {
+  const label = `${cityId} image ${order + 1}`
+  const sourceType = requiredString(source.sourceType, `${label} source type`)
+  if (!ALLOWED_SOURCE_TYPES.has(sourceType)) throw new Error(`Unsupported source type for ${label}: ${sourceType}`)
+
+  const licenseName = requiredString(source.licenseShortName, `${label} license`)
+  if (!ALLOWED_LICENSES.has(licenseName)) throw new Error(`License is not approved for ${label}: ${licenseName}`)
+  const rightsText = [source.title, source.author, source.artist, source.credit, source.sourceUrl, source.imageUrl, source.usageTerms, source.licenseShortName].filter((value) => typeof value === 'string').join(' ')
+  if (/all\s+rights\s+reserved|\bNC\b|\bND\b/i.test(rightsText)) throw new Error(`Blocked rights statement for ${label}`)
+  if (source.copyrightRisk !== 'low') throw new Error(`Expected low copyright risk for ${label}`)
+  if (typeof source.attributionRequired !== 'boolean') throw new Error(`Expected attributionRequired boolean for ${label}`)
+  if (requiredString(source.mime, `${label} MIME`) !== 'image/png') throw new Error(`Active originals must be PNG for ${label}`)
+  requiredString(source.title, `${label} source title`)
+  requiredString(source.author ?? source.artist, `${label} source author`)
+  requiredString(source.credit, `${label} credit/evidence`)
+  requiredString(source.usageTerms, `${label} license terms`)
+  requiredString(source.processing, `${label} processing record`)
+
+  const sourceUrl = requiredUrl(source.sourceUrl, `${label} source URL`)
+  const imageUrl = requiredUrl(source.imageUrl, `${label} image URL`)
+  const sourceHost = new URL(sourceUrl).hostname.toLowerCase()
+  const imageHost = new URL(imageUrl).hostname.toLowerCase()
+  if (sourceType === 'wikimedia-commons' && sourceHost !== 'commons.wikimedia.org') {
+    throw new Error(`Wikimedia source URL must point to Commons for ${label}`)
+  }
+  if (sourceType === 'flickr' && !sourceHost.endsWith('flickr.com')) {
+    throw new Error(`Flickr source URL must point to Flickr for ${label}`)
+  }
+  if (sourceType === 'wikimedia-commons' && imageHost !== 'upload.wikimedia.org') {
+    throw new Error(`Wikimedia image URL must point to upload.wikimedia.org for ${label}`)
+  }
+  if (sourceType === 'flickr' && !imageHost.endsWith('flickr.com')) {
+    throw new Error(`Flickr image URL must point to Flickr for ${label}`)
+  }
+  requiredUrl(source.licenseUrl, `${label} license URL`)
+}
+
+async function validateSourceImage(path: string, source: RawSource, assetId: string): Promise<void> {
+  const metadata = await readSourceMetadata(path, assetId)
+
+  const declaredWidth = requiredPositiveInteger(source.width, `${assetId} source width`)
+  const declaredHeight = requiredPositiveInteger(source.height, `${assetId} source height`)
+  if (metadata.format !== 'png' || metadata.width !== SOURCE_WIDTH || metadata.height !== SOURCE_HEIGHT) {
+    throw new Error(`Source image ${assetId} must be a real ${SOURCE_WIDTH}x${SOURCE_HEIGHT} PNG; found ${metadata.format ?? 'unknown'} ${metadata.width ?? '?'}x${metadata.height ?? '?'}`)
+  }
+  if (declaredWidth !== metadata.width || declaredHeight !== metadata.height) {
+    throw new Error(`Declared dimensions do not match source image ${assetId}: declared ${declaredWidth}x${declaredHeight}, actual ${metadata.width}x${metadata.height}`)
+  }
+  if (metadata.depth !== 'uchar' || metadata.bitsPerSample !== 8 || metadata.space !== 'srgb' || metadata.channels !== 3) {
+    throw new Error(`Source image ${assetId} must be 8-bit sRGB RGB; found depth=${metadata.depth ?? 'unknown'} bits=${metadata.bitsPerSample ?? '?'} space=${metadata.space ?? 'unknown'} channels=${metadata.channels ?? '?'}`)
+  }
+}
+
+async function readSourceMetadata(path: string, assetId: string) {
+  try {
+    return await sharp(path).metadata()
+  } catch (error) {
+    throw new Error(`Unable to decode source image ${assetId}: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+async function validateGeneratedImage(
+  path: string,
+  assetId: string,
+  expectedFormat: 'heif' | 'webp' | 'jpeg',
+  expectedWidth: number,
+  expectedHeight: number,
+): Promise<void> {
+  let metadata: Metadata
+  try {
+    metadata = await sharp(path).metadata()
+  } catch (error) {
+    throw new Error(`Unable to decode generated image for ${assetId}: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  if (metadata.format !== expectedFormat || metadata.width !== expectedWidth || metadata.height !== expectedHeight) {
+    throw new Error(`Generated image for ${assetId} must be ${expectedFormat} ${expectedWidth}x${expectedHeight}; found ${metadata.format ?? 'unknown'} ${metadata.width ?? '?'}x${metadata.height ?? '?'}`)
+  }
+  if (metadata.depth !== 'uchar' || metadata.space !== 'srgb' || metadata.channels !== 3 || metadata.hasAlpha) {
+    throw new Error(`Generated image for ${assetId} must be 8-bit sRGB RGB; found depth=${metadata.depth ?? 'unknown'} space=${metadata.space ?? 'unknown'} channels=${metadata.channels ?? '?'} alpha=${metadata.hasAlpha ?? 'unknown'}`)
+  }
+  if (metadata.bitsPerSample !== undefined && metadata.bitsPerSample !== 8) {
+    throw new Error(`Generated image for ${assetId} must use 8 bits per sample; found ${metadata.bitsPerSample}`)
+  }
 }
 
 function attributionFor(source: RawSource, assetId: string, cityId: string): AttributionBundle['attributions'][number] {
@@ -203,15 +326,18 @@ function attributionFor(source: RawSource, assetId: string, cityId: string): Att
 }
 
 function assertRuntimeContract(manifest: ContentManifest, attributions: AttributionBundle): void {
-  if (new Set(manifest.cities.map((city) => city.id)).size !== 18) throw new Error('City IDs must be unique')
-  if (new Set(manifest.assets.map((asset) => asset.id)).size !== 36) throw new Error('Asset IDs must be unique')
+  if (new Set(manifest.cities.map((city) => city.id)).size !== CITY_COUNT) throw new Error('City IDs must be unique')
+  if (new Set(manifest.assets.map((asset) => asset.id)).size !== ACTIVE_IMAGE_COUNT) throw new Error('Asset IDs must be unique')
   if (manifest.cities.some((city) => city.imageIds.length !== 2)) throw new Error('Every city must preserve primary and secondary image order')
+  if (manifest.cities.some((city) => new Set(city.options).size !== 4)) throw new Error('Every city must have four unique answer options')
+  if (manifest.cities.some((city) => city.options[city.correctOptionIndex - 1] !== city.name)) throw new Error('Every city must align the correct answer index with its name')
+  if (manifest.cities.some((city) => city.hints.length !== HINT_COUNT)) throw new Error(`Every city must have exactly ${HINT_COUNT} progressive hints`)
   if (manifest.assets.some((asset) => asset.order < 0 || asset.order > 1)) throw new Error('Asset order must remain primary or secondary')
   if (attributions.attributions.some((attribution) => !attribution.license.name || !attribution.author || !attribution.credit)) {
     throw new Error('Every active asset must retain complete license and attribution metadata')
   }
-  if (attributions.attributions.some((attribution) => attribution.license.url === null && attribution.license.name !== 'Public domain')) {
-    throw new Error('Only public-domain assets may omit a license URL')
+  if (attributions.attributions.some((attribution) => attribution.license.url === null)) {
+    throw new Error('Every active asset must retain a license URL')
   }
   assertNoForbiddenRuntimeKeys({ manifest, attributions })
 }
@@ -317,7 +443,17 @@ function requiredFirstString(values: unknown[], label: string): string {
 
 function optionalUrl(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null
-  return requiredString(value, 'license URL')
+  return requiredUrl(value, 'license URL')
+}
+
+function requiredUrl(value: unknown, label: string): string {
+  const url = requiredString(value, label)
+  try {
+    new URL(url)
+  } catch {
+    throw new Error(`Expected valid ${label}`)
+  }
+  return url
 }
 
 function assertNoForbiddenRuntimeKeys(value: unknown): void {
@@ -341,6 +477,12 @@ function requiredStringArray(value: unknown, label: string, expectedLength?: num
   const values = requiredArray<unknown>(value, label)
   if (expectedLength !== undefined && values.length !== expectedLength) throw new Error(`Expected ${expectedLength} values: ${label}`)
   return values.map((item, index) => requiredString(item, `${label}[${index}]`))
+}
+
+function assertEditorialRound(cityId: string, cityName: string, options: string[], correctOptionIndex: number, hints: string[]): void {
+  if (new Set(options).size !== options.length) throw new Error(`Answer options must be unique for ${cityId}`)
+  if (options[correctOptionIndex - 1] !== cityName) throw new Error(`Correct answer index does not match ${cityName} for ${cityId}`)
+  if (hints.length !== HINT_COUNT) throw new Error(`Expected exactly ${HINT_COUNT} hints for ${cityId}`)
 }
 
 function requiredPositiveInteger(value: unknown, label: string): number {

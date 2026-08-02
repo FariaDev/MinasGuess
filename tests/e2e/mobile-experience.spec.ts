@@ -103,7 +103,7 @@ test('keeps all Collection items in two native rails and survives 200% text', as
   await page.goto('/?screen=collection')
   await expectNoDocumentOverflow(page)
   await expect(page.locator('[data-fetimon-card]')).toHaveCount(3)
-  await expect(page.locator('[data-city-card]')).toHaveCount(18)
+  await expect(page.locator('[data-city-card]')).toHaveCount(30)
   await expect(page.getByRole('tab')).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1_900)
 

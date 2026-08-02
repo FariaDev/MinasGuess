@@ -521,7 +521,7 @@ Mapa atual:
 - `app/App.test.tsx`: integração React, navegação, áudio, partida, persistência,
   replay, Home e descoberta de Fetimon;
 - `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
-- `content/content.test.ts`: contrato de 18 cidades, 36 imagens e atribuições;
+- `content/content.test.ts`: contrato de 30 cidades, 60 imagens e atribuições;
 - `content/city-notebook.test.ts`: cidade, duas imagens em ordem, créditos,
   ausência de spoilers e erros de vínculo editorial;
 - `persistence/persistence.test.ts`: dados antigos, inválidos, ordenação e
@@ -554,7 +554,7 @@ Eles abrem a aplicação em um navegador e interagem como uma pessoa:
 
 - `classic.spec.ts`: seis rodadas, resultado, replay e Home;
 - `challenge.spec.ts`: fluxo do Desafio e timeouts;
-- `all-cities-content.spec.ts`: todas as 18 cidades e seus conteúdos;
+- `all-cities-content.spec.ts`: todas as 30 cidades e seus conteúdos;
 - `accessibility.spec.ts`: verificações estruturais Axe, inclusive Caderno,
   visualizador aberto e fallback manual;
 - `cross-browser.spec.ts`: Firefox e WebKit;
@@ -982,7 +982,7 @@ não integra o código ativo deste repositório.
 
 - Comportamento: Lobino, Tourelo e Capirina aparecem como PNGs sobrepostos
   somente à segunda pista configurada do modo Clássico, somem após a descoberta
-  e passam a integrar uma Coleção local junto às 18 posições do Passaporte MG.
+  e passam a integrar uma Coleção local junto às 30 posições do Passaporte MG.
   Fetimons e novos carimbos geram avisos globais enfileirados.
 - Arquivos: catálogo em `src/collectibles/`, persistência em
   `src/persistence/fetimon-collection.ts`, componentes `ClueScene`,
@@ -1114,3 +1114,140 @@ não integra o código ativo deste repositório.
 - Riscos ou limites: a faixa ainda depende de avaliação por escuta, não possui
   fechamento de loop, preserva alguma sobreposição entre piano e kalimba e não
   deve ser integrada antes de uma decisão musical e da clarificação da licença.
+
+### 2026-07-28 — Configuração das engineering skills
+
+- Comportamento: nenhuma regra ou interface do jogo mudou; as engineering
+  skills passam a usar GitHub Issues e documentação de domínio single-context.
+- Arquivos: `AGENTS.md`, `docs/agents/issue-tracker.md`,
+  `docs/agents/domain.md` e este guia.
+- Fluxo: as skills consultam `docs/agents/` para localizar tickets, `CONTEXT.md`
+  e ADRs; esses documentos de domínio serão criados somente quando houver
+  conteúdo real.
+- Validação: estrutura, referências internas, whitespace e diff conferidos.
+- Riscos ou limites: a skill de triagem não está instalada, portanto nenhum
+  vocabulário de labels foi configurado.
+
+### 2026-07-28 — Roteamento autônomo das engineering skills
+
+- Comportamento: nenhuma regra ou interface do jogo mudou; Lucas pode pedir
+  diretamente o resultado sem escolher uma skill ou decorar o fluxo.
+- Arquivos: `AGENTS.md` e este guia.
+- Fluxo: o agente seleciona o menor workflow seguro para a tarefa e informa
+  quando ele acrescentar entrevista, protótipo, Issues, commit, publicação ou
+  uma fronteira de revisão; um `$skill` explícito continua prevalecendo sobre o
+  roteamento automático.
+- Validação: referências, redação, whitespace e diff conferidos.
+- Riscos ou limites: ações externas ou que ampliem materialmente o escopo
+  continuam dependendo de autorização; roteamento autônomo não concede novas
+  permissões.
+
+### 2026-08-01 — Expansão editorial para 30 cidades
+
+- Comportamento: doze municípios do Sul de Minas foram acrescentados ao catálogo,
+  mantendo seis rodadas sorteadas, duas fotografias no Clássico, duas dicas
+  progressivas, curiosidade, créditos completos e as regras de pontuação. O
+  Passaporte e a Coleção passaram a render automaticamente 30 posições; a tela
+  de Créditos passou a calcular também o texto do resumo de registros.
+- Arquivos: fontes em `source/files/classic_rounds.json`,
+  `source/assets/city_images/sources.json` e `source/images/`; pipeline e schema
+  em `scripts/content-pipeline.ts`, `scripts/content-check.mjs` e
+  `src/content/schema.ts`; derivados em `src/content/generated/` e
+  `public/content/images/`; pesquisa em
+  `research/minasguess-city-expansion-30.md`; testes E2E e Vitest atualizados.
+- Fluxo: a fonte editorial exige exatamente duas dicas, quatro alternativas
+  únicas e índice alinhado à cidade correta. Cada par de PNGs é vinculado pelo
+  `spriteFile`, regenerado em AVIF/WebP/JPEG e publicado com a atribuição
+  correspondente, sem editar os diretórios derivados manualmente.
+- Validação: `content:check` confirmou
+  `cities=30 activeImages=60 sourceCities=30 curiosity=30`, além de 60 ativos,
+  360 variantes e 60 fallbacks no pipeline. `audio:check`, build, lint e os 88
+  testes Vitest passaram; o gate completo passou com 202 testes E2E e 80 casos
+  pulados intencionalmente pela matriz de projetos. A matriz de conteúdo usa
+  oito seeds e visitou todas as 30 cidades em desktop-low e mobile. A revisão
+  visual conferiu os novos PNGs e os fluxos de fotos, dicas, curiosidade,
+  créditos e Caderno em 1280 × 800 e 360 × 740.
+- Riscos ou limites: a expansão amplia o tempo de revisão manual de imagens e
+  créditos em 1280 × 800 e 360 × 740; não altera pontuação, duração, áudio,
+  visual congelado nem armazenamento local.
+
+### 2026-08-01 — Auditoria de qualidade e direitos das 60 imagens
+
+- Comportamento: o catálogo mantém 60 imagens e dois registros por cidade. A
+  auditoria visual manual conferiu PNGs reais de 1290×1006, 8-bit sRGB, sem
+  mosaico, marca d’água, data, interface ou ampliação artificial. Santa Rita do
+  Sapucaí recebeu uma vista diurna licenciada; Varginha recebeu uma foto limpa
+  da nave iluminada. Os dois assetIds e suas posições foram preservados.
+- Arquivos: `source/images/`, `source/assets/city_images/sources.json`,
+  `scripts/content-pipeline.ts`, `src/content/content.test.ts`, derivados em
+  `src/content/generated/` e `public/content/images/`, além de
+  `research/minasguess-image-quality-rights-audit.md`.
+- Direitos: o pipeline exige autor, origem, licença, termos, URL de licença,
+  tratamento e risco baixo; confere o arquivo real e bloqueia Flickr sem
+  licença aberta compatível ou autorização registrada, inclusive “All rights
+  reserved”. Nenhum registro direto Flickr da conta Santa Rita foi publicado;
+  cinco créditos upstream Flickr com CC BY 2.0 continuam ancorados em páginas
+  Wikimedia Commons verificadas.
+- Fluxo: os PNGs em `source/` continuam sendo a fonte editável. O conteúdo e
+  os derivados foram regenerados exclusivamente por `content:generate`; a
+  tela de Créditos continua exibindo contagem dinâmica, origem, licença e
+  links individuais.
+- Validação: `content:check` passou com 60 fontes, 60 ativos, 60 registros de
+  direitos, 360 variantes e 60 fallbacks; a bateria completa de áudio, build,
+  lint, Vitest, E2E e revisão manual deve ser registrada após a execução final.
+- Riscos ou limites: licenças abertas não dispensam atribuição. Candidatos
+  Flickr públicos, mas marcados “All rights reserved”, permanecem bloqueados;
+  a auditoria não presume autorização nem faz hotlink.
+
+### 2026-08-01 — Correção pós-revisão das imagens
+
+- Comportamento: `carmo-de-minas-2` foi recortada diretamente do original
+  Commons de 3296×2472 para remover o carimbo amarelo de data; `ouro-fino-1`
+  passou a usar o original de 2848×2134 de Fabricio de Souza Menegildo, e
+  `ouro-fino-2` foi regenerada a partir do original de 1841×1080. Extrema,
+  Passa Quatro e Maria da Fé também receberam fontes originais maiores, e
+  Caxambu, Gonçalves, Baependi e Andradas foram reexportadas dos originais,
+  sem ampliação artificial. IDs, ordem, alternativas e regras do jogo
+  permanecem inalterados; a dica decisiva de Maria da Fé foi alinhada ao novo
+  par de fotos.
+- Direitos: as imagens novas apontam para páginas Wikimedia Commons com CC BY,
+  CC BY-SA ou domínio público, com autor, origem, licença e termos completos.
+  A fonte de `ouro-fino-1` é [Menino da Porteira.JPG](https://commons.wikimedia.org/wiki/File:Menino_da_Porteira.JPG);
+  a pesquisa e os recortes estão detalhados no relatório de auditoria.
+- Arquivos: `source/images/`, `source/assets/city_images/sources.json`,
+  `source/files/classic_rounds.json`, `src/content/content.test.ts`,
+  `research/minasguess-image-quality-rights-audit.md` e os diretórios derivados
+  regenerados pelo pipeline.
+- Validação: `content:check` confirmou `cities=30 activeImages=60
+  sourceCities=30 curiosity=30`, 360 variantes, 60 fallbacks e 60 direitos;
+  `audio:check`, build, lint e 88 testes Vitest passaram. A matriz E2E
+  percorreu todas as cidades; a execução final passou com 202 testes E2E e 80
+  casos pulados. Uma tentativa intermediária teve uma flutuação concorrente no
+  teste da marca, que também passou isoladamente. A auditoria visual dos novos PNGs foi feita em contato de 1290×1006, incluindo Carmo,
+  Ouro Fino, Extrema, Passa Quatro e Maria da Fé.
+
+### 2026-08-02 — Segunda revisão independente da expansão e das imagens
+
+- Comportamento: a revisão manteve 30 cidades, 60 imagens, IDs, ordem, regras,
+  pontuação, duração e armazenamento. `campanha-1` passou a usar um detalhe
+  frontal limpo da Catedral de Santo Antônio, sem o painel do carro da imagem
+  anterior; `tres-coracoes-1` passou a mostrar a Praça do Pelé com cabeça e
+  troféu inteiros no enquadramento.
+- Direitos: as duas substituições usam originais Wikimedia Commons de
+  Sintegrity e Diegobiavati sob CC BY-SA 4.0. Os três registros em domínio
+  público agora também possuem URL explícita para os termos `PD-self`; nenhum
+  ativo direto do Flickr ou marcado “All rights reserved” foi introduzido.
+- Pipeline: além dos PNGs de origem, cada AVIF, WebP e JPEG gerado é agora
+  decodificado e validado por formato, dimensões, 8-bit sRGB e três canais. A
+  matriz das 30 cidades fixa os viewports em 1280×800 e 360×740.
+- Arquivos: `source/images/`, `source/assets/city_images/sources.json`,
+  `scripts/content-pipeline.ts`, `src/content/content.test.ts`,
+  `tests/e2e/all-cities-content.spec.ts`, documentação e derivados regenerados
+  exclusivamente por `content:generate`.
+- Validação: `content:check` confirmou 30 cidades, 60 ativos, 360 variantes,
+  60 fallbacks e 60 direitos; `audio:check`, build, lint e 88 testes Vitest
+  passaram. O `qa:local` completo passou com 202 testes E2E e 80 skips de
+  matriz intencionais; as duas execuções de conteúdo visitaram as 30 cidades
+  em 1280×800 e 360×740. A auditoria cruzada confirmou 60 hashes únicos, 60
+  linhas no relatório e nenhum erro de metadados, direitos, derivados ou
+  marcadores de origem.

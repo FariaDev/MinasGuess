@@ -9,15 +9,15 @@ afterEach(() => {
 
 describe('collection notices', () => {
   it('formats singular and aggregate travel-stamp discoveries', () => {
-    expect(travelStampNotice(['Itajubá'], 7, 18)).toEqual({
+    expect(travelStampNotice(['Itajubá'], 7, 30)).toEqual({
       title: 'Novo carimbo desbloqueado: Itajubá.',
-      message: 'Passaporte MG · 7/18 cidades.',
+      message: 'Passaporte MG · 7/30 cidades.',
     })
-    expect(travelStampNotice(['Itajubá', 'Varginha', 'Caxambu'], 7, 18)).toEqual({
+    expect(travelStampNotice(['Itajubá', 'Varginha', 'Caxambu'], 7, 30)).toEqual({
       title: '3 novos carimbos desbloqueados.',
-      message: 'Passaporte MG · 7/18 cidades.',
+      message: 'Passaporte MG · 7/30 cidades.',
     })
-    expect(travelStampNotice([], 6, 18)).toBeNull()
+    expect(travelStampNotice([], 6, 30)).toBeNull()
   })
 
   it('keeps its remaining time paused during hover', () => {

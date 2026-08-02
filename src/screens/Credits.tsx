@@ -5,6 +5,9 @@ import styles from './Credits.module.css'
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 const attributions = attributionBundle.attributions
 const attributionRequiredCount = attributions.filter((record) => record.license.attributionRequired).length
+const attributionNotRequiredCount = attributions.length - attributionRequiredCount
+const attributionLabel = attributions.length === 1 ? 'registro' : 'registros'
+const attributionNotRequiredLabel = attributionNotRequiredCount === 1 ? 'registro' : 'registros'
 const licenseCounts = Array.from(attributions.reduce((counts, record) => {
   counts.set(record.license.name, (counts.get(record.license.name) ?? 0) + 1)
   return counts
@@ -51,9 +54,9 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
           <li><strong>{new Set(attributions.map((record) => record.cityId)).size}</strong><span>cidades retratadas</span></li>
           <li><strong>{attributionRequiredCount}</strong><span>pedem atribuição</span></li>
         </ul>
-        <p className={styles.licenseNote}>Há {attributions.length - attributionRequiredCount} registro marcado como domínio público; os demais indicam atribuição exigida pela licença correspondente.</p>
+        <p className={styles.licenseNote}>Há {attributionNotRequiredCount} {attributionNotRequiredLabel} sem exigência de atribuição; os demais indicam atribuição exigida pela licença correspondente.</p>
         <details className={styles.sourceDetails}>
-          <summary>Ver os 36 registros individuais</summary>
+          <summary>Ver os {attributions.length} {attributionLabel} individuais</summary>
           <ul className={styles.sourceList}>
             {attributions.map((record) => <li className={styles.sourceItem} key={record.id}>
               <strong>{record.city}</strong>

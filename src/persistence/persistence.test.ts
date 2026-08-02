@@ -29,11 +29,11 @@ describe('local persistence adapters', () => {
 
   it('discovers unique correct cities, supports suppression, legacy data, and reload idempotence', () => {
     const storage = memory({ minasguess_travel_progress_v1: JSON.stringify({ version: 1, partidasJogadas: 2, discoveredCities: { old: 'Antiga' } }) })
-    const repository = createTravelStampRepository(storage, 18)
+    const repository = createTravelStampRepository(storage, 30)
     const first = repository.apply(attempt('result-1', 0, 0, 0, undefined, [true, false, true], ['a', 'b', 'a']), { a: 'Cidade A', b: 'Cidade B' })
     expect(first.newCityIds).toEqual(['a'])
     expect(repository.read()).toMatchObject({ partidasJogadas: 3, discoveredCities: { old: 'Antiga', a: 'Cidade A' } })
-    const reloaded = createTravelStampRepository(storage, 18)
+    const reloaded = createTravelStampRepository(storage, 30)
     expect(reloaded.apply(attempt('result-1', 0, 0, 0, undefined, [true], ['a']), { a: 'Cidade A' }).newCityIds).toEqual([])
     expect(reloaded.read().partidasJogadas).toBe(3)
     reloaded.apply(attempt('preview', 0, 0, 0, undefined, [true], ['b']), { b: 'Cidade B' }, true)
@@ -43,7 +43,7 @@ describe('local persistence adapters', () => {
   it('does not fail when storage access throws', () => {
     const broken: StorageLike = { getItem: () => { throw new Error('no storage') }, setItem: () => { throw new Error('no storage') } }
     expect(createRankingRepository(broken).record(attempt('safe', 1, 1, 1)).entries[0]?.id).toBe('safe')
-    const safeTravel = createTravelStampRepository(broken, 18)
+    const safeTravel = createTravelStampRepository(broken, 30)
     expect(safeTravel.apply(attempt('safe-travel', 0, 0, 0, undefined, [true], ['a']), { a: 'A' }).newCityIds).toEqual(['a'])
     expect(safeTravel.read().discoveredCities).toEqual({ a: 'A' })
   })

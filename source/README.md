@@ -3,13 +3,42 @@
 Esta pasta torna o MinasGuess Web independente da implementação Construct 3.
 Ela contém somente as fontes necessárias para reproduzir o conteúdo publicado:
 
-- `files/classic_rounds.json`: 18 rodadas editoriais;
+- `files/classic_rounds.json`: 30 rodadas editoriais;
 - `assets/city_images/sources.json`: créditos, licenças e caminhos das imagens;
-- `images/`: 36 imagens ativas;
+- `images/`: 60 imagens ativas;
 - `files/mg_audio_*.wav`: seis WAVs mestres próprios usados pelo pipeline.
 
-Os arquivos foram copiados byte a byte do snapshot final preservado no
-repositório privado `FariaDev/MinasGuess-Construct-Archive`.
+## Política das imagens
+
+Cada registro ativo precisa ter autor, título, origem, licença, termos, URL da
+licença, risco de copyright, tratamento e evidência de atribuição. O pipeline
+confere nos bytes reais o formato, as dimensões 1290×1006, 8-bit sRGB, RGB,
+hashes dos PNGs e a consistência da proveniência. Cada AVIF, WebP e JPEG gerado
+também é decodificado para validar formato, dimensões, espaço de cor e canais,
+além de ter seu hash registrado. A ausência de
+mosaico, marca d’água, data, interface, compressão severa e ampliação artificial
+é critério da auditoria visual manual registrada no relatório; não é uma
+detecção automática feita apenas pelos metadados do arquivo. O recorte deve
+manter uma composição legível em 1280×800 e 360×740, e os dois frames da mesma
+cidade precisam ser distintos.
+
+O catálogo aceita domínio público, CC0, CC BY e CC BY-SA compatíveis com a
+distribuição e os recortes do jogo. Registros Flickr marcados “All rights
+reserved” ou com licença NC/ND são bloqueados; uma página pública não é prova
+de autorização. A auditoria completa das 60 imagens está em
+`research/minasguess-image-quality-rights-audit.md`.
+
+Os 18 registros históricos da aplicação web foram copiados byte a byte do
+snapshot final preservado no repositório privado
+`FariaDev/MinasGuess-Construct-Archive`. As 12 cidades adicionadas em 2026 e
+as substituições da auditoria de imagens têm fontes abertas independentes; os
+PNGs atuais em `source/images/` e seus registros em `sources.json` são a
+proveniência oficial do catálogo web.
+
+Em 2026-08-01, doze cidades foram acrescentadas diretamente nesta fonte web,
+com 24 PNGs do Wikimedia Commons e seus registros editoriais/licenças. A
+pesquisa factual e a proveniência estão em
+`research/minasguess-city-expansion-30.md`.
 
 Commit de proveniência do arquivo:
 

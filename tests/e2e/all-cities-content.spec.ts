@@ -1,12 +1,15 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const seeds = [0.005, 0.285, 0.245, 0.435, 0.065]
-const expectedCities = 18
+const seeds = [0.005, 0.285, 0.245, 0.435, 0.065, 0.215, 0.261, 0.138]
+const expectedCities = 30
 
 for (const targetProject of ['desktop-low', 'mobile'] as const) {
   test(`renders every city, image, hint and curiosity safely on ${targetProject}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== targetProject, `Content matrix runs only on ${targetProject}`)
     test.setTimeout(150_000)
+    await page.setViewportSize(targetProject === 'desktop-low'
+      ? { width: 1280, height: 800 }
+      : { width: 360, height: 740 })
 
     await page.addInitScript(() => {
       Math.random = () => Number(window.localStorage.getItem('minasguess_qa_seed') ?? '0.5')

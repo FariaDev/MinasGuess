@@ -37,11 +37,12 @@ const mechanicsSteps = [
   { title: 'Descubra', description: 'Confira o destino correto e conheça uma curiosidade local antes de avançar.', example: 'Resposta + curiosidade' },
 ] as const
 
-export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, onChooseMode, onCollection, onCredits }: Readonly<{
+export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, cityCount, onChooseMode, onCollection, onCredits }: Readonly<{
   featureMedia: ClueMedia
   secondaryMedia: ClueMedia
   demoCuriosity: string
   showcase: readonly HomeShowcaseItem[]
+  cityCount: number
   onChooseMode: () => void
   onCollection: () => void
   onCredits: () => void
@@ -185,7 +186,7 @@ export function Home({ featureMedia, secondaryMedia, demoCuriosity, showcase, on
 
     <section className={styles.cities} id="atlas-cidades" aria-labelledby="atlas-cities-title">
       <div className={styles.sectionHeading}>
-        <h2 id="atlas-cities-title">Dezoito cidades no banco atual.</h2>
+        <h2 id="atlas-cities-title">{cityCount} cidades no banco atual.</h2>
         <p>Arquitetura, relevo, praças e detalhes cotidianos viram material de investigação.</p>
       </div>
       <div

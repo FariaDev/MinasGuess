@@ -494,11 +494,11 @@
       "curiosidade": "Maria da Fé é lembrada pelo frio, pela altitude e pelo cultivo de oliveiras que virou marca local.",
       "dicas": [
         "Pense em uma cidade alta, fria e pequena na Mantiqueira.",
-        "Oliveiras, estação e clima de altitude apontam para Maria da Fé."
+        "Igreja, paisagens de altitude e a tradição das oliveiras apontam para Maria da Fé."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_maria_da_fe",
-      "observacaoSprite": "Frame 0 substituído no Plano 073 por olival em Maria da Fé extraído de vídeo Wikimedia Commons CC BY 3.0; frame 1 mantém a estação ferroviária.",
+      "observacaoSprite": "Par de fotos públicas do Wikimedia Commons substitui o frame de vídeo e a panorâmica ferroviária ampliada; os dois registros estão em assets/city_images/sources.json.",
       "imagem": "Img_maria_da_fe",
       "imagens": [
         {
@@ -537,6 +537,354 @@
         },
         {
           "sprite": "Img_andradas",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "alfenas",
+      "cidadeCorreta": "Alfenas",
+      "opcoes": [
+        "Varginha",
+        "Pouso Alegre",
+        "Alfenas",
+        "Guaxupé"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "Alfenas combina a rotina universitária da UNIFAL-MG com a presença do Lago de Furnas, que também marca a paisagem e o turismo local.",
+      "dicas": [
+        "Pense em uma cidade do Sul de Minas ligada ao Lago de Furnas e à vida universitária.",
+        "Lago de Furnas e a Universidade Federal de Alfenas apontam para Alfenas."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_alfenas",
+      "imagem": "Img_alfenas",
+      "imagens": [
+        {
+          "sprite": "Img_alfenas",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_alfenas",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "aiuruoca",
+      "cidadeCorreta": "Aiuruoca",
+      "opcoes": [
+        "Aiuruoca",
+        "Itamonte",
+        "Gonçalves",
+        "Baependi"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Aiuruoca reúne o Pico do Papagaio, o Vale do Matutu e cachoeiras em uma das paisagens mais marcantes da Mantiqueira mineira.",
+      "dicas": [
+        "Procure montanhas altas, água e um destino de trilha na Mantiqueira.",
+        "Pico do Papagaio, Vale do Matutu ou Cachoeira dos Garcias fecham em Aiuruoca."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_aiuruoca",
+      "imagem": "Img_aiuruoca",
+      "imagens": [
+        {
+          "sprite": "Img_aiuruoca",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_aiuruoca",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "bueno-brandao",
+      "cidadeCorreta": "Bueno Brandão",
+      "opcoes": [
+        "Extrema",
+        "Bueno Brandão",
+        "Gonçalves",
+        "Andradas"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Bueno Brandão ficou conhecido pelo conjunto de cachoeiras espalhadas por uma paisagem rural de serra.",
+      "dicas": [
+        "Pense em uma cidade de serras e muitas quedas d’água.",
+        "Cachoeira Machado e a paisagem de montanha apontam para Bueno Brandão."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_bueno_brandao",
+      "imagem": "Img_bueno_brandao",
+      "imagens": [
+        {
+          "sprite": "Img_bueno_brandao",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_bueno_brandao",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "camanducaia",
+      "cidadeCorreta": "Camanducaia",
+      "opcoes": [
+        "Extrema",
+        "Monte Sião",
+        "Passa Quatro",
+        "Camanducaia"
+      ],
+      "indiceCorreto": 4,
+      "curiosidade": "Camanducaia tem duas escalas bem diferentes: a cidade do vale e o distrito de Monte Verde, conhecido pelo clima e pelas araucárias.",
+      "dicas": [
+        "Pense em um município da Mantiqueira que abriga um distrito turístico de clima frio.",
+        "Monte Verde e suas araucárias pertencem ao município de Camanducaia."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_camanducaia",
+      "imagem": "Img_camanducaia",
+      "imagens": [
+        {
+          "sprite": "Img_camanducaia",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_camanducaia",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "campanha",
+      "cidadeCorreta": "Campanha",
+      "opcoes": [
+        "Lavras",
+        "Campanha",
+        "Baependi",
+        "Três Corações"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Campanha preserva um centro histórico ligado à Catedral de Santo Antônio e é lembrada também por ter sido a terra natal de Vital Brazil.",
+      "dicas": [
+        "Procure uma cidade histórica do Circuito das Águas, com casarões e templos antigos.",
+        "Catedral de Santo Antônio, centro histórico e Vital Brazil apontam para Campanha."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_campanha",
+      "imagem": "Img_campanha",
+      "imagens": [
+        {
+          "sprite": "Img_campanha",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_campanha",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "carmo-de-minas",
+      "cidadeCorreta": "Carmo de Minas",
+      "opcoes": [
+        "São Lourenço",
+        "Maria da Fé",
+        "Carmo de Minas",
+        "Machado"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "Carmo de Minas aparece no mapa do café de altitude: seus cafezais convivem com a paisagem da Mantiqueira e o centro da cidade.",
+      "dicas": [
+        "Pense em cafezais de altitude e uma cidade serrana perto do Circuito das Águas.",
+        "Rota do Café Especial, cafezais e Igreja Matriz levam a Carmo de Minas."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_carmo_de_minas",
+      "imagem": "Img_carmo_de_minas",
+      "imagens": [
+        {
+          "sprite": "Img_carmo_de_minas",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_carmo_de_minas",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "itanhandu",
+      "cidadeCorreta": "Itanhandu",
+      "opcoes": [
+        "Itanhandu",
+        "Itamonte",
+        "Passa Quatro",
+        "Itajubá"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Itanhandu fica no corredor da Mantiqueira e combina memória de cidade pequena, igreja central e vistas amplas para a serra.",
+      "dicas": [
+        "Observe a Mantiqueira ao fundo e uma cidade pequena no caminho da serra.",
+        "Igreja de Nossa Senhora da Conceição e as montanhas de Itanhandu fecham a resposta."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_itanhandu",
+      "imagem": "Img_itanhandu",
+      "imagens": [
+        {
+          "sprite": "Img_itanhandu",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_itanhandu",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "lambari",
+      "cidadeCorreta": "Lambari",
+      "opcoes": [
+        "Caxambu",
+        "São Lourenço",
+        "Poços de Caldas",
+        "Lambari"
+      ],
+      "indiceCorreto": 4,
+      "curiosidade": "Lambari mistura a tradição das águas minerais com o Casino do Lago e a mata protegida do Parque Estadual de Nova Baden.",
+      "dicas": [
+        "Pense em uma estância de águas com lago, parque e arquitetura de lazer.",
+        "Casino do Lago e Parque Estadual de Nova Baden apontam para Lambari."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_lambari",
+      "imagem": "Img_lambari",
+      "imagens": [
+        {
+          "sprite": "Img_lambari",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_lambari",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "monte-siao",
+      "cidadeCorreta": "Monte Sião",
+      "opcoes": [
+        "Monte Sião",
+        "Andradas",
+        "Extrema",
+        "Ouro Fino"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Monte Sião transformou a cerâmica artesanal em uma das marcas mais reconhecíveis de sua identidade local.",
+      "dicas": [
+        "Pense em uma cidade de fronteira conhecida por artesanato e cerâmica.",
+        "Peças de cerâmica produzidas em Monte Sião são a pista decisiva."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_monte_siao",
+      "imagem": "Img_monte_siao",
+      "imagens": [
+        {
+          "sprite": "Img_monte_siao",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_monte_siao",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "ouro-fino",
+      "cidadeCorreta": "Ouro Fino",
+      "opcoes": [
+        "Andradas",
+        "Alfenas",
+        "Ouro Fino",
+        "Machado"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "Ouro Fino ficou eternizado na cultura popular pelo Menino da Porteira, mas também guarda construções históricas e um santuário no centro.",
+      "dicas": [
+        "Procure uma cidade do Sul de Minas ligada a uma canção sertaneja e a um monumento famoso.",
+        "Menino da Porteira e o Santuário de São Francisco de Paula apontam para Ouro Fino."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_ouro_fino",
+      "imagem": "Img_ouro_fino",
+      "imagens": [
+        {
+          "sprite": "Img_ouro_fino",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_ouro_fino",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "sao-lourenco",
+      "cidadeCorreta": "São Lourenço",
+      "opcoes": [
+        "Caxambu",
+        "São Lourenço",
+        "Baependi",
+        "Lambari"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "São Lourenço junta o passeio pelas fontes do Parque das Águas à viagem do Trem das Águas, que parte da estação local.",
+      "dicas": [
+        "Pense em uma cidade turística do Circuito das Águas com parque, fontes e ferrovia.",
+        "Parque das Águas e Trem das Águas apontam para São Lourenço."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_sao_lourenco",
+      "imagem": "Img_sao_lourenco",
+      "imagens": [
+        {
+          "sprite": "Img_sao_lourenco",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_sao_lourenco",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "tres-coracoes",
+      "cidadeCorreta": "Três Corações",
+      "opcoes": [
+        "Varginha",
+        "Pouso Alegre",
+        "Campanha",
+        "Três Corações"
+      ],
+      "indiceCorreto": 4,
+      "curiosidade": "Três Corações é conhecida como terra natal de Pelé e transforma essa memória em praça, estátua e Museu Terra do Rei.",
+      "dicas": [
+        "Pense em uma cidade do Sul de Minas ligada a um dos maiores nomes do futebol.",
+        "Pelé, Museu Terra do Rei e Praça do Pelé apontam para Três Corações."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_tres_coracoes",
+      "imagem": "Img_tres_coracoes",
+      "imagens": [
+        {
+          "sprite": "Img_tres_coracoes",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_tres_coracoes",
           "frame": 1
         }
       ]

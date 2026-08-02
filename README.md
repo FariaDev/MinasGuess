@@ -32,7 +32,7 @@ npx playwright install chromium firefox webkit
 | Lint | `npm run lint` |
 | Testes unitários | `npm run test:run` |
 | E2E completo | `npm run test:e2e` |
-| Matriz das 18 cidades | `npm run test:e2e:content` |
+| Matriz das 30 cidades em 1280×800 e 360×740 | `npm run test:e2e:content` |
 | Varredura estrutural Axe em desktop/mobile | `npm run test:a11y` |
 | Smoke Firefox/WebKit | `npm run test:cross-browser` |
 | Capturas visuais | `npm run test:visual` |
@@ -57,7 +57,9 @@ O resultado mantém ranking local separado por modo, histórico das seis paradas
 
 ## Conteúdo e assets
 
-O manifesto versionado fica em `src/content/generated/`. As 36 imagens ativas possuem AVIF e WebP em 480, 960 e 1280 pixels, além de fallback JPEG. Os derivados ficam em `public/content/images/`; os originais e metadados versionados ficam em `source/`.
+O manifesto versionado fica em `src/content/generated/`. As 60 imagens ativas possuem AVIF e WebP em 480, 960 e 1280 pixels, além de fallback JPEG. Os derivados ficam em `public/content/images/`; os originais e metadados versionados ficam em `source/`.
+
+As fontes fotográficas ativas passam por auditoria visual e de direitos. Cada PNG deve ser um arquivo real de 1290×1006, 8-bit sRGB, sem mosaico, marca d’água, data, interface ou compressão severa, com enquadramento seguro para desktop e mobile e sem ampliação artificial. Os critérios de pixels e composição são conferidos manualmente; `npm run content:check` valida a parte técnica e de proveniência, mas não substitui a inspeção visual. O catálogo prioriza domínio público, CC BY e CC BY-SA; Flickr só entra com licença aberta compatível ou autorização escrita registrada. A auditoria de 2026-08-01 e a proveniência de cada imagem estão em [`research/minasguess-image-quality-rights-audit.md`](research/minasguess-image-quality-rights-audit.md). `npm run content:check` valida os bytes reais, hashes dos derivados, metadados, licenças e evidências de direitos.
 
 Os WAVs mestres próprios ficam em `source/files/`. A aplicação publica oito
 efeitos derivados em MP3 sob `public/audio/`, gerados por `audio:sync`;
@@ -89,7 +91,7 @@ O sistema de marca fica em `public/brand/`: wordmark, monograma `MG`, favicons, 
 
 ## QA
 
-A suíte principal cobre cinco dimensões em Chromium: desktop, desktop baixo, ultrawide, tablet e mobile. Um smoke dedicado executa o fluxo público em Firefox e WebKit, e Axe verifica regras estruturais WCAG A/AA nas telas principais. A regra automatizada de contraste fica fora do gate para não alterar silenciosamente a paleta canônica congelada; contraste continua sendo uma revisão explícita de design/acessibilidade. Além dos fluxos completos, `all-cities-content.spec.ts` usa seeds determinísticos para exercitar todas as 18 cidades, as duas imagens, as duas dicas e as curiosidades em desktop baixo e mobile.
+A suíte principal cobre cinco dimensões em Chromium: desktop, desktop baixo, ultrawide, tablet e mobile. Um smoke dedicado executa o fluxo público em Firefox e WebKit, e Axe verifica regras estruturais WCAG A/AA nas telas principais. A regra automatizada de contraste fica fora do gate para não alterar silenciosamente a paleta canônica congelada; contraste continua sendo uma revisão explícita de design/acessibilidade. Além dos fluxos completos, `all-cities-content.spec.ts` usa oito seeds determinísticos para exercitar todas as 30 cidades, as duas imagens, as duas dicas e as curiosidades em desktop baixo e mobile.
 
 Rotas `?screen=home`, `?screen=modes`, `?screen=instructions`, `?screen=quiz`, `?screen=result` e `?screen=credits` existem para revisão e testes. Não constituem um roteador público completo.
 
