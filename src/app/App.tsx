@@ -5,10 +5,11 @@ import { contentManifestSchema } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
 import { CollectionNotice } from '../design-system/CollectionNotice'
-import { travelStampNotice, type CollectionNoticeMessage } from '../design-system/collection-notice-message'
+import { achievementNotice, travelStampNotice, type CollectionNoticeMessage } from '../design-system/collection-notice-message'
 import { currentCity } from '../game-core'
 import type { GameClock, GameEvent, GameMode, GameRng, GameState } from '../game-core'
 import { finishMatch } from './commands/finish-match'
+import { ACHIEVEMENT_CATALOG, createAchievementRepository } from '../persistence/achievements'
 import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
 import type { StorageLike } from '../persistence/storage'
 import { createTravelStampRepository } from '../persistence/travel-stamp'
@@ -48,6 +49,7 @@ type Runtime = Readonly<{
   reviewMode: boolean
   fetimons: ReturnType<typeof createFetimonCollectionRepository>
   travel: ReturnType<typeof createTravelStampRepository>
+  achievements: ReturnType<typeof createAchievementRepository>
 }>
 
 type FinishOutput = ReturnType<typeof finishMatch>
@@ -63,6 +65,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(null)
   const [fetimonProgress, setFetimonProgress] = useState(() => runtime.fetimons.read())
   const [travelProgress, setTravelProgress] = useState(() => runtime.travel.read())
+  const [achievementProgress, setAchievementProgress] = useState(() => runtime.achievements.read())
   const [notices, setNotices] = useState<readonly CollectionNoticeMessage[]>([])
   const resultIdRef = useRef<string | null>(null)
   const finalizedResultIdRef = useRef<string | null>(null)
@@ -102,23 +105,30 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setNotices((current) => current.slice(1))
   }, [])
 
+  const clearNotices = useCallback(() => {
+    setNotices([])
+  }, [])
+
   const selectMode = useCallback((mode: GameMode) => {
     setInformationalScreen(null)
+    clearNotices()
     userCue('select', `mode:${mode}`)
     const next = runtime.session.selectMode(mode)
     setGameState(next)
     updateUrlFor(next)
-  }, [runtime, updateUrlFor, userCue])
+  }, [clearNotices, runtime, updateUrlFor, userCue])
 
   const startMode = useCallback((mode: GameMode) => {
+    clearNotices()
     userCue('transition', `start:${mode}`)
     const next = runtime.session.start(mode)
     setGameState(next)
     updateUrlFor(next)
-  }, [runtime, updateUrlFor, userCue])
+  }, [clearNotices, runtime, updateUrlFor, userCue])
 
   const goHome = useCallback(() => {
     setInformationalScreen(null)
+    clearNotices()
     resultIdRef.current = null
     finalizedResultIdRef.current = null
     setCurrentAttemptId(null)
@@ -126,9 +136,10 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     const next = runtime.session.home()
     setGameState(next)
     updateUrlFor(next)
-  }, [runtime, updateUrlFor])
+  }, [clearNotices, runtime, updateUrlFor])
 
   const replay = useCallback(() => {
+    clearNotices()
     resultIdRef.current = null
     finalizedResultIdRef.current = null
     setCurrentAttemptId(null)
@@ -137,7 +148,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     const next = runtime.session.replay()
     setGameState(next)
     updateUrlFor(next)
-  }, [runtime, updateUrlFor, userCue])
+  }, [clearNotices, runtime, updateUrlFor, userCue])
 
   useEffect(() => {
     if (audioDisposeTimerRef.current !== null) {
@@ -178,9 +189,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       storage: runtime.effectStorage,
       audio: runtime.audio,
       travel: runtime.travel,
+      achievements: runtime.achievements,
     })
     setFinishOutput(output)
     if (output.travelProgress) setTravelProgress(output.travelProgress)
+    if (output.achievements) setAchievementProgress(output.achievements)
     const newCityIds = output.travelStamp?.newCityIds ?? []
     if (output.travelProgress && newCityIds.length > 0) {
       const discoveredCount = Object.keys(output.travelProgress.discoveredCities).length
@@ -189,6 +202,13 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       ))
       const notice = travelStampNotice(newCityNames, discoveredCount, runtime.content.cities.length)
       if (notice) enqueueNotice(notice)
+    }
+    for (const unlocked of output.newlyUnlockedAchievements) {
+      enqueueNotice(achievementNotice(
+        unlocked.title,
+        output.achievements?.unlockedIds.length ?? 0,
+        ACHIEVEMENT_CATALOG.length,
+      ))
     }
   }, [enqueueNotice, gameState, runtime])
 
@@ -231,14 +251,17 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
 
   const currentScreen = informationalScreen ?? visibleScreenFor(gameState)
   const openModeSelection = () => {
+    clearNotices()
     userCue('click', 'navigation:mode-selection')
     dispatch({ type: 'open-mode-selection' })
   }
   const openInformational = (screen: Exclude<InformationalScreen, null>) => {
     if (screen === 'collection') {
       setFetimonProgress(runtime.fetimons.read())
+      setAchievementProgress(runtime.achievements.read())
       setTravelProgress(runtime.travel.read())
     }
+    clearNotices()
     setInformationalScreen(screen)
     window.history.replaceState({}, '', `?screen=${screen}`)
   }
@@ -248,6 +271,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   const playFromCollection = () => {
     setInformationalScreen(null)
+    clearNotices()
     resultIdRef.current = null
     finalizedResultIdRef.current = null
     setCurrentAttemptId(null)
@@ -280,7 +304,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   return <ScreenShell screen={currentScreen} onHome={goHome}>
     {informationalScreen === 'credits' ? <Credits onBack={closeInformational} /> : null}
-    {informationalScreen === 'collection' ? <Collection content={content} fetimons={fetimonProgress} travel={travelProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
+    {informationalScreen === 'collection' ? <Collection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
     {!informationalScreen && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} demoCuriosity={featureCity.curiosity} showcase={homeShowcase} cityCount={content.cities.length} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={selectMode} onBack={goHome} /> : null}
     {!informationalScreen && gameState.phase === 'instructions' ? <Instructions mode={gameState.mode} featureMedia={featureMedia} onHome={goHome} onChooseMode={openModeSelection} onStart={() => startMode(gameState.mode)} /> : null}
@@ -312,6 +336,7 @@ function createRuntime(overrides: AppDependencies): Runtime {
     reviewMode,
     fetimons: createFetimonCollectionRepository(effectStorage),
     travel: createTravelStampRepository(effectStorage, content.cities.length),
+    achievements: createAchievementRepository(effectStorage),
   }
 }
 

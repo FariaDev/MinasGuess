@@ -4,17 +4,23 @@ import { FETIMONS } from '../collectibles/catalog'
 import { cityNotebookEntry } from '../content/city-notebook'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentManifest } from '../content/schema'
+import {
+  ACHIEVEMENT_CATALOG,
+  type AchievementProgress,
+} from '../persistence/achievements'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
 import type { TravelProgress } from '../persistence/travel-stamp'
 import { CityNotebook } from './CityNotebook'
 import styles from './Collection.module.css'
+import { passportSealLabel } from './passport-seal'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
-export function Collection({ content, fetimons, travel, onBack, onPlay }: Readonly<{
+export function Collection({ content, fetimons, travel, achievements, onBack, onPlay }: Readonly<{
   content: ContentManifest
   fetimons: FetimonCollectionProgress
   travel: TravelProgress
+  achievements: AchievementProgress
   onBack: () => void
   onPlay: () => void
 }>) {
@@ -22,7 +28,8 @@ export function Collection({ content, fetimons, travel, onBack, onPlay }: Readon
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const foundCount = fetimons.foundIds.length
   const discoveredCount = Object.keys(travel.discoveredCities).length
-  const noProgress = foundCount === 0 && discoveredCount === 0
+  const achievementCount = achievements.unlockedIds.length
+  const noProgress = foundCount === 0 && discoveredCount === 0 && achievementCount === 0
   const selectedEntry = selectedCityId
     ? cityNotebookEntry(content, attributionBundle, selectedCityId)
     : null
@@ -43,8 +50,38 @@ export function Collection({ content, fetimons, travel, onBack, onPlay }: Readon
         <p className={styles.eyebrow}>Descobertas deste navegador</p>
         <h1 id="collection-title">Sua coleção.</h1>
       </div>
-      <p>Os Fetimons aparecem em pistas especiais. Cada cidade reconhecida pela primeira vez também ganha um lugar permanente no Passaporte MG.</p>
+      <p>Os Fetimons aparecem em pistas especiais. Cada cidade reconhecida pela primeira vez também ganha um lugar permanente no Passaporte MG. Conquistas cosméticas registram rotas especiais neste navegador.</p>
     </header>
+
+    <section className={styles.achievementSection} aria-labelledby="achievement-collection-title">
+      <div className={styles.sectionHeading}>
+        <div>
+          <p className={styles.eyebrow}>Rotas especiais</p>
+          <h2 id="achievement-collection-title">Conquistas</h2>
+        </div>
+        <strong aria-label={`${achievementCount} de ${ACHIEVEMENT_CATALOG.length} conquistas`}>{achievementCount}/{ACHIEVEMENT_CATALOG.length}</strong>
+      </div>
+      <ul
+        aria-label="Conquistas da coleção"
+        className={styles.achievementGrid}
+        data-testid="collection-achievement-rail"
+      >
+        {ACHIEVEMENT_CATALOG.map((achievement, index) => {
+          const unlocked = achievements.unlockedIds.includes(achievement.id)
+          return <li
+            className={unlocked ? styles.achievementFound : styles.achievementLocked}
+            data-achievement-card={achievement.id}
+            data-found={unlocked ? 'true' : 'false'}
+            key={achievement.id}
+          >
+            <span className={styles.achievementIndex}>{String(index + 1).padStart(2, '0')}</span>
+            <span className={styles.achievementSeal} aria-hidden="true">{unlocked ? 'OK' : 'MG'}</span>
+            <strong className={styles.achievementName}>{unlocked ? achievement.title : 'Conquista escondida'}</strong>
+            <small className={styles.achievementMeta}>{unlocked ? achievement.description : 'Continue explorando'}</small>
+          </li>
+        })}
+      </ul>
+    </section>
 
     <section className={styles.fetimonSection} aria-labelledby="fetimon-collection-title">
       <div className={styles.sectionHeading}>
@@ -104,6 +141,8 @@ export function Collection({ content, fetimons, travel, onBack, onPlay }: Readon
         {content.cities.map((city, index) => {
           const discoveredName = travel.discoveredCities[city.id]
           const found = Boolean(discoveredName)
+          const displayName = found ? (discoveredName ?? city.name) : 'Cidade não descoberta'
+          const sealLabel = found ? passportSealLabel(city.id, city.name) : 'MG'
           return <li className={found ? styles.stampFound : styles.stampLocked} data-city-card={city.id} data-found={found ? 'true' : 'false'} key={city.id}>
             <button
               aria-disabled={found ? undefined : 'true'}
@@ -119,10 +158,10 @@ export function Collection({ content, fetimons, travel, onBack, onPlay }: Readon
                 if (typeof item?.scrollIntoView === 'function') item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
               }}
             >
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <div aria-hidden="true">MG</div>
-              <strong>{found ? discoveredName : 'Cidade não descoberta'}</strong>
-              <small>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
+              <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
+              <span aria-hidden="true" className={styles.stampSeal} data-seal-label={sealLabel}>{sealLabel}</span>
+              <strong className={styles.stampName}>{displayName}</strong>
+              <small className={styles.stampMeta}>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
             </button>
           </li>
         })}

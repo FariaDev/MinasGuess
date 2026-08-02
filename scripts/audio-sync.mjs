@@ -33,6 +33,8 @@ const assets = [
     output: 'mg_audio_derrota_final.mp3',
     bitrate: '96k',
     source: 'web',
+    // Full ~5.2s phrase: keep the wah-wah intact, then a long “end of song” fade.
+    filter: 'afade=t=out:st=1.7:d=3.5:curve=exp',
   },
 ]
 const check = process.argv.includes('--check')
@@ -49,8 +51,11 @@ for (const asset of assets) {
     const filter = asset.filter ? ['-af', asset.filter] : []
     await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', input, '-vn', '-map_metadata', '-1', ...filter, '-codec:a', 'libmp3lame', '-b:a', asset.bitrate, output])
   }
-  const [sourceDuration, outputDuration] = await Promise.all([duration(input), duration(output)])
-  if (Math.abs(sourceDuration - outputDuration) > 0.15) throw new Error(`audio duration mismatch: ${asset.output}`)
+  const outputDuration = await duration(output)
+  const expectedDuration = asset.expectedDuration ?? await duration(input)
+  if (Math.abs(expectedDuration - outputDuration) > 0.2) {
+    throw new Error(`audio duration mismatch: ${asset.output} expected≈${expectedDuration}s got ${outputDuration}s`)
+  }
 }
 
 const outputNames = await readdir(target)

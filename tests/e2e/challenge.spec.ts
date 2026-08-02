@@ -57,7 +57,8 @@ test('ends Challenge on the 90-second total timeout without a speed bonus', asyn
 
   await page.clock.fastForward(90_000)
   await expect(page.getByRole('heading', { name: 'Partida encerrada.' })).toBeVisible()
-  await expect(page.getByTestId('result-status')).toContainText('Tempo esgotado')
+  await expect(page.getByTestId('result-intro')).toContainText(/tempo/i)
+  await expect(page.getByTestId('result-performance-title')).toContainText(/Tempo esgotado/i)
   await expect(page.getByTestId('result-route-stop-1')).toHaveAttribute('data-route-state', 'timeout')
   await expect(page.getByText('+0', { exact: true })).toBeVisible()
   await expect(page.getByText(/sem bônus de velocidade/i)).toBeVisible()

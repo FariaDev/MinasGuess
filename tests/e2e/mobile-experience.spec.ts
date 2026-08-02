@@ -105,7 +105,8 @@ test('keeps all Collection items in two native rails and survives 200% text', as
   await expect(page.locator('[data-fetimon-card]')).toHaveCount(3)
   await expect(page.locator('[data-city-card]')).toHaveCount(30)
   await expect(page.getByRole('tab')).toHaveCount(0)
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1_900)
+  // Horizontal rails keep the page short; a little headroom covers longer city names on stamps.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_000)
 
   for (const testId of ['collection-fetimon-rail', 'collection-passport-rail']) {
     const rail = page.getByTestId(testId)

@@ -17,3 +17,14 @@ export function travelStampNotice(
     message: `Passaporte MG · ${discoveredCount}/${totalCities} cidades.`,
   }
 }
+
+export function achievementNotice(
+  title: string,
+  unlockedCount: number,
+  totalAchievements: number,
+): Omit<CollectionNoticeMessage, 'id'> {
+  return {
+    title: `Conquista: ${title}.`,
+    message: `Coleção · ${unlockedCount}/${totalAchievements} conquistas.`,
+  }
+}

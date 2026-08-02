@@ -25,6 +25,7 @@ describe('result share payload', () => {
     const expectedText = [
       `MinasGuess — ${label}`,
       '5/6 cidades · 475 pontos',
+      'Título: Lenda do Sul de Minas',
       '🟩🟩🟥🟩🟩⬜',
       'Você reconhece Minas só de olhar?',
     ].join('\n')
@@ -51,6 +52,7 @@ describe('result share payload', () => {
     expect(payload.native.text).toBe([
       'MinasGuess — Clássico',
       '1/6 cidades · 100 pontos',
+      'Título: Tempo esgotado no caminho',
       '🟩🟥⬜⬜⬜⬜',
       'Tempo esgotado',
       'Você reconhece Minas só de olhar?',

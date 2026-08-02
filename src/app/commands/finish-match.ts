@@ -1,6 +1,10 @@
 import type { BrowserAudioAdapter } from '../../audio'
 import type { ContentManifest } from '../../content/schema'
 import type { GameResult } from '../../game-core/types'
+import {
+  createAchievementRepository,
+  type AchievementApplyResult,
+} from '../../persistence/achievements'
 import type { RankingAttempt } from '../../persistence/ranking'
 import { createRankingRepository } from '../../persistence/ranking'
 import { createTravelStampRepository } from '../../persistence/travel-stamp'
@@ -14,20 +18,39 @@ export type FinishMatchRequest = Readonly<{
   storage?: StorageLike | null
   audio?: Pick<BrowserAudioAdapter, 'playCue'>
   travel?: ReturnType<typeof createTravelStampRepository>
+  achievements?: ReturnType<typeof createAchievementRepository>
   suppressEffects?: boolean
 }>
 
 export function finishMatch(request: FinishMatchRequest) {
-  if (request.suppressEffects) return { ranking: null, travelStamp: null, travelProgress: null }
+  if (request.suppressEffects) {
+    return {
+      ranking: null,
+      travelStamp: null,
+      travelProgress: null,
+      achievements: null,
+      newlyUnlockedAchievements: [],
+    }
+  }
   const attempt = attemptFor(request)
   const ranking = createRankingRepository(request.storage).record(attempt)
   const cityNames = Object.fromEntries(request.content.cities.map((city) => [city.id, city.name]))
   const travelRepository = request.travel ?? createTravelStampRepository(request.storage, request.content.cities.length)
   const travelStamp = travelRepository.apply(attempt, cityNames)
   const travelProgress = travelRepository.read()
+  const achievementRepository = request.achievements ?? createAchievementRepository(request.storage)
+  const achievementResult: AchievementApplyResult = achievementRepository.apply(attempt, {
+    partidasJogadas: travelProgress.partidasJogadas,
+  })
   const cue = resultCue(request.result)
   if (cue) void request.audio?.playCue(cue, `result:${request.resultId}`)
-  return { ranking, travelStamp, travelProgress }
+  return {
+    ranking,
+    travelStamp,
+    travelProgress,
+    achievements: achievementResult.progress,
+    newlyUnlockedAchievements: achievementResult.newlyUnlocked,
+  }
 }
 
 function resultCue(result: GameResult): 'suspenseDefeat' | 'finalVictory' | 'finalDefeat' {

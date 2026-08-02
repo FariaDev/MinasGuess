@@ -94,7 +94,113 @@
 }
 
 .fetimonSection,
-.passportSection { display: grid; gap: 1.75rem; }
+.passportSection,
+.achievementSection { display: grid; gap: 1.75rem; }
+
+.achievementGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievementGrid li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(2.6rem, 1fr) auto;
+  align-items: start;
+  gap: 0.3rem 0.5rem;
+  min-height: 9.5rem;
+  padding: 0.85rem 0.9rem;
+  border: 2px solid var(--collection-ink);
+  border-radius: 14px;
+  background: var(--collection-cream);
+}
+
+.achievementIndex {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--collection-clay);
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.achievementSeal {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--collection-gold);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transform: rotate(-7deg);
+}
+
+.achievementName {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  color: var(--collection-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.achievementMeta {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  color: var(--collection-green);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+/* Precisa bater .achievementGrid li (0,1,1); senão o fundo creme vence e o
+   nome creme some no cartão desbloqueado. */
+.achievementGrid li.achievementFound {
+  background: var(--collection-forest);
+  color: var(--collection-cream);
+}
+.achievementGrid li.achievementFound .achievementIndex {
+  color: color-mix(in oklch, var(--collection-cream) 72%, transparent);
+}
+.achievementGrid li.achievementFound .achievementName {
+  color: var(--collection-cream);
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+}
+.achievementGrid li.achievementFound .achievementMeta {
+  color: color-mix(in oklch, var(--collection-cream) 74%, transparent);
+}
+.achievementGrid li.achievementFound .achievementSeal {
+  color: var(--collection-gold);
+  border-color: var(--collection-gold);
+}
+
+.achievementGrid li.achievementLocked {
+  border-style: dashed;
+  opacity: 0.68;
+}
+.achievementGrid li.achievementLocked .achievementName { color: var(--collection-green); }
+.achievementGrid li.achievementLocked .achievementSeal { color: var(--collection-green); }
 
 .sectionHeading {
   display: flex;
@@ -156,12 +262,13 @@
 
 .stampGrid li > button {
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.25rem 0.65rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(2.6rem, 1fr) auto;
+  align-items: start;
+  gap: 0.3rem 0.5rem;
   width: 100%;
-  min-height: 9rem;
-  padding: 0.9rem;
+  min-height: 9.5rem;
+  padding: 0.85rem 0.9rem;
   border: 2px solid var(--collection-ink);
   border-radius: 14px;
   background: var(--collection-cream);
@@ -172,30 +279,96 @@
   transition: box-shadow 170ms ease-out, transform 170ms ease-out;
 }
 
-.stampGrid li > button > span { align-self: start; color: var(--collection-clay); font-size: 0.875rem; font-weight: 900; }
-.stampGrid li > button > div {
-  grid-row: span 2;
+.stampIndex {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--collection-clay);
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.stampSeal {
+  grid-column: 2;
+  grid-row: 1;
   display: grid;
   place-items: center;
-  width: 2.7rem;
+  width: 2.4rem;
   aspect-ratio: 1;
   border: 2px solid currentColor;
   border-radius: 50%;
   color: var(--collection-gold);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
   transform: rotate(-7deg);
 }
-.stampGrid strong { align-self: end; font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; line-height: 1; }
-.stampGrid small { align-self: start; color: var(--collection-green); font-size: 0.875rem; line-height: 1.2; }
-.stampFound > button { background: var(--collection-forest); color: var(--collection-cream); }
-.stampFound strong { color: var(--collection-cream); }
-.stampFound small { color: color-mix(in oklch, var(--collection-cream) 72%, transparent); }
-.stampLocked > button { border-style: dashed; opacity: 0.68; cursor: default; }
-.stampLocked > button > div { color: var(--collection-green); }
-.stampFound > button:hover { box-shadow: 4px 4px 0 var(--collection-ink); transform: translate(-2px, -2px); }
-.stampFound > button:active { transform: scale(0.96); }
+
+.stampName {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  color: var(--collection-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.stampMeta {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  color: var(--collection-green);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+/* Precisa bater .stampGrid li > button (0,3,1); senão o fundo creme vence e o
+   nome creme some no cartão “descoberto”. */
+.stampGrid li.stampFound > button {
+  background: var(--collection-forest);
+  color: var(--collection-cream);
+}
+.stampGrid li.stampFound .stampIndex {
+  color: color-mix(in oklch, var(--collection-cream) 72%, transparent);
+}
+.stampGrid li.stampFound .stampName {
+  color: var(--collection-cream);
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+}
+.stampGrid li.stampFound .stampMeta {
+  color: color-mix(in oklch, var(--collection-cream) 74%, transparent);
+}
+.stampGrid li.stampFound .stampSeal {
+  color: var(--collection-gold);
+  border-color: var(--collection-gold);
+}
+.stampGrid li.stampLocked > button {
+  border-style: dashed;
+  opacity: 0.68;
+  cursor: default;
+}
+.stampGrid li.stampLocked .stampName { color: var(--collection-green); }
+.stampGrid li.stampLocked .stampSeal {
+  color: var(--collection-green);
+  font-size: 0.85rem;
+}
+.stampGrid li.stampFound > button:hover {
+  box-shadow: 4px 4px 0 var(--collection-ink);
+  transform: translate(-2px, -2px);
+}
+.stampGrid li.stampFound > button:active { transform: scale(0.96); }
 .stampGrid li > button:focus-visible {
   outline: 3px solid var(--collection-clay);
   outline-offset: 4px;
@@ -234,12 +407,14 @@
 
 @media (max-width: 68rem) {
   .stampGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .achievementGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 50rem) {
   .hero { grid-template-columns: 1fr; }
   .hero > p { margin-bottom: 1.5rem; }
   .fetimonGrid { grid-template-columns: 1fr; }
+  .achievementGrid { grid-template-columns: 1fr 1fr; }
   .fetimonCard { grid-template-columns: 5rem minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; min-height: 9rem; }
   .cardIndex { grid-column: 1 / -1; }
   .fetimonArt { grid-row: 2; padding: 0; }
@@ -259,7 +434,19 @@
   .sectionHeading { align-items: start; }
   .sectionHeading h2 { font-size: 2.8rem; }
   .fetimonSection,
-  .passportSection { gap: 1rem; }
+  .passportSection,
+  .achievementSection { gap: 1rem; }
+
+  .achievementGrid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 16rem);
+    overflow-x: auto;
+    gap: 0.9rem;
+    padding: 0.25rem 0.55rem 0.9rem 0.1rem;
+    scroll-snap-type: inline mandatory;
+  }
+  .achievementGrid li { scroll-snap-align: start; min-height: 10.5rem; }
 
   .fetimonGrid,
   .stampGrid {
@@ -301,46 +488,32 @@
 
   .stampGrid {
     grid-template-columns: none;
-    grid-template-rows: repeat(3, 7.75rem);
+    grid-template-rows: repeat(3, 8rem);
     grid-auto-flow: column;
-    grid-auto-columns: 9.5rem;
+    grid-auto-columns: 10rem;
     gap: 0.65rem;
     padding: 0.2rem 0.4rem 0.8rem 0.1rem;
   }
   .stampGrid li {
-    height: 7.75rem;
+    height: 8rem;
     scroll-snap-align: start;
   }
   .stampGrid li > button {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto;
     min-height: 0;
-    height: 7.75rem;
-    padding: 0.6rem 0.7rem;
+    height: 8rem;
+    padding: 0.55rem 0.65rem;
+    gap: 0.22rem 0.4rem;
   }
-  .stampGrid li > button > span {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .stampGrid li > button > div {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .stampGrid strong {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: -webkit-box;
-    align-self: start;
-    overflow: hidden;
-    line-height: 1.05;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-  .stampGrid small {
-    grid-column: 1 / -1;
-    grid-row: 3;
+  .stampSeal {
+    width: 2.1rem;
     font-size: 0.78rem;
   }
+  .stampName {
+    font-size: 1.02rem;
+    -webkit-line-clamp: 3;
+  }
+  .stampGrid li.stampFound .stampName { font-size: 1.08rem; }
+  .stampMeta { font-size: 0.74rem; }
   .callToAction button { min-width: 0; }
 }
 

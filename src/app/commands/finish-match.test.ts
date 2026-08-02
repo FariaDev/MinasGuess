@@ -66,9 +66,41 @@ describe('finish match command', () => {
     const result: GameResult = { mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits: 1, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [true] }
     const output = finishMatch({ result, resultId: 'preview', date: '', content, storage, suppressEffects: true })
 
-    expect(output).toEqual({ ranking: null, travelStamp: null, travelProgress: null })
+    expect(output).toEqual({
+      ranking: null,
+      travelStamp: null,
+      travelProgress: null,
+      achievements: null,
+      newlyUnlockedAchievements: [],
+    })
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+  })
+
+  it('unlocks first-trip and perfect-run achievements once per result id', () => {
+    const storage = memory()
+    const result: GameResult = {
+      mode: 'classic',
+      status: 'completed',
+      cityOrder: content.cities.slice(0, 6).map((city) => city.id),
+      score: 600,
+      hits: 6,
+      elapsedMs: 4_000,
+      remainingMs: null,
+      speedBonus: 0,
+      history: [true, true, true, true, true, true],
+    }
+    const request = { result, resultId: 'perfect-1', date: '2026-08-02', content, storage }
+    const first = finishMatch(request)
+    const second = finishMatch(request)
+
+    expect(first.newlyUnlockedAchievements.map((item) => item.id)).toEqual([
+      'first-trip',
+      'three-hits',
+      'perfect-run',
+    ])
+    expect(second.newlyUnlockedAchievements).toEqual([])
+    expect(first.achievements?.unlockedIds).toContain('perfect-run')
   })
 })
 

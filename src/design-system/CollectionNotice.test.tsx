@@ -1,9 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CollectionNotice } from './CollectionNotice'
 import { travelStampNotice } from './collection-notice-message'
 
 afterEach(() => {
+  cleanup()
   vi.useRealTimers()
 })
 
@@ -20,7 +21,7 @@ describe('collection notices', () => {
     expect(travelStampNotice([], 6, 30)).toBeNull()
   })
 
-  it('keeps its remaining time paused during hover', () => {
+  it('auto-dismisses after the display window without hover pause', () => {
     vi.useFakeTimers()
     const onDone = vi.fn()
     render(<CollectionNotice
@@ -28,16 +29,23 @@ describe('collection notices', () => {
       onDone={onDone}
     />)
 
-    act(() => { vi.advanceTimersByTime(2_000) })
-    fireEvent.mouseEnter(screen.getByTestId('collection-notice'))
-    act(() => { vi.advanceTimersByTime(10_000) })
+    act(() => { vi.advanceTimersByTime(4_199) })
     expect(onDone).not.toHaveBeenCalled()
+    act(() => { vi.advanceTimersByTime(1) })
+    act(() => { vi.advanceTimersByTime(200) })
+    expect(onDone).toHaveBeenCalledOnce()
+  })
 
-    fireEvent.mouseLeave(screen.getByTestId('collection-notice'))
-    act(() => { vi.advanceTimersByTime(2_999) })
-    expect(onDone).not.toHaveBeenCalled()
-    act(() => { vi.runAllTimers() })
-    act(() => { vi.runAllTimers() })
+  it('closes immediately when the close button is pressed', () => {
+    vi.useFakeTimers()
+    const onDone = vi.fn()
+    render(<CollectionNotice
+      notice={{ id: 'notice-2', title: 'Conquista', message: '2/5' }}
+      onDone={onDone}
+    />)
+
+    fireEvent.click(screen.getByTestId('collection-notice-close'))
+    act(() => { vi.advanceTimersByTime(200) })
     expect(onDone).toHaveBeenCalledOnce()
   })
 })

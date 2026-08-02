@@ -50,7 +50,8 @@ test('completes deterministic Classic at every responsive target and returns thr
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
   })
   await page.getByRole('button', { name: /Alternativa 2: Itajubá/i }).click()
-  await expect(page.getByText('Não foi dessa vez')).toBeVisible()
+  await expect(page.getByTestId('quiz-feedback')).toBeVisible()
+  await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
   if (!isMobile) {
     await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card, expectedHeight) => Math.abs(card.getBoundingClientRect().height - expectedHeight), decisionHeightBeforeAnswer)).toBeLessThanOrEqual(8)
   }
@@ -79,12 +80,13 @@ test('completes deterministic Classic at every responsive target and returns thr
 
   for (let round = 1; round < 6; round += 1) {
     await answerCurrentCityCorrectly(page)
-    if (round === 2) await expect(page.getByText('Resposta certa')).toBeVisible()
+    if (round === 2) await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
     await continueFromFeedback(page, round === 5 ? null : round + 1)
   }
 
   await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
-  await expect(page.getByTestId('result-status')).toContainText('5/6 cidades reconhecidas')
+  await expect(page.getByTestId('result-intro')).toContainText('5 de 6 cidades')
+  await expect(page.getByTestId('result-performance-title')).toBeVisible()
   await expect(page.getByTestId('result-route-stop-1')).toHaveAttribute('data-route-state', 'wrong')
   await expect(page.getByTestId('result-route-stop-2')).toHaveAttribute('data-route-state', 'correct')
   await expect(page.getByText('5/6', { exact: true })).toBeVisible()

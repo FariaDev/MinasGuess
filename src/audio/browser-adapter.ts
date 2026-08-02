@@ -24,7 +24,8 @@ export function createBrowserAudioAdapter(dependencies: Readonly<{
     if (disposed || !unlocked) return
     const element = dependencies.createAudio(AUDIO_ASSETS[asset])
     element.loop = false
-    element.volume = 0.7
+    // Keep SFX present without competing with the rest of the machine audio.
+    element.volume = 0.42
     try { await element.play() } catch { /* autoplay/device failure is non-fatal */ }
   }
 

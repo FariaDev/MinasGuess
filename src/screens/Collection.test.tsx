@@ -2,9 +2,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
+import type { AchievementProgress } from '../persistence/achievements'
 import { Collection } from './Collection'
 
 const content = contentManifestSchema.parse(manifestJson)
+const emptyAchievements: AchievementProgress = { version: 1, unlockedIds: [], processedResultIds: [] }
 
 afterEach(cleanup)
 
@@ -19,6 +21,7 @@ describe('collection screen', () => {
         discoveredCities: { varginha: 'Varginha' },
         processedResultIds: ['result-1'],
       }}
+      achievements={{ version: 1, unlockedIds: ['first-trip'], processedResultIds: ['result-1'] }}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)
@@ -26,12 +29,61 @@ describe('collection screen', () => {
     expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
+    const varginhaCard = screen.getByTestId('collection-passport-rail').querySelector('[data-city-card="varginha"]')
+    expect(varginhaCard).toHaveAttribute('data-found', 'true')
+    expect(varginhaCard).toHaveTextContent('Varginha')
+    expect(varginhaCard).toHaveTextContent('Carimbo conquistado')
     expect(screen.getByText('Varginha')).toBeVisible()
     expect(screen.getAllByText('Cidade não descoberta')).toHaveLength(29)
     expect(screen.getByTestId('collection-fetimon-rail').querySelectorAll('[data-fetimon-card]')).toHaveLength(3)
     expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(30)
+    expect(screen.getByText('Primeira viagem')).toBeVisible()
+    expect(screen.getAllByText('Conquista escondida')).toHaveLength(4)
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Jogar para descobrir' })).not.toBeInTheDocument()
+  })
+
+  it('shows the city name as the primary label on discovered passport stamps', () => {
+    const longNameCity = content.cities.find((city) => city.id === 'santa-rita-do-sapucai')
+      ?? content.cities.find((city) => city.name.includes(' '))
+      ?? content.cities[0]!
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{
+        version: 1,
+        partidasJogadas: 2,
+        discoveredCities: {
+          [longNameCity.id]: longNameCity.name,
+          varginha: 'Varginha',
+        },
+        processedResultIds: ['result-1', 'result-2'],
+      }}
+      achievements={emptyAchievements}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    const discovered = screen.getByTestId('collection-passport-rail').querySelector(`[data-city-card="${longNameCity.id}"]`)
+    expect(discovered).toHaveAttribute('data-found', 'true')
+    expect(discovered?.querySelector('strong')).toHaveTextContent(longNameCity.name)
+    expect(screen.getByRole('button', { name: `Abrir caderno de ${longNameCity.name}` })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Abrir caderno de Varginha' })).toBeVisible()
+    expect(screen.getAllByText('Carimbo conquistado')).toHaveLength(2)
+
+    const varginhaButton = screen.getByRole('button', { name: 'Abrir caderno de Varginha' })
+    expect(varginhaButton).toBeVisible()
+    expect(varginhaButton.querySelector('strong')).toHaveTextContent('Varginha')
+    expect(varginhaButton.querySelector('small')).toHaveTextContent('Carimbo conquistado')
+
+    const varginhaSeal = varginhaButton.querySelector('[data-seal-label]')
+    expect(varginhaSeal).toHaveAttribute('data-seal-label', 'VA')
+    expect(varginhaSeal).toHaveTextContent('VA')
+
+    const lockedSeal = screen.getAllByRole('button', { name: /não descoberta, caderno bloqueado/i })[0]
+      ?.querySelector('[data-seal-label]')
+    expect(lockedSeal).toHaveTextContent('MG')
+    expect(lockedSeal).toHaveAttribute('data-seal-label', 'MG')
   })
 
   it('offers working back and play actions', () => {
@@ -41,6 +93,7 @@ describe('collection screen', () => {
       content={content}
       fetimons={{ version: 1, foundIds: [] }}
       travel={{ version: 1, partidasJogadas: 0, discoveredCities: {}, processedResultIds: [] }}
+      achievements={emptyAchievements}
       onBack={onBack}
       onPlay={onPlay}
     />)
@@ -61,6 +114,7 @@ describe('collection screen', () => {
         discoveredCities: { varginha: 'Varginha' },
         processedResultIds: ['result-1'],
       }}
+      achievements={emptyAchievements}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)
@@ -99,6 +153,7 @@ describe('collection screen', () => {
         discoveredCities: { varginha: 'Varginha' },
         processedResultIds: ['result-1'],
       }}
+      achievements={emptyAchievements}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)

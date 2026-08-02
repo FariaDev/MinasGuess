@@ -26,6 +26,8 @@ describe('result celebration and defeat feedback', () => {
 
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'victory')
     expect(screen.getByTestId('result-confetti')).toBeInTheDocument()
+    expect(screen.getByTestId('result-performance-title')).toHaveTextContent('Conhecedor das Praças')
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-perfect', 'false')
   })
 
   it('uses the defeat treatment without celebratory confetti below the victory threshold', () => {
@@ -33,6 +35,16 @@ describe('result celebration and defeat feedback', () => {
 
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'defeat')
     expect(screen.queryByTestId('result-confetti')).not.toBeInTheDocument()
+    expect(screen.getByTestId('result-performance-title')).toHaveTextContent('Mineiro em Treinamento')
+  })
+
+  it('celebrates a perfect completed route with Queijim Supremo', () => {
+    renderResult(fixtureResult('completed', 6))
+
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-perfect', 'true')
+    expect(screen.getByTestId('result-performance-title')).toHaveTextContent('Queijim Supremo')
+    expect(screen.getByRole('heading', { name: 'Rota perfeita.' })).toBeVisible()
+    expect(screen.getByTestId('result-confetti')).toBeInTheDocument()
   })
 
   it('keeps timeout separate from victory and defeat completion effects', () => {
@@ -40,6 +52,8 @@ describe('result celebration and defeat feedback', () => {
 
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'timeout')
     expect(screen.queryByTestId('result-confetti')).not.toBeInTheDocument()
+    expect(screen.getByTestId('result-performance-title')).toHaveTextContent('Tempo esgotado no caminho')
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-perfect', 'false')
   })
 
   it('keeps secondary panels in the DOM and exposes temporary mobile expansion controls', () => {

@@ -10,6 +10,7 @@ import primitiveStyles from '../design-system/Primitives.module.css'
 import styles from './Quiz.module.css'
 import { ClueScene } from './ClueScene'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
+import { pickFeedbackCopy } from './quiz-feedback-copy'
 import type { RoundState } from './types'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
@@ -43,11 +44,17 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
   const feedbackKind = feedbackState
     ? feedbackState.outcome === true ? 'correct' : feedbackState.outcome === false ? 'wrong' : 'timeout'
     : null
-  const feedbackTitle = feedbackState
-    ? feedbackState.outcome === true ? 'Resposta certa'
-      : feedbackState.outcome === false ? 'Não foi dessa vez'
-        : 'Tempo encerrado'
+  const feedbackCopy = feedbackKind
+    ? pickFeedbackCopy({
+      outcome: feedbackKind,
+      cityId: city.id,
+      roundIndex: state.roundIndex,
+      cityName: city.name,
+      points: Math.max(0, 100 - state.roundPenalty),
+    })
     : null
+  const feedbackTitle = feedbackCopy?.title ?? null
+  const feedbackBody = feedbackCopy?.body ?? null
   const feedbackIcon = feedbackState
     ? feedbackState.outcome === true ? '✓' : feedbackState.outcome === false ? '×' : '◷'
     : ''
@@ -213,10 +220,10 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onAns
           })}
         </div>
 
-        {feedbackKind && feedbackTitle && !answerSettling ? <div className={styles.feedback} data-testid="quiz-feedback" ref={feedbackRef}>
+        {feedbackKind && feedbackTitle && feedbackBody && !answerSettling ? <div className={styles.feedback} data-testid="quiz-feedback" ref={feedbackRef}>
           <FeedbackPanel kind={feedbackKind}>
             <strong data-testid="quiz-feedback-title"><span aria-hidden="true">{feedbackIcon}</span> {feedbackTitle}</strong>
-            <p>{feedbackState?.outcome === true ? `${city.name} registrada por ${Math.max(0, 100 - state.roundPenalty)} pontos.` : `A resposta era ${city.name}.`}</p>
+            <p data-testid="quiz-feedback-body">{feedbackBody}</p>
             <p className={primitiveStyles.feedbackCuriosity}><strong>Curiosidade</strong> {city.curiosity}</p>
           </FeedbackPanel>
         </div> : null}

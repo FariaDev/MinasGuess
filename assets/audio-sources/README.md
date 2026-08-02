@@ -10,7 +10,9 @@
 - Arquivo preservado: preview HQ MP3 disponibilizado pelo CDN do Freesound
 - Consulta e download: 2026-07-25
 - Uso no MinasGuess: derrota ao concluir uma partida com zero a dois acertos
-- Processamento: recodificação para MP3 96 kbps, sem corte, por `audio:sync`
+- Processamento: recodificação para MP3 96 kbps por `audio:sync`, duração
+  completa (~5,2 s) com fade-out longo em curva exp (começa ~1,7 s) — estilo
+  final de música, sem corte seco
 
 O arquivo original permanece nesta pasta como evidência reproduzível. O
 derivado servido pelo navegador fica em `public/audio/`.

@@ -1,3 +1,4 @@
+export * from './achievements'
 export * from './fetimon-collection'
 export * from './ranking'
 export * from './storage'

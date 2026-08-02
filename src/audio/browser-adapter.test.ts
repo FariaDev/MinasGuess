@@ -15,7 +15,7 @@ describe('browser audio adapter', () => {
       '/audio/mg_audio_vitoria_curta.mp3',
       '/audio/mg_audio_transicao_tela.mp3',
     ])
-    expect(created[0]?.volume).toBe(0.7)
+    expect(created[0]?.volume).toBe(0.42)
     adapter.dispose()
     await adapter.playCue('defeat', 'cue-after-dispose')
     expect(created).toHaveLength(2)

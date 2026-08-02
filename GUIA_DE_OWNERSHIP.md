@@ -310,6 +310,16 @@ que abriu a camada correspondente. Em telefones, o Caderno ocupa quase toda a
 tela, rola internamente e remove temporariamente a largura mínima do documento
 para continuar legível com texto ampliado.
 
+Nos carimbos do Passaporte MG, o nome da cidade descoberta é o texto
+protagonista do cartão. O índice numérico e o selo ficam no topo como
+metadados; o subtítulo distingue “Carimbo conquistado” de “Continue explorando”.
+Cidades bloqueadas continuam sem revelar o nome e mantêm o selo genérico `MG`.
+Cidades descobertas usam um selo com as iniciais da cidade (partículas como
+“do/da/de” omitidas via `passport-seal.ts`). Cor, rotação e borda são iguais
+para todas; só as letras mudam, para nenhuma cidade parecer “mais especial”. A grade CSS usa áreas explícitas
+(`stampIndex`, `stampSeal`, `stampName`, `stampMeta`) em todos os breakpoints
+para o nome não sumir no desktop de seis colunas.
+
 ### Regras do jogo
 
 Comece em:
@@ -424,7 +434,7 @@ pontuação.
 
 | Responsabilidade | Arquivo | O que mudou |
 | --- | --- | --- |
-| Preparar os MP3 publicados | `scripts/audio-sync.mjs` | O aplauso externo gera `mg_audio_vitoria_final.mp3`; o trombone externo gera `mg_audio_derrota_final.mp3`. O script recodifica ambos para MP3 96 kbps e remove derivados que não pertencem mais à lista oficial. |
+| Preparar os MP3 publicados | `scripts/audio-sync.mjs` | O aplauso externo gera `mg_audio_vitoria_final.mp3`; o trombone externo gera `mg_audio_derrota_final.mp3` (~5,2 s com fade-out longo em curva exp a partir de ~1,7 s; a fonte CC0 permanece em `assets/audio-sources/`). O script recodifica para MP3 96 kbps e remove derivados fora da lista oficial. |
 | Relacionar intenção e arquivo | `src/audio/manifest.ts` | `finalVictory` aponta para o aplauso e `finalDefeat` aponta para o trombone. Os cues curtos de acerto e erro continuam separados. |
 | Escolher o som do resultado | `src/app/commands/finish-match.ts` | Timeout usa `suspenseDefeat`; uma partida concluída com pelo menos metade das respostas corretas usa `finalVictory`; abaixo disso usa `finalDefeat`. |
 | Mostrar o tratamento visual | `src/screens/Result.tsx` e `Result.module.css` | Vitória renderiza confetti; derrota troca o marcador para `×` e anima brevemente o placar; timeout não recebe nenhum dos dois tratamentos. |
@@ -455,8 +465,12 @@ React execute o fluxo de finalização mais de uma vez.
 
 O confetti não é um vídeo nem uma biblioteca externa. `Result.tsx` possui uma
 lista determinística de partículas. Cada item define posição horizontal,
-atraso e duração. React cria os elementos decorativos somente na vitória, e o
-CSS aplica queda, rotação, cores da paleta e variações de deslocamento.
+atraso e duração (queda mais longa, cerca de 3–4 s, e burst mais denso). React
+cria os elementos decorativos somente na vitória, e o CSS aplica queda,
+rotação, cores da paleta e variações de deslocamento.
+
+O adapter de áudio toca todos os cues em volume fixo `0.42` (antes `0.7`) para
+os efeitos curtos e finais não soarem agressivos no navegador.
 
 Dois detalhes impedem que essa decoração atrapalhe o uso:
 
@@ -1274,3 +1288,95 @@ não integra o código ativo deste repositório.
 - Riscos ou limites: a segunda pista é temática (eletrônica), não geográfica
   isolada; o letreiro do Inatel ficou como reserva documentada e não entrou no
   par ativo.
+
+### 2026-08-02 — Nome da cidade nos carimbos descobertos
+
+- Comportamento: no Passaporte da Coleção, cartões descobertos mostram o nome
+  da cidade em destaque (fundo mata, texto creme), com “Carimbo conquistado”
+  como apoio. O número da posição e o selo MG passam a ser secundários.
+  Cartões bloqueados seguem sem spoiler (“Cidade não descoberta”).
+- Arquivos: `src/screens/Collection.tsx`, `src/screens/Collection.module.css`,
+  `src/screens/Collection.test.tsx`, `tests/e2e/mobile-experience.spec.ts` e
+  este guia.
+- Fluxo: a persistência e o Caderno não mudaram. Apenas a hierarquia visual e a
+  grade dos botões de carimbo foram refeitas com classes explícitas, para o
+  nome ocupar a largura inteira do cartão em desktop e mobile.
+- Validação: lint, typecheck, 5 testes Vitest da Collection e os E2E de
+  Coleção/`mobile-experience` em `desktop-low` e `mobile` passaram.
+- Riscos ou limites: nomes longos usam até três linhas com clamp; a altura
+  compacta da faixa mobile foi calibrada para manter a página curta. Os estilos
+  de descoberto usam `.stampGrid li.stampFound > button` para vencer o fundo
+  creme base; seletor mais fraco deixa o nome creme invisível no cartão.
+
+### 2026-08-02 — Volume dos efeitos e confetti de vitória
+
+- Comportamento: todos os cues do `browser-adapter` saem em volume `0.42`.
+  Na vitória, o confetti fica mais denso, com peças um pouco maiores e queda
+  mais lenta (~3–4 s, opacidade alta por mais tempo).
+- Arquivos: `src/audio/browser-adapter.ts`, teste do adapter,
+  `src/screens/Result.tsx`, `Result.module.css` e este guia.
+- Fluxo: áudio e visual de resultado continuam independentes da pontuação;
+  `prefers-reduced-motion` ainda remove o confetti.
+- Validação: testes do adapter e do Result devem permanecer verdes; escuta e
+  olhada no navegador confirmam o equilíbrio final.
+- Riscos ou limites: volume único para todos os cues; aplauso e trombone ainda
+  podem parecer mais presentes que cliques curtos por causa da gravação.
+
+### 2026-08-02 — Trombone de derrota final com fade longo
+
+- Comportamento: `mg_audio_derrota_final.mp3` usa a duração completa (~5,2 s)
+  da fonte CC0, com fade-out exponencial a partir de ~1,7 s (estilo final de
+  música), em vez de um corte seco em 2,35 s.
+- Arquivos: `scripts/audio-sync.mjs`, `public/audio/mg_audio_derrota_final.mp3`,
+  `assets/audio-sources/README.md` e este guia.
+- Fluxo: `audio:sync` aplica `afade` sem `atrim`; `finalDefeat` mantém o mesmo
+  nome de arquivo.
+- Validação: `audio:sync` e `audio:check` com duração ≈ fonte.
+- Riscos ou limites: o efeito volta a ser mais longo; se ainda parecer longo
+  demais, adiantar o início do fade em `audio-sync.mjs` e regenerar.
+
+### 2026-08-02 — Selos individuais no Passaporte
+
+- Comportamento: cada cidade descoberta recebe um selo com iniciais próprias
+  (ex.: Santa Rita → `SR`, Itajubá → `IT`), na mesma cor latão, rotação e
+  borda. Bloqueadas seguem com `MG` neutro, sem spoiler. Variações de tom,
+  rotação e borda por cidade foram retiradas para não sugerir ranking visual.
+- Arquivos: `src/screens/passport-seal.ts`, testes, `Collection.tsx`,
+  `Collection.module.css` e este guia.
+- Fluxo: `passportSealLabel` / `citySealInitials` só definem as letras.
+- Validação: testes de iniciais e Collection devem permanecer verdes.
+- Riscos ou limites: colisão de siglas entre cidades diferentes é aceitável;
+  o nome completo no cartão desambigua.
+
+### 2026-08-02 — Alma de curto prazo: títulos, feedback e conquistas
+
+- Comportamento: a tela de Resultado mostra um título de desempenho (ex.:
+  Turista Perdido, Conhecedor das Praças, Queijim Supremo) derivado só de
+  `GameResult`; partida perfeita (hits = total, concluída) usa “Rota perfeita.”
+  e `data-result-perfect`. O share inclui a linha `Título: …` sem nomes de
+  cidade. O Quiz escolhe títulos de feedback em variantes mineiras de forma
+  estável por rodada. Cinco conquistas cosméticas (`first-trip`,
+  `challenge-once`, `three-hits`, `five-matches`, `perfect-run`) ficam em
+  `localStorage`, desbloqueiam em `finishMatch` e aparecem na Coleção com
+  avisos globais.
+- Arquivos: `result-title.ts`, `quiz-feedback-copy.ts`,
+  `src/persistence/achievements.ts`, `finish-match.ts`, `App.tsx`,
+  `Collection.tsx`, testes e este guia.
+- Fluxo: funções puras calculam título/copy/critérios; React só renderiza;
+  conquistas usam `processedResultIds` como o Passaporte.
+- Validação: unitários de título, share, feedback, achievements, finish-match,
+  Collection e App; typecheck e lint.
+- Riscos ou limites: conquistas não alteram pontuação; “acerto sem dica” ficou
+  de fora porque o `GameResult` ainda não expõe uso de dica.
+
+### 2026-08-02 — Resultado enxuto, conquistas estilo carimbo e toast confiável
+
+- Comportamento: o Resultado remove o kicker “modo · resultado final” e a
+  linha de status “0/6 cidades”; título de desempenho, h1 e intro permanecem.
+  Conquistas na Coleção usam o mesmo padrão visual de carimbo (fundo mata,
+  selo, nome, meta). Avisos de coleção/conquista não pausam no hover, fecham
+  pelo × e somem ao sair do Resultado (home, replay, modos, coleção, etc.).
+- Arquivos: `Result.tsx`, `Collection.tsx`/`Collection.module.css`,
+  `CollectionNotice.tsx`, `App.tsx`, testes e E2E classic/challenge.
+- Validação: unitários de Result, Collection e CollectionNotice; typecheck e
+  lint.

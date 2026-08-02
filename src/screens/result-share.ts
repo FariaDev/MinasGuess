@@ -1,4 +1,5 @@
 import type { GameResult, RoundOutcome } from '../game-core'
+import { selectResultTitle } from './result-title'
 
 export type ResultSharePayload = Readonly<{
   native: ShareData
@@ -27,9 +28,11 @@ export function buildResultSharePayload(
     { length: totalRounds },
     (_, index) => outcomeMarker(result.history[index] ?? null),
   ).join('')
+  const performanceTitle = selectResultTitle(result).label
   const text = [
     `MinasGuess — ${modeLabel}`,
     `${result.hits}/${totalRounds} cidades · ${result.score} pontos`,
+    `Título: ${performanceTitle}`,
     route,
     ...(result.status === 'timeout' ? ['Tempo esgotado'] : []),
     'Você reconhece Minas só de olhar?',

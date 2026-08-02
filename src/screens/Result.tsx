@@ -6,14 +6,21 @@ import type { RankingProjection } from '../persistence/ranking'
 import type { TravelStampSummary } from '../persistence/travel-stamp'
 import styles from './Result.module.css'
 import { buildResultSharePayload, deliverResultShare } from './result-share'
+import { selectResultTitle } from './result-title'
 import type { ResultState } from './types'
 
+// [left%, delay s, duration s] — denser burst, slower fall for a fuller victory beat.
 const CONFETTI_PARTICLES = [
-  [4, 0, 1.72], [9, 0.18, 1.94], [14, 0.04, 1.81], [19, 0.32, 2.08],
-  [24, 0.12, 1.86], [29, 0.4, 2.16], [35, 0.22, 1.78], [41, 0.08, 2.02],
-  [47, 0.36, 1.88], [53, 0.16, 2.2], [58, 0.02, 1.74], [63, 0.3, 2.06],
-  [68, 0.14, 1.92], [73, 0.42, 2.14], [78, 0.24, 1.82], [83, 0.06, 2],
-  [88, 0.34, 1.9], [93, 0.2, 2.18], [97, 0.1, 1.8],
+  [3, 0, 3.1], [6, 0.22, 3.55], [9, 0.08, 3.25], [12, 0.48, 3.8],
+  [15, 0.14, 3.4], [18, 0.36, 3.7], [21, 0.04, 3.15], [24, 0.58, 3.95],
+  [27, 0.18, 3.35], [30, 0.42, 3.65], [33, 0.1, 3.2], [36, 0.52, 3.85],
+  [39, 0.26, 3.45], [42, 0.06, 3.3], [45, 0.64, 4.05], [48, 0.2, 3.5],
+  [51, 0.38, 3.75], [54, 0.12, 3.28], [57, 0.46, 3.9], [60, 0.02, 3.18],
+  [63, 0.54, 3.82], [66, 0.28, 3.48], [69, 0.16, 3.38], [72, 0.6, 4],
+  [75, 0.24, 3.42], [78, 0.4, 3.72], [81, 0.08, 3.22], [84, 0.5, 3.88],
+  [87, 0.32, 3.58], [90, 0.14, 3.32], [93, 0.56, 3.98], [96, 0.3, 3.52],
+  [5, 0.72, 3.6], [17, 0.68, 3.78], [34, 0.76, 4.1], [49, 0.7, 3.68],
+  [66, 0.78, 3.92], [82, 0.66, 3.54], [98, 0.74, 3.86],
 ] as const
 
 export function Result({ content, state, currentAttemptId, ranking, travelStamp, onReplay, onCollection, onHome }: Readonly<{
@@ -30,7 +37,8 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
   const isChallenge = result.mode === 'challenge'
   const isTimeout = result.status === 'timeout'
   const isVictory = !isTimeout && result.hits >= Math.ceil(result.cityOrder.length / 2)
-  const isDefeat = !isTimeout && !isVictory
+  const performanceTitle = selectResultTitle(result)
+  const isPerfect = performanceTitle.perfect
   const modeLabel = isChallenge ? 'Desafio' : 'Clássico'
   const currentCityName = content.cities.find((city) => city.id === result.cityOrder[0])?.name ?? content.cities[0]!.name
   const stampSummary = travelStamp ?? { title: 'Passaporte MG', city: currentCityName, progress: 'Registrando progresso local…' }
@@ -68,6 +76,7 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
     data-result-status={result.status}
     data-result-mode={result.mode}
     data-result-tone={isTimeout ? 'timeout' : isVictory ? 'victory' : 'defeat'}
+    data-result-perfect={isPerfect ? 'true' : 'false'}
   >
     {isVictory ? <div className={styles.confetti} data-testid="result-confetti" aria-hidden="true">
       {CONFETTI_PARTICLES.map(([left, delay, duration], index) => <i
@@ -87,15 +96,20 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
       <span>Resultado · {modeLabel}</span>
     </nav>
 
-    <header className={styles.recordHeader} data-testid="result-summary">
+    <header
+      className={styles.recordHeader}
+      data-testid="result-summary"
+      aria-label={isTimeout
+        ? 'Partida encerrada por tempo esgotado'
+        : `${result.hits} de ${result.cityOrder.length} cidades reconhecidas`}
+    >
       <div className={styles.recordHeading}>
-        <p className={styles.kicker}>{modeLabel} · resultado final</p>
-        <div className={styles.status} data-testid="result-status" aria-label={isTimeout ? 'Partida encerrada por tempo esgotado' : 'Partida concluída'}>
-          <span className={styles.statusMark} aria-hidden="true">{isTimeout ? '◷' : isDefeat ? '×' : '✓'}</span>
-          <span>{isTimeout ? 'Tempo esgotado' : `${result.hits}/${result.cityOrder.length} cidades reconhecidas`}</span>
-        </div>
-        <h1 id="result-title">{isTimeout ? 'Partida encerrada.' : 'Partida concluída.'}</h1>
-        <p className={styles.intro}>{isTimeout ? (isChallenge ? 'O tempo total terminou antes da sexta resposta. A pontuação parcial foi salva sem bônus de velocidade.' : 'O tempo da rodada terminou. As respostas anteriores continuam no histórico.') : isChallenge ? `Você terminou com ${formatSeconds((result.remainingMs ?? 0) / 1_000)} restantes; o bônus já está incluído na pontuação.` : `Você reconheceu ${result.hits} de ${result.cityOrder.length} cidades. O resultado foi salvo neste navegador.`}</p>
+        <p
+          className={`${styles.performanceTitle}${isPerfect ? ` ${styles.performancePerfect}` : ''}`}
+          data-testid="result-performance-title"
+        >{performanceTitle.label}</p>
+        <h1 id="result-title">{isTimeout ? 'Partida encerrada.' : isPerfect ? 'Rota perfeita.' : 'Partida concluída.'}</h1>
+        <p className={styles.intro} data-testid="result-intro">{isTimeout ? (isChallenge ? 'O tempo total terminou antes da sexta resposta. A pontuação parcial foi salva sem bônus de velocidade.' : 'O tempo da rodada terminou. As respostas anteriores continuam no histórico.') : isPerfect ? 'Seis de seis. O Passaporte MG ganhou uma rota limpa neste navegador.' : isChallenge ? `Você terminou com ${formatSeconds((result.remainingMs ?? 0) / 1_000)} restantes; o bônus já está incluído na pontuação.` : `Você reconheceu ${result.hits} de ${result.cityOrder.length} cidades. O resultado foi salvo neste navegador.`}</p>
       </div>
       <div className={styles.scoreBlock} data-testid="result-score" aria-label={`Pontuação final: ${result.score} pontos`}>
         <span>Pontuação final</span>
