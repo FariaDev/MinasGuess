@@ -33,9 +33,18 @@ Testar pelo menos um iPhone/Safari e um Android/Chrome quando houver aparelhos d
 
 ## Hospedagem
 
-- [ ] domínio HTTPS escolhido e configurado em `VITE_SITE_URL`;
-- [ ] fallback de SPA serve `index.html` para URLs públicas;
-- [ ] tipos MIME de AVIF, WebP, MP3, SVG e manifest estão corretos;
-- [ ] cache longo para assets versionados e cache curto para `index.html`;
-- [ ] preview social conferido em uma ferramenta de Open Graph;
-- [ ] beta observada com 5–8 pessoas antes de mudanças visuais.
+Preview atual (Worker Cloudflare `minasguess-web`):
+
+- URL: https://minasguess-web.lucasfaria947.workers.dev
+- Build de release: `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release`
+- Deploy: `npx wrangler deploy --config dist/server/wrangler.json`
+
+Checklist:
+
+- [x] preview HTTPS no ar (workers.dev); domínio customizado ainda opcional
+- [ ] `VITE_SITE_URL` do build publicado bate com a origem real (workers.dev ou domínio final)
+- [ ] fallback de SPA serve `index.html` para URLs públicas (deep-links sem 404)
+- [ ] tipos MIME de AVIF, WebP, MP3, SVG e manifest estão corretos
+- [ ] cache longo para assets versionados e cache curto para `index.html`
+- [ ] preview social conferido em uma ferramenta de Open Graph
+- [ ] beta observada com 5–8 pessoas antes de mudanças visuais

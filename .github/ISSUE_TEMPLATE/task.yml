@@ -1,0 +1,43 @@
+name: Tarefa
+description: Checklist, QA, deploy ou trabalho planejado da beta
+title: "[task] "
+labels: ["status:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use para playtest, deploy, documentação ou itens de auditoria — não para bugs de runtime (use o template Bug).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Tipo
+      options:
+        - QA / playtest
+        - Deploy / hospedagem
+        - Documentação
+        - Persistência / coleções
+        - Acessibilidade
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Por que isso importa para a beta ou pós-beta.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      placeholder: |
+        - [ ] …
+        - [ ] …
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Fora de escopo
+      placeholder: O que não deve ser reaberto (Maps, backend, redesign…).

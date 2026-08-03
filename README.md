@@ -1,20 +1,76 @@
 # MinasGuess
 
-Aplicação React oficial e única implementação ativa do MinasGuess. O projeto
-Construct foi congelado em um repositório privado separado,
-`FariaDev/MinasGuess-Construct-Archive`; este repositório contém somente a
-versão web aprovada e tudo o que ela precisa para ser desenvolvida e validada.
+Jogo web de geografia sobre o Sul de Minas: observe fotografias, use pistas e
+descubra cidades mineiras. Esta é a **aplicação React oficial** e a única
+implementação ativa do MinasGuess.
+
+A versão Construct 3 foi congelada no repositório privado
+`FariaDev/MinasGuess-Construct-Archive` e não participa do build, testes ou
+pipeline editorial deste projeto.
+
+## Jogar
+
+- **Preview público (Worker Cloudflare):**  
+  [https://minasguess-web.lucasfaria947.workers.dev](https://minasguess-web.lucasfaria947.workers.dev)
+- Progresso (ranking, Passaporte, Fetimons, conquistas e segredos) fica só no
+  **localStorage** do navegador. Não há contas, backend nem ranking global.
+
+## O que o jogo faz
+
+### Fluxo
+
+```text
+Home → Modos → Instruções → Quiz / feedback → Resultado
+                ↘ Coleção (Passaporte, Fetimons, conquistas, segredos, Caderno)
+```
+
+### Modos
+
+| Modo | Rodadas | Imagens | Dicas | Tempo |
+| --- | --- | --- | --- | --- |
+| **Clássico** | 6 cidades | 2 por cidade | até 2 | 30 s por rodada |
+| **Desafio** | 6 cidades | 1 por cidade | nenhuma | 15 s por rodada + 90 s totais |
+
+### Resultado e coleção local
+
+- Ranking local **separado por modo**, histórico das seis paradas, carimbo de
+  viagem, replay e retorno à Home.
+- **Coleção:** Passaporte (carimbos por cidade), **Fetimons** escondidos em
+  fotos do Clássico, conquistas cosméticas, segredos e **falas raras** da
+  estrada.
+- **Caderno da Cidade** nas paradas descobertas (curiosidades e créditos das
+  fotos).
+- Títulos de desempenho no resultado e compartilhamento de texto (sem nomes de
+  cidade no share).
+- Créditos públicos no rodapé da Home e na rota técnica `?screen=credits`.
+
+## Stack e arquitetura
+
+- **React 19 + TypeScript + Vite**
+- Testes: **Vitest** (unitário) e **Playwright** (E2E, a11y, cross-browser)
+- Hospedagem: **Cloudflare Worker** com assets estáticos (`worker/index.ts`)
+
+| Pasta | Responsabilidade |
+| --- | --- |
+| `src/game-core/` | Reducer e regras determinísticas (sem React) |
+| `src/app/` | Sessão, orquestração e efeitos |
+| `src/screens/` | Interface React (Home, modos, quiz, resultado, Coleção…) |
+| `src/content/` | Schema e conteúdo gerado |
+| `src/persistence/` | Ranking, Passaporte, Fetimons, conquistas, segredos |
+| `src/collectibles/` | Catálogo e posicionamento dos Fetimons |
+| `src/audio/` | Adapter e manifesto de SFX |
+| `source/` | Fontes editoriais (rodadas, imagens, áudio mestre) |
+| `scripts/` | Geração e validação de conteúdo e áudio |
+| `worker/` | Entrypoint do Worker (serve `dist/client`) |
 
 ## Requisitos
 
 - Node.js 22
 - npm compatível com `package-lock.json`
-- FFmpeg/FFprobe para sincronizar e validar os derivados de áudio
-- Chromium, Firefox e WebKit do Playwright para os testes E2E
+- FFmpeg/FFprobe para sincronizar e validar áudio derivado
+- Chromium, Firefox e WebKit do Playwright para E2E
 
 ## Instalação
-
-A partir da raiz do repositório:
 
 ```bash
 npm ci
@@ -27,82 +83,83 @@ npx playwright install chromium firefox webkit
 | --- | --- |
 | Servidor local | `npm run dev` |
 | Build de produção local | `npm run build` |
-| Build final com canonical/OG absolutos | `VITE_SITE_URL=https://dominio-final npm run build:release` |
+| Build de release (canonical/OG absolutos) | `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release` |
 | TypeScript estrito | `npm run typecheck` |
 | Lint | `npm run lint` |
 | Testes unitários | `npm run test:run` |
 | E2E completo | `npm run test:e2e` |
-| Matriz das 30 cidades em 1280×800 e 360×740 | `npm run test:e2e:content` |
-| Varredura estrutural Axe em desktop/mobile | `npm run test:a11y` |
+| Matriz das 30 cidades (1280×800 e 360×740) | `npm run test:e2e:content` |
+| Axe estrutural desktop/mobile | `npm run test:a11y` |
 | Smoke Firefox/WebKit | `npm run test:cross-browser` |
 | Capturas visuais | `npm run test:visual` |
 | Verificar conteúdo derivado | `npm run content:check` |
 | Regenerar conteúdo/imagens | `npm run content:generate` |
 | Verificar áudio derivado | `npm run audio:check` |
 | Sincronizar áudio | `npm run audio:sync` |
-| Gate web local completo | `npm run qa:local` |
-
-## Fluxo atual
-
-```text
-Landing → Seleção de modo → Instruções → Quiz/feedback → Resultado
-```
-
-Modos funcionais:
-
-- **Clássico:** seis cidades, duas imagens, até duas dicas e 30 segundos por rodada;
-- **Desafio:** seis cidades, uma imagem, sem dicas, 15 segundos por rodada e 90 segundos totais.
-
-O resultado mantém ranking local separado por modo, histórico das seis paradas, carimbo de viagem, replay e retorno à Home. A tela de créditos é acessível publicamente pelo rodapé da Home e também pela rota técnica `?screen=credits`.
+| Gate local completo | `npm run qa:local` |
 
 ## Conteúdo e assets
 
-O manifesto versionado fica em `src/content/generated/`. As 60 imagens ativas possuem AVIF e WebP em 480, 960 e 1280 pixels, além de fallback JPEG. Os derivados ficam em `public/content/images/`; os originais e metadados versionados ficam em `source/`.
+- **30 cidades** no manifesto versionado em `src/content/generated/`.
+- **60 imagens ativas** com AVIF e WebP (480, 960 e 1280 px) e fallback JPEG em
+  `public/content/images/`. Originais e metadados em `source/`.
+- Critérios de qualidade e direitos (domínio público, CC BY, CC BY-SA etc.) e a
+  auditoria de 2026-08-01:
+  [`research/minasguess-image-quality-rights-audit.md`](research/minasguess-image-quality-rights-audit.md).
+- **Áudio:** oito efeitos MP3 em `public/audio/` gerados a partir de mestres em
+  `source/files/` e fontes CC0 em `assets/audio-sources/`. **Não há música de
+  fundo** na versão web atual.
+- Marca em `public/brand/` (wordmark, monograma, favicons, OG). Regras em
+  [`public/brand/README.md`](public/brand/README.md).
 
-As fontes fotográficas ativas passam por auditoria visual e de direitos. Cada PNG deve ser um arquivo real de 1290×1006, 8-bit sRGB, sem mosaico, marca d’água, data, interface ou compressão severa, com enquadramento seguro para desktop e mobile e sem ampliação artificial. Os critérios de pixels e composição são conferidos manualmente; `npm run content:check` valida a parte técnica e de proveniência, mas não substitui a inspeção visual. O catálogo prioriza domínio público, CC BY e CC BY-SA; Flickr só entra com licença aberta compatível ou autorização escrita registrada. A auditoria de 2026-08-01 e a proveniência de cada imagem estão em [`research/minasguess-image-quality-rights-audit.md`](research/minasguess-image-quality-rights-audit.md). `npm run content:check` valida os bytes reais, hashes dos derivados, metadados, licenças e evidências de direitos.
-
-Os WAVs mestres próprios ficam em `source/files/`. A aplicação publica oito
-efeitos derivados em MP3 sob `public/audio/`, gerados por `audio:sync`;
-`audio:check` valida nomes, leitura e duração contra os mestres sem carregar PCM
-pesado na web. Eles cobrem clique, seleção, transição, acerto, erro, conclusão,
-vitória final, derrota final e timeout. Como os mestres curtos de clique,
-seleção e transição têm o mesmo
-conteúdo, a sincronização deixa a seleção mais aguda e acrescenta uma cauda
-filtrada à transição. A vitória final usa aplausos de uma pequena plateia, e a
-derrota final usa um trombone triste; as duas fontes externas CC0 estão
-documentadas em `assets/audio-sources/`. Erros de rodada continuam usando o
-efeito curto próprio. Na tela de resultado, vitórias recebem confetti sem
-interação e derrotas recebem um breve balanço no placar; ambos respeitam a
-preferência de movimento reduzido. A música antiga foi retirada da versão web;
-atualmente não há música de fundo.
-
-O sistema de marca fica em `public/brand/`: wordmark, monograma `MG`, favicons, Apple touch icon, ícones instaláveis e imagem Open Graph. As regras de uso estão documentadas em `public/brand/README.md`; o triângulo da bandeira não faz parte da assinatura oficial e permanece reservado para um easter egg.
-
-## Arquitetura
-
-- `src/game-core/`: reducer e regras determinísticas, sem React ou APIs do navegador;
-- `src/content/`: schema, manifesto e resolução de mídia;
-- `src/persistence/`: ranking e progresso local;
-- `src/audio/`: adapter de áudio injetável;
-- `src/app/`: sessão, efeitos e composição das telas;
-- `src/screens/`: Home, modos, instruções, Quiz, resultado e créditos;
-- `src/design-system/`: primitivas ainda compartilhadas;
-- `src/brand/`: componentes compartilhados do wordmark e do monograma.
+Não edite manualmente `src/content/generated/`, `public/content/images/` nem
+`public/audio/`. Altere `source/` ou `assets/audio-sources/` e rode o gerador
+correspondente.
 
 ## QA
 
-A suíte principal cobre cinco dimensões em Chromium: desktop, desktop baixo, ultrawide, tablet e mobile. Um smoke dedicado executa o fluxo público em Firefox e WebKit, e Axe verifica regras estruturais WCAG A/AA nas telas principais. A regra automatizada de contraste fica fora do gate para não alterar silenciosamente a paleta canônica congelada; contraste continua sendo uma revisão explícita de design/acessibilidade. Além dos fluxos completos, `all-cities-content.spec.ts` usa oito seeds determinísticos para exercitar todas as 30 cidades, as duas imagens, as duas dicas e as curiosidades em desktop baixo e mobile.
+A suíte E2E cobre cinco viewports em Chromium (desktop, desktop baixo,
+ultrawide, tablet, mobile), smoke em Firefox/WebKit e Axe estrutural WCAG A/AA.
+O contraste automatizado da paleta canônica fica fora do gate de CI; continua
+sendo revisão de design/acessibilidade.
 
-Rotas `?screen=home`, `?screen=modes`, `?screen=instructions`, `?screen=quiz`, `?screen=result` e `?screen=credits` existem para revisão e testes. Não constituem um roteador público completo.
+Rotas `?screen=home|modes|instructions|quiz|result|credits|collection` existem
+para revisão e testes — não são um roteador público completo. Preview de
+`quiz`/`result` **não grava** ranking nem coleções até o jogador sair do modo
+de prévia.
 
-## Build
+## Deploy (Cloudflare Worker)
 
-O bundle estático é gerado em:
+Worker: **`minasguess-web`**  
+URL atual: **https://minasguess-web.lucasfaria947.workers.dev**
 
-```text
-dist/client/
+```bash
+# 1) Build com metadados absolutos (OG / canonical)
+VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release
+
+# 2) Publicar assets + worker (config gerada em dist/server/)
+npx wrangler deploy --config dist/server/wrangler.json
 ```
 
-O build comum não inventa um domínio. Quando `VITE_SITE_URL` é fornecido, o build injeta canonical, `og:url` e URLs sociais absolutas; `build:release` falha se esses metadados não aparecerem no HTML final.
+O Worker serve `dist/client` com fallback SPA (`not_found_handling:
+single-page-application`). Antes de um cutover com domínio próprio, siga
+[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) (Safari real, celulares, MIME,
+cache e playtest com 5–8 pessoas).
 
-Antes do cutover, siga [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md), incluindo Safari e celulares reais.
+## Documentação interna
+
+| Documento | Uso |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Regras para agentes de IA e limites de escopo |
+| [`GUIA_DE_OWNERSHIP.md`](GUIA_DE_OWNERSHIP.md) | Ownership técnico + registro contínuo |
+| [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Checklist de publicação e dispositivos |
+| [`public/brand/README.md`](public/brand/README.md) | Sistema de marca |
+
+## Fora de escopo da beta
+
+Por decisão de produto (ver `AGENTS.md`):
+
+- Google Maps / mapas interativos  
+- Backend, contas de usuário ou ranking global  
+- Paridade com o Construct  
+- Redesign visual amplo (o visual da beta está congelado salvo pedido explícito)

@@ -12,7 +12,8 @@
 ## Regras
 
 - Preservar a leve inclinação da assinatura nas barras de navegação.
-- Nas barras, hover, foco por teclado e pressão alternam a assinatura extensa pelo monograma sem mudar a largura ocupada; `prefers-reduced-motion` remove a transição.
+- Nas barras de navegação a assinatura permanece o wordmark estável (não alterna para o monograma no hover/foco/pressão). O monograma continua disponível para ícones, favicons e usos compactos fora da navbar.
+
 - Não recolorir “Guess” sem manter contraste ou contorno em Tinta sobre fundos claros.
 - Não acrescentar o triângulo da bandeira à assinatura oficial. Essa ideia está reservada para um easter egg separado.
 - Os SVGs usam contornos, não dependem da fonte estar instalada no dispositivo.

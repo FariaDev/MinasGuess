@@ -1,0 +1,54 @@
+name: Bug
+description: Relatar comportamento incorreto no jogo web
+title: "[bug] "
+labels: ["type:bug", "status:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descreva o problema de forma reproduzível. O repositório é privado — foque no que ajuda a corrigir.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Modo
+      options:
+        - Clássico
+        - Desafio
+        - Coleção / Home / outro
+        - Não se aplica
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador e dispositivo
+      placeholder: "ex.: Safari 18 / iPhone 13, Chrome desktop"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir …
+        2. Tocar …
+        3. Observar …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamento obtido
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notas extras
+      placeholder: Capturas, console, se era preview ?screen=, etc.

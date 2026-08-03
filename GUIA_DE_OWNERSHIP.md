@@ -1431,3 +1431,19 @@ não integra o código ativo deste repositório.
   `Instructions.module.css`, `App.module.css`, `mobile-experience.spec.ts`.
 - Validação: `mobile-experience` (project mobile) 4/4; unit/lint.
 - Riscos ou limites: playtest em iPhone real (notch) ainda recomendado.
+
+### 2026-08-03 — Higiene do GitHub (README, issues, beta)
+
+- Comportamento: nenhuma mudança de regras do jogo. README reescrito com
+  produto atual (Coleção, deploy Worker, 30 cidades), homepage do repositório
+  apontando para `https://minasguess-web.lucasfaria947.workers.dev`, labels e
+  milestones **Beta amigos** / **Pós-beta**, issues do backlog residual da
+  auditoria beta, templates de issue/PR. Brand README alinhado ao wordmark
+  estável; `RELEASE_CHECKLIST` anota o preview workers.dev.
+- Arquivos: `README.md`, `RELEASE_CHECKLIST.md`, `public/brand/README.md`,
+  `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md`, este guia;
+  metadados/issues só no GitHub.
+- Validação: `gh repo view` (homepage/topics), `gh issue list`, dry-run
+  `wrangler deploy --config dist/server/wrangler.json`.
+- Riscos ou limites: playtest humano e domínio customizado ainda abertos nas
+  issues; `advisor-plans/` continua local/untracked.
