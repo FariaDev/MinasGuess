@@ -88,7 +88,7 @@
   .wordmark { min-block-size: 2.75rem; }
 }
 
-@media (max-height: 40rem) {
+@media (max-height: 45rem) {
   .appShell[data-screen="modes"],
   .appShell[data-screen="instructions"] {
     block-size: auto;

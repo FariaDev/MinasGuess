@@ -3,6 +3,14 @@ export interface StorageLike {
   setItem(key: string, value: string): void
 }
 
+/** Keep the newest ids so dedupe still works without unbounded localStorage growth. */
+export const PROCESSED_RESULT_ID_CAP = 200
+
+export function capProcessedIds(ids: readonly string[], max = PROCESSED_RESULT_ID_CAP): string[] {
+  if (ids.length <= max) return [...ids]
+  return ids.slice(-max)
+}
+
 export function readJson(storage: StorageLike | null | undefined, key: string): unknown {
   if (!storage) return null
   try {

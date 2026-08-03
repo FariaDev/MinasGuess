@@ -95,7 +95,9 @@ test('collapses Result details only on mobile and keeps the initial result below
   await expect(page.getByTestId('result-route')).toBeVisible()
   await page.getByTestId('result-ranking-toggle').click()
   await expect(page.getByTestId('result-ranking-toggle')).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByTestId('result-ranking')).toContainText(/Tentativa atual|Registrando tentativa local/)
+  await expect(page.getByTestId('result-ranking')).toContainText(
+    /Tentativa atual|Registrando tentativa local|Prévia visual/,
+  )
 })
 
 test('keeps all Collection items in two native rails and survives 200% text', async ({ page }) => {
@@ -105,8 +107,8 @@ test('keeps all Collection items in two native rails and survives 200% text', as
   await expect(page.locator('[data-fetimon-card]')).toHaveCount(3)
   await expect(page.locator('[data-city-card]')).toHaveCount(30)
   await expect(page.getByRole('tab')).toHaveCount(0)
-  // Horizontal rails keep the page short; a little headroom covers longer city names on stamps.
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_000)
+  // Rails keep the page compact; headroom for secrets/achievements rails + stamp names.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_600)
 
   for (const testId of ['collection-fetimon-rail', 'collection-passport-rail']) {
     const rail = page.getByTestId(testId)

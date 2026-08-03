@@ -100,6 +100,28 @@ describe('deterministic MinasGuess game core', () => {
     expect(feedback.roundRemainingMs).toBe(30_000)
   })
 
+  it('drains Challenge total continuously during feedback without a second redundant source', () => {
+    // App uses one interval across active-round + feedback (no extra deadline tick).
+    let state = started('challenge')
+    for (let t = 0; t < 5_000; t += 50) {
+      state = reduceGame(asActive(state), { type: 'tick', deltaMs: 50 }, content)
+    }
+    const active = asActive(state)
+    expect(active.totalRemainingMs).toBe(85_000)
+    state = reduceGame(active, {
+      type: 'answer',
+      optionIndex: currentCity(active, content).correctOptionIndex,
+      atMs: active.nowMs,
+    }, content)
+    const before = asFeedback(state)
+    for (let t = 0; t < 200; t += 50) {
+      state = reduceGame(asFeedback(state), { type: 'tick', deltaMs: 50 }, content)
+    }
+    const after = asFeedback(state)
+    expect(after.totalRemainingMs).toBe(84_800)
+    expect(after.elapsedMs).toBe(before.elapsedMs + 200)
+  })
+
   it('applies wrong answers and Classic hint penalties while rejecting Challenge hints', () => {
     let wrong = started('classic')
     const wrongCity = currentCity(asActive(wrong), content)

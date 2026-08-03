@@ -1399,3 +1399,35 @@ não integra o código ativo deste repositório.
   typecheck e lint.
 - Riscos ou limites: chance ~22% pode exigir várias partidas para ver a fala;
   copy das 30 linhas é editorial e pode ser refinada sem pipeline.
+
+### 2026-08-02 — Correções da auditoria beta
+
+- Comportamento: o timer do Desafio não drena 2× no feedback (uma fonte de
+  tick: intervalo em `active-round` + feedback; sem one-shot deadline
+  redundante); rotas de review `?screen=quiz|result` não gravam ranking/
+  coleções/FETIN/falas até o jogador sair do preview; Result em prévia não
+  mostra “Registrando…” eterno; timeout não conta como “completou”
+  Desafio/`both-modes`; cap de `processedResultIds`; sync de segredos no
+  deep-link da Coleção; Error Boundary; toasts mais curtos; safe-area nos
+  headers sticky; dica FETIN nas Instruções do Clássico; Escape/foco no sheet
+  de dica; contraste de cards bloqueados; status de share some após 3s.
+- Arquivos: `App.tsx`, `AppErrorBoundary.tsx`, `main.tsx`, persistence
+  (achievements/secrets/travel/storage), Quiz/Result/Instructions/CSS,
+  testes e este guia.
+- Validação: unitários (incl. double-tick, review storage, timeout semantics);
+  typecheck e lint; review OpenCode no diff (3 fixes pós-review).
+- Riscos ou limites: multi-aba e e2e no build de produção ficaram de fora.
+
+### 2026-08-02 — Responsividade mobile (review OpenCode)
+
+- Comportamento: no Quiz ≤42rem o timer ocupa a largura total (Desafio
+  legível); ImageViewer em flex para o crédito não ser cortado com safe-area;
+  Coleção mais compacta nas rails; e2e mobile aceita prévia de ranking e
+  altura da Coleção com seções novas; Home com padding um pouco menor no
+  mobile (folga no contrato de altura); Modes/Instructions e shell passam a
+  rolar abaixo de 45rem de altura (antes 40rem), evitando botões cortados.
+- Arquivos: `Quiz.module.css`, `ImageViewer.module.css`,
+  `Collection.module.css`, `Home.module.css`, `ModeSelection.module.css`,
+  `Instructions.module.css`, `App.module.css`, `mobile-experience.spec.ts`.
+- Validação: `mobile-experience` (project mobile) 4/4; unit/lint.
+- Riscos ou limites: playtest em iPhone real (notch) ainda recomendado.

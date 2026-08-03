@@ -23,6 +23,7 @@
   align-items: center;
   gap: 2rem;
   min-height: 5rem;
+  padding-block-start: max(0.5rem, env(safe-area-inset-top));
   padding-inline: max(1rem, 5vw);
   border-block-end: 1px solid color-mix(in oklch, var(--ink) 25%, transparent);
   background: color-mix(in oklch, var(--paper) 96%, transparent);
@@ -748,7 +749,8 @@
     grid-template-columns: 1fr auto;
     gap: 0.75rem;
     min-height: 4.25rem;
-    max-height: 4.25rem;
+    max-height: none;
+    padding-block-start: max(0.5rem, env(safe-area-inset-top));
     padding-inline-start: max(1rem, env(safe-area-inset-left));
     padding-inline-end: max(1rem, env(safe-area-inset-right));
     background: color-mix(in oklch, var(--paper) 96%, transparent);
@@ -788,7 +790,7 @@
 
   .mechanics,
   .modes,
-  .cities { padding-block: 1.5rem; }
+  .cities { padding-block: 1.25rem; }
 
   .sectionHeading { gap: 0.55rem; margin-bottom: 1.25rem; }
   .sectionHeading h2 { font-size: clamp(2.65rem, 11.5vw, 3.5rem); }
@@ -892,7 +894,7 @@
   .contactSheet figcaption span,
   .contactSheet figcaption strong { font-size: 0.875rem; line-height: 1.25; }
 
-  .finalCta { gap: 1.25rem; min-height: 13rem; padding-block: 1.75rem; }
+  .finalCta { gap: 1.25rem; min-height: 12rem; padding-block: 1.5rem; }
   .finalCta .primaryButton { width: 100%; min-width: 0; }
   .footer { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
   .footer > div { align-items: flex-start; flex-direction: column; gap: 0; }

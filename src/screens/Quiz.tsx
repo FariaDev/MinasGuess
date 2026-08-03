@@ -77,11 +77,25 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
   const feedbackRef = useRef<HTMLDivElement>(null)
   const continuationRef = useRef<HTMLDivElement>(null)
   const imageViewerTriggerRef = useRef<HTMLButtonElement>(null)
+  const hintCloseRef = useRef<HTMLButtonElement>(null)
   const settleTimerRef = useRef<number | null>(null)
 
   useEffect(() => () => {
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
   }, [])
+
+  useEffect(() => {
+    if (!hintSheetOpen) return
+    hintCloseRef.current?.focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setHintSheetOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [hintSheetOpen])
 
   const rareLineReportKeyRef = useRef<string | null>(null)
   useEffect(() => {
@@ -227,7 +241,7 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
           <span>Dica {state.hintIndex} · −{state.roundPenalty} pontos</span>
           <h2 id="hint-sheet-title">Dica da rodada</h2>
           <p>{visibleHint}</p>
-          <div><button onClick={() => setHintSheetOpen(false)}>Fechar dica</button>{state.hintIndex < city.hints.length ? <button onClick={useHint}>Usar próxima · −25</button> : null}</div>
+          <div><button ref={hintCloseRef} type="button" onClick={() => setHintSheetOpen(false)}>Fechar dica</button>{state.hintIndex < city.hints.length ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
         </aside> : null}
 
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">

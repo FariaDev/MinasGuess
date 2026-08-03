@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CollectionNoticeMessage } from './collection-notice-message'
 import styles from './CollectionNotice.module.css'
 
-const DISPLAY_MS = 4_200
+const DISPLAY_MS = 2_800
 const EXIT_MS = 200
 
 export function CollectionNotice({ notice, onDone }: Readonly<{

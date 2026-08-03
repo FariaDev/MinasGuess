@@ -1,5 +1,5 @@
 import type { RankingAttempt } from './ranking'
-import { readJson, type StorageLike, writeJson } from './storage'
+import { capProcessedIds, readJson, type StorageLike, writeJson } from './storage'
 
 export const TRAVEL_PROGRESS_KEY = 'minasguess_travel_progress_v1'
 
@@ -44,7 +44,7 @@ export function createTravelStampRepository(storage: StorageLike | null | undefi
       version: 1,
       partidasJogadas: progress.partidasJogadas + 1,
       discoveredCities,
-      processedResultIds: [...progress.processedResultIds, attempt.id],
+      processedResultIds: capProcessedIds([...progress.processedResultIds, attempt.id]),
     }
     sessionProgress = next
     writeJson(storage, TRAVEL_PROGRESS_KEY, next)
@@ -59,7 +59,7 @@ function mergeProgress(first: TravelProgress, second: TravelProgress): TravelPro
     version: 1,
     partidasJogadas: Math.max(first.partidasJogadas, second.partidasJogadas),
     discoveredCities: { ...first.discoveredCities, ...second.discoveredCities },
-    processedResultIds: [...new Set([...first.processedResultIds, ...second.processedResultIds])],
+    processedResultIds: capProcessedIds([...new Set([...first.processedResultIds, ...second.processedResultIds])]),
   }
 }
 
@@ -73,9 +73,11 @@ function normaliseProgress(value: unknown): TravelProgress {
     ? item.discoveredCities as Record<string, unknown>
     : {}
   const discoveredCities = Object.fromEntries(Object.entries(rawCities).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && Boolean(entry[0])))
-  const processedResultIds = Array.isArray(item.processedResultIds)
-    ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
-    : []
+  const processedResultIds = capProcessedIds(
+    Array.isArray(item.processedResultIds)
+      ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
+      : [],
+  )
   return { version: 1, partidasJogadas: Math.max(0, Math.floor(Number(item.partidasJogadas) || 0)), discoveredCities, processedResultIds }
 }
 

@@ -20,6 +20,18 @@ describe('achievements', () => {
     ])
   })
 
+  it('does not unlock challenge-once on timeout matches', () => {
+    const timeout = fixtureAttempt({
+      mode: 'challenge',
+      hits: 1,
+      total: 6,
+      status: 'timeout',
+      history: [true, null, null, null, null, null],
+    })
+    expect(evaluateAchievements(timeout, 1)).toEqual(['first-trip'])
+    expect(evaluateAchievements(timeout, 1)).not.toContain('challenge-once')
+  })
+
   it('unlocks once and stays idempotent for the same result id', () => {
     const storage = memory()
     const repo = createAchievementRepository(storage)

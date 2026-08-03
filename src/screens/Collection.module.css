@@ -197,7 +197,7 @@
 
 .achievementGrid li.achievementLocked {
   border-style: dashed;
-  opacity: 0.68;
+  opacity: 0.85;
 }
 .achievementGrid li.achievementLocked .achievementName { color: var(--collection-green); }
 .achievementGrid li.achievementLocked .achievementSeal { color: var(--collection-green); }
@@ -356,7 +356,7 @@
 }
 .stampGrid li.stampLocked > button {
   border-style: dashed;
-  opacity: 0.68;
+  opacity: 0.85;
   cursor: default;
 }
 .stampGrid li.stampLocked .stampName { color: var(--collection-green); }
@@ -425,7 +425,7 @@
 }
 
 @media (max-width: 42rem) {
-  .screen { min-width: 0; gap: 2.25rem; overflow-x: clip; padding-block-end: 2.5rem; }
+  .screen { min-width: 0; gap: 1.5rem; overflow-x: clip; padding-block-end: 2.5rem; }
   .topbar { min-height: 3rem; }
   .brand { font-size: 2rem; }
   .hero { gap: 1rem; padding-block: 0.5rem 1.25rem; }
@@ -446,7 +446,7 @@
     padding: 0.25rem 0.55rem 0.9rem 0.1rem;
     scroll-snap-type: inline mandatory;
   }
-  .achievementGrid li { scroll-snap-align: start; min-height: 10.5rem; }
+  .achievementGrid li { scroll-snap-align: start; min-height: 9rem; }
 
   .fetimonGrid,
   .stampGrid {
@@ -475,9 +475,9 @@
   }
   .fetimonCard {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(12rem, 1fr) auto;
+    grid-template-rows: auto minmax(10rem, 1fr) auto;
     align-items: stretch;
-    min-height: 20.5rem;
+    min-height: 17rem;
     padding: 1rem;
     scroll-snap-align: start;
   }

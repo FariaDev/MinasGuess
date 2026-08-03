@@ -206,6 +206,41 @@ describe('web application slice', () => {
     expect(storage.getItem('minasguess_fetimon_collection_v1')).toContain('lobino')
   })
 
+  it('suppresses review-route persistence until the player leaves preview', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const storage = memory()
+    window.history.replaceState({}, '', '/?screen=result')
+    render(<App dependencies={{
+      storage,
+      clock: { nowMs: () => nowMs },
+      rng: { next: () => 0.999 },
+      resultId: () => 'review-then-real',
+      date: () => '2026-08-02T00:00:00.000Z',
+    }} />)
+
+    expect(screen.getByTestId('result-screen')).toBeVisible()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao começo' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar Clássico' }))
+
+    for (let round = 0; round < 6; round += 1) {
+      fireEvent.click(screen.getByTestId('answer-option-1'))
+      await act(async () => { await Promise.resolve() })
+      nowMs += 250
+      act(() => { vi.advanceTimersByTime(250) })
+      fireEvent.click(screen.getByTestId('quiz-continue'))
+    }
+
+    expect(screen.getByTestId('result-screen')).toBeVisible()
+    expect(storage.getItem('minasguess_travel_progress_v1')).toBeTruthy()
+    expect(storage.getItem('minasguess_achievements_v1')).toBeTruthy()
+  })
+
   it('plays repeated round cues again after Jogar novamente', async () => {
     vi.useFakeTimers()
     let nowMs = 0

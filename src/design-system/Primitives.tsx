@@ -66,5 +66,6 @@ export function ResultStat({ label, value, note }: Readonly<{ label: string; val
 }
 
 export function TravelStamp({ summary }: Readonly<{ summary: TravelStampSummaryView }>) {
-  return <section className={styles.travelStamp} aria-label={`${summary.title}: Novo carimbo. ${summary.city}. ${summary.progress}`} data-testid="travel-stamp"><span aria-hidden="true">MG</span><div><p>{summary.title}</p><strong>{summary.city}</strong><small>{summary.progress}</small></div></section>
+  const stampKind = summary.title === 'Passaporte MG' ? 'Carimbo do passaporte' : 'Novo carimbo'
+  return <section className={styles.travelStamp} aria-label={`${summary.title}: ${stampKind}. ${summary.city}. ${summary.progress}`} data-testid="travel-stamp"><span aria-hidden="true">MG</span><div><p>{summary.title}</p><strong>{summary.city}</strong><small>{summary.progress}</small></div></section>
 }

@@ -60,6 +60,21 @@ describe('secrets repository', () => {
     }).newlyUnlocked).toEqual([])
     expect(JSON.parse(storage.getItem(SECRETS_KEY) ?? '{}').unlockedIds).toContain('both-modes')
   })
+
+  it('does not mark modes completed on timeout matches', () => {
+    const storage = memory()
+    const repo = createSecretsRepository(storage)
+    repo.applyMatch(fixtureAttempt({
+      id: 'to1',
+      mode: 'challenge',
+      status: 'timeout',
+      hits: 0,
+      history: [null, null, null, null, null, null],
+    }), { discoveredCount: 0, fetimonCount: 0 })
+
+    expect(repo.read().modesCompleted.challenge).toBeUndefined()
+    expect(repo.read().unlockedIds).not.toContain('both-modes')
+  })
 })
 
 function fixtureAttempt(overrides: Partial<RankingAttempt>): RankingAttempt {

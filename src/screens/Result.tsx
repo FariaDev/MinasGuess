@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import type { ContentManifest } from '../content/schema'
 import { ActionButton, FeedbackPanel, ResultStat, TravelStamp } from '../design-system/Primitives'
@@ -23,12 +23,13 @@ const CONFETTI_PARTICLES = [
   [66, 0.78, 3.92], [82, 0.66, 3.54], [98, 0.74, 3.86],
 ] as const
 
-export function Result({ content, state, currentAttemptId, ranking, travelStamp, onReplay, onCollection, onHome }: Readonly<{
+export function Result({ content, state, currentAttemptId, ranking, travelStamp, previewMode = false, onReplay, onCollection, onHome }: Readonly<{
   content: ContentManifest
   state: ResultState
   currentAttemptId: string | null
   ranking: RankingProjection | null
   travelStamp: TravelStampSummary | null
+  previewMode?: boolean
   onReplay: () => void
   onCollection: () => void
   onHome: () => void
@@ -41,7 +42,11 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
   const isPerfect = performanceTitle.perfect
   const modeLabel = isChallenge ? 'Desafio' : 'Clássico'
   const currentCityName = content.cities.find((city) => city.id === result.cityOrder[0])?.name ?? content.cities[0]!.name
-  const stampSummary = travelStamp ?? { title: 'Passaporte MG', city: currentCityName, progress: 'Registrando progresso local…' }
+  const stampSummary = travelStamp ?? {
+    title: 'Passaporte MG',
+    city: currentCityName,
+    progress: previewMode ? 'Prévia — progresso não é salvo nesta tela.' : 'Registrando progresso local…',
+  }
   const displayEntries = ranking?.displayEntries ?? []
   const [selectedRound, setSelectedRound] = useState(0)
   const [historyExpanded, setHistoryExpanded] = useState(false)
@@ -68,6 +73,12 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
     })
     setShareState(outcome === 'cancelled' ? 'idle' : outcome)
   }
+
+  useEffect(() => {
+    if (shareState !== 'shared' && shareState !== 'copied') return
+    const timerId = window.setTimeout(() => setShareState('idle'), 3_000)
+    return () => window.clearTimeout(timerId)
+  }, [shareState])
 
   return <section
     className={`${styles.screen} ${isTimeout ? styles.timeout : isVictory ? styles.victory : styles.defeat}`}
@@ -257,7 +268,7 @@ export function Result({ content, state, currentAttemptId, ranking, travelStamp,
               <b>{attempt.score ?? '—'}<small>pts</small></b>
             </li>
           })}
-          </ol> : <p className={styles.rankingSaving} role="status">Registrando tentativa local…</p>}
+          </ol> : <p className={styles.rankingSaving} role="status">{previewMode ? 'Prévia visual — ranking local não é gravado nesta tela.' : 'Registrando tentativa local…'}</p>}
           {travelStamp ? <div className={styles.nextStop}><FeedbackPanel kind="note"><strong>Progresso local</strong><p>{travelStamp.newCityIds.length > 0 ? `${travelStamp.newCityIds.length} cidade(s) adicionada(s) ao carimbo.` : 'Nenhuma cidade nova foi adicionada nesta partida.'}</p></FeedbackPanel></div> : null}
         </div>
       </aside>

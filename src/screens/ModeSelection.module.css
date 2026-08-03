@@ -372,7 +372,7 @@
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-height: 40rem) {
+@media (max-height: 45rem) {
   .screen {
     height: auto;
     min-height: 100dvh;

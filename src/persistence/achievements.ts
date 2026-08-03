@@ -1,5 +1,5 @@
 import type { RankingAttempt } from './ranking'
-import { readJson, type StorageLike, writeJson } from './storage'
+import { capProcessedIds, readJson, type StorageLike, writeJson } from './storage'
 
 export const ACHIEVEMENTS_KEY = 'minasguess_achievements_v1'
 
@@ -65,7 +65,7 @@ export function createAchievementRepository(storage: StorageLike | null | undefi
     const next: AchievementProgress = {
       version: 1,
       unlockedIds,
-      processedResultIds: [...progress.processedResultIds, attempt.id],
+      processedResultIds: capProcessedIds([...progress.processedResultIds, attempt.id]),
     }
     sessionProgress = next
     writeJson(storage, ACHIEVEMENTS_KEY, next)
@@ -81,7 +81,7 @@ export function evaluateAchievements(
 ): readonly AchievementId[] {
   const unlocked: AchievementId[] = []
   if (partidasJogadas >= 1) unlocked.push('first-trip')
-  if (attempt.mode === 'challenge') unlocked.push('challenge-once')
+  if (attempt.mode === 'challenge' && attempt.status === 'completed') unlocked.push('challenge-once')
   if (attempt.hits >= 3) unlocked.push('three-hits')
   if (partidasJogadas >= 5) unlocked.push('five-matches')
   if (attempt.status === 'completed' && attempt.total > 0 && attempt.hits === attempt.total) {
@@ -94,9 +94,11 @@ function normaliseProgress(value: unknown): AchievementProgress {
   const item = value && typeof value === 'object' ? value as Record<string, unknown> : {}
   const rawUnlocked = Array.isArray(item.unlockedIds) ? item.unlockedIds : []
   const unlockedIds = ACHIEVEMENT_IDS.filter((id) => rawUnlocked.includes(id))
-  const processedResultIds = Array.isArray(item.processedResultIds)
-    ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
-    : []
+  const processedResultIds = capProcessedIds(
+    Array.isArray(item.processedResultIds)
+      ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
+      : [],
+  )
   return { version: 1, unlockedIds, processedResultIds }
 }
 
@@ -104,6 +106,6 @@ function mergeProgress(first: AchievementProgress, second: AchievementProgress):
   return {
     version: 1,
     unlockedIds: ACHIEVEMENT_IDS.filter((id) => first.unlockedIds.includes(id) || second.unlockedIds.includes(id)),
-    processedResultIds: [...new Set([...first.processedResultIds, ...second.processedResultIds])],
+    processedResultIds: capProcessedIds([...new Set([...first.processedResultIds, ...second.processedResultIds])]),
   }
 }

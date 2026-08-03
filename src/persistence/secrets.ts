@@ -1,5 +1,5 @@
 import type { RankingAttempt } from './ranking'
-import { readJson, type StorageLike, writeJson } from './storage'
+import { capProcessedIds, readJson, type StorageLike, writeJson } from './storage'
 
 export const SECRETS_KEY = 'minasguess_secrets_v1'
 
@@ -99,15 +99,16 @@ export function createSecretsRepository(storage: StorageLike | null | undefined)
       return { progress, newlyUnlocked: [] }
     }
 
+    const completedMatch = attempt.status === 'completed'
     const modesCompleted = {
       ...progress.modesCompleted,
-      ...(attempt.mode === 'classic' ? { classic: true as const } : {}),
-      ...(attempt.mode === 'challenge' ? { challenge: true as const } : {}),
+      ...(completedMatch && attempt.mode === 'classic' ? { classic: true as const } : {}),
+      ...(completedMatch && attempt.mode === 'challenge' ? { challenge: true as const } : {}),
     }
     const base: SecretsProgress = {
       ...progress,
       modesCompleted,
-      processedResultIds: [...progress.processedResultIds, attempt.id],
+      processedResultIds: capProcessedIds([...progress.processedResultIds, attempt.id]),
     }
     const unlockedIds = recomputeUnlocked(base, {
       discoveredCount: context.discoveredCount,
@@ -182,9 +183,11 @@ function normaliseProgress(value: unknown): SecretsProgress {
     ...(rawModes.classic === true ? { classic: true as const } : {}),
     ...(rawModes.challenge === true ? { challenge: true as const } : {}),
   }
-  const processedResultIds = Array.isArray(item.processedResultIds)
-    ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
-    : []
+  const processedResultIds = capProcessedIds(
+    Array.isArray(item.processedResultIds)
+      ? item.processedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id))
+      : [],
+  )
   return { version: 1, unlockedIds, rareLineCityIds, modesCompleted, processedResultIds }
 }
 
@@ -197,6 +200,6 @@ function mergeProgress(first: SecretsProgress, second: SecretsProgress): Secrets
       ...(first.modesCompleted.classic || second.modesCompleted.classic ? { classic: true as const } : {}),
       ...(first.modesCompleted.challenge || second.modesCompleted.challenge ? { challenge: true as const } : {}),
     },
-    processedResultIds: [...new Set([...first.processedResultIds, ...second.processedResultIds])],
+    processedResultIds: capProcessedIds([...new Set([...first.processedResultIds, ...second.processedResultIds])]),
   }
 }

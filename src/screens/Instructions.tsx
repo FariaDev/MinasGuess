@@ -30,7 +30,7 @@ export function Instructions({ mode, featureMedia, onHome, onChooseMode, onStart
         <h1 id="instructions-title">{challenge ? 'Confie no primeiro olhar.' : 'Olhe com calma.'}</h1>
         <p>{challenge
           ? 'Uma fotografia, nenhum auxílio e dois relógios correndo. Responda rápido para aumentar o bônus.'
-          : 'Sem limite de tempo total. Compare duas fotografias da mesma cidade e use dicas somente quando precisar.'}</p>
+          : 'Sem limite de tempo total. Compare duas fotografias da mesma cidade e use dicas somente quando precisar. Nas fotos, um mascote FETIN pode estar escondido — toque se achar.'}</p>
 
         <div className={styles.stats} aria-label={`Resumo do modo ${label}`}>
           {stats.map((stat) => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
