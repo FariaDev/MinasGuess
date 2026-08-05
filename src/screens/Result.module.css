@@ -569,10 +569,12 @@
   color: var(--result-sun);
 }
 
-/* Cream on dark stamp — folha (L≈0.475) on noite failed AA (~1.8:1). */
-.stampWrap :global([data-testid="travel-stamp"] p),
-.stampWrap :global([data-testid="travel-stamp"] small) { color: var(--result-cream); }
-.stampWrap :global([data-testid="travel-stamp"] strong) { color: var(--result-cream); }
+/* Transparent stamp on light result board — cream failed contrast; use ink hierarchy. */
+.stampWrap :global([data-testid="travel-stamp"] p) {
+  color: color-mix(in oklch, var(--result-ink) 72%, var(--result-green));
+}
+.stampWrap :global([data-testid="travel-stamp"] strong) { color: var(--result-ink); }
+.stampWrap :global([data-testid="travel-stamp"] small) { color: var(--result-green); }
 
 .stampWrap :global([data-testid="travel-stamp"] small) {
   display: block;

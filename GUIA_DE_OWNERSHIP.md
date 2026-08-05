@@ -1862,3 +1862,11 @@ não integra o código ativo deste repositório.
 - Layout: Home CTA sem `100vw` (overflow horizontal); Quiz decision card
   trava altura no desktop após resposta.
 - Validação: vitest 182; e2e subset challenge/home/foundation desktop+mobile+tablet.
+
+### 2026-08-05 — Resultado: contraste do Passaporte MG
+
+- Comportamento: no board do Resultado o carimbo do Passaporte usa fundo
+  transparente; o texto (título, cidade, progresso) estava em cream/papel e
+  ficava quase ilegível. Passa a usar hierarquia em tinta/folha (ink + green).
+- Arquivos: `Result.module.css`, este guia.
+- Validação: lint + build; deploy Workers.
