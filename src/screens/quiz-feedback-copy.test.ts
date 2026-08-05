@@ -35,7 +35,7 @@ describe('pickFeedbackCopy', () => {
       roundIndex: 1,
       cityName: 'Itajubá',
       points: 0,
-    }).body).toBe('A resposta era Itajubá.')
+    }).body).toBe('A cidade era Itajubá.')
   })
 
   it('can pick different titles across different seeds', () => {

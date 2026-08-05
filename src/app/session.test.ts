@@ -7,10 +7,9 @@ import { describe, expect, it } from 'vitest'
 const content = contentManifestSchema.parse(manifestJson)
 
 describe('application session composition', () => {
-  it('connects mode selection, instructions, active round, hint, answer, feedback, and finish', () => {
+  it('connects start, active round, hint, answer, feedback, and finish', () => {
     const session = createGameSession(content, { clock: { nowMs: () => 0 }, rng: { next: () => 0.999 } })
     expect(session.getState().phase).toBe('menu')
-    expect(session.selectMode('classic').phase).toBe('instructions')
     let state = session.start('classic')
     expect(state.phase).toBe('active-round')
     if (state.phase !== 'active-round') throw new Error('Expected active round')
@@ -35,9 +34,8 @@ describe('application session composition', () => {
     expect(session.home().phase).toBe('menu')
   })
 
-  it('selects Challenge instructions and completes six real rounds with its mode result', () => {
+  it('starts Challenge and completes six real rounds with its mode result', () => {
     const session = createGameSession(content, { clock: { nowMs: () => 0 }, rng: { next: () => 0.999 } })
-    expect(session.selectMode('challenge')).toEqual({ phase: 'instructions', mode: 'challenge' })
     let state = session.start('challenge')
 
     for (let index = 0; index < 6; index += 1) {

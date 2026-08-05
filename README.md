@@ -93,7 +93,7 @@ O sistema de marca fica em `public/brand/`: wordmark, monograma `MG`, favicons, 
 
 A suíte principal cobre cinco dimensões em Chromium: desktop, desktop baixo, ultrawide, tablet e mobile. Um smoke dedicado executa o fluxo público em Firefox e WebKit, e Axe verifica regras estruturais WCAG A/AA nas telas principais. A regra automatizada de contraste fica fora do gate para não alterar silenciosamente a paleta canônica congelada; contraste continua sendo uma revisão explícita de design/acessibilidade. Além dos fluxos completos, `all-cities-content.spec.ts` usa oito seeds determinísticos para exercitar todas as 30 cidades, as duas imagens, as duas dicas e as curiosidades em desktop baixo e mobile.
 
-Rotas `?screen=home`, `?screen=modes`, `?screen=instructions`, `?screen=quiz`, `?screen=result` e `?screen=credits` existem para revisão e testes. Não constituem um roteador público completo.
+Rotas `?screen=home`, `?screen=modes`, `?screen=quiz`, `?screen=result` e `?screen=credits` existem para revisão e testes. Não constituem um roteador público completo.
 
 ## Build
 

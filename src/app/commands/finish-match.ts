@@ -9,6 +9,7 @@ import type { RankingAttempt } from '../../persistence/ranking'
 import { createRankingRepository } from '../../persistence/ranking'
 import { createTravelStampRepository } from '../../persistence/travel-stamp'
 import type { StorageLike } from '../../persistence/storage'
+import { isVictoryResult } from '../../game-core/rules'
 
 export type FinishMatchRequest = Readonly<{
   result: GameResult
@@ -19,7 +20,10 @@ export type FinishMatchRequest = Readonly<{
   audio?: Pick<BrowserAudioAdapter, 'playCue'>
   travel?: ReturnType<typeof createTravelStampRepository>
   achievements?: ReturnType<typeof createAchievementRepository>
+  /** Preview/deep-link: skip ranking, carimbo, achievements, audio. */
   suppressEffects?: boolean
+  /** Competition: keep collection side effects, skip local ranking only. */
+  skipRanking?: boolean
 }>
 
 export function finishMatch(request: FinishMatchRequest) {
@@ -33,7 +37,9 @@ export function finishMatch(request: FinishMatchRequest) {
     }
   }
   const attempt = attemptFor(request)
-  const ranking = createRankingRepository(request.storage).record(attempt)
+  const ranking = request.skipRanking
+    ? null
+    : createRankingRepository(request.storage).record(attempt)
   const cityNames = Object.fromEntries(request.content.cities.map((city) => [city.id, city.name]))
   const travelRepository = request.travel ?? createTravelStampRepository(request.storage, request.content.cities.length)
   const travelStamp = travelRepository.apply(attempt, cityNames)
@@ -55,7 +61,7 @@ export function finishMatch(request: FinishMatchRequest) {
 
 function resultCue(result: GameResult): 'suspenseDefeat' | 'finalVictory' | 'finalDefeat' {
   if (result.status === 'timeout') return 'suspenseDefeat'
-  return result.hits >= Math.ceil(result.cityOrder.length / 2) ? 'finalVictory' : 'finalDefeat'
+  return isVictoryResult(result) ? 'finalVictory' : 'finalDefeat'
 }
 
 function attemptFor(request: FinishMatchRequest): RankingAttempt {

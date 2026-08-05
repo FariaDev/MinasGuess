@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { dismissResultReveal } from './result-reveal'
 
 const screens = ['challenge-quiz', 'challenge-result', 'credits'] as const
 
@@ -14,7 +15,10 @@ for (const screen of screens) {
       await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()
     } else {
       await startChallenge(page)
-      if (screen === 'challenge-result') await completeChallenge(page)
+      if (screen === 'challenge-result') {
+        await completeChallenge(page)
+        await dismissResultReveal(page)
+      }
       await expect(page.getByRole('heading', { name: screen === 'challenge-quiz' ? /onde é esse lugar/i : 'Partida concluída.' })).toBeVisible()
     }
 
@@ -33,8 +37,6 @@ for (const screen of screens) {
 async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Desafio' }).click()
-  await expect(page.getByRole('button', { name: 'Começar Desafio' })).toBeVisible()
-  await page.getByRole('button', { name: 'Começar Desafio' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
 }
 

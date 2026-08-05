@@ -112,8 +112,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
       media={viewerImage.media}
       credit={viewerCredit(viewerImage)}
       revealSource
-      collectiblesEnabled={false}
-      foundFetimonIds={[]}
+      placement={null}
       onDiscoverFetimon={() => undefined}
       onClose={closeViewer}
     /> : null}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { dismissResultReveal } from './result-reveal'
 
 test('completes deterministic Classic at every responsive target and returns through replay/home', async ({ page }, testInfo) => {
   const isMobile = testInfo.project.name === 'mobile'
@@ -6,13 +7,6 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.goto('/?screen=home')
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Clássico' }).click()
-  await expect(page.getByRole('heading', { name: 'Olhe com calma.' })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
-  await page.getByRole('button', { name: 'Escolher outro modo' }).click()
-  await expect(page).toHaveURL(/\?screen=modes$/)
-  await expect(page.getByRole('heading', { name: 'Escolha seu ritmo.' })).toBeVisible()
-  await page.getByRole('button', { name: 'Clássico' }).click()
-  await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
 
   if (isMobile) {
@@ -84,6 +78,7 @@ test('completes deterministic Classic at every responsive target and returns thr
     await continueFromFeedback(page, round === 5 ? null : round + 1)
   }
 
+  await dismissResultReveal(page)
   await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
   await expect(page.getByTestId('result-intro')).toContainText('5 de 6 cidades')
   await expect(page.getByTestId('result-performance-title')).toBeVisible()

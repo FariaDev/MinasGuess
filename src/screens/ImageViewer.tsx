@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
-import { fetimonPlacementForImage, type FetimonId } from '../collectibles/catalog'
+import type { FetimonId, FetimonPlacement } from '../collectibles/catalog'
 import type { ClueMedia } from '../content/asset-loader'
 import { FetimonOverlay } from './FetimonOverlay'
 import styles from './ImageViewer.module.css'
@@ -21,14 +21,14 @@ type Gesture =
   | Readonly<{ kind: 'pinch'; distance: number; scale: number }>
   | null
 
-export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, foundFetimonIds, onDiscoverFetimon, onClose, title = 'Imagem da pista', ariaLabel = 'Imagem da pista em tela cheia' }: Readonly<{
+export function ImageViewer({ media, credit, revealSource, placement, onDiscoverFetimon, onClose, interactionLocked = false, title = 'Imagem da pista', ariaLabel = 'Imagem da pista em tela cheia' }: Readonly<{
   media: ClueMedia
   credit: ImageCredit
   revealSource: boolean
-  collectiblesEnabled: boolean
-  foundFetimonIds: readonly FetimonId[]
+  placement: FetimonPlacement | null
   onDiscoverFetimon: (id: FetimonId) => void
   onClose: () => void
+  interactionLocked?: boolean
   title?: string
   ariaLabel?: string
 }>) {
@@ -40,7 +40,6 @@ export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, 
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const imageSource = largestImageSource(media)
-  const placement = collectiblesEnabled ? fetimonPlacementForImage(media.assetId) : null
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -197,9 +196,9 @@ export function ImageViewer({ media, credit, revealSource, collectiblesEnabled, 
         <img alt={media.alt} draggable="false" src={imageSource} />
         <FetimonOverlay
           placement={placement}
-          foundFetimonIds={foundFetimonIds}
           onDiscoverFetimon={onDiscoverFetimon}
           onAfterKeyboardDiscover={() => viewportRef.current?.focus()}
+          interactionLocked={interactionLocked}
         />
       </div>
     </div>

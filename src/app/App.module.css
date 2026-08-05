@@ -25,19 +25,23 @@
   margin: 0 auto var(--space-5);
 }
 
-.appShell[data-screen="home"] { padding-block-end: 0; }
+.appShell[data-screen="home"] {
+  /* Full-bleed sections (modes strip) need edge-to-edge; horizontal padding lives on Home content. */
+  padding-inline: 0;
+  padding-block-end: 0;
+}
 
-.appShell[data-screen="modes"],
-.appShell[data-screen="instructions"] {
-  block-size: 100dvh;
+.appShell[data-screen="modes"] {
+  /* Setup/ModeSelection own page scroll; avoid overflow-x:clip + overflow-y:visible (spec → auto). */
+  block-size: auto;
+  min-block-size: 100dvh;
   padding: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .appShell[data-screen="home"] .siteHeader,
 .appShell[data-screen="collection"] .siteHeader,
 .appShell[data-screen="modes"] .siteHeader,
-.appShell[data-screen="instructions"] .siteHeader,
 .appShell[data-screen="quiz"] .siteHeader,
 .appShell[data-screen="result"] .siteHeader { display: none; }
 
@@ -88,11 +92,4 @@
   .wordmark { min-block-size: 2.75rem; }
 }
 
-@media (max-height: 45rem) {
-  .appShell[data-screen="modes"],
-  .appShell[data-screen="instructions"] {
-    block-size: auto;
-    min-block-size: 100dvh;
-    overflow-y: auto;
-  }
-}
+

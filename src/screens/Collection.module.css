@@ -239,14 +239,26 @@
 
 .cardIndex { color: var(--collection-clay); font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .fetimonArt { display: grid; place-items: center; min-height: 0; padding: 1rem; }
-.fetimonArt img { display: block; width: min(100%, 17rem); height: auto; }
+.fetimonArt img { display: block; width: min(100%, 17rem); height: auto; user-select: none; -webkit-user-drag: none; }
+.fetimonPlaceholder {
+  display: grid;
+  place-items: center;
+  width: min(100%, 10rem);
+  aspect-ratio: 1;
+  border: 2px dashed color-mix(in oklch, var(--collection-ink) 28%, transparent);
+  border-radius: 999px;
+  color: color-mix(in oklch, var(--collection-ink) 35%, transparent);
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1;
+  user-select: none;
+}
 .fetimonCard > div:last-child { display: grid; gap: 0.2rem; }
 .fetimonCard > div:last-child span { color: var(--collection-green); font-size: 0.875rem; font-weight: 850; text-transform: uppercase; }
 .fetimonCard h3 { margin: 0; font-family: var(--font-display); font-size: 2rem; font-weight: 400; line-height: 1; }
 
 .fetimonFound { background: color-mix(in oklch, var(--collection-gold) 12%, var(--collection-cream)); }
 .fetimonLocked { border-style: dashed; background: color-mix(in oklch, var(--collection-forest) 5%, var(--collection-cream)); box-shadow: none; }
-.fetimonLocked .fetimonArt img { opacity: 0.16; filter: grayscale(1) brightness(0); }
 .fetimonLocked h3 { color: var(--collection-green); font-size: 1.65rem; }
 
 .stampGrid {

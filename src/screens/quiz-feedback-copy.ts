@@ -6,9 +6,9 @@ export type FeedbackCopy = Readonly<{
 }>
 
 const TITLES: Readonly<Record<FeedbackOutcome, readonly string[]>> = {
-  correct: ['Resposta certa', 'Boa olhada!', 'Na mosca da praça'],
-  wrong: ['Não foi dessa vez', 'Quase na praça', 'Rota errada'],
-  timeout: ['Tempo esgotado', 'O relógio ganhou', 'Acabou o tempo'],
+  correct: ['Resposta certa', 'Boa olhada!', 'Acertou em cheio'],
+  wrong: ['Não foi dessa vez', 'Quase lá', 'Não era essa'],
+  timeout: ['Tempo esgotado', 'Passou o tempo', 'Acabou o tempo'],
 }
 
 function stableIndex(seed: string, modulo: number): number {
@@ -33,6 +33,12 @@ export function pickFeedbackCopy(input: Readonly<{
     return {
       title,
       body: `${input.cityName} registrada por ${Math.max(0, input.points)} pontos.`,
+    }
+  }
+  if (input.outcome === 'timeout') {
+    return {
+      title,
+      body: `A cidade era ${input.cityName}.`,
     }
   }
   return {

@@ -56,7 +56,7 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
         <p className={styles.eyebrow}>Descobertas deste navegador</p>
         <h1 id="collection-title">Sua coleção.</h1>
       </div>
-      <p>Os Fetimons aparecem em pistas especiais. Cada cidade reconhecida pela primeira vez também ganha um lugar permanente no Passaporte MG. Conquistas e segredos registram rotas e descobertas ocultas neste navegador.</p>
+      <p>Os Fetimons podem surgir em pistas aleatórias do Clássico, em posições diferentes a cada encontro. Depois de encontrados, ainda reaparecem e às vezes dão uma dica grátis da rodada. Cada cidade reconhecida pela primeira vez também ganha um lugar permanente no Passaporte MG. Conquistas e segredos registram rotas e descobertas ocultas neste navegador.</p>
     </header>
 
     <section className={styles.achievementSection} aria-labelledby="secret-collection-title">
@@ -145,11 +145,15 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
           >
             <span className={styles.cardIndex}>{String(index + 1).padStart(2, '0')}</span>
             <div className={styles.fetimonArt}>
-              <img
-                alt={found ? fetimon.accessibleDescription : ''}
-                aria-hidden={found ? undefined : 'true'}
+              {found ? <img
+                alt={fetimon.accessibleDescription}
+                draggable={false}
                 src={fetimon.assetSrc}
-              />
+              /> : <span
+                aria-hidden="true"
+                className={styles.fetimonPlaceholder}
+                data-testid={`fetimon-placeholder-${fetimon.id}`}
+              >?</span>}
             </div>
             <div>
               <span>{found ? 'Encontrado' : 'Ainda escondido'}</span>

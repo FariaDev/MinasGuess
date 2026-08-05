@@ -1,14 +1,13 @@
 import type { ContentManifest } from '../content/schema'
 import { currentCity } from '../game-core/reducer'
 import { createGameCore, type GameCore } from '../game-core/api'
-import type { GameClock, GameEvent, GameMode, GameRng, GameState } from '../game-core/types'
+import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchRules } from '../game-core/types'
 
 export type GameSession = Readonly<{
   core: GameCore
   getState(): GameState
   dispatch(event: GameEvent): GameState
-  selectMode(mode: GameMode): GameState
-  start(mode: GameMode): GameState
+  start(mode: GameMode, rules?: MatchRules): GameState
   replay(): GameState
   home(): GameState
 }>
@@ -22,11 +21,7 @@ export function createGameSession(content: ContentManifest, dependencies: Readon
     core,
     getState: () => core.getState(),
     dispatch,
-    selectMode: (mode) => {
-      dispatch({ type: 'open-mode-selection' })
-      return dispatch({ type: 'select-mode', mode })
-    },
-    start: (mode) => core.start(mode),
+    start: (mode, rules) => core.start(mode, rules),
     replay: () => core.replay(),
     home: () => dispatch({ type: 'home' }),
   }

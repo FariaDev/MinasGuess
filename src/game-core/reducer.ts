@@ -4,11 +4,12 @@ import {
   HINT_PENALTY_POINTS,
   IMAGE_NAV_GUARD_MS,
   ROUND_MAX_POINTS,
-  roundDurationMs,
+  canApplyFetimonFreeHint,
+  isValidMatchRules,
+  rulesForMode,
   speedBonus,
-  totalDurationMs,
 } from './rules'
-import type { AnsweredFeedbackState, ActiveRoundState, GameEvent, GameResult, GameState, RoundOutcome } from './types'
+import type { AnsweredFeedbackState, ActiveRoundState, GameEvent, GameResult, GameState, MatchRules, RoundOutcome } from './types'
 
 export function createGameState(): GameState {
   return { phase: 'menu' }
@@ -17,29 +18,41 @@ export function createGameState(): GameState {
 export function reduceGame(state: GameState, event: GameEvent, content: ContentManifest): GameState {
   switch (event.type) {
     case 'open-mode-selection':
-      return state.phase === 'menu' || state.phase === 'instructions' ? { phase: 'mode-selection' } : state
-    case 'select-mode':
-      return state.phase === 'mode-selection' ? { phase: 'instructions', mode: event.mode } : state
-    case 'start':
-      return state.phase === 'instructions' && validCityOrder(event.cityOrder, content)
-        ? activeRound(state.mode, event.cityOrder, event.atMs)
+      return state.phase === 'menu' || state.phase === 'mode-selection' || isResult(state)
+        ? { phase: 'mode-selection' }
         : state
+    case 'start': {
+      // Allow from result so multi-leg flows (competition) can boot the next match
+      // without an intermediate home — mid-round start stays rejected.
+      const rules = resolveStartRules(event.mode, event.rules)
+      return canStartMatch(state)
+        && (event.mode === 'classic' || event.mode === 'challenge')
+        && rules !== null
+        && validCityOrder(event.cityOrder, content, rules.cityCount)
+        ? activeRound(event.mode, rules, event.cityOrder, event.atMs)
+        : state
+    }
     case 'tick':
       return state.phase === 'active-round' || state.phase === 'answered-feedback' ? tick(state, event.deltaMs) : state
     case 'answer':
       return state.phase === 'active-round' ? answer(state, event.optionIndex, event.atMs, content) : state
     case 'hint':
       return state.phase === 'active-round' ? applyHint(state, content) : state
+    case 'fetimon-free-hint':
+      return state.phase === 'active-round' ? applyFetimonFreeHint(state, content) : state
     case 'navigate-image':
       return state.phase === 'active-round' ? navigateImage(state, event.direction, event.atMs, content) : state
     case 'continue':
       return state.phase === 'answered-feedback' ? continueRound(state, event.atMs) : state
     case 'finish':
       return state.phase === 'answered-feedback' ? finish(state, event.atMs) : state
-    case 'replay':
-      return isResult(state) && validCityOrder(event.cityOrder, content)
-        ? activeRound(state.result.mode, event.cityOrder, event.atMs)
+    case 'replay': {
+      if (!isResult(state)) return state
+      const rules = event.rules && isValidMatchRules(event.rules) ? event.rules : state.result.rules
+      return validCityOrder(event.cityOrder, content, rules.cityCount)
+        ? activeRound(state.result.mode, rules, event.cityOrder, event.atMs)
         : state
+    }
     case 'home':
       return { phase: 'menu' }
   }
@@ -52,20 +65,32 @@ export function currentCity(state: ActiveRoundState | AnsweredFeedbackState, con
   return city
 }
 
-function activeRound(mode: ActiveRoundState['mode'], cityOrder: readonly string[], nowMs: number): ActiveRoundState {
+function resolveStartRules(mode: ActiveRoundState['mode'], override: MatchRules | undefined): MatchRules | null {
+  if (override === undefined) return rulesForMode(mode)
+  return isValidMatchRules(override) ? override : null
+}
+
+function activeRound(
+  mode: ActiveRoundState['mode'],
+  rules: MatchRules,
+  cityOrder: readonly string[],
+  nowMs: number,
+): ActiveRoundState {
   return {
     phase: 'active-round',
     mode,
+    rules,
     cityOrder: [...cityOrder],
     roundIndex: 0,
     score: 0,
     hits: 0,
     elapsedMs: 0,
-    totalRemainingMs: totalDurationMs(mode),
-    roundRemainingMs: roundDurationMs(mode),
+    totalRemainingMs: rules.totalDurationMs,
+    roundRemainingMs: rules.roundDurationMs,
     history: [],
     hintIndex: 0,
     roundPenalty: 0,
+    fetimonFreeHintUsed: false,
     imageIndex: 0,
     nowMs,
     lastImageNavAtMs: null,
@@ -100,15 +125,29 @@ function answer(state: ActiveRoundState, optionIndex: number, atMs: number, cont
 
 function applyHint(state: ActiveRoundState, content: ContentManifest): ActiveRoundState {
   const city = currentCity(state, content)
-  if (state.mode !== 'classic' || state.hintIndex >= city.hints.length) return state
+  const cap = Math.min(state.rules.maxHints, city.hints.length)
+  if (cap <= 0 || state.hintIndex >= cap) return state
   return { ...state, hintIndex: state.hintIndex + 1, roundPenalty: Math.min(ROUND_MAX_POINTS, state.roundPenalty + HINT_PENALTY_POINTS) }
+}
+
+function applyFetimonFreeHint(state: ActiveRoundState, content: ContentManifest): ActiveRoundState {
+  const city = currentCity(state, content)
+  if (!canApplyFetimonFreeHint({
+    maxHints: state.rules.maxHints,
+    phase: state.phase,
+    fetimonFreeHintUsed: state.fetimonFreeHintUsed,
+    hintIndex: state.hintIndex,
+    hintsLength: city.hints.length,
+  })) return state
+  return { ...state, hintIndex: state.hintIndex + 1, fetimonFreeHintUsed: true }
 }
 
 function navigateImage(state: ActiveRoundState, direction: -1 | 1, atMs: number, content: ContentManifest): ActiveRoundState {
   const city = currentCity(state, content)
-  if (state.mode !== 'classic' || city.imageIds.length < 2) return state
-  if (state.lastImageNavAtMs !== null && atMs - state.lastImageNavAtMs < IMAGE_NAV_GUARD_MS) return state
-  const imageIndex = (state.imageIndex + direction + city.imageIds.length) % city.imageIds.length
+  const imageCount = Math.min(state.rules.maxImages, city.imageIds.length)
+  if (imageCount < 2) return state
+  if (state.lastImageNavAtMs !== null && Math.abs(atMs - state.lastImageNavAtMs) < IMAGE_NAV_GUARD_MS) return state
+  const imageIndex = (state.imageIndex + direction + imageCount) % imageCount
   return { ...state, imageIndex, nowMs: Math.max(state.nowMs, atMs), lastImageNavAtMs: atMs }
 }
 
@@ -131,9 +170,10 @@ function continueRound(state: AnsweredFeedbackState, atMs: number): GameState {
     ...state,
     phase: 'active-round',
     roundIndex: state.roundIndex + 1,
-    roundRemainingMs: roundDurationMs(state.mode),
+    roundRemainingMs: state.rules.roundDurationMs,
     hintIndex: 0,
     roundPenalty: 0,
+    fetimonFreeHintUsed: false,
     imageIndex: 0,
     nowMs,
     lastImageNavAtMs: null,
@@ -149,6 +189,7 @@ function result(state: ActiveRoundState | AnsweredFeedbackState, status: GameRes
   const bonus = status === 'completed' ? speedBonus(state.totalRemainingMs) : 0
   const gameResult: GameResult = {
     mode: state.mode,
+    rules: state.rules,
     status,
     cityOrder: [...state.cityOrder],
     score: state.score + bonus,
@@ -161,12 +202,16 @@ function result(state: ActiveRoundState | AnsweredFeedbackState, status: GameRes
   return status === 'completed' ? { phase: 'result-completed', result: gameResult } : { phase: 'result-timeout', result: gameResult }
 }
 
-function validCityOrder(cityOrder: readonly string[], content: ContentManifest): boolean {
-  return cityOrder.length === 6
-    && new Set(cityOrder).size === 6
+function validCityOrder(cityOrder: readonly string[], content: ContentManifest, cityCount: number): boolean {
+  return cityOrder.length === cityCount
+    && new Set(cityOrder).size === cityCount
     && cityOrder.every((cityId) => content.cities.some((city) => city.id === cityId))
 }
 
 function isResult(state: GameState): state is Extract<GameState, { result: GameResult }> {
   return state.phase === 'result-completed' || state.phase === 'result-timeout'
+}
+
+function canStartMatch(state: GameState): boolean {
+  return state.phase === 'menu' || state.phase === 'mode-selection' || isResult(state)
 }

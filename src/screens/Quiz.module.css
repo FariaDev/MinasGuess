@@ -190,9 +190,10 @@
 }
 
 .photoFrame :global([data-testid="clue-visual"]) { position: relative; min-height: 0; }
-.photoFrame :global([data-testid="clue-visual"] picture),
-.photoFrame :global([data-testid="clue-visual"] picture > img) { display: block; width: 100%; height: 100%; }
-.photoFrame :global([data-testid="clue-visual"] picture > img) { object-fit: cover; object-position: var(--object-position, 50% 50%); }
+/* Scope to the clue photo only — never decorative mascot <picture> overlays. */
+.photoFrame :global([data-testid="clue-scene"] > picture),
+.photoFrame :global([data-testid="clue-scene"] > picture > img) { display: block; width: 100%; height: 100%; }
+.photoFrame :global([data-testid="clue-scene"] > picture > img) { object-fit: cover; object-position: var(--object-position, 50% 50%); }
 
 .photoFrame :global([data-testid="clue-controls"]) {
   position: absolute;
@@ -246,6 +247,16 @@
 }
 
 .photoCaption > span:first-child { flex: 0 0 auto; }
+
+.photoMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem 0.75rem;
+  min-width: 0;
+}
+
 .photoCaption [data-testid="quiz-image-credit"] {
   min-width: 0;
   min-height: 44px;
@@ -260,14 +271,53 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.photoCaption a { text-decoration-thickness: 1px; text-underline-offset: 0.2rem; }
-.photoCaption a:focus-visible { outline: 3px solid var(--quiz-clay); outline-offset: 2px; }
 
+.learnMoreLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--quiz-clay);
+  font-size: 0.75rem;
+  font-weight: 850;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2rem;
+}
+
+.photoCaption a { text-decoration-thickness: 1px; text-underline-offset: 0.2rem; }
+.photoCaption a:focus-visible,
+.learnMoreLink:focus-visible,
+.feedbackLearnMore:focus-visible {
+  outline: 3px solid var(--quiz-clay);
+  outline-offset: 2px;
+}
+
+.feedbackLearnMore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block-start: 0.15rem;
+  color: var(--quiz-clay);
+  font-size: 0.9rem;
+  font-weight: 850;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25rem;
+}
+
+.feedbackLearnMore:hover,
+.learnMoreLink:hover {
+  color: var(--quiz-ink);
+}
+
+/* Top-left: stays clear of the curiosity bubble + mascot (bottom-right). */
 .expandImageButton {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   left: 0.75rem;
-  bottom: 0.75rem;
+  top: 0.75rem;
+  bottom: auto;
   min-height: 44px;
   padding-inline: 0.85rem;
   border: 2px solid var(--quiz-cream);
@@ -284,67 +334,99 @@
 .expandImageButton:active { transform: scale(0.96); }
 .expandImageButton:focus-visible { outline: 3px solid var(--quiz-sun); outline-offset: 3px; }
 
-.photoNote { display: none; }
+/* Mascot + bubble inside the photo, flush bottom-right (peek from the frame edge). */
+.photoCuriosity {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  left: auto;
+  bottom: 0;
+  /* Leave the left strip free so long bubbles never sit under UI chrome. */
+  max-width: min(calc(100% - 0.5rem), 28rem);
+  pointer-events: none;
+  animation: feedback-reveal 120ms ease-out both;
+  /* Soft shadow only left/up so it doesn't invent a gap on the right edge. */
+  filter: drop-shadow(-0.2rem 0.15rem 0.35rem color-mix(in oklch, var(--quiz-ink) 26%, transparent));
+}
+
+.photoCuriositySpeech {
+  border-block-start: 0;
+  padding-block-start: 0;
+  /* Bubble hugs the mascot; mascot hugs the right edge. */
+  gap: 0.15rem;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+}
+
+/* Keep mascot large; pin to the right edge of the frame. */
+.photoCuriositySpeech :global(picture) {
+  inline-size: clamp(8rem, 28vw, 11rem) !important;
+  max-inline-size: 11rem !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  /* Nudge past subpixel/border-radius so the pole sits on the card edge. */
+  transform: translateX(0.2rem);
+}
+
+.photoCuriositySpeech :global(picture img) {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-inline-size: none !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  object-position: right bottom !important;
+}
+
+.photoCuriositySpeech :global([class*="bubble"]) {
+  padding: 0.7rem 0.9rem;
+  margin-inline-end: 0;
+  /* Lift only the bubble off the bottom edge; mascot stays flush. */
+  margin-block-end: 0.85rem;
+  transform: translateY(-0.35rem);
+}
+
+.photoCuriositySpeech :global(strong) {
+  font-size: 0.78rem;
+  letter-spacing: 0.07em;
+}
+
+.photoCuriositySpeech :global(p) {
+  font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+  line-height: 1.35;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
 
 @media (min-width: 62rem) {
   .photoFrame :global([data-testid="clue-visual"]) { position: relative; }
 
-  .photoNote {
-    position: absolute;
-    z-index: 3;
-    right: 0.85rem;
-    bottom: 0.85rem;
-    display: grid;
-    gap: 0.25rem;
-    width: min(54%, 29rem);
-    padding: 1rem 1rem 0.85rem 1.25rem;
-    border-inline-start: 0.3rem solid var(--quiz-clay);
-    background: color-mix(in oklch, var(--quiz-sun) 12%, var(--quiz-cream));
-    color: var(--quiz-ink);
-    box-shadow: 0.3rem 0.4rem 0 color-mix(in oklch, var(--quiz-ink) 14%, transparent);
-    transform: rotate(0.4deg);
-    animation: feedback-reveal 120ms ease-out both;
+  .photoCuriosity {
+    right: 0;
+    left: auto;
+    bottom: 0;
+    max-width: min(60%, 34rem);
   }
 
-  .photoNote::before {
-    content: '';
-    position: absolute;
-    top: -0.4rem;
-    left: 44%;
-    width: 3.5rem;
-    height: 0.75rem;
-    background: color-mix(in oklch, var(--quiz-sun) 38%, transparent);
-    transform: rotate(-2deg);
+  .photoCuriositySpeech :global(picture) {
+    inline-size: clamp(9rem, 14vw, 12.5rem) !important;
+    max-inline-size: 12.5rem !important;
+    transform: translateX(0.25rem);
   }
 
-  .photoNote span {
-    color: var(--quiz-clay);
-    font-size: 0.7rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .photoCuriositySpeech :global([class*="bubble"]) {
+    margin-block-end: 1rem;
+    transform: translateY(-0.45rem);
   }
 
-  .photoNote p { margin: 0; }
-  .photoNote p::before {
-    content: attr(data-note);
-    font-family: "Londrina Solid", sans-serif;
-    font-size: clamp(1.05rem, 1.45vw, 1.35rem);
-    line-height: 1.08;
-  }
-
-  .photoNote small { font-size: 0.7rem; font-weight: 800; }
-  .feedback :global([class*="feedbackCuriosity"]) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .photoCuriositySpeech :global(p) {
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    -webkit-line-clamp: 6;
   }
 }
 
@@ -428,10 +510,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.8rem;
-  min-height: 3.2rem;
-  max-height: 3.2rem;
-  overflow: hidden;
-  transition: min-height 160ms ease-out, max-height 160ms ease-out, opacity 100ms ease-out;
+  /* Room for the 3px offset shadow so it is never clipped. */
+  min-height: 3.45rem;
+  padding: 0 0.2rem 0.35rem 0;
+  overflow: visible;
+  transition: opacity 100ms ease-out;
 }
 
 .modeNote {
@@ -442,17 +525,31 @@
 
 .hintSummary {
   margin: 0;
+  min-width: 0;
   color: var(--quiz-green);
   font-size: 0.875rem;
   font-weight: 750;
   line-height: 1.25;
 }
 
-.hintActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.hintActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  /* Keep shadow/border fully visible. */
+  padding: 0 0.15rem 0.2rem 0;
+  overflow: visible;
+}
 
 .hintRow:has(.viewHintButton) { grid-template-columns: 1fr; }
 .hintRow:has(.viewHintButton) .hintSummary { display: none; }
-.hintRow:has(.viewHintButton) .hintActions { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); width: 100%; }
+.hintRow:has(.viewHintButton) .hintActions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  width: 100%;
+}
 
 .hintButton {
   min-height: 44px;
@@ -465,6 +562,7 @@
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 850;
+  white-space: nowrap;
   transition: background-color 160ms ease-out, box-shadow 160ms ease-out, transform 120ms ease-out;
 }
 
@@ -764,8 +862,39 @@
   .photoFrame :global([data-testid="clue-caption"]) { display: block; min-height: 2.75rem; padding: 0; }
   .photoCaption { min-height: 2.75rem; }
   .photoCaption > span:first-child { display: none; }
-  .photoCaption [data-testid="quiz-image-credit"] { width: 100%; justify-content: flex-start; font-size: 0.6875rem; text-align: start; }
-  .expandImageButton { left: 0.5rem; bottom: 0.5rem; padding-inline: 0.7rem; font-size: 0.6875rem; }
+  .photoMeta {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.25rem 0.65rem;
+  }
+  .photoCaption [data-testid="quiz-image-credit"] {
+    width: auto;
+    max-width: 100%;
+    justify-content: flex-start;
+    font-size: 0.75rem;
+    text-align: start;
+  }
+  .learnMoreLink { font-size: 0.75rem; }
+  .expandImageButton { left: 0.5rem; top: 0.5rem; bottom: auto; padding-inline: 0.7rem; font-size: 0.75rem; }
+  .photoCuriosity {
+    right: 0;
+    left: auto;
+    bottom: 0;
+    max-width: min(calc(100% - 0.35rem), 22rem);
+  }
+  .photoCuriositySpeech :global(picture) {
+    inline-size: clamp(7rem, 32vw, 9.5rem) !important;
+    max-inline-size: 9.5rem !important;
+    transform: translateX(0.15rem);
+  }
+  .photoCuriositySpeech :global([class*="bubble"]) {
+    margin-block-end: 0.7rem;
+    transform: translateY(-0.3rem);
+  }
+  .photoCuriositySpeech :global(p) {
+    font-size: 0.95rem;
+    -webkit-line-clamp: 4;
+  }
 
   .decisionCard {
     gap: 0.55rem;
@@ -813,7 +942,7 @@
 
   .hintSheet {
     position: fixed;
-    z-index: 100;
+    z-index: 450;
     inset: auto 0 0;
     display: block;
     padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
@@ -871,7 +1000,7 @@
 @media (prefers-reduced-motion: reduce) {
   .screen,
   .feedback,
-  .photoNote,
+  .photoCuriosity,
   .hintSheet { animation: none; }
   .hintButton,
   .expandImageButton,

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { dismissResultReveal } from './result-reveal'
 
 test('completes Challenge with the real six-round flow and keeps local keys separate', async ({ page }) => {
   await prepareChallenge(page, true)
@@ -20,6 +21,7 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
     if (round < 6) await expect(page.getByLabel(new RegExp(`Rodada: rodada ${round + 1} de 6`))).toBeVisible()
   }
 
+  await dismissResultReveal(page)
   await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
   await expect(page.getByText(/^\+\d+$/)).toBeVisible()
   await expect(page.getByText('6/6', { exact: true })).toBeVisible()
@@ -56,6 +58,7 @@ test('ends Challenge on the 90-second total timeout without a speed bonus', asyn
   await startChallenge(page)
 
   await page.clock.fastForward(90_000)
+  await dismissResultReveal(page)
   await expect(page.getByRole('heading', { name: 'Partida encerrada.' })).toBeVisible()
   await expect(page.getByTestId('result-intro')).toContainText(/tempo/i)
   await expect(page.getByTestId('result-performance-title')).toContainText(/Tempo esgotado/i)
@@ -82,7 +85,6 @@ async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Desafio' }).click()
   await expect(page.getByRole('heading', { name: 'Confie no primeiro olhar.' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
-  await page.getByRole('button', { name: 'Começar Desafio' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
 }
 

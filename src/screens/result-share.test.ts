@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { GameResult, GameMode } from '../game-core'
+import { rulesForMode } from '../game-core/rules'
 import {
   buildResultSharePayload,
   deliverResultShare,
@@ -135,8 +136,10 @@ describe('result share delivery', () => {
 
 function fixtureResult(overrides: Partial<GameResult> = {}): GameResult {
   const cityOrder = ['city-1', 'city-2', 'city-3', 'city-4', 'city-5', 'city-6']
+  const mode = (overrides.mode ?? 'classic') as GameMode
   return {
-    mode: 'classic' as GameMode,
+    mode,
+    rules: overrides.rules ?? rulesForMode(mode),
     status: 'completed',
     cityOrder,
     score: 300,

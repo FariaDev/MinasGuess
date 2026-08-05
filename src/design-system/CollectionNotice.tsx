@@ -1,36 +1,67 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CollectionNoticeMessage } from './collection-notice-message'
 import styles from './CollectionNotice.module.css'
 
-const DISPLAY_MS = 2_800
-const EXIT_MS = 200
+const DISPLAY_MS = 3_200
+const EXIT_MS = 220
+/** Absolute kill switch if exit animation/timer races leave the toast stuck. */
+const FAILSAFE_MS = DISPLAY_MS + EXIT_MS + 1_500
 
 export function CollectionNotice({ notice, onDone }: Readonly<{
   notice: CollectionNoticeMessage
   onDone: () => void
 }>) {
   const [exiting, setExiting] = useState(false)
-  const exitTimerRef = useRef<number | null>(null)
   const doneRef = useRef(false)
+  const exitingRef = useRef(false)
+  const onDoneRef = useRef(onDone)
 
   useEffect(() => {
-    if (exiting) return
-    const timerId = window.setTimeout(() => setExiting(true), DISPLAY_MS)
-    return () => window.clearTimeout(timerId)
-  }, [exiting, notice.id])
+    onDoneRef.current = onDone
+  }, [onDone])
+
+  const finish = useCallback(() => {
+    if (doneRef.current) return
+    doneRef.current = true
+    onDoneRef.current()
+  }, [])
+
+  const beginExit = useCallback(() => {
+    if (exitingRef.current) {
+      // Second close while fading: force dismiss even if a timer raced away.
+      finish()
+      return
+    }
+    exitingRef.current = true
+    setExiting(true)
+  }, [finish])
+
+  // Parent remounts this component with a fresh key per notice.id.
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const displayMs = reduceMotion ? Math.min(DISPLAY_MS, 1_600) : DISPLAY_MS
+    const exitMs = reduceMotion ? 0 : EXIT_MS
+
+    const exitTimer = window.setTimeout(() => {
+      exitingRef.current = true
+      setExiting(true)
+    }, displayMs)
+    const doneTimer = window.setTimeout(finish, displayMs + exitMs)
+    const failsafeTimer = window.setTimeout(finish, FAILSAFE_MS)
+
+    return () => {
+      window.clearTimeout(exitTimer)
+      window.clearTimeout(doneTimer)
+      window.clearTimeout(failsafeTimer)
+    }
+  }, [finish])
 
   useEffect(() => {
     if (!exiting || doneRef.current) return
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    exitTimerRef.current = window.setTimeout(() => {
-      if (doneRef.current) return
-      doneRef.current = true
-      onDone()
-    }, reduceMotion ? 0 : EXIT_MS)
-    return () => {
-      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current)
-    }
-  }, [exiting, onDone])
+    const timerId = window.setTimeout(finish, reduceMotion ? 0 : EXIT_MS)
+    return () => window.clearTimeout(timerId)
+  }, [exiting, finish])
 
   return <aside
     aria-atomic="true"
@@ -47,7 +78,7 @@ export function CollectionNotice({ notice, onDone }: Readonly<{
     <button
       aria-label="Fechar aviso"
       data-testid="collection-notice-close"
-      onClick={() => setExiting(true)}
+      onClick={beginExit}
       type="button"
     >×</button>
   </aside>

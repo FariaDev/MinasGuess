@@ -1,6 +1,6 @@
 .spot {
   position: absolute;
-  z-index: 3;
+  z-index: 6;
   display: grid;
   place-items: center;
   min-width: 44px;

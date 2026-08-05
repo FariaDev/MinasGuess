@@ -42,11 +42,8 @@ test('keeps compact mobile screens unclipped and removes repeated Quiz metadata'
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
 
   await page.getByRole('button', { name: 'Clássico' }).click()
-  await expect(page.getByRole('heading', { name: 'Olhe com calma.' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Começar Clássico' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
 
-  await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.getByTestId('quiz-round-label')).toBeVisible()
   await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
   await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => card.scrollHeight - card.clientHeight)).toBeLessThanOrEqual(1)
@@ -117,7 +114,6 @@ test('keeps keyboard focus visible and core touch targets at least 44px', async 
 
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Desafio' }).click()
-  await page.getByRole('button', { name: 'Começar Desafio' }).click()
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href]')].every((target) => {
     if (target.offsetParent === null) return true
     const rect = target.getBoundingClientRect()

@@ -1,30 +1,26 @@
 import manifestJson from '../content/generated/content-manifest.json'
 import { describe, expect, it } from 'vitest'
 import { currentCity, createGameCore, createGameState, reduceGame, selectUniqueCityIds } from './index'
+import { buildMatchRules, canApplyFetimonFreeHint, isValidMatchRules } from './rules'
 import type { ActiveRoundState, AnsweredFeedbackState, GameMode, GameState } from './types'
 import { contentManifestSchema } from '../content/schema'
 
 const content = contentManifestSchema.parse(manifestJson)
 
 describe('deterministic MinasGuess game core', () => {
-  it('models menu, selection, instructions, active round, feedback, and result states', () => {
+  it('models menu, selection, active round, feedback, and result states', () => {
     const order = cityOrder()
     let state = createGameState()
     expect(state.phase).toBe('menu')
     state = reduceGame(state, { type: 'open-mode-selection' }, content)
     expect(state.phase).toBe('mode-selection')
-    state = reduceGame(state, { type: 'select-mode', mode: 'classic' }, content)
-    expect(state.phase).toBe('instructions')
-    state = reduceGame(state, { type: 'start', cityOrder: order, atMs: 0 }, content)
+    state = reduceGame(state, { type: 'start', mode: 'classic', cityOrder: order, atMs: 0 }, content)
     expect(asActive(state).roundRemainingMs).toBe(30_000)
   })
 
-  it('returns from instructions to mode selection without resetting to Home', () => {
-    let state = reduceGame(createGameState(), { type: 'open-mode-selection' }, content)
-    state = reduceGame(state, { type: 'select-mode', mode: 'challenge' }, content)
-    state = reduceGame(state, { type: 'open-mode-selection' }, content)
-
-    expect(state.phase).toBe('mode-selection')
+  it('starts a match directly from the menu without a mode-selection stop', () => {
+    const state = reduceGame(createGameState(), { type: 'start', mode: 'challenge', cityOrder: cityOrder(), atMs: 0 }, content)
+    expect(asActive(state).mode).toBe('challenge')
   })
 
   it('selects six unique cities reproducibly from the 30-city source', () => {
@@ -143,6 +139,146 @@ describe('deterministic MinasGuess game core', () => {
     expect(asActive(challenge).roundPenalty).toBe(0)
   })
 
+  it('exposes canApplyFetimonFreeHint as the single free-hint eligibility gate', () => {
+    expect(canApplyFetimonFreeHint({
+      maxHints: 2,
+      phase: 'active-round',
+      fetimonFreeHintUsed: false,
+      hintIndex: 0,
+      hintsLength: 2,
+    })).toBe(true)
+    expect(canApplyFetimonFreeHint({
+      maxHints: 0,
+      phase: 'active-round',
+      fetimonFreeHintUsed: false,
+      hintIndex: 0,
+      hintsLength: 2,
+    })).toBe(false)
+    expect(canApplyFetimonFreeHint({
+      maxHints: 2,
+      phase: 'active-round',
+      fetimonFreeHintUsed: true,
+      hintIndex: 0,
+      hintsLength: 2,
+    })).toBe(false)
+    expect(canApplyFetimonFreeHint({
+      maxHints: 2,
+      phase: 'active-round',
+      fetimonFreeHintUsed: false,
+      hintIndex: 2,
+      hintsLength: 2,
+    })).toBe(false)
+  })
+
+  it('honors custom MatchRules for city count, timers, hints, and images', () => {
+    const customRules = buildMatchRules({
+      roundDurationMs: 20_000,
+      cityCount: 3,
+      maxHints: 1,
+      maxImages: 1,
+      totalClock: true,
+    })
+    const order = content.cities.slice(0, 3).map((city) => city.id)
+    let state = reduceGame(createGameState(), {
+      type: 'start',
+      mode: 'classic',
+      cityOrder: order,
+      rules: customRules,
+      atMs: 0,
+    }, content)
+    const active = asActive(state)
+    expect(active.rules.cityCount).toBe(3)
+    expect(active.roundRemainingMs).toBe(20_000)
+    expect(active.totalRemainingMs).toBe(60_000)
+    expect(active.cityOrder).toHaveLength(3)
+
+    state = reduceGame(state, { type: 'hint' }, content)
+    expect(asActive(state).hintIndex).toBe(1)
+    state = reduceGame(state, { type: 'hint' }, content)
+    expect(asActive(state).hintIndex).toBe(1)
+
+    state = reduceGame(state, { type: 'navigate-image', direction: 1, atMs: 100 }, content)
+    expect(asActive(state).imageIndex).toBe(0)
+
+    for (let index = 0; index < 3; index += 1) {
+      const current = asActive(state)
+      state = reduceGame(current, {
+        type: 'answer',
+        optionIndex: currentCity(current, content).correctOptionIndex,
+        atMs: current.nowMs,
+      }, content)
+      const feedback = asFeedback(state)
+      state = reduceGame(feedback, { type: 'continue', atMs: feedback.continueAvailableAtMs }, content)
+    }
+    expect(asCompleted(state).hits).toBe(3)
+    expect(asCompleted(state).rules.cityCount).toBe(3)
+  })
+
+  it('applies Fetimon free hint once without penalty and still allows a paid hint after', () => {
+    let state = started('classic')
+    expect(asActive(state).hintIndex).toBe(0)
+    expect(asActive(state).fetimonFreeHintUsed).toBe(false)
+
+    state = reduceGame(state, { type: 'fetimon-free-hint' }, content)
+    let active = asActive(state)
+    expect(active.hintIndex).toBe(1)
+    expect(active.roundPenalty).toBe(0)
+    expect(active.fetimonFreeHintUsed).toBe(true)
+
+    state = reduceGame(state, { type: 'fetimon-free-hint' }, content)
+    active = asActive(state)
+    expect(active.hintIndex).toBe(1)
+    expect(active.roundPenalty).toBe(0)
+    expect(active.fetimonFreeHintUsed).toBe(true)
+
+    state = reduceGame(state, { type: 'hint' }, content)
+    active = asActive(state)
+    expect(active.hintIndex).toBe(2)
+    expect(active.roundPenalty).toBe(25)
+    expect(active.fetimonFreeHintUsed).toBe(true)
+  })
+
+  it('ignores Fetimon free hint in Challenge mode', () => {
+    let state = started('challenge')
+    state = reduceGame(state, { type: 'fetimon-free-hint' }, content)
+    const active = asActive(state)
+    expect(active.hintIndex).toBe(0)
+    expect(active.roundPenalty).toBe(0)
+    expect(active.fetimonFreeHintUsed).toBe(false)
+  })
+
+  it('no-ops Fetimon free hint when both city hints are already used', () => {
+    let state = started('classic')
+    state = reduceGame(state, { type: 'hint' }, content)
+    state = reduceGame(state, { type: 'hint' }, content)
+    const before = asActive(state)
+    expect(before.hintIndex).toBe(2)
+    expect(before.roundPenalty).toBe(50)
+
+    state = reduceGame(state, { type: 'fetimon-free-hint' }, content)
+    const after = asActive(state)
+    expect(after.hintIndex).toBe(2)
+    expect(after.roundPenalty).toBe(50)
+    expect(after.fetimonFreeHintUsed).toBe(false)
+  })
+
+  it('resets fetimonFreeHintUsed when continuing to the next round', () => {
+    let state = started('classic')
+    state = reduceGame(state, { type: 'fetimon-free-hint' }, content)
+    expect(asActive(state).fetimonFreeHintUsed).toBe(true)
+
+    const active = asActive(state)
+    state = reduceGame(active, { type: 'answer', optionIndex: currentCity(active, content).correctOptionIndex, atMs: 0 }, content)
+    const feedback = asFeedback(state)
+    state = reduceGame(feedback, { type: 'continue', atMs: feedback.continueAvailableAtMs }, content)
+
+    const next = asActive(state)
+    expect(next.roundIndex).toBe(1)
+    expect(next.hintIndex).toBe(0)
+    expect(next.roundPenalty).toBe(0)
+    expect(next.fetimonFreeHintUsed).toBe(false)
+  })
+
   it('enforces 200ms Continue and 120ms image-navigation protections', () => {
     let state = started('classic')
     state = reduceGame(state, { type: 'navigate-image', direction: 1, atMs: 100 }, content)
@@ -197,13 +333,50 @@ describe('deterministic MinasGuess game core', () => {
     expect(new Set(first.cityOrder)).toHaveLength(6)
     expect(core.dispatch({ type: 'home' }).phase).toBe('menu')
   })
+
+  it('allows starting a new match from a finished result (competition next leg)', () => {
+    const finished = completeAllCorrect('classic')
+    expect(finished.phase).toBe('result-completed')
+    const next = reduceGame(finished, {
+      type: 'start',
+      mode: 'challenge',
+      cityOrder: cityOrder(),
+      atMs: 50_000,
+    }, content)
+    expect(next.phase).toBe('active-round')
+    if (next.phase !== 'active-round') throw new Error('expected active-round')
+    expect(next.mode).toBe('challenge')
+    expect(next.score).toBe(0)
+    expect(next.roundIndex).toBe(0)
+  })
+
+  it('opens mode selection from menu, result, and mode-selection; ignores mid-match', () => {
+    expect(reduceGame(createGameState(), { type: 'open-mode-selection' }, content).phase).toBe('mode-selection')
+    const finished = completeAllCorrect('classic')
+    expect(reduceGame(finished, { type: 'open-mode-selection' }, content).phase).toBe('mode-selection')
+    const alreadyModes = reduceGame(createGameState(), { type: 'open-mode-selection' }, content)
+    expect(reduceGame(alreadyModes, { type: 'open-mode-selection' }, content).phase).toBe('mode-selection')
+    const active = started('classic')
+    expect(reduceGame(active, { type: 'open-mode-selection' }, content)).toBe(active)
+  })
+
+  it('rejects match rules whose total clock disagrees with rounds × duration', () => {
+    const valid = buildMatchRules({
+      roundDurationMs: 20_000,
+      cityCount: 3,
+      maxHints: 1,
+      maxImages: 2,
+      totalClock: true,
+    })
+    expect(valid.totalDurationMs).toBe(60_000)
+    expect(isValidMatchRules(valid)).toBe(true)
+    expect(isValidMatchRules({ ...valid, totalDurationMs: 1_000 })).toBe(false)
+    expect(isValidMatchRules({ ...valid, totalDurationMs: null })).toBe(true)
+  })
 })
 
 function started(mode: GameMode): GameState {
-  let state = createGameState()
-  state = reduceGame(state, { type: 'open-mode-selection' }, content)
-  state = reduceGame(state, { type: 'select-mode', mode }, content)
-  return reduceGame(state, { type: 'start', cityOrder: cityOrder(), atMs: 0 }, content)
+  return reduceGame(createGameState(), { type: 'start', mode, cityOrder: cityOrder(), atMs: 0 }, content)
 }
 
 function completeAllCorrect(mode: GameMode, tickBeforeAnswerMs = 0): GameState {

@@ -1,25 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import type { FetimonId } from '../collectibles/catalog'
+import { resolveFetimonSpawn } from '../collectibles/fetimon-spawn'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentCity, type ContentManifest } from '../content/schema'
 import { currentClueMedia } from '../content/asset-loader'
 import { currentCity } from '../game-core'
+import { CuriositySpeech } from '../design-system/CuriositySpeech'
 import { ActionButton, AnswerOption, ClueFrame, FeedbackPanel, ProgressTimer } from '../design-system/Primitives'
 import primitiveStyles from '../design-system/Primitives.module.css'
 import styles from './Quiz.module.css'
 import { ClueScene } from './ClueScene'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
+import { cityLearnMoreUrl } from '../util/external-links'
 import { pickFeedbackCopy } from './quiz-feedback-copy'
 import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
-export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
+export function Quiz({ content, state, interactionLocked = false, hintGiftToken = 0, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
   state: RoundState
-  foundFetimonIds: readonly FetimonId[]
+  /** True when the Fetimon on the current image was already caught this match (hide until the round advances). */
+  interactionLocked?: boolean
+  /** Increments when a Fetimon gifts a free hint; opens the hint sheet. */
+  hintGiftToken?: number
   onDiscoverFetimon: (id: FetimonId) => void
   onRareLineHeard?: (cityId: string) => void
   onAnswer: (optionIndex: number) => void
@@ -30,9 +36,21 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
 }>) {
   const city = currentCity(state, content)
   const isChallenge = state.mode === 'challenge'
+  const maxHints = Math.min(state.rules.maxHints, city.hints.length)
+  const maxImages = Math.min(state.rules.maxImages, city.imageIds.length)
+  const allowHints = maxHints > 0
+  const allowImageNav = maxImages > 1
+  const showTotalTimer = state.totalRemainingMs !== null
   const answered = state.phase === 'answered-feedback'
-  const clueIndex = isChallenge ? 0 : state.imageIndex
+  const freeHintFromFetimon = state.fetimonFreeHintUsed
+  const clueIndex = allowImageNav ? Math.min(state.imageIndex, maxImages - 1) : 0
   const media = currentClueMedia(content, city.id, clueIndex)
+  const fetimonPlacement = resolveFetimonSpawn({
+    enabled: !isChallenge,
+    cityId: city.id,
+    roundIndex: state.roundIndex,
+    imageId: media.assetId,
+  })
   const attribution = attributionFor(city.imageIds[clueIndex]!)
   const imageCredit: ImageCredit = {
     sourceName: sourceNameFor(attribution.sourceUrl),
@@ -96,6 +114,17 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [hintSheetOpen])
+
+  const previousHintGiftTokenRef = useRef(hintGiftToken)
+  useEffect(() => {
+    // Only open when a new gift arrives (token increases), never on reset/home.
+    if (hintGiftToken <= previousHintGiftTokenRef.current) {
+      previousHintGiftTokenRef.current = hintGiftToken
+      return
+    }
+    previousHintGiftTokenRef.current = hintGiftToken
+    setHintSheetOpen(true)
+  }, [hintGiftToken])
 
   const rareLineReportKeyRef = useRef<string | null>(null)
   useEffect(() => {
@@ -168,8 +197,8 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
         round={state.roundIndex + 1}
         total={state.cityOrder.length}
         time={formatCountdown(state.roundRemainingMs)}
-        secondaryLabel={isChallenge ? 'Tempo total' : undefined}
-        secondaryTime={isChallenge ? formatCountdown(state.totalRemainingMs ?? 0) : undefined}
+        secondaryLabel={showTotalTimer ? 'Tempo total' : undefined}
+        secondaryTime={showTotalTimer ? formatCountdown(state.totalRemainingMs ?? 0) : undefined}
       />
     </header>
 
@@ -177,12 +206,21 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
       <ClueFrame
         className={styles.photoFrame}
         caption={<span className={styles.photoCaption}>
-          <span>{isChallenge ? 'Foto real · pista única' : `Foto real · pista ${state.imageIndex + 1} de ${city.imageIds.length}`}</span>
-          {answered
-            ? <a data-testid="quiz-image-credit" href={attribution.sourceUrl} rel="noreferrer" target="_blank">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.license.name}</a>
-            : <span data-testid="quiz-image-credit">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.license.name}</span>}
+          <span>{allowImageNav ? `Foto real · pista ${clueIndex + 1} de ${maxImages}` : 'Foto real · pista única'}</span>
+          <span className={styles.photoMeta}>
+            {answered
+              ? <a data-testid="quiz-image-credit" href={attribution.sourceUrl} rel="noreferrer" target="_blank">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.license.name}</a>
+              : <span data-testid="quiz-image-credit">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.license.name}</span>}
+            {answered ? <a
+              className={styles.learnMoreLink}
+              data-testid="quiz-learn-more"
+              href={cityLearnMoreUrl(city.name)}
+              rel="noreferrer"
+              target="_blank"
+            >Saiba mais</a> : null}
+          </span>
         </span>}
-        controls={!isChallenge && city.imageIds.length > 1 ? city.imageIds.map((imageId, index) => <button
+        controls={allowImageNav ? city.imageIds.slice(0, maxImages).map((imageId, index) => <button
           aria-label={`Mostrar pista ${index + 1}`}
           aria-pressed={state.imageIndex === index}
           data-testid={index === 0 ? 'clue-nav-previous' : index === 1 ? 'clue-nav-next' : `clue-nav-${index + 1}`}
@@ -197,17 +235,26 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
           sizes="(max-width: 62rem) 100vw, 70vw"
           loading="eager"
           fetchPriority="high"
-          collectiblesEnabled={!isChallenge}
-          foundFetimonIds={foundFetimonIds}
+          placement={fetimonPlacement}
+          interactionLocked={interactionLocked}
           onDiscoverFetimon={onDiscoverFetimon}
           onAfterKeyboardDiscover={() => imageViewerTriggerRef.current?.focus()}
         />
-        <button className={styles.expandImageButton} data-testid="quiz-expand-image" onClick={() => setImageViewerOpen(true)} ref={imageViewerTriggerRef}>Ampliar imagem</button>
-        {feedbackState && !answerSettling ? <aside className={styles.photoNote} aria-hidden="true" data-testid="quiz-photo-note">
-          <span>Nota sobre a fotografia</span>
-          <p data-note={city.curiosity} />
-          <small>{city.name} · rodada {state.roundIndex + 1}</small>
-        </aside> : null}
+        {/* Expand first in paint order; curiosity sits bottom-right and must not cover the control. */}
+        <button
+          className={styles.expandImageButton}
+          data-testid="quiz-expand-image"
+          onClick={() => setImageViewerOpen(true)}
+          ref={imageViewerTriggerRef}
+          type="button"
+        >
+          Ampliar imagem
+        </button>
+        {feedbackState && !answerSettling ? <div className={styles.photoCuriosity} data-testid="quiz-photo-note">
+          <CuriositySpeech className={styles.photoCuriositySpeech} mascotSide="end" tone={feedbackKind ?? 'note'}>
+            <span data-note={city.curiosity}>{city.curiosity}</span>
+          </CuriositySpeech>
+        </div> : null}
       </ClueFrame>
 
       <section
@@ -228,20 +275,26 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
           <h1 className={styles.question} id="quiz-title" data-testid="quiz-question">{city.question}</h1>
         </div>
 
-        {isChallenge ? <p className={styles.modeNote} data-testid="quiz-mode-note"><strong>Sem dicas</strong><span>Uma pista · bônus por tempo restante</span></p> : <div className={styles.hintRow} data-testid="quiz-hint-row">
-          <p className={styles.hintSummary}>{visibleHint ? `Dica ${state.hintIndex} usada · −${state.roundPenalty} pontos` : 'Cada dica custa 25 pontos.'}</p>
+        {!allowHints ? <p className={styles.modeNote} data-testid="quiz-mode-note"><strong>Sem dicas</strong><span>{allowImageNav ? 'Sem dicas nesta partida' : 'Uma pista · bônus por tempo restante'}</span></p> : <div className={styles.hintRow} data-testid="quiz-hint-row">
+          <p className={styles.hintSummary}>{visibleHint
+            ? freeHintFromFetimon && state.roundPenalty === 0
+              ? 'Dica do Fetimon · grátis'
+              : freeHintFromFetimon
+                ? `Dica ${state.hintIndex} · inclui dica grátis do Fetimon · −${state.roundPenalty} pontos`
+                : `Dica ${state.hintIndex} usada · −${state.roundPenalty} pontos`
+            : 'Cada dica custa 25 pontos.'}</p>
           <div className={styles.hintActions}>
-            {visibleHint ? <button className={`${styles.hintButton} ${styles.viewHintButton}`} onClick={() => setHintSheetOpen(true)}>Dica {state.hintIndex} · −{state.roundPenalty} pontos</button> : null}
-            <button className={styles.hintButton} onClick={useHint} disabled={answered || state.hintIndex >= city.hints.length} data-testid="quiz-hint-button">{state.hintIndex >= city.hints.length ? 'Dicas usadas' : visibleHint ? 'Usar próxima dica' : 'Usar dica'}</button>
+            {visibleHint ? <button className={`${styles.hintButton} ${styles.viewHintButton}`} onClick={() => setHintSheetOpen(true)}>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</button> : null}
+            <button className={styles.hintButton} onClick={useHint} disabled={answered || state.hintIndex >= maxHints} data-testid="quiz-hint-button">{state.hintIndex >= maxHints ? 'Dicas usadas' : visibleHint ? 'Usar próxima dica' : 'Usar dica'}</button>
           </div>
         </div>}
 
         {hintSheetOpen && visibleHint && !answered ? <aside className={styles.hintSheet} role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title">
           <div className={styles.hintSheetHandle} aria-hidden="true" />
-          <span>Dica {state.hintIndex} · −{state.roundPenalty} pontos</span>
+          <span>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : freeHintFromFetimon ? `Dica ${state.hintIndex} · inclui grátis · −${state.roundPenalty}` : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</span>
           <h2 id="hint-sheet-title">Dica da rodada</h2>
           <p>{visibleHint}</p>
-          <div><button ref={hintCloseRef} type="button" onClick={() => setHintSheetOpen(false)}>Fechar dica</button>{state.hintIndex < city.hints.length ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
+          <div><button ref={hintCloseRef} type="button" onClick={() => setHintSheetOpen(false)}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
         </aside> : null}
 
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">
@@ -256,8 +309,14 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
           <FeedbackPanel kind={feedbackKind}>
             <strong data-testid="quiz-feedback-title"><span aria-hidden="true">{feedbackIcon}</span> {feedbackTitle}</strong>
             <p data-testid="quiz-feedback-body">{feedbackBody}</p>
-            <p className={primitiveStyles.feedbackCuriosity}><strong>Curiosidade</strong> {city.curiosity}</p>
             {rareLine ? <p className={primitiveStyles.feedbackCuriosity} data-testid="quiz-rare-line"><strong>Fala da estrada</strong> {rareLine}</p> : null}
+            <a
+              className={styles.feedbackLearnMore}
+              data-testid="quiz-feedback-learn-more"
+              href={cityLearnMoreUrl(city.name)}
+              rel="noreferrer"
+              target="_blank"
+            >Saiba mais sobre {city.name}</a>
           </FeedbackPanel>
         </div> : null}
 
@@ -274,8 +333,8 @@ export function Quiz({ content, state, foundFetimonIds, onDiscoverFetimon, onRar
       media={media}
       credit={imageCredit}
       revealSource={answered}
-      collectiblesEnabled={!isChallenge}
-      foundFetimonIds={foundFetimonIds}
+      placement={fetimonPlacement}
+      interactionLocked={interactionLocked}
       onDiscoverFetimon={onDiscoverFetimon}
       onClose={closeImageViewer}
     /> : null}

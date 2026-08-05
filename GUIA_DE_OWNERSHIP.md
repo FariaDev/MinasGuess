@@ -126,12 +126,13 @@ flowchart TD
 | Regras | Calcular transições, resposta, tempo e fim | `src/game-core/reducer.ts`, `rules.ts` |
 | Tipos | Definir estados, eventos e resultados possíveis | `src/game-core/types.ts` |
 | Seleção | Sortear seis cidades distintas | `src/game-core/selection.ts` |
-| Interface | Renderizar Home, modos, instruções, quiz, resultado e Coleção | `src/screens/*.tsx` |
+| Interface | Renderizar Home, modos, quiz, resultado, Coleção e competição | `src/screens/*.tsx` |
+| Competição | Orquestrar 1v1 no mesmo aparelho (setup, handoff, placar); não é `GameMode` do core | `src/competition/` |
 | Colecionáveis | Definir Fetimons e suas colocações sem alterar as fotografias | `src/collectibles/catalog.ts`, `public/collectibles/` |
 | Conteúdo | Validar e resolver cidades, imagens e atribuições | `src/content/` |
 | Persistência | Ler e escrever ranking, carimbos e Fetimons no navegador | `src/persistence/` |
 | Áudio | Desbloquear e tocar efeitos sonoros | `src/audio/` |
-| Finalização | Gravar ranking/carimbo e selecionar áudio final | `src/app/commands/finish-match.ts` |
+| Finalização | Gravar ranking/carimbo e selecionar áudio final; `skipRanking` na competição | `src/app/commands/finish-match.ts` |
 
 ## 5. Fluxo completo de uma resposta
 
@@ -224,11 +225,9 @@ clique
 
 ```text
 menu
--> open-mode-selection
+-> open-mode-selection (opcional; Home pode ir direto)
 mode-selection
--> select-mode
-instructions
--> start
+-> start(mode)          // inicia a partida na hora
 active-round
 -> answer ou timeout da rodada
 answered-feedback
@@ -236,9 +235,15 @@ answered-feedback
 active-round da próxima cidade
 -> finish na sexta rodada
 result-completed
+-> open-mode-selection  // também aceito a partir do result (nav “Modos”)
 ```
 
 Se o tempo total do Desafio chegar a zero, a fase vira `result-timeout`.
+
+`startMode` / `openModeSelection` limpam `resultId` da sessão de finalização
+para a próxima partida gravar ranking/carimbo de novo. Vitória de resultado
+(`hits >= ceil(n/2)`, timeout nunca vence) vive em `isVictoryResult` no
+`game-core/rules`.
 
 O `roundIndex` começa em zero:
 
@@ -263,8 +268,11 @@ Ao avançar de rodada, `score`, `hits`, `history` e `cityOrder` continuam.
 Comece em:
 
 - `src/screens/Home.tsx`
-- `src/screens/ModeSelection.tsx`
-- `src/screens/Instructions.tsx`
+- `src/screens/mode-copy.ts` (copy Clássico/Desafio + cards da grade 2×2)
+- `src/screens/ModeSelection.tsx` (Clássico, Desafio, Competição, Personalizado)
+- `src/screens/CompetitionSetup.tsx`, `CustomSetup.tsx`, `CompetitionHandoff.tsx`,
+  `CompetitionSummary.tsx` e `src/competition/` (estado puro da disputa)
+- `src/game-core/rules.ts` (`MatchRules`, presets Clássico/Desafio, personalizado)
 - `src/screens/Quiz.tsx`
 - `src/screens/Result.tsx`
 - `src/screens/Collection.tsx`
@@ -290,7 +298,7 @@ responsabilidade muda por tipo de conteúdo:
 - Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
   ranking somente por CSS no telefone; os conteúdos continuam no DOM e abertos
   no desktop;
-- Modos e instruções preservam a composição sem rolagem quando cabe e liberam
+- ModeSelection preserva a composição sem rolagem quando cabe e libera
   rolagem vertical abaixo de `40rem` de altura;
 - `App.module.css` é responsável pelo shell, safe areas independentes à
   esquerda e à direita e pela diferença entre altura fixa no desktop e altura
@@ -1431,3 +1439,416 @@ não integra o código ativo deste repositório.
   `Instructions.module.css`, `App.module.css`, `mobile-experience.spec.ts`.
 - Validação: `mobile-experience` (project mobile) 4/4; unit/lint.
 - Riscos ou limites: playtest em iPhone real (notch) ainda recomendado.
+
+### 2026-08-04 — Remoção da tela de Instruções
+
+- Comportamento: a fase `instructions` e a tela “Olhe com calma.” /
+  “Confie no primeiro olhar.” saíram do funil. Escolher Clássico ou Desafio
+  (Home ou ModeSelection) **inicia a partida** na hora. Deep-link legado
+  `?screen=instructions&mode=…` redireciona para o quiz desse modo.
+  Evento de core: `start` carrega `mode` e vale a partir de `menu` ou
+  `mode-selection` (sem `select-mode`).
+- Arquivos: `game-core` (types/reducer/api), `session.ts`, `App.tsx`,
+  removidos `Instructions.tsx`/CSS, testes unitários e e2e, este guia.
+- Validação: lint + unit tests.
+- Riscos ou limites: regras do modo só na Home/ModeSelection e no próprio
+  Quiz; playtest do funil curto recomendado.
+
+### 2026-08-04 — Home despoluída (modos leves)
+
+- Comportamento: cards de modo na Home com título curto, 1 linha, 3 fatos e
+  CTA. “Como funciona” permanece o loop comum.
+- Arquivos: `Home.tsx`/`Home.module.css`, `mode-copy.ts`, testes, este guia.
+
+### 2026-08-04 — Contato e Saiba mais sobre a cidade
+
+- Comportamento: **Entre em contato** no rodapé da Home e na tela de Créditos
+  abre `mailto:fariadev147@hotmail.com` (assunto padrão “MinasGuess — contato”).
+  **Saiba mais** só após a cidade ser revelada: perto do crédito da foto no
+  Quiz, no feedback da rodada e no detalhe do percurso no Resultado. O link
+  leva à busca da Wikipédia em português por “{cidade} Minas Gerais” (helper
+  puro, sem conteúdo por cidade no manifesto).
+- Arquivos: `src/util/external-links.ts` (+ teste), `Home.tsx`/`Home.module.css`,
+  `Credits.tsx`/`Credits.module.css`, `Quiz.tsx`/`Quiz.module.css`,
+  `Result.tsx`/`Result.module.css`, testes Credits/Result, este guia.
+- Validação: vitest external-links, Credits, Result (+ App se aplicável).
+- Riscos ou limites: busca Wikipedia pode ambiguidade em nomes comuns; v2 pode
+  fixar `learnMoreUrl` editorial por cidade se precisar.
+
+### 2026-08-04 — Polish visual: Home, dica, reveal, Result e notices
+
+- Comportamento: correção de qualidade pós-playtest. Home ganhou padding de
+  seção e respiro entre “Como funciona”, modos e “Pronto para jogar”. O botão
+  **Usar dica** deixa de ter sombra/borda clipadas (`overflow` do hint row).
+  O reveal do Resultado virou tela própria com scrim **papel opaco** (sem
+  verde do score por baixo), cartão centrado e board **desmontado** até
+  avançar/pular; scroll volta ao topo no board. No Result, “Ver coleção” não
+  sobrepõe o progresso do carimbo (`height: 100%` removido) e as ações têm
+  gap real em relação ao resumo. Toast de coleção alinhado ao visual do jogo
+  (papel, borda, sombra offset, Londrina).
+- Arquivos: `Home.module.css`, `Quiz.module.css`, `ResultReveal.tsx` + CSS,
+  `Result.tsx` + CSS, `CollectionNotice.module.css`, este guia.
+- Validação: vitest Result/reveal/CollectionNotice/App; tsc; lint.
+- Riscos ou limites: playtest visual em mobile real ainda recomendado para
+  validar ritmo da Home e do reveal.
+
+### 2026-08-04 — Pós-beta: créditos, Home enxuta, copy e bugs de coleção
+
+- Comportamento: Maria Clara passa a constar como Idealizadora nos Créditos
+  (lista da equipe). Na Home, “Como joga” virou “Como jogar” (âncora da
+  mecânica); saíram a demonstração interativa e o banco/amostra de cidades;
+  títulos da Home e da seleção de modo ficaram mais diretos; feedback de
+  rodada perdeu metáforas forçadas. Fetimon não encontrado na Coleção não
+  carrega mais o PNG real (placeholder “?”), então arrastar a arte não
+  revela o personagem. Toast de conquista/coleção auto-fecha, mantém o ×
+  clicável no fade e força dismiss no segundo clique / failsafe.
+- Arquivos: `Credits.tsx`, `Home.tsx`, `App.tsx`, `ModeSelection.tsx`,
+  `quiz-feedback-copy.ts`, `Collection.tsx`/`Collection.module.css`,
+  `CollectionNotice.tsx`, testes unitários e e2e de Home/modos.
+- Validação: vitest (Credits, Collection, CollectionNotice, App, feedback);
+  typecheck e lint.
+- Riscos ou limites: e2e completo e playtest visual da Home enxuta ainda
+  recomendados antes de publicar.
+
+### 2026-08-04 — Resultado: sequência de reveal em cartões
+
+- Comportamento: após uma partida real (não em `previewMode`/`?screen=result`),
+  o Resultado abre em fase **reveal**: cartões em overlay (desempenho →
+  pontuação → acertos → passaporte → FETIN/conquistas/segredos se houver).
+  **Avançar** / Enter; **Pular** / Escape abre o **board** completo atual.
+  Confete só no board; toasts de finish de carimbo/conquistas/segredos foram
+  suprimidos (o reveal + linhas do board cobrem). `prefers-reduced-motion`
+  colapsa a 1 cartão. Failsafe 450ms se finish demorar.
+- Arquivos: `result-reveal.ts`, `ResultReveal.tsx` + CSS, `Result.tsx`,
+  `App.tsx` (sem notices de finish), testes unitários e e2e
+  (`tests/e2e/result-reveal.ts` helper `dismissResultReveal`).
+- Validação: vitest Result/reveal/App; e2e classic/challenge com skip.
+- Riscos ou limites: e2e deve pular o reveal antes de assertar o board.
+
+### 2026-08-04 — Resultado: FETIN, conquistas e segredos da partida
+
+- Comportamento: o resumo do Resultado lista só linhas **com achado**
+  (zeros escondidos; bloco some se nada novo). **FETIN** usa mini-ícones
+  dos mascotes; **Conquistas** e **Segredos** usam selos redondos no
+  idioma da Coleção (`OK` desbloqueado; pendente `MG` / `??`). Títulos e
+  contagens da partida. Segredos no meio + `applyMatch`; conquistas via
+  `finishMatch`. Zera em start/replay/home.
+- Arquivos: `App.tsx`, `Result.tsx`, `Result.module.css`, `Result.test.tsx`,
+  este guia.
+- Validação: vitest Result (+ App se aplicável).
+- Riscos ou limites: enquanto `finishMatch` não fecha, linhas de
+  conquistas/segredos podem mostrar “Registrando…”; prévia não grava.
+
+### 2026-08-04 — Home: subtítulo ecoa a pergunta do hero
+
+- Comportamento: o subtítulo do hero deixa de listar a mecânica
+  (“compare pistas… quatro cidades…”) e responde à pergunta
+  “Reconhece Minas só de olhar?” — “Fotos reais do Sul de Minas —
+  seis rodadas para ver se o olhar basta.” Como jogar / modos seguem
+  com o detalhe operacional.
+- Arquivos: `src/screens/Home.tsx`, este guia.
+- Validação: copy-only; smoke visual da Home.
+- Riscos ou limites: nenhum.
+
+### 2026-08-04 — Fetimon: spawn aleatório, reaparece e dica grátis
+
+- Comportamento: no Clássico, cada pista tem ~22% de chance de esconder um
+  Fetimon (id + posição aleatórios, seed estável `cidade:rodada:imageId`).
+  Reaparece após coletar (some só após o toque naquela imagem da partida).
+  Em ~55% dos toques elegíveis, libera a próxima dica da cidade **sem −25**
+  (máx. 1×/rodada; elegibilidade em `canApplyFetimonFreeHint` no game-core).
+  Senão, “passou por aqui” (reencontro) ou só coleção (1ª vez). Desafio sem
+  Fetimon.
+- Arquivos: `game-core` (`fetimon-free-hint`, `canApplyFetimonFreeHint`),
+  `collectibles/fetimon-spawn.ts` + `fetimon-reward.ts`, `util/stable-bucket`,
+  `App`/`Quiz`/`FetimonOverlay`/`ClueScene`/`ImageViewer`, Instructions/
+  Collection, e2e collection.
+- Validação: vitest game-core, reward, spawn, App; typecheck/lint.
+- Riscos ou limites: posição aleatória pode ser pouco camuflada; taxas
+  `FETIMON_SPAWN_CHANCE_PERCENT` e `FETIMON_FREE_HINT_CHANCE_PERCENT`
+  sintonizáveis.
+
+### 2026-08-04 — Mascote decorativo na Home
+
+- Comportamento: o mascote pão-de-queijo (4 poses positivas) aparece de forma
+  enxuta na Home — hero (festa, ao lado do Jogar), um por passo em Como
+  funciona (bússola / café / confiante / festa) e CTA final (festa). Cards de
+  modo sem personagem. Pose de pânico fora deste escopo. Assets em
+  `public/brand/mascote/` (WebP + PNG), helper `src/brand/Mascot.tsx`.
+- Arquivos: `public/brand/mascote/*`, `public/brand/README.md`,
+  `src/brand/mascote.ts`, `src/brand/Mascot.tsx`, `Home.tsx`,
+  `Home.module.css`, este guia.
+- Validação: lint + vitest; smoke visual da Home.
+- Riscos ou limites: recortes gerados por IA — se o glow residual incomodar no
+  limestone, reprocessar; mobile encolhe o mascote para não estourar scroll.
+
+### 2026-08-04 — Mascote: composição ao lado (não no botão)
+
+- Comportamento: mascote sai de ao lado do “Jogar agora”. No hero fica
+  grande, apoiado no canto da fotografia da pista. No CTA final, layout em
+  duas colunas (personagem | texto + botão) em escala bem maior. Como
+  funciona mantém um mascote por passo, um pouco maior. Correção de CSS:
+  regras de `picture/img` do clueViewer não atingem mais o mascote.
+- Arquivos: `Home.tsx`, `Home.module.css`, este guia.
+- Validação: lint + App.test; smoke visual desktop/mobile.
+- Riscos ou limites: mascote no canto pode roubar um pouco da legenda da
+  pista; ajustar left/bottom se a foto mudar de proporção.
+
+### 2026-08-04 — Mascote confiante: cor revisada
+
+- Comportamento: pose `confiante` (paradinho / Escolha) trocada pela arte
+  com cor e textura alinhadas ao restante do set.
+- Arquivos: `public/brand/mascote/confiante.{webp,png}`, `src/brand/mascote.ts`.
+- Validação: asset servido no dev; smoke visual Como funciona.
+- Riscos ou limites: nenhum.
+
+### 2026-08-04 — Mascote fora do hero
+
+- Comportamento: mascote removido da fotografia do hero (competia com a pista).
+  Continua em Como funciona (1 por passo) e no CTA final (grande, ao lado).
+- Arquivos: `Home.tsx`, `Home.module.css`, este guia.
+- Validação: smoke visual.
+- Riscos ou limites: nenhum.
+
+### 2026-08-04 — Mascote: set novo (onda + corrida + confiante)
+
+- Comportamento: assets alinhados à pasta `sem fundo` revisada. Pose `cafe`
+  removida; entram `onda` (aceno) e `festa` correndo com punho; `confiante`
+  atualizado. Mapa: Observe=bussola, Compare=onda, Escolha=confiante,
+  Descubra/CTA=festa. Hero sem mascote.
+- Arquivos: `public/brand/mascote/*`, `mascote.ts`, `Home.tsx`, brand README,
+  este guia.
+- Validação: lint; smoke visual.
+- Riscos ou limites: hard refresh se o browser cachear WebP antigos.
+
+### 2026-08-04 — Mascote no Resultado por desempenho
+
+- Comportamento: no placar do Resultado, o mascote reage à partida — `festa`
+  se bem (≥ metade dos acertos), `confiante` se médio (1+ acertos abaixo da
+  metade), `triste` se mal (0 acertos ou timeout). Função `selectResultMascot`.
+- Arquivos: `public/brand/mascote/triste.*`, `mascote.ts`, `result-mascot.ts`,
+  `Result.tsx`, `Result.module.css`, testes, este guia.
+- Validação: vitest result-mascot + Result; lint.
+- Riscos ou limites: mascote só no board (após o reveal), não nos cartões da
+  sequência inicial.
+
+### 2026-08-04 — Mascote: sync total com pasta (8 poses, sem reuso)
+
+- Comportamento: `public/brand/mascote` regenerado só a partir de
+  `Downloads/mascote/sem fundo` (8 PNGs). Pose `confiante` removida. Home e
+  Resultado usam poses distintas — Home: bussola/cafe/mapa/festa + CTA onda;
+  Resultado: corrida/foco/triste.
+- Arquivos: `public/brand/mascote/*`, `mascote.ts`, `Home.tsx`,
+  `result-mascot.ts`, testes, brand README, este guia.
+- Validação: lint + vitest result-mascot/Result.
+- Riscos ou limites: hard refresh se cache de WebP antigo.
+
+### 2026-08-04 — Mascote: removido mapa (Escolha)
+
+- Comportamento: arte joinha+mapa saiu da pasta fonte. Pose `mapa` removida.
+  Escolha usa `foco`; Resultado médio usa `cafe` (único reuso, 7 artes / 8 slots).
+- Arquivos: `public/brand/mascote/*`, `mascote.ts`, `Home.tsx`, `result-mascot*`,
+  `Result.test.tsx`, brand README, este guia.
+- Validação: lint + vitest.
+
+### 2026-08-04 — Resultado: mascote = SFX + layout mais apertado
+
+- Comportamento: mascote do Resultado segue a mesma faixa do áudio final
+  (`finish-match` resultCue): ≥ metade → `corrida` / vitória; abaixo ou
+  timeout → `triste` / derrota. Café “médio” removido. Header do placar mais
+  compacto (menos gap, score menor, align start) para aproximar os botões.
+- Arquivos: `result-mascot.ts`, testes, `Result.module.css`, brand README,
+  este guia.
+- Validação: vitest result-mascot + Result; lint.
+
+### 2026-08-04 — Resultado: mascote ao lado do título
+
+- Comportamento: mascote sai de cima do placar e fica na linha do veredito
+  (“Partida concluída.” / “Rota perfeita.”), ao lado do h1. Score sozinho à
+  direita no desktop.
+- Arquivos: `Result.tsx`, `Result.module.css`, este guia.
+- Validação: lint + Result.test.
+
+### 2026-08-04 — Curiosidade com mascote e balão de fala
+
+- Comportamento: no feedback do Quiz a curiosidade vira `CuriositySpeech`
+  (mascote + balão + texto editorial). Pose fixa **`canto`** (saindo do canto).
+  Sticker da foto no desktop permanece só texto (sem personagem). Sem reescrita
+  editorial das 30 cidades.
+- Arquivos: `CuriositySpeech.*`, `curiosity-mascot.ts`, `Quiz.*`, este guia.
+- Validação: lint + vitest CuriositySpeech + App.
+
+### 2026-08-04 — Curiosidade: fix monstro + pose canto
+
+- Comportamento: o mascote na foto herdou CSS de capa da pista
+  (`clue-visual picture` full-bleed) e cobriu a fotografia. Correção: pose
+  sempre `canto`; seletores de foto scoped a `clue-scene`.
+- Arquivos: `public/brand/mascote/canto.*`, `mascote.ts`, `curiosity-mascot.ts`,
+  `CuriositySpeech.*`, `Quiz.*`, `Primitives.module.css`, brand README, este guia.
+- Validação: lint + vitest; tsc.
+
+### 2026-08-04 — Reveal: cartões maiores e menos vazios
+
+- Comportamento: popup de reveal mais largo (~34rem); cartão com mais
+  padding; passo Desempenho com contagem de acertos no texto (sem mascote
+  no reveal); selo do passaporte no reveal um pouco maior.
+- Arquivos: `ResultReveal.*`, `result-reveal.ts`, testes, este guia.
+- Validação: lint + result-reveal/Result tests.
+
+### 2026-08-04 — Resultado: selo do passaporte = Coleção
+
+- Comportamento: o carimbo do Resultado deixa de ser sempre “MG”. Usa as
+  mesmas iniciais que a Coleção (`passportSealLabel` / `citySealInitials`)
+  quando há cidade (ex.: Machado → MA). Cor e inclinação alinhadas ao selo
+  dourado da grade do passaporte. Reveal de passaporte também.
+- Arquivos: `Primitives.tsx`/`TravelStamp`, `Result.tsx`, `Result.module.css`,
+  `result-reveal.ts`, `ResultReveal.*`, testes, este guia.
+- Validação: lint + Result/result-reveal tests.
+
+### 2026-08-04 — Curiosidade: acima de Ampliar imagem
+
+- Comportamento: balão + mascote `canto` no **interior da foto** (clue-visual),
+  canto inferior **direito** (arte saindo da direita), balão à esquerda do
+  personagem. “Ampliar imagem” fica à esquerda. Card de feedback só veredito
+  + “Saiba mais” (+ fala rara).
+- Arquivos: `Quiz.tsx`, `Quiz.module.css`, `canto.*`, `CuriositySpeech.*`, este guia.
+- Validação: lint + App/CuriositySpeech tests.
+- Riscos ou limites: line-clamp no texto; hard refresh se WebP cacheado.
+
+### 2026-08-04 — Créditos: equipe e ferramentas polidas
+
+- Comportamento: removido “colofão” do eyebrow (só MinasGuess). Maria Clara
+  passa a **Idealizadora e apoio no design**. Bloco de ferramentas vira lista
+  com papéis: Construct 3 (primeiro protótipo), OpenAI/Codex · SpaceXAI/Grok
+  Build (auxílio na programação), FFmpeg (efeitos sonoros); contexto FETIN/
+  mascotes mantido. Sem o genérico “edição de imagens”.
+- Arquivos: `Credits.tsx`, `Credits.module.css`, `Credits.test.tsx`, este guia.
+- Validação: vitest Credits.
+
+### 2026-08-04 — Créditos: segundo passe de polimento
+
+- Comportamento: standfirst menciona FETIN/INATEL. FETIN e mascotes entram
+  no mesmo card de ferramentas (topo com fundo suave). OpenAI/Codex e
+  SpaceXAI/Grok Build em linhas separadas. Coluna de imagens enxuta (sem
+  licenseNote). Contato secundário; Voltar continua principal.
+- Arquivos: `Credits.tsx`, `Credits.module.css`, `Credits.test.tsx`, este guia.
+- Validação: vitest Credits.
+
+### 2026-08-04 — Home: Coleção só no navbar
+
+- Comportamento: o footer deixa de repetir Coleção (já está no header).
+  Footer fica com créditos e contato.
+- Arquivos: `Home.tsx`, este guia.
+- Validação: leitura; e2e de coleção já usa o botão do navbar.
+
+### 2026-08-04 — Modo Competição (1v1 no mesmo aparelho)
+
+- Comportamento: novo modo **Competição** na grade 2×2 de ModeSelection (card
+  03; card 04 “Em breve” desabilitado). Setup: partida única ou melhor de 3,
+  regras Clássico/Desafio, avatares (mascote + Fetimons) distintos e nomes
+  opcionais. Handoff “passa o celular”; cada jogador joga com **rota
+  aleatória própria**. Placar por score → hits → tempo; empate não dá vitória
+  no Bo3. Coleção (Fetimon + carimbo) grava; **ranking local não**.
+  `game-core` permanece single-player; orquestração em `src/competition/`.
+- Arquivos: `src/competition/*`, `CompetitionSetup/Handoff/Summary`,
+  `ModeSelection` + `mode-copy`, `finish-match` (`skipRanking`), `App.tsx`,
+  testes unitários, este guia.
+- Fluxo: ModeSelection → setup → handoff P1 → quiz → leg-summary → handoff P2
+  → quiz → match-summary/final (Bo3 repete até 2 vitórias ou 3 partidas).
+- Validação: vitest (competition, finish-match, ModeSelection, Setup, suite
+  completa 170); lint; build.
+- Riscos ou limites: sem e2e dedicado ainda; playtest no celular real; 4º modo
+  só placeholder; abandonar disputa limpa estado sem confirmação.
+
+### 2026-08-04 — Home: grade 2×2 com Competição
+
+- Comportamento: a seção de modos na Home deixa de ser “Dois modos” e passa a
+  mostrar os quatro slots (Clássico, Desafio, Competição, Em breve), alinhada
+  à ModeSelection. Clique em “Montar disputa” abre o setup da competição.
+- Arquivos: `Home.tsx`, `Home.module.css`, `App.tsx` (`handleModeSelect`),
+  `tests/e2e/home.spec.ts`, este guia.
+- Validação: vitest App/ModeSelection; lint; tsc.
+
+### 2026-08-05 — Competição: copy, Queijim e bug da 2ª vez
+
+- Comportamento: copy deixa de falar só “celular” (aparelho / um contra o
+  outro). Avatar do mascote chama-se **Queijim**. Correção da tela em branco
+  na 2ª perna: `start` do core não aceitava fase `result`, então o handoff
+  do P2 entrava em `playing` sem quiz; agora `start` também funciona a partir
+  do resultado e o App faz `home` + guarda de fase antes de avançar.
+- Arquivos: `game-core/reducer.ts`, `App.tsx` (`startCompetitionTurn`),
+  copy Home/ModeSelection/Competition*, `competition/avatars.ts`, testes.
+- Validação: vitest game-core + competition + setup; lint.
+
+### 2026-08-05 — Competição: placar final comparativo + logo
+
+- Comportamento: tela final da disputa vira resultado especial com duel
+  cards (pontos totais, acertos, melhor partida, tempo) e log por partida.
+  Logo MinasGuess maior no header das telas de competição.
+- Arquivos: `CompetitionSummary.tsx` + CSS, headers Setup/Handoff, este guia.
+- Validação: tsc + lint.
+
+### 2026-08-05 — Modo Personalizado (card 04)
+
+- Comportamento: card “Em breve” vira **Personalizado**. Setup no estilo da
+  Competição: solo ou 1v1; preset Clássico/Desafio; knobs de rodadas (3/6/9),
+  tempo (15–45s), dicas (0–2), fotos (1–2), relógio total on/off. Em 1v1:
+  formato partida única / Bo3 / Bo5 / Bo7 + avatares. Coleção sim; ranking não.
+- Core: `MatchRules` no estado da partida (`rulesForMode`, `buildMatchRules`);
+  Clássico/Desafio permanecem presets bit-compatíveis. Competição carrega
+  `rules` no setup e aceita série Bo5/Bo7.
+- Arquivos: `game-core/{types,rules,reducer,api}`, `competition/*`,
+  `CustomSetup.tsx`, `mode-copy`, `App.tsx`/`session`, Quiz (caps dica/foto),
+  CompetitionSummary (labels de formato/rodadas), testes, e2e home, este guia.
+- Validação: lint; vitest 174; typecheck/build.
+
+### 2026-08-05 — Setup: scroll de página + CTA sticky
+
+- Comportamento: Personalizado e Competição deixam de rolar só o miolo das
+  opções. A página rola inteira; rodapé sticky com resumo da config e botão
+  “Começar” em tinta (não dourado de chip). Texto de ajuda do relógio total.
+- Arquivos: `CompetitionSetup.module.css`, `CustomSetup.tsx`,
+  `CompetitionSetup.tsx`, este guia.
+- Validação: vitest setup; lint.
+
+### 2026-08-05 — Home: timeline vs grade de modos
+
+- Comportamento: “Como funciona” deixa de ser grade 2×2 e vira timeline
+  vertical (processo). “Modos” sobe na página e permanece a única grade 2×2
+  de decisão. Copy deixa de afirmar “sempre 6 cidades” / “modo em breve”.
+- Arquivos: `Home.tsx`, `Home.module.css`, e2e home/mobile, este guia.
+- Validação: leitura + e2e contracts atualizados.
+
+### 2026-08-05 — Fix pack auditoria CC (bugs/UX/design)
+
+- Navegação: `open-mode-selection` a partir de `result`; limpeza de
+  `resultId` em `startMode`/`openModeSelection`; falha de start de leg de
+  competição volta ao menu com handoff estável.
+- Core: `isValidMatchRules` exige relógio total = rodadas × duração;
+  `recordLeg` rejeita perna P2 órfã; guard de imagem com `Math.abs`;
+  `isVictoryResult` único.
+- Competição UI: handoff Bo3/5/7 + placar; hits com `cityCount`; shells com
+  page scroll (sem nested 100dvh locked).
+- Design/a11y: stamp cream no carimbo escuro; z-index hint-sheet/Fetimon;
+  fontes mobile 0,75rem; contraste secundário em setup/handoff/notice;
+  reveal com `aria-label`; preview selo MG; copy timeout “A cidade era…”.
+- Arquivos: game-core, competition, App, Handoff/Summary/CSS, Quiz CSS,
+  Result, finish-match, audits docs, este guia.
+- Validação: vitest 177; lint.
+- Relatórios: `docs/audits/2026-08-05/`.
+
+### 2026-08-05 — Fix pack code review 2 (DeepSeek)
+
+- Competição: `recordLeg` idempotente (double/orphan); App volta a handoff
+  se a leg for no-op; CompetitionSetup com Bo5/Bo7; `competitionFormatLabel`
+  único; copy de empate em série no final.
+- Result: intro dinâmica “N de N” / timeout com `cityOrder.length` (sem
+  “Seis de seis”).
+- Layout: Home sem `100vw` bleed; shell modes `overflow: clip`; ModeSelection
+  media blocks fundidos.
+- Testes: competition double/draw Bo3; setup Bo5; Result 3/3; App smoke
+  Comp/Custom setups.
+- Política de empate: série pode fechar no limite de partidas com
+  `champion: 'draw'` (sem sudden-death automático).
+- Relatórios: `docs/audits/2026-08-05-review2/`.
+- Validação: vitest + lint.

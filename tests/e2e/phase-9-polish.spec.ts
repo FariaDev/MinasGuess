@@ -6,7 +6,6 @@ const reviewDirectory = resolve(process.cwd(), 'review', 'automated-current')
 
 const states = [
   { id: 'home', kind: 'full' as const },
-  { id: 'instructions', kind: 'full' as const },
   { id: 'classic-quiz', kind: 'viewport' as const },
   { id: 'classic-correct-feedback', kind: 'viewport' as const },
   { id: 'classic-wrong-feedback', kind: 'viewport' as const },
@@ -26,10 +25,6 @@ for (const state of states) {
 
     if (state.id === 'credits') {
       await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()
-    } else if (state.id === 'instructions') {
-      await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-      await page.getByRole('button', { name: 'Clássico' }).click()
-      await expect(page.getByRole('heading', { name: 'Olhe com calma.' })).toBeVisible()
     } else if (state.id === 'classic-quiz' || state.id === 'classic-correct-feedback' || state.id === 'classic-wrong-feedback') {
       await startClassic(page)
       if (state.id === 'classic-correct-feedback') await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
@@ -52,7 +47,7 @@ for (const state of states) {
         await expect(page.getByText('Curiosidade')).toBeVisible()
       }
     }
-    if (state.kind === 'viewport' && !['instructions', 'result', 'credits', 'home'].includes(state.id)) {
+    if (state.kind === 'viewport' && !['result', 'credits', 'home'].includes(state.id)) {
       const status = state.id.includes('feedback') ? page.getByTestId('quiz-continue') : page.getByTestId('quiz-neutral-status')
       if (testInfo.project.name === 'mobile') {
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
@@ -89,16 +84,12 @@ for (const state of states) {
 async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Desafio' }).click()
-  await expect(page.getByRole('button', { name: 'Começar Desafio' })).toBeVisible()
-  await page.getByRole('button', { name: 'Começar Desafio' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
 }
 
 async function startClassic(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Clássico' }).click()
-  await expect(page.getByRole('button', { name: 'Começar Clássico' })).toBeVisible()
-  await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="classic"]')).toHaveCount(1)
 }
 

@@ -74,7 +74,8 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
         await continueButton.click()
       }
 
-      await expect(page.getByTestId('result-screen')).toBeVisible()
+      const { dismissResultReveal } = await import('./result-reveal')
+      await dismissResultReveal(page)
     }
 
     expect([...visited].sort()).toHaveLength(expectedCities)
@@ -84,6 +85,5 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
 async function startClassic(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Clássico' }).click()
-  await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.getByTestId('quiz-screen')).toBeVisible()
 }

@@ -78,8 +78,19 @@
 .clueFrame { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); min-block-size: 0; margin: 0; padding: var(--space-2); border-radius: var(--radius-card); background: var(--color-papel); color: var(--color-ink); box-shadow: var(--shadow-paper); }
 .clueFrame > .clueMedia { display: flex; flex-direction: column; min-block-size: 0; block-size: auto; overflow: hidden; border-radius: calc(var(--radius-card) - var(--space-2)); background: var(--color-noite); }
 .clueVisual { min-block-size: 0; flex: 1 1 auto; overflow: hidden; }
+/* Only the direct photo picture is full-bleed — not mascot overlays inside the visual. */
 .clueVisual > picture { display: block; block-size: 100%; }
-.clueFrame picture > img { display: block; inline-size: 100%; block-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: var(--object-position, 50% 50%); outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.clueVisual > picture > img,
+.clueFrame :global([data-testid="clue-scene"] > picture > img) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: var(--object-position, 50% 50%);
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
 .clueControls { display: flex; flex: 0 0 auto; min-block-size: 2.75rem; align-items: center; justify-content: center; gap: var(--space-3); border-block-start: 1px solid var(--color-light-border); background: color-mix(in oklch, var(--color-noite) 92%, transparent); color: var(--color-chalk); font-size: var(--font-size-1); font-weight: 850; padding: var(--space-1) var(--space-2); }
 .clueControls > span { display: grid; min-block-size: 2.75rem; place-items: center; }
 .clueFrame figcaption { min-block-size: 1.5rem; padding: 0 var(--space-2) var(--space-1); font-size: var(--font-size-1); font-weight: 700; }
@@ -99,7 +110,22 @@
 .resultStat strong { font-family: var(--font-display); font-size: clamp(1.75rem, 5vw, 3rem); line-height: 1; font-variant-numeric: tabular-nums; }
 
 .travelStamp { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 0.125rem dashed var(--color-latao); border-radius: var(--radius-paper); background: var(--color-noite); color: var(--color-papel); }
-.travelStamp > span { display: grid; place-items: center; inline-size: 3.5rem; aspect-ratio: 1; border: 0.125rem solid var(--color-latao); border-radius: 50%; color: var(--color-latao); font-family: var(--font-display); font-weight: 900; transform: rotate(-8deg); }
+/* Same round seal language as Collection `.stampSeal` (gold, slight tilt, display face). */
+.travelStamp > span {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  aspect-ratio: 1;
+  border: 0.125rem solid var(--color-latao);
+  border-radius: 50%;
+  color: var(--color-latao);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transform: rotate(-7deg);
+}
 .travelStamp p, .travelStamp strong, .travelStamp small { display: block; margin: 0; }
 .travelStamp p, .travelStamp small { font-size: var(--font-size-1); }
 .travelStamp strong { font-family: var(--font-display); font-size: 1.25rem; text-wrap: balance; }

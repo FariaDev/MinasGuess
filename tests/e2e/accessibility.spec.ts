@@ -3,8 +3,7 @@ import { expect, test } from '@playwright/test'
 
 const screens = [
   { id: 'home', url: '/?screen=home', heading: /Reconhece Minas só de olhar/i },
-  { id: 'modes', url: '/?screen=modes', heading: /Escolha seu ritmo/i },
-  { id: 'instructions', url: '/?screen=instructions&mode=classic', heading: /Olhe com calma/i },
+  { id: 'modes', url: '/?screen=modes', heading: /Escolha o modo/i },
   { id: 'quiz', url: '/?screen=quiz', heading: /Onde é esse lugar/i },
   { id: 'result', url: '/?screen=result', heading: /Partida concluída/i },
   { id: 'credits', url: '/?screen=credits', heading: 'Créditos' },

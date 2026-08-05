@@ -7,6 +7,8 @@ type TravelStampSummaryView = Readonly<{
   title: string
   city: string
   progress: string
+  /** Passport seal letters — same rule as Collection (`passportSealLabel`). Defaults to MG. */
+  sealLabel?: string
 }>
 
 export function ActionButton({ children, className = '', tone = 'gold', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'gold' | 'paper' | 'quiet' }) {
@@ -67,5 +69,6 @@ export function ResultStat({ label, value, note }: Readonly<{ label: string; val
 
 export function TravelStamp({ summary }: Readonly<{ summary: TravelStampSummaryView }>) {
   const stampKind = summary.title === 'Passaporte MG' ? 'Carimbo do passaporte' : 'Novo carimbo'
-  return <section className={styles.travelStamp} aria-label={`${summary.title}: ${stampKind}. ${summary.city}. ${summary.progress}`} data-testid="travel-stamp"><span aria-hidden="true">MG</span><div><p>{summary.title}</p><strong>{summary.city}</strong><small>{summary.progress}</small></div></section>
+  const sealLabel = summary.sealLabel?.trim() || 'MG'
+  return <section className={styles.travelStamp} aria-label={`${summary.title}: ${stampKind}. ${summary.city}. ${summary.progress}`} data-testid="travel-stamp"><span aria-hidden="true" data-seal-label={sealLabel}>{sealLabel}</span><div><p>{summary.title}</p><strong>{summary.city}</strong><small>{summary.progress}</small></div></section>
 }

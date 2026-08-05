@@ -123,12 +123,10 @@
   display: grid;
   gap: var(--space-2);
   margin: var(--space-1) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-paper);
-  background: color-mix(in oklch, var(--color-route) 9%, transparent);
 }
 
-.tools dt {
+.tools .toolsTitle {
+  margin: 0;
   color: var(--color-forest);
   font-size: var(--font-size-1);
   font-weight: 850;
@@ -136,10 +134,49 @@
   text-transform: uppercase;
 }
 
-.tools dd {
+.toolList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-paper);
+  background: var(--color-surface-paper);
+  box-shadow: var(--shadow-border);
+}
+
+.toolList div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.95fr) minmax(0, 1.05fr);
+  gap: var(--space-3);
+  border-block-end: 1px solid var(--color-paper-edge);
+  padding: var(--space-3) var(--space-4);
+}
+
+.toolList div:last-child { border-block-end: 0; }
+
+/* Contexto FETIN no topo do mesmo card, levemente distinto */
+.toolList div:nth-child(-n+2) {
+  background: color-mix(in oklch, var(--color-route) 8%, transparent);
+}
+
+.toolList dt {
+  color: var(--color-forest);
+  font-weight: 850;
+  line-height: 1.3;
+}
+
+.toolList dd {
+  margin: 0;
+  color: var(--color-content-secondary);
+  line-height: 1.4;
+}
+
+.sourceLead {
+  max-inline-size: 36rem;
   margin: 0;
   color: var(--color-content-secondary);
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .sourceSummary {
@@ -171,18 +208,6 @@
   color: var(--color-content-on-dark);
   font-size: var(--font-size-1);
   line-height: 1.3;
-}
-
-.licenseNote {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid color-mix(in oklch, var(--color-route) 42%, transparent);
-  border-radius: var(--radius-control);
-  background: var(--color-note-surface);
-  color: var(--color-content-primary) !important;
-  font-size: var(--font-size-1);
 }
 
 .sourceDetails {
@@ -278,9 +303,51 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-4) var(--space-5);
   border-block-start: 1px solid var(--color-paper-edge);
-  padding-block-start: var(--space-3);
+  padding-block-start: var(--space-4);
+}
+
+.contactLink {
+  display: inline-grid;
+  gap: 0.1rem;
+  min-height: var(--size-touch);
+  align-content: center;
+  margin-inline-start: auto;
+  padding-inline: var(--space-2);
+  color: var(--color-content-secondary);
+  font-weight: 750;
+  font-size: var(--font-size-1);
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color var(--motion-state) var(--ease-out);
+}
+
+.contactLink small {
+  color: var(--color-content-secondary);
+  font-size: 0.85em;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.contactLink:hover {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--color-forest) 45%, transparent);
+  text-underline-offset: 0.2rem;
+}
+
+.contactLink:hover small {
+  color: var(--color-content-secondary);
+}
+
+.contactLink:focus-visible {
+  outline: 0.1875rem solid var(--color-focus-ring);
+  outline-offset: 0.25rem;
+  border-radius: 0.35rem;
+  color: var(--color-forest);
 }
 
 .textButton {
@@ -326,15 +393,25 @@
   .sourceBlock { gap: 0.85rem; padding-block-start: 0; border: 0; }
   .teamList { gap: 0.15rem; }
   .teamList div { padding: 0.65rem 0.8rem; }
-  .tools { padding: 0.8rem; }
+  .toolList div { padding: 0.65rem 0.8rem; grid-template-columns: 1fr; gap: 0.2rem; }
   .sourceSummary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: 0.9rem; }
   .sourceSummary strong { font-size: 1.35rem; }
   .sourceList { grid-template-columns: 1fr; }
   .teamList div { grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.2fr); }
-  .licenseNote { padding: 0.8rem; }
   .sourceDetails summary { padding-inline: 0.75rem; }
   .routeFacts { padding-block-start: 0; border: 0; }
-  .actions { padding-block-start: 0.5rem; border: 0; }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding-block-start: 0.5rem;
+    border: 0;
+  }
+  .contactLink {
+    margin-inline-start: 0;
+    justify-items: start;
+    padding-inline: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

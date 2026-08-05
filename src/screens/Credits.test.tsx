@@ -16,4 +16,47 @@ describe('credits screen', () => {
     expect(screen.getByText('cidades retratadas')).toBeVisible()
     expect(screen.getByText(/Ver os/)).toHaveTextContent('Ver os 60 registros individuais')
   })
+
+  it('credits Maria Clara as idealizadora e apoio no design', () => {
+    render(<Credits onBack={vi.fn()} />)
+
+    const team = screen.getByRole('region', { name: 'Quem construiu a rota.' })
+    const mariaClara = within(team).getByText('Maria Clara').closest('div')
+    expect(mariaClara).not.toBeNull()
+    expect(within(mariaClara!).getByText('Idealizadora e apoio no design')).toBeVisible()
+  })
+
+  it('lists prototype and tools with roles', () => {
+    render(<Credits onBack={vi.fn()} />)
+
+    expect(screen.queryByText(/colofão/i)).toBeNull()
+    expect(screen.getByText('Protótipo e ferramentas')).toBeVisible()
+    expect(screen.getByText('FETIN · INATEL')).toBeVisible()
+    expect(screen.getByText('Contexto do projeto e do evento')).toBeVisible()
+    expect(screen.getByText('Mascotes FETIN')).toBeVisible()
+    expect(screen.getByText('Construct 3')).toBeVisible()
+    expect(screen.getByText('Primeiro protótipo e versão do jogo')).toBeVisible()
+    expect(screen.getByText('OpenAI/Codex')).toBeVisible()
+    expect(screen.getByText('SpaceXAI/Grok Build')).toBeVisible()
+    expect(screen.getAllByText('Auxílio na programação')).toHaveLength(2)
+    expect(screen.getByText('FFmpeg')).toBeVisible()
+    expect(screen.getByText('Adaptações nos efeitos sonoros')).toBeVisible()
+  })
+
+  it('mentions FETIN in the standfirst and keeps image copy lean', () => {
+    render(<Credits onBack={vi.fn()} />)
+
+    expect(screen.getByText(/FETIN\/INATEL/)).toBeVisible()
+    expect(screen.getByText(/As fotos não são da equipe/)).toBeVisible()
+    expect(screen.queryByText(/sem exigência de atribuição/i)).toBeNull()
+  })
+
+  it('offers a contact mailto link', () => {
+    render(<Credits onBack={vi.fn()} />)
+
+    const contact = screen.getByTestId('credits-contact')
+    expect(contact).toHaveAttribute('href', expect.stringContaining('mailto:fariadev147@hotmail.com'))
+    expect(contact).toHaveTextContent('Entre em contato')
+    expect(contact).toHaveTextContent('fariadev147@hotmail.com')
+  })
 })

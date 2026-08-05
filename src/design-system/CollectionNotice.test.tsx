@@ -51,14 +51,13 @@ describe('collection notices', () => {
       onDone={onDone}
     />)
 
-    act(() => { vi.advanceTimersByTime(4_199) })
+    act(() => { vi.advanceTimersByTime(3_419) })
     expect(onDone).not.toHaveBeenCalled()
     act(() => { vi.advanceTimersByTime(1) })
-    act(() => { vi.advanceTimersByTime(200) })
     expect(onDone).toHaveBeenCalledOnce()
   })
 
-  it('closes immediately when the close button is pressed', () => {
+  it('closes after the exit animation when the close button is pressed', () => {
     vi.useFakeTimers()
     const onDone = vi.fn()
     render(<CollectionNotice
@@ -67,7 +66,22 @@ describe('collection notices', () => {
     />)
 
     fireEvent.click(screen.getByTestId('collection-notice-close'))
-    act(() => { vi.advanceTimersByTime(200) })
+    expect(onDone).not.toHaveBeenCalled()
+    act(() => { vi.advanceTimersByTime(220) })
+    expect(onDone).toHaveBeenCalledOnce()
+  })
+
+  it('force-dismisses on a second close if the exit path stalls', () => {
+    vi.useFakeTimers()
+    const onDone = vi.fn()
+    render(<CollectionNotice
+      notice={{ id: 'notice-3', title: 'Conquista', message: '2/5' }}
+      onDone={onDone}
+    />)
+
+    fireEvent.click(screen.getByTestId('collection-notice-close'))
+    expect(onDone).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('collection-notice-close'))
     expect(onDone).toHaveBeenCalledOnce()
   })
 })

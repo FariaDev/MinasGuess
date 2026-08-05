@@ -3,10 +3,15 @@ import { describe, expect, it, vi } from 'vitest'
 import { finishMatch } from './finish-match'
 import { createBrowserAudioAdapter, type AudioElementLike } from '../../audio'
 import { contentManifestSchema } from '../../content/schema'
+import { rulesForMode } from '../../game-core/rules'
 import type { GameResult } from '../../game-core/types'
 import type { StorageLike } from '../../persistence/storage'
 
 const content = contentManifestSchema.parse(manifestJson)
+
+function withRules(result: Omit<GameResult, 'rules'> & { rules?: GameResult['rules'] }): GameResult {
+  return { ...result, rules: result.rules ?? rulesForMode(result.mode) }
+}
 
 describe('finish match command', () => {
   it('keeps repeated finalization idempotent across ranking, stamp, and real result playback', async () => {
@@ -14,10 +19,10 @@ describe('finish match command', () => {
     const createAudio = vi.fn((src: string) => fakeAudio(src))
     const audio = createBrowserAudioAdapter({ createAudio })
     await audio.unlock()
-    const result: GameResult = {
+    const result = withRules({
       mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id),
       score: 600, hits: 6, elapsedMs: 4_000, remainingMs: null, speedBonus: 0, history: [true, false, true, null, false, false],
-    }
+    })
     const request = { result, resultId: 'same-result', date: '2026-07-10T00:00:00.000Z', content, storage, audio }
     const first = finishMatch(request)
     const second = finishMatch(request)
@@ -48,10 +53,10 @@ describe('finish match command', () => {
     const createAudio = vi.fn((src: string) => fakeAudio(src))
     const audio = createBrowserAudioAdapter({ createAudio })
     await audio.unlock()
-    const result: GameResult = {
+    const result = withRules({
       mode: 'challenge', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id),
       score: 1_045, hits: 6, elapsedMs: 1_500, remainingMs: 88_500, speedBonus: 445, history: [true, true, true, true, true, true],
-    }
+    })
 
     const output = finishMatch({ result, resultId: 'challenge-result', date: '2026-07-12', content, storage, audio })
 
@@ -63,7 +68,7 @@ describe('finish match command', () => {
 
   it('suppresses preview/test effects completely when requested', () => {
     const storage = memory()
-    const result: GameResult = { mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits: 1, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [true] }
+    const result = withRules({ mode: 'classic', status: 'completed', cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits: 1, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [true] })
     const output = finishMatch({ result, resultId: 'preview', date: '', content, storage, suppressEffects: true })
 
     expect(output).toEqual({
@@ -77,9 +82,39 @@ describe('finish match command', () => {
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
   })
 
+  it('skipRanking keeps carimbo and achievements but does not write ranking', () => {
+    const storage = memory()
+    const result = withRules({
+      mode: 'classic',
+      status: 'completed',
+      cityOrder: content.cities.slice(0, 6).map((city) => city.id),
+      score: 400,
+      hits: 4,
+      elapsedMs: 5_000,
+      remainingMs: null,
+      speedBonus: 0,
+      history: [true, true, true, true, false, false],
+    })
+    const output = finishMatch({
+      result,
+      resultId: 'competition-leg',
+      date: '2026-08-04',
+      content,
+      storage,
+      skipRanking: true,
+    })
+
+    expect(output.ranking).toBeNull()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(output.travelStamp).not.toBeNull()
+    expect(output.travelProgress).not.toBeNull()
+    expect(output.achievements).not.toBeNull()
+    expect(storage.getItem('minasguess_travel_progress_v1')).not.toBeNull()
+  })
+
   it('unlocks first-trip and perfect-run achievements once per result id', () => {
     const storage = memory()
-    const result: GameResult = {
+    const result = withRules({
       mode: 'classic',
       status: 'completed',
       cityOrder: content.cities.slice(0, 6).map((city) => city.id),
@@ -89,7 +124,7 @@ describe('finish match command', () => {
       remainingMs: null,
       speedBonus: 0,
       history: [true, true, true, true, true, true],
-    }
+    })
     const request = { result, resultId: 'perfect-1', date: '2026-08-02', content, storage }
     const first = finishMatch(request)
     const second = finishMatch(request)
@@ -107,7 +142,7 @@ describe('finish match command', () => {
 function memory(): StorageLike { const values = new Map<string, string>(); return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } } }
 
 function fixtureResult(status: GameResult['status'], hits: number): GameResult {
-  return { mode: 'classic', status, cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [] }
+  return withRules({ mode: 'classic', status, cityOrder: content.cities.slice(0, 6).map((city) => city.id), score: 100, hits, elapsedMs: 0, remainingMs: null, speedBonus: 0, history: [] })
 }
 
 function fakeAudio(src: string): AudioElementLike & { src: string } {

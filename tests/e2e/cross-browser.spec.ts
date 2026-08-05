@@ -12,7 +12,6 @@ test('runs the public Home, Credits and first Classic answer flow', async ({ pag
 
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Clássico' }).click()
-  await page.getByRole('button', { name: 'Começar Clássico' }).click()
   await expect(page.getByRole('heading', { name: /Onde é esse lugar/i })).toBeVisible()
 
   const clue = page.getByTestId('clue-frame').locator('img')

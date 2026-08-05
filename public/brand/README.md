@@ -8,6 +8,12 @@
 - `safari-pinned-tab.svg`: versão monocromática para abas fixadas no Safari.
 - `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`: ícones para atalhos e instalação.
 - `minasguess-og.png`: imagem social 1200×630 com fotografia ativa do banco do jogo.
+- `mascote/`: mascote pão-de-queijo em recorte (WebP + PNG). Oito poses:
+  `festa`, `bussola`, `cafe`, `foco`, `onda`, `triste`, `corrida`, `canto`
+  (espelho de `Downloads/mascote/sem fundo`). Home: bussola/cafe/foco/festa +
+  CTA onda. Resultado: mesma faixa do SFX final — corrida (vitória) / triste
+  (derrota ou timeout). Curiosidade do Quiz: só `canto` (saindo da **direita**
+  da foto + balão). Não confundir com Fetimons.
 
 ## Regras
 
@@ -16,6 +22,8 @@
 - Não recolorir “Guess” sem manter contraste ou contorno em Tinta sobre fundos claros.
 - Não acrescentar o triângulo da bandeira à assinatura oficial. Essa ideia está reservada para um easter egg separado.
 - Os SVGs usam contornos, não dependem da fonte estar instalada no dispositivo.
+- Mascote: sempre decorativo (`alt=""`, `aria-hidden`); não competir com CTAs nem
+  poluir cards de modo. Preferir WebP; PNG é fallback.
 
 ## Fontes
 

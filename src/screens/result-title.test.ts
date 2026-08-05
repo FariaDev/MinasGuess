@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameResult } from '../game-core'
+import { rulesForMode } from '../game-core/rules'
 import { selectResultTitle } from './result-title'
 
 describe('selectResultTitle', () => {
@@ -26,8 +27,10 @@ describe('selectResultTitle', () => {
 function fixture(overrides: Partial<Omit<GameResult, 'hits'>> & { hits: number }): GameResult {
   const cityOrder = overrides.cityOrder ?? ['a', 'b', 'c', 'd', 'e', 'f']
   const hits = overrides.hits
+  const mode = overrides.mode ?? 'classic'
   return {
-    mode: overrides.mode ?? 'classic',
+    mode,
+    rules: overrides.rules ?? rulesForMode(mode),
     status: overrides.status ?? 'completed',
     cityOrder,
     score: overrides.score ?? hits * 100,

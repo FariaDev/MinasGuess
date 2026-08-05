@@ -1,0 +1,128 @@
+.root {
+  display: grid;
+  align-items: end;
+  gap: var(--space-2);
+  border-block-start: 1px solid color-mix(in oklch, var(--color-mata) 18%, transparent);
+  padding-block-start: var(--space-2);
+}
+
+.mascotStart {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.mascotEnd {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mascot {
+  display: block;
+  flex-shrink: 0;
+  inline-size: clamp(2.75rem, 7vw, 3.75rem);
+  max-inline-size: 3.75rem;
+  block-size: auto;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 0.1rem 0.15rem oklch(0.315 0.030 165 / 0.12));
+}
+
+/* Never inherit clue-photo cover rules if this lands near a ClueFrame. */
+.mascot,
+.mascot img {
+  width: auto !important;
+  height: auto !important;
+  max-inline-size: 100%;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+}
+
+.mascot img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.bubble {
+  position: relative;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in oklch, var(--color-mata) 22%, transparent);
+  border-radius: var(--radius-paper, 0.75rem);
+  background: color-mix(in oklch, var(--color-papel) 92%, var(--color-latao));
+  box-shadow: 0 0.12rem 0 color-mix(in oklch, var(--color-ink) 8%, transparent);
+}
+
+/* Tail toward the mascot (left when mascot is on the start side) */
+.mascotStart .bubble::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -0.4rem;
+  inset-block-end: 0.85rem;
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  border-block-end: 1px solid color-mix(in oklch, var(--color-mata) 22%, transparent);
+  border-inline-start: 1px solid color-mix(in oklch, var(--color-mata) 22%, transparent);
+  background: color-mix(in oklch, var(--color-papel) 92%, var(--color-latao));
+  transform: rotate(45deg);
+}
+
+/* Tail toward the mascot on the right */
+.mascotEnd .bubble::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: -0.4rem;
+  inset-inline-start: auto;
+  inset-block-end: 0.85rem;
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  border-block-end: 1px solid color-mix(in oklch, var(--color-mata) 22%, transparent);
+  border-inline-end: 1px solid color-mix(in oklch, var(--color-mata) 22%, transparent);
+  border-inline-start: 0;
+  background: color-mix(in oklch, var(--color-papel) 92%, var(--color-latao));
+  transform: rotate(45deg);
+}
+
+.label {
+  display: block;
+  margin: 0 0 0.15rem;
+  color: var(--color-identity-green);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.body {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: inherit;
+  font-weight: 650;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+@media (max-width: 42rem) {
+  .root {
+    gap: var(--space-1);
+    padding-block-start: var(--space-1);
+  }
+
+  .mascot {
+    inline-size: clamp(2.4rem, 12vw, 3rem);
+  }
+
+  .bubble {
+    padding: 0.4rem 0.65rem;
+  }
+
+  .body {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+}

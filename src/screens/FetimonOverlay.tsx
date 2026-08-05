@@ -2,17 +2,16 @@ import { useState } from 'react'
 import type { FetimonId, FetimonPlacement } from '../collectibles/catalog'
 import { FetimonSpot } from './FetimonSpot'
 
-export function FetimonOverlay({ placement, foundFetimonIds, onDiscoverFetimon, onAfterKeyboardDiscover }: Readonly<{
+export function FetimonOverlay({ placement, onDiscoverFetimon, onAfterKeyboardDiscover, interactionLocked = false }: Readonly<{
   placement: FetimonPlacement | null
-  foundFetimonIds: readonly FetimonId[]
   onDiscoverFetimon: (id: FetimonId) => void
   onAfterKeyboardDiscover?: () => void
+  interactionLocked?: boolean
 }>) {
   const [departingId, setDepartingId] = useState<FetimonId | null>(null)
   if (!placement) return null
 
-  const found = foundFetimonIds.includes(placement.fetimonId)
-  if (found && departingId !== placement.fetimonId) return null
+  if (interactionLocked && departingId !== placement.fetimonId) return null
 
   return <FetimonSpot
     placement={placement}

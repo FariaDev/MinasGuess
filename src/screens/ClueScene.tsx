@@ -1,23 +1,22 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes } from 'react'
-import { fetimonPlacementForImage, type FetimonId } from '../collectibles/catalog'
+import type { FetimonId, FetimonPlacement } from '../collectibles/catalog'
 import type { ClueMedia } from '../content/asset-loader'
 import { FetimonOverlay } from './FetimonOverlay'
 import { ResponsiveImage } from './ResponsiveImage'
 import { calculateCoverPlane, type PhotoPlane } from './photo-geometry'
 import styles from './ClueScene.module.css'
 
-export function ClueScene({ media, objectPosition, sizes, loading, fetchPriority, collectiblesEnabled, foundFetimonIds, onDiscoverFetimon, onAfterKeyboardDiscover }: Readonly<{
+export function ClueScene({ media, objectPosition, sizes, loading, fetchPriority, placement, onDiscoverFetimon, onAfterKeyboardDiscover, interactionLocked = false }: Readonly<{
   media: ClueMedia
   objectPosition?: string
   sizes: string
   loading?: ImgHTMLAttributes<HTMLImageElement>['loading']
   fetchPriority?: ImgHTMLAttributes<HTMLImageElement>['fetchPriority']
-  collectiblesEnabled: boolean
-  foundFetimonIds: readonly FetimonId[]
+  placement: FetimonPlacement | null
   onDiscoverFetimon: (id: FetimonId) => void
   onAfterKeyboardDiscover?: () => void
+  interactionLocked?: boolean
 }>) {
-  const placement = collectiblesEnabled ? fetimonPlacementForImage(media.assetId) : null
   const sceneRef = useRef<HTMLDivElement>(null)
   const [photoPlane, setPhotoPlane] = useState<PhotoPlane | null>(null)
 
@@ -63,9 +62,9 @@ export function ClueScene({ media, objectPosition, sizes, loading, fetchPriority
     >
       <FetimonOverlay
         placement={placement}
-        foundFetimonIds={foundFetimonIds}
         onDiscoverFetimon={onDiscoverFetimon}
         onAfterKeyboardDiscover={onAfterKeyboardDiscover}
+        interactionLocked={interactionLocked}
       />
     </div> : null}
   </div>
