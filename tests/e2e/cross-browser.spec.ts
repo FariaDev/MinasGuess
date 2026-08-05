@@ -14,7 +14,8 @@ test('runs the public Home, Credits and first Classic answer flow', async ({ pag
   await page.getByRole('button', { name: 'Clássico' }).click()
   await expect(page.getByRole('heading', { name: /Onde é esse lugar/i })).toBeVisible()
 
-  const clue = page.getByTestId('clue-frame').locator('img')
+  // Clue frame can also host a Fetimon overlay image — pin the photograph itself.
+  const clue = page.getByTestId('clue-frame').getByRole('img', { name: /fotografia usada como pista/i })
   await expect(clue).toBeVisible()
   await expect.poll(() => clue.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
   await page.getByRole('button', { name: /Alternativa 1:/i }).click()

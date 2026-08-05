@@ -22,7 +22,7 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   }
 
   await dismissResultReveal(page)
-  await expect(page.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Rota perfeita\./i })).toBeVisible()
   await expect(page.getByText(/^\+\d+$/)).toBeVisible()
   await expect(page.getByText('6/6', { exact: true })).toBeVisible()
   await expect(page.getByTestId('result-ranking')).toContainText('Top 5 · Desafio')
@@ -46,7 +46,8 @@ test('ends a Challenge round after 15 seconds and advances with unanswered histo
   await startChallenge(page)
 
   await page.clock.fastForward(15_000)
-  await expect(page.getByText('Tempo encerrado')).toBeVisible()
+  await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
+  await expect(page.getByTestId('quiz-feedback-title')).toContainText(/Tempo esgotado|Passou o tempo|Acabou o tempo/i)
   await page.clock.runFor(250)
   await page.getByRole('button', { name: 'Próxima rodada' }).click()
   await expect(page.getByLabel(/Rodada: rodada 2 de 6, 00:15/)).toBeVisible()
@@ -83,9 +84,9 @@ async function prepareChallenge(page: Page, seedClassic = false) {
 async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Desafio' }).click()
-  await expect(page.getByRole('heading', { name: 'Confie no primeiro olhar.' })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
+  // Desafio starts the match immediately (no intermediate instructions screen).
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
+  await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
 }
 
 async function answerCurrentCityCorrectly(page: Page) {

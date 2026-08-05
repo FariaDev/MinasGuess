@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 const screens = [
   { id: 'home', heading: /Reconhece Minas só de olhar/i },
   { id: 'quiz', heading: /Onde é esse lugar/i },
-  { id: 'result', heading: /Partida concluída/i },
+  { id: 'result', heading: /Rota perfeita|Partida concluída|Partida encerrada/i },
 ] as const
 
 for (const screen of screens) {

@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { dismissResultReveal } from './result-reveal'
 
 const reviewDirectory = resolve(process.cwd(), 'review', 'automated-current')
 
@@ -37,15 +38,14 @@ for (const state of states) {
     } else if (state.id === 'result-timeout') {
       await startChallenge(page)
       await page.clock.fastForward(90_000)
+      await dismissResultReveal(page)
     }
 
     if (state.id.includes('feedback')) {
       await expect(page.getByRole('heading', { name: /Curiosidade/i })).toHaveCount(0)
-      if (['desktop', 'desktop-low', 'ultrawide'].includes(testInfo.project.name)) {
-        await expect(page.getByTestId('quiz-photo-note')).toBeVisible()
-      } else {
-        await expect(page.getByText('Curiosidade')).toBeVisible()
-      }
+      const photoNote = page.getByTestId('quiz-photo-note')
+      await expect(photoNote).toBeVisible()
+      await expect(photoNote.getByText('Curiosidade')).toBeVisible()
     }
     if (state.kind === 'viewport' && !['result', 'credits', 'home'].includes(state.id)) {
       const status = state.id.includes('feedback') ? page.getByTestId('quiz-continue') : page.getByTestId('quiz-neutral-status')

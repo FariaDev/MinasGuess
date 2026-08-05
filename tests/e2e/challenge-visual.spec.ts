@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { dismissResultReveal } from './result-reveal'
+import { dismissResultReveal, RESULT_BOARD_HEADING } from './result-reveal'
 
 const screens = ['challenge-quiz', 'challenge-result', 'credits'] as const
 
@@ -19,7 +19,7 @@ for (const screen of screens) {
         await completeChallenge(page)
         await dismissResultReveal(page)
       }
-      await expect(page.getByRole('heading', { name: screen === 'challenge-quiz' ? /onde é esse lugar/i : 'Partida concluída.' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: screen === 'challenge-quiz' ? /onde é esse lugar/i : RESULT_BOARD_HEADING })).toBeVisible()
     }
 
     const contentImages = page.locator('img:not([src^="/brand/"])')

@@ -263,7 +263,14 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
         data-testid="quiz-decision-card"
         data-settling={answered && answerSettling ? 'true' : undefined}
         ref={decisionCardRef}
-        style={answered && decisionHeight ? { minHeight: decisionHeight, height: answerSettling ? decisionHeight : undefined } : undefined}
+        style={answered && decisionHeight
+          ? {
+            // Keep the decision card height stable after answer so desktop layout does not jump.
+            minHeight: decisionHeight,
+            height: decisionHeight,
+            overflow: answerSettling ? 'hidden' : undefined,
+          }
+          : undefined}
       >
         <div className={styles.decisionTopline} data-testid="quiz-round-meta">
           <span>Rodada {String(state.roundIndex + 1).padStart(2, '0')}</span>

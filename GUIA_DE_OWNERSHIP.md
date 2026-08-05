@@ -1852,3 +1852,13 @@ não integra o código ativo deste repositório.
   `champion: 'draw'` (sem sudden-death automático).
 - Relatórios: `docs/audits/2026-08-05-review2/`.
 - Validação: vitest + lint.
+
+### 2026-08-05 — CI e2e pós-merge main
+
+- E2E: títulos de Result (`Rota perfeita` / board), `dismissResultReveal`
+  robusto, Challenge sem tela de instruções, timeout copy, curiosity no
+  photo bubble, cross-browser img do clue frame.
+- A11y: rails de conquistas/segredos com `tabIndex={0}` (scrollable).
+- Layout: Home CTA sem `100vw` (overflow horizontal); Quiz decision card
+  trava altura no desktop após resposta.
+- Validação: vitest 182; e2e subset challenge/home/foundation desktop+mobile+tablet.

@@ -415,11 +415,16 @@
 }
 
 .mechanicsCloseLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.15rem;
   color: var(--ink);
   font-weight: 850;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22rem;
+  vertical-align: middle;
 }
 
 .mechanicsCloseLink:hover {
@@ -593,7 +598,8 @@
   gap: clamp(1.75rem, 5vw, 4rem);
   width: 100%;
   min-height: 28rem;
-  padding: clamp(3.5rem, 8vw, 6.5rem) max(1rem, calc((100vw - 56rem) / 2));
+  /* Use % of the full-bleed strip — 100vw includes the scrollbar and causes horizontal overflow. */
+  padding: clamp(3.5rem, 8vw, 6.5rem) max(1rem, calc((100% - 56rem) / 2));
   background: var(--forest);
   color: var(--cream);
   text-align: start;

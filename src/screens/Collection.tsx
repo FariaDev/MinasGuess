@@ -71,6 +71,7 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
         aria-label="Segredos da coleção"
         className={styles.achievementGrid}
         data-testid="collection-secret-rail"
+        tabIndex={0}
       >
         {SECRET_CATALOG.map((secret, index) => {
           const unlocked = secrets.unlockedIds.includes(secret.id)
@@ -101,6 +102,7 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
         aria-label="Conquistas da coleção"
         className={styles.achievementGrid}
         data-testid="collection-achievement-rail"
+        tabIndex={0}
       >
         {ACHIEVEMENT_CATALOG.map((achievement, index) => {
           const unlocked = achievements.unlockedIds.includes(achievement.id)

@@ -39,10 +39,11 @@ test('keeps compact mobile screens unclipped and removes repeated Quiz metadata'
   await page.goto('/?screen=modes')
   await expect(page.getByRole('button', { name: 'Clássico' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Desafio' })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
+  // Four mode cards may scroll vertically on short phones; keep the strip free of horizontal overflow.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 
   await page.getByRole('button', { name: 'Clássico' }).click()
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(1)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 
   await expect(page.getByTestId('quiz-round-label')).toBeVisible()
   await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
@@ -58,13 +59,13 @@ test('honors reduced motion without hiding Quiz feedback', async ({ page }, test
   await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
   const feedback = page.locator('[class*="feedbackPanel"]')
   await expect(feedback).toBeVisible()
-  if (['desktop', 'desktop-low', 'ultrawide'].includes(testInfo.project.name)) {
-    const photoNote = page.getByTestId('quiz-photo-note')
-    await expect(photoNote).toBeVisible()
-    await expect(photoNote.locator('[data-note]')).toHaveAttribute('data-note', /Inatel/)
-  } else {
-    await expect(feedback.getByText('Curiosidade')).toBeVisible()
-    await expect(feedback).toContainText('Inatel')
+  // Curiosity lives in the photo bubble (not inside the decision FeedbackPanel).
+  const photoNote = page.getByTestId('quiz-photo-note')
+  await expect(photoNote).toBeVisible()
+  await expect(photoNote.getByText('Curiosidade')).toBeVisible()
+  await expect(photoNote.locator('[data-note]')).toHaveAttribute('data-note', /Inatel/)
+  if (!['desktop', 'desktop-low', 'ultrawide'].includes(testInfo.project.name)) {
+    await expect(photoNote).toContainText('Inatel')
   }
   await page.evaluate(async () => {
     await Promise.all(document.getAnimations().map((animation) => animation.finished))

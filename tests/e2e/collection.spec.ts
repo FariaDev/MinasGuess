@@ -92,7 +92,7 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
   await page.getByRole('button', { name: 'Ver coleção' }).click()
   await expect(page.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
   await page.getByRole('button').filter({ hasText: /^Voltar$/ }).click()
-  await expect(page.getByRole('heading', { name: /Partida concluída|Tempo encerrado/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Rota perfeita|Partida concluída|Partida encerrada|Tempo encerrado/i })).toBeVisible()
   await expect(page).toHaveURL(/\?screen=result$/)
 })
 
