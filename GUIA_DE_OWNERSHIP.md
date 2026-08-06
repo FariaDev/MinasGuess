@@ -1870,3 +1870,24 @@ não integra o código ativo deste repositório.
   ficava quase ilegível. Passa a usar hierarquia em tinta/folha (ink + green).
 - Arquivos: `Result.module.css`, este guia.
 - Validação: lint + build; deploy Workers.
+
+### 2026-08-06 — Higiene do repositório e GitHub
+
+- Comportamento: nenhuma mudança de regras do jogo. Limpeza de material
+  descartável: relatórios brutos em `docs/audits/`, previews do gate Santa Rita
+  em `artifacts/`, protótipo e avaliação de **trilha** Lutier em `research/`
+  (SFX do jogo permanece). `advisor-plans/` local removido sem versionar.
+- Documentação: README reescrito com preview Worker, quatro modos (Clássico,
+  Desafio, Competição, Personalizado), deploy e arquitetura; templates de
+  issue/PR; `RELEASE_CHECKLIST` alinhado ao workers.dev (itens de MIME/SPA/OG
+  conferidos no preview); brand README com wordmark estável na navbar.
+- GitHub: issues de deploy/hospedagem cobertas pelo preview (#3, #4, #5)
+  fechadas com evidência; PR #13 reaplicado no `main` (sem merge da branch
+  conflitante); branches `docs/github-hygiene` e `feature/post-beta-brainstorm`
+  e worktree pós-beta removidos após o conteúdo já estar no `main`.
+- Arquivos: `README.md`, `RELEASE_CHECKLIST.md`, `public/brand/README.md`,
+  `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md`, remoções
+  listadas acima, este guia.
+- Validação: `gh`/curl no workers.dev; sync `main` ↔ `origin/main`.
+- Riscos ou limites: playtest humano (#1, #2, #6) e itens P2 de a11y/persistência
+  (#8–#12) e e2e de produção (#7) seguem abertos.

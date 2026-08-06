@@ -1,0 +1,22 @@
+## O que mudou
+
+<!-- 1–5 bullets factuais -->
+
+## Como validou
+
+- [ ] `npm run typecheck` / `npm run lint` (se código)
+- [ ] `npm run test:run` (se regras/UI/persistência)
+- [ ] Subset E2E ou `npm run qa:local` (se fluxo de jogo)
+- [ ] Só docs — sem gate de app
+
+## Ownership
+
+- [ ] Atualizei as seções afetadas e o registro em `GUIA_DE_OWNERSHIP.md` (se mudança de comportamento)
+
+## Escopo
+
+Confirme que **não** reabre por iniciativa própria:
+
+- Maps / backend / contas / ranking global
+- Redesign visual amplo (beta congelada)
+- Edição manual de `src/content/generated/`, `public/content/images/`, `public/audio/`
