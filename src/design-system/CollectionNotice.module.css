@@ -11,9 +11,9 @@
 
 .notice {
   position: fixed;
-  z-index: 400;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 1000;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  margin: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
@@ -96,6 +96,12 @@
 .notice button:focus-visible {
   outline: 3px solid var(--color-barro);
   outline-offset: 3px;
+}
+
+
+/* Keep the journey's bottom-right skip action available while a toast is open. */
+:global(body:has([data-testid="post-match-journey"])) .notice {
+  bottom: max(6.75rem, calc(env(safe-area-inset-bottom) + 6.75rem));
 }
 
 @media (max-width: 42rem) {

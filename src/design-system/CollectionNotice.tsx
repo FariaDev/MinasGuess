@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { CollectionNoticeMessage } from './collection-notice-message'
 import styles from './CollectionNotice.module.css'
 
@@ -15,10 +16,31 @@ export function CollectionNotice({ notice, onDone }: Readonly<{
   const doneRef = useRef(false)
   const exitingRef = useRef(false)
   const onDoneRef = useRef(onDone)
+  const [dialogHost, setDialogHost] = useState<HTMLElement | null>(() => activeDialog())
 
   useEffect(() => {
     onDoneRef.current = onDone
   }, [onDone])
+
+  // A modal <dialog> makes the rest of the document inert. Keep the toast in
+  // the active dialog while it is open, then move it back to the app layer.
+  // This preserves immediate feedback without showing a close button that the
+  // browser will refuse to hit-test.
+  useEffect(() => {
+    const syncHost = () => setDialogHost((current) => {
+      const next = activeDialog()
+      return current === next ? current : next
+    })
+    syncHost()
+    const observer = new MutationObserver(syncHost)
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['open'],
+      childList: true,
+      subtree: true,
+    })
+    return () => observer.disconnect()
+  }, [])
 
   const finish = useCallback(() => {
     if (doneRef.current) return
@@ -63,7 +85,7 @@ export function CollectionNotice({ notice, onDone }: Readonly<{
     return () => window.clearTimeout(timerId)
   }, [exiting, finish])
 
-  return <aside
+  const noticeElement = <aside
     aria-atomic="true"
     aria-live="polite"
     className={styles.notice}
@@ -82,4 +104,12 @@ export function CollectionNotice({ notice, onDone }: Readonly<{
       type="button"
     >×</button>
   </aside>
+
+  return dialogHost ? createPortal(noticeElement, dialogHost) : noticeElement
+}
+
+function activeDialog(): HTMLElement | null {
+  if (typeof document === 'undefined') return null
+  const dialogs = document.querySelectorAll<HTMLElement>('dialog[open]')
+  return dialogs.item(dialogs.length - 1)
 }

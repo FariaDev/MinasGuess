@@ -40,6 +40,9 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
     await expect(enlargedSpot).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => window.localStorage.getItem('minasguess_fetimon_collection_v1'))).toContain(fetimonId!)
 
+    await page.getByTestId('collection-notice-close').click()
+    await expect(notice).toHaveCount(0)
+
     await viewer.getByRole('button', { name: 'Fechar imagem em tela cheia' }).click()
     await expect(inlineSpot).toHaveCount(0)
     await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()

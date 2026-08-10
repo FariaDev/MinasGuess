@@ -1991,3 +1991,21 @@ não integra o código ativo deste repositório.
   canvas grande mais PNGs sem variantes responsivas. Antes do release ainda são
   necessários playtest em aparelhos reais, verificação de fluidez/memória e a
   confirmação de direitos dos assets registrada acima.
+
+
+### 2026-08-09 — Fechamento confiável dos avisos de coleção
+
+- Problema: o aviso de Fetimon/dica aparecia visualmente sobre algumas camadas,
+  mas o clique no `×` era interceptado. Um `<dialog>` modal torna o restante do
+  documento inerte; a jornada pós-partida e a folha de dicas também possuíam
+  camadas acima do `z-index` anterior do aviso.
+- Correção: `CollectionNotice` é portalado temporariamente para o diálogo ativo
+  e volta ao shell quando ele fecha. Fora de diálogos, o aviso usa a camada
+  global 1000. Durante `PostMatchJourney`, ele sobe para não cobrir o botão
+  “Pular animação”. A fila e a animação de saída de 220 ms foram preservadas.
+- Regressão: o E2E de Coleção agora encontra um Fetimon dentro do visualizador,
+  fecha o aviso com um clique real (sem `force`) e exige sua remoção tanto no
+  desktop quanto no mobile.
+- Validação: `npm run qa:local` aprovado — conteúdo/áudio, build/typecheck, lint,
+  205 testes Vitest e matriz Playwright com 192 aprovados e 80 pulados conforme
+  a aplicabilidade dos projetos.
