@@ -35,6 +35,8 @@ export type ActiveRoundState = Readonly<{
   /** True after a Fetimon free hint was granted this round (max one). */
   fetimonFreeHintUsed: boolean
   imageIndex: number
+  /** Unique clue indices actually presented in each round reached so far. */
+  viewedImageIndices: readonly (readonly number[])[]
   nowMs: number
   lastImageNavAtMs: number | null
 }>
@@ -59,8 +61,10 @@ export type GameResult = Readonly<{
   history: readonly RoundOutcome[]
   /** Number of rounds actually presented before completion/total timeout. */
   roundsSeen?: number
-  /** Initial clue chosen for each round, used by local replay learning. */
+  /** Initial clue chosen for each round, used to avoid the same next start. */
   initialImageIndices?: readonly number[]
+  /** Unique clue indices actually presented in every reached round. */
+  viewedImageIndices?: readonly (readonly number[])[]
 }>
 
 export type GameState =

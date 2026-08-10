@@ -11,7 +11,7 @@ export const MAX_CITY_COUNT = 37
 export const MIN_MAX_HINTS = 0
 export const MAX_MAX_HINTS = 2
 export const MIN_MAX_IMAGES = 1
-export const MAX_MAX_IMAGES = 2
+export const MAX_MAX_IMAGES = 4
 
 /** Beta presets — classic and challenge remain bit-identical when started without overrides. */
 export function rulesForMode(mode: GameMode): MatchRules {

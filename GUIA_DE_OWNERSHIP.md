@@ -251,11 +251,13 @@ regras escolhida, sem contaminar os rankings dos presets Clássico e Desafio.
 A competição preserva seu fluxo próprio de handoff e placares.
 
 Antes de `active-round`, a sessão congela um plano determinístico por rodada:
-cidade, quatro opções embaralhadas e foto inicial. O perfil local evita as
-cidades da partida imediatamente anterior, favorece inéditas e depois recupera
-cidades erradas ou pouco praticadas. Cada cidade possui um pool editorial de
-seis distratores ativos; três são sorteados com baixa repetição dentro da mesma
-partida. O reducer nunca sorteia durante render, dica ou troca de fotografia.
+cidade, quatro opções embaralhadas e foto inicial. No solo, o perfil local
+evita as cidades da partida imediatamente anterior, garante prioridade às
+inéditas e depois recupera cidades erradas ou pouco praticadas. A Competição
+inicia cada turno sem ler nem gravar esse perfil, pois dois jogadores dividem o
+aparelho. Cada cidade possui um pool editorial de seis distratores ativos; três
+são sorteados com baixa repetição dentro da mesma partida. O reducer nunca
+sorteia durante render, dica ou troca de fotografia.
 
 `startMode` / `openModeSelection` limpam `resultId` da sessão de finalização
 para a próxima partida gravar ranking/carimbo de novo. Vitória de resultado
@@ -392,8 +394,9 @@ Não edite os derivados manualmente. Altere a fonte correta e regenere.
   `minasguess_travel_progress_v1`;
 - `src/persistence/fetimon-collection.ts`: Fetimons encontrados, usando
   `minasguess_fetimon_collection_v1`;
-- `src/persistence/replay-profile.ts`: exposição, erros e foto inicial por cidade,
-  usando `minasguess_replay_profile_v1`;
+- `src/persistence/replay-profile.ts`: exposição real das fotos, erros e foto
+  inicial por cidade, usando `minasguess_replay_profile_v2`; a leitura migra o
+  perfil legado `v1` sem apagar o progresso;
 - `src/app/commands/finish-match.ts`: aciona a persistência no final.
 
 Não existe backend, login ou banco remoto. Os dados ficam no navegador atual.
@@ -407,8 +410,9 @@ um segundo registro de “selo”.
 
 O Caderno não cria persistência nova. `src/content/city-notebook.ts` combina,
 em memória, o manifesto e o pacote de atribuições para a cidade escolhida. O
-objeto resultante contém somente `id`, nome, curiosidade, duas mídias ordenadas
-e créditos; perguntas, alternativas e dicas não atravessam essa fronteira.
+objeto resultante contém somente `id`, nome, curiosidade, de duas a quatro
+mídias ordenadas e créditos; o catálogo atual ainda possui duas por cidade.
+Perguntas, alternativas e dicas não atravessam essa fronteira.
 Carimbos bloqueados continuam no DOM e focalizáveis com `aria-disabled`, mas
 não executam abertura nem recebem o conteúdo editorial de outra cidade.
 
@@ -568,7 +572,7 @@ Mapa atual:
   replay, Home e descoberta de Fetimon;
 - `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
 - `content/content.test.ts`: contrato de 30 cidades, 60 imagens e atribuições;
-- `content/city-notebook.test.ts`: cidade, duas imagens em ordem, créditos,
+- `content/city-notebook.test.ts`: cidade, duas a quatro imagens em ordem, créditos,
   ausência de spoilers e erros de vínculo editorial;
 - `persistence/persistence.test.ts`: dados antigos, inválidos, ordenação e
   falhas de storage;
@@ -2090,8 +2094,9 @@ não integra o código ativo deste repositório.
 
 - Núcleo: cada partida recebe um `RoundPlan` congelado antes do primeiro render.
   A posição correta é embaralhada, três distratores são sorteados de um pool
-  editorial de seis cidades ativas e a foto inicial alterna conforme a exposição
-  anterior. Dicas, relógio e navegação não refazem sorteios; o reducer permanece
+  editorial de seis cidades ativas e a foto inicial alterna conforme todas as
+  fotografias efetivamente vistas. Dicas, relógio e navegação não refazem
+  sorteios; o reducer permanece
   determinístico para o plano recebido.
 - Seleção: cidades da partida imediatamente anterior perdem prioridade enquanto
   houver alternativas. Cidades inéditas entram primeiro; erros e baixa exposição
@@ -2102,17 +2107,49 @@ não integra o código ativo deste repositório.
   próprio pool, duplicata, pool curto e alternativa textual fora do catálogo.
   Paraisópolis saiu do quarteto legado de Brazópolis porque não é cidade ativa.
   Nenhuma fotografia ou licença foi alterada; o catálogo continua com duas
-  imagens por cidade, mas ambas podem iniciar a rodada no Clássico.
-- Persistência: `minasguess_replay_profile_v1` guarda somente contadores locais
-  por cidade, erros, partida mais recente e foto inicial. A gravação é tolerante
-  a `localStorage` ausente/corrompido, idempotente por resultado e ignora rodadas
-  que não chegaram a ser apresentadas antes de um timeout total.
-- Integração: o prefetch acompanha a foto inicial planejada; Quiz, feedback,
-  áudio, Fetimons, ranking, carimbos, Desafio, Competição e Personalizado usam o
-  mesmo plano sem mudar o visual congelado. Challenge e regras com uma imagem
-  continuam limitados à pista principal.
+  imagens por cidade, mas o contrato aceita de duas a quatro quando houver novo
+  lote licenciado. Ambas as imagens atuais podem iniciar a rodada no Clássico.
+- Persistência: `minasguess_replay_profile_v2` guarda contadores locais por
+  cidade, erros, partida mais recente, foto inicial e todas as fotos vistas. A
+  leitura migra `v1`; contribuições por resultado preservam atualizações de abas
+  concorrentes que voltam a sincronizar. A gravação é tolerante a `localStorage`
+  ausente/corrompido, idempotente e ignora rodadas ainda não apresentadas.
+- Integração: o prefetch antecipa a primeira foto e acompanha a pista inicial
+  planejada das rodadas seguintes. Quiz, feedback, áudio, Fetimons, ranking,
+  carimbos, Desafio e Personalizado usam o plano sem mudar o visual congelado.
+  Competição usa um plano independente do histórico solo; Challenge e regras
+  com uma imagem continuam limitados à pista principal.
 - Validação: `npm run qa:local` aprovado — 37 cidades, 74 assets, 444 variantes,
   74 fallbacks e 8 áudios; build/typecheck e lint verdes; 211 testes Vitest e
   192 E2E aprovados, com 80 pulados por aplicabilidade. A matriz E2E percorreu as
   37 cidades nas duas fotos em desktop e mobile, e o replay comprovou que a
   primeira cidade seguinte não repete as seis recém-jogadas.
+
+
+### 2026-08-10 — Correções da revisão do replay adaptativo
+
+- Exposição visual: o reducer registra, uma única vez por rodada, cada fotografia
+  realmente apresentada. O resultado transporta essa lista e o perfil `v2`
+  equilibra a próxima pista por exposição real; resultados antigos continuam
+  usando a foto inicial como fallback.
+- Persistência: `minasguess_replay_profile_v2` migra o agregado `v1` e mantém um
+  ledger limitado de contribuições por `resultId`. Abas com estados divergentes
+  podem recompor e curar o agregado sem perder uma partida; leituras vazias e
+  rotas técnicas continuam sem escrever no navegador. Metadados `v2` malformados
+  não descartam um baseline válido.
+- Modos: Competição e Personalizado 1v1 usam `startIndependent`, sem ler nem
+  atualizar a aprendizagem solo. Ranking continua desligado nesses turnos, mas
+  Carimbo, conquistas e Coleção preservam os efeitos anteriores.
+- Seleção e alternativas: inéditas formam uma faixa explícita acima das cidades
+  já vistas em 3/6/9 rodadas. Planos injetados só aceitam os três distratores do
+  pool curado da própria cidade; o fallback legado sem plano permanece disponível.
+- Conteúdo futuro: schema, pipeline, regras, reducer e Caderno aceitam de duas a
+  quatro fotos contíguas por cidade, com um crédito único por ativo. A beta segue
+  com 74 ativos, duas fotos por cidade e o Personalizado continua oferecendo 1/2,
+  portanto não houve mudança visual nem inclusão de imagem sem direitos.
+- Carregamento: inícios normais, replay e turnos 1v1 disparam o prefetch da foto
+  inicial antes de publicar o novo estado; rodadas seguintes mantêm o prefetch
+  planejado já existente.
+- Validação: `npm run qa:local` aprovado — 37 cidades, 74 assets, 444 variantes,
+  74 fallbacks e 8 áudios; build/typecheck e lint verdes; 221 testes Vitest
+  e 192 E2E aprovados, com 80 pulados por aplicabilidade.

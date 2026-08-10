@@ -320,6 +320,8 @@ describe('web application slice', () => {
     expect(screen.getByTestId('result-screen')).toBeVisible()
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+    expect(storage.getItem('minasguess_replay_profile_v1')).toBeNull()
+    expect(storage.getItem('minasguess_replay_profile_v2')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Voltar ao começo' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)

@@ -54,9 +54,16 @@ export function validRoundPlans(
     const city = content.cities.find((candidate) => candidate.id === cityOrder[index])
     if (!city) return false
     const imageCount = Math.min(rules.maxImages, city.imageIds.length)
-    return plan.options.length === 4
+    const distractorNames = city.distractorCityIds.flatMap((cityId) => {
+      const distractor = content.cities.find((candidate) => candidate.id === cityId)
+      return distractor ? [distractor.name] : []
+    })
+    const allowedDistractors = new Set(distractorNames)
+    return distractorNames.length === city.distractorCityIds.length
+      && plan.options.length === 4
       && new Set(plan.options).size === 4
       && plan.options.includes(city.name)
+      && plan.options.every((option) => option === city.name || allowedDistractors.has(option))
       && Number.isInteger(plan.initialImageIndex)
       && plan.initialImageIndex >= 0
       && plan.initialImageIndex < imageCount
@@ -72,7 +79,7 @@ function chooseInitialImageIndex(
   const imageCount = Math.min(rules.maxImages, city.imageIds.length)
   if (imageCount <= 1) return 0
   const stats = history.cities[city.id]
-  const counts = Array.from({ length: imageCount }, (_, index) => stats?.imageStartCounts[index] ?? 0)
+  const counts = Array.from({ length: imageCount }, (_, index) => stats?.imageViewCounts[index] ?? 0)
   const leastSeen = Math.min(...counts)
   let candidates = counts.flatMap((count, index) => count === leastSeen ? [index] : [])
   if (candidates.length > 1 && stats?.lastInitialImageIndex !== null && stats?.lastInitialImageIndex !== undefined) {

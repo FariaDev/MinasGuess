@@ -38,14 +38,14 @@ export const contentCitySchema = z.object({
   distractorCityIds: z.array(z.string().min(1)).min(4).max(10),
   correctOptionIndex: z.number().int().min(1).max(4),
   hints: z.array(z.string().min(1)).length(2),
-  imageIds: z.array(z.string().min(1)).min(1),
+  imageIds: z.array(z.string().min(1)).min(2).max(4),
 }).strict()
 
 export const contentManifestSchema = z.object({
   schemaVersion: z.literal(1),
   sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
   cities: z.array(contentCitySchema).length(37),
-  assets: z.array(contentAssetSchema).length(74),
+  assets: z.array(contentAssetSchema).min(74).max(148),
 }).strict()
 
 export const attributionSchema = z.object({
@@ -68,7 +68,7 @@ export const attributionSchema = z.object({
 export const attributionBundleSchema = z.object({
   schemaVersion: z.literal(1),
   sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
-  attributions: z.array(attributionSchema).length(74),
+  attributions: z.array(attributionSchema).min(74).max(148),
 }).strict()
 
 export type ContentManifest = z.infer<typeof contentManifestSchema>

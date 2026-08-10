@@ -23,6 +23,18 @@ describe('application session composition', () => {
     expect(state.phase).toBe('active-round')
   })
 
+  it('starts an independent match without reading the solo replay profile', () => {
+    const session = createGameSession(content, {
+      clock: { nowMs: () => 0 },
+      rng: { next: () => 0.5 },
+      replayHistory: () => { throw new Error('competition must not read solo history') },
+    })
+    const state = session.startIndependent('classic')
+    expect(state.phase).toBe('active-round')
+    if (state.phase !== 'active-round') throw new Error('Expected independent active round')
+    expect(state.cityOrder).toHaveLength(6)
+  })
+
   it('creates a real six-round review result and supports replay/home transitions', () => {
     const session = createGameSession(content, { clock: { nowMs: () => 0 }, rng: { next: () => 0.999 } })
     const result = createReviewResult(session, content)

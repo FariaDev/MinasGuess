@@ -24,6 +24,8 @@ export type FinishMatchRequest = Readonly<{
   suppressEffects?: boolean
   /** Competition: keep collection side effects, skip local ranking only. */
   skipRanking?: boolean
+  /** Shared-device competition must not read or update the solo learning profile. */
+  skipReplayProfile?: boolean
   /** Personalizado solo: isolates attempts with the same rule combination. */
   rankingStorageKey?: string
 }>
@@ -52,9 +54,11 @@ export function finishMatch(request: FinishMatchRequest) {
   const achievementResult: AchievementApplyResult = achievementRepository.apply(attempt, {
     partidasJogadas: travelProgress.partidasJogadas,
   })
-  const replayProfileRepository = request.replayProfile
-    ?? createReplayProfileRepository(request.storage, request.content.cities.map((city) => city.id))
-  const replayProfile = replayProfileRepository.apply(request.resultId, request.result)
+  const replayProfile = request.skipReplayProfile
+    ? null
+    : (request.replayProfile
+        ?? createReplayProfileRepository(request.storage, request.content.cities.map((city) => city.id)))
+      .apply(request.resultId, request.result)
   return {
     ranking,
     travelStamp,

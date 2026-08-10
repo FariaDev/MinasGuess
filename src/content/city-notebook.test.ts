@@ -29,6 +29,39 @@ describe('cityNotebookEntry', () => {
     expect(entry.images.every((image) => image.media.sources.length === 6)).toBe(true)
   })
 
+  it('resolves a future four-image city without changing the current two-image catalog', () => {
+    const city = content.cities[0]!
+    const firstAsset = content.assets.find((asset) => asset.id === city.imageIds[0])!
+    const secondAsset = content.assets.find((asset) => asset.id === city.imageIds[1])!
+    const firstAttribution = attributions.attributions.find((entry) => entry.id === firstAsset.attributionId)!
+    const secondAttribution = attributions.attributions.find((entry) => entry.id === secondAsset.attributionId)!
+    const thirdId = `${city.id}-future-3`
+    const fourthId = `${city.id}-future-4`
+    const futureContent: ContentManifest = {
+      ...content,
+      cities: content.cities.map((candidate) => candidate.id === city.id
+        ? { ...candidate, imageIds: [...candidate.imageIds, thirdId, fourthId] }
+        : candidate),
+      assets: [
+        ...content.assets,
+        { ...firstAsset, id: thirdId, order: 2, attributionId: thirdId },
+        { ...secondAsset, id: fourthId, order: 3, attributionId: fourthId },
+      ],
+    }
+    const futureAttributions: AttributionBundle = {
+      ...attributions,
+      attributions: [
+        ...attributions.attributions,
+        { ...firstAttribution, id: thirdId },
+        { ...secondAttribution, id: fourthId },
+      ],
+    }
+
+    const entry = cityNotebookEntry(futureContent, futureAttributions, city.id)
+    expect(entry.images.map((image) => image.order)).toEqual([0, 1, 2, 3])
+    expect(entry.images.map((image) => image.media.assetId)).toEqual(city.imageIds.concat(thirdId, fourthId))
+  })
+
   it('associates each catalog image with its complete attribution', () => {
     const cityId = 'pouso-alegre'
     const city = content.cities.find((candidate) => candidate.id === cityId)

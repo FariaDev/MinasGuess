@@ -7,7 +7,7 @@ export type ReplayCityStats = Readonly<{
   correct: number
   missed: number
   lastMatch: number
-  imageStartCounts: readonly number[]
+  imageViewCounts: readonly number[]
   lastInitialImageIndex: number | null
 }>
 
@@ -17,6 +17,11 @@ export type ReplayHistory = Readonly<{
 }>
 
 export const EMPTY_REPLAY_HISTORY: ReplayHistory = { matchesPlayed: 0, cities: {} }
+
+const COVERAGE_WEIGHT = 100
+const LEARNING_WEIGHT = 100
+const IMMEDIATE_MATCH_PENALTY = 1_000
+const PREVIOUS_MATCH_PENALTY = 50
 
 export function selectUniqueCityIds(content: ContentManifest, rng: GameRng, count = MATCH_CITY_COUNT): readonly string[] {
   if (count > content.cities.length) throw new Error(`Cannot select ${count} cities from ${content.cities.length}`)
@@ -41,15 +46,18 @@ export function selectAdaptiveCityIds(
   return content.cities
     .map((city) => {
       const stats = history.cities[city.id]
-      if (!stats || stats.seen <= 0) return { id: city.id, priority: 140 + randomUnit(rng) }
+      if (!stats || stats.seen <= 0) return { id: city.id, unseen: true, priority: randomUnit(rng) }
       const errorRate = Math.min(1, Math.max(0, stats.missed / stats.seen))
-      const coverageNeed = 100 / (stats.seen + 1)
-      const learningNeed = errorRate * 100
+      const coverageNeed = COVERAGE_WEIGHT / (stats.seen + 1)
+      const learningNeed = errorRate * LEARNING_WEIGHT
       const matchDistance = Math.max(0, history.matchesPlayed - stats.lastMatch)
-      const recencyPenalty = matchDistance === 0 ? 1_000 : matchDistance === 1 ? 50 : 0
-      return { id: city.id, priority: coverageNeed + learningNeed - recencyPenalty + randomUnit(rng) }
+      const recencyPenalty = matchDistance === 0
+        ? IMMEDIATE_MATCH_PENALTY
+        : matchDistance === 1 ? PREVIOUS_MATCH_PENALTY : 0
+      return { id: city.id, unseen: false, priority: coverageNeed + learningNeed - recencyPenalty + randomUnit(rng) }
     })
-    .sort((first, second) => second.priority - first.priority)
+    .sort((first, second) => Number(second.unseen) - Number(first.unseen)
+      || second.priority - first.priority)
     .slice(0, count)
     .map(({ id }) => id)
 }

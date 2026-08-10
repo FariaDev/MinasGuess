@@ -42,7 +42,7 @@ describe('deterministic MinasGuess game core', () => {
           correct: 1,
           missed: 1,
           lastMatch: 1,
-          imageStartCounts: [2, 0],
+          imageViewCounts: [2, 0],
           lastInitialImageIndex: 0,
         },
       },
@@ -72,28 +72,62 @@ describe('deterministic MinasGuess game core', () => {
     const recentHistory = {
       matchesPlayed: 1,
       cities: Object.fromEntries(recentIds.map((id) => [id, {
-        seen: 1, correct: 0, missed: 1, lastMatch: 1, imageStartCounts: [1, 0], lastInitialImageIndex: 0,
+        seen: 1, correct: 0, missed: 1, lastMatch: 1, imageViewCounts: [1, 0], lastInitialImageIndex: 0,
       }])),
     }
     const next = selectAdaptiveCityIds(content, sequenceRng([0.25]), recentHistory)
     expect(next.every((id) => !recentIds.includes(id))).toBe(true)
 
     const mastered = Object.fromEntries(content.cities.map((city) => [city.id, {
-      seen: 4, correct: 4, missed: 0, lastMatch: 1, imageStartCounts: [2, 2], lastInitialImageIndex: 1,
+      seen: 4, correct: 4, missed: 0, lastMatch: 1, imageViewCounts: [2, 2], lastInitialImageIndex: 1,
     }]))
     mastered['santa-rita-do-sapucai'] = {
-      seen: 4, correct: 1, missed: 3, lastMatch: 1, imageStartCounts: [2, 2], lastInitialImageIndex: 1,
+      seen: 4, correct: 1, missed: 3, lastMatch: 1, imageViewCounts: [2, 2], lastInitialImageIndex: 1,
     }
     const learning = selectAdaptiveCityIds(content, sequenceRng([0.25]), { matchesPlayed: 4, cities: mastered })
     expect(learning).toContain('santa-rita-do-sapucai')
+
+    const oneMissAfterCooldown = {
+      matchesPlayed: 3,
+      cities: {
+        [content.cities[0]!.id]: {
+          seen: 1, correct: 0, missed: 1, lastMatch: 1, imageViewCounts: [1, 1], lastInitialImageIndex: 0,
+        },
+      },
+    }
+    const unseenFirst = selectAdaptiveCityIds(content, sequenceRng([0]), oneMissAfterCooldown, 3)
+    expect(unseenFirst).not.toContain(content.cities[0]!.id)
+  })
+
+  it.each([3, 6, 9])('keeps exactly %i unseen cities ahead of missed cities after cooldown', (count) => {
+    const unseenIds = content.cities.slice(0, count).map((city) => city.id)
+    const seenAndMissed = Object.fromEntries(content.cities.slice(count).map((city) => [city.id, {
+      seen: 1,
+      correct: 0,
+      missed: 1,
+      lastMatch: 1,
+      imageViewCounts: [1, 1],
+      lastInitialImageIndex: 0,
+    }]))
+    const selected = selectAdaptiveCityIds(
+      content,
+      sequenceRng([0.42]),
+      { matchesPlayed: 3, cities: seenAndMissed },
+      count,
+    )
+    expect(selected).toHaveLength(count)
+    expect(new Set(selected)).toEqual(new Set(unseenIds))
   })
 
   it('freezes shuffled options and initial clue choices in reducer state', () => {
     const order = cityOrder()
-    const plans = order.map((cityId, index) => {
-      const city = content.cities.find((candidate) => candidate.id === cityId)!
-      return { options: [...city.options].reverse(), initialImageIndex: index < 2 ? 1 : 0 }
-    })
+    const plans = buildRoundPlans(
+      content,
+      order,
+      rulesForMode('classic'),
+      sequenceRng([0.2, 0.8, 0.4, 0.6]),
+      { matchesPlayed: 0, cities: {} },
+    ).map((plan, index) => ({ ...plan, initialImageIndex: index < 2 ? 1 : 0 }))
     let state = reduceGame(createGameState(), { type: 'start', mode: 'classic', cityOrder: order, roundPlans: plans, atMs: 0 }, content)
     const active = asActive(state)
     expect(active.imageIndex).toBe(1)
@@ -110,6 +144,22 @@ describe('deterministic MinasGuess game core', () => {
       type: 'start', mode: 'classic', cityOrder: order, roundPlans: plans.map((plan, index) => index === 0 ? { ...plan, options: ['x', 'x', 'y', 'z'] } : plan), atMs: 0,
     }, content)
     expect(invalid.phase).toBe('menu')
+
+    const firstCity = content.cities.find((city) => city.id === order[0])!
+    const outsidePool = content.cities
+      .filter((city) => city.id !== firstCity.id && !firstCity.distractorCityIds.includes(city.id))
+      .slice(0, 3)
+      .map((city) => city.name)
+    const nonCurated = reduceGame(createGameState(), {
+      type: 'start',
+      mode: 'classic',
+      cityOrder: order,
+      roundPlans: plans.map((plan, index) => index === 0
+        ? { ...plan, options: [firstCity.name, ...outsidePool] }
+        : plan),
+      atMs: 0,
+    }, content)
+    expect(nonCurated.phase).toBe('menu')
   })
 
   it('completes Classic with six correct answers and no speed bonus', () => {
@@ -359,6 +409,30 @@ describe('deterministic MinasGuess game core', () => {
     expect(next.fetimonFreeHintUsed).toBe(false)
   })
 
+  it('records every clue image actually presented in a round', () => {
+    const city = content.cities[0]!
+    const rules = buildMatchRules({
+      roundDurationMs: 30_000,
+      cityCount: 1,
+      maxHints: 2,
+      maxImages: 2,
+      totalClock: false,
+    })
+    const plan = { options: [...city.options], initialImageIndex: 1 }
+    let state = reduceGame(createGameState(), {
+      type: 'start', mode: 'classic', cityOrder: [city.id], roundPlans: [plan], rules, atMs: 0,
+    }, content)
+    expect(asActive(state).viewedImageIndices).toEqual([[1]])
+
+    state = reduceGame(state, { type: 'navigate-image', direction: 1, atMs: 120 }, content)
+    expect(asActive(state).viewedImageIndices).toEqual([[1, 0]])
+    const active = asActive(state)
+    state = reduceGame(active, { type: 'answer', optionIndex: currentCity(active, content).correctOptionIndex, atMs: 120 }, content)
+    const feedback = asFeedback(state)
+    state = reduceGame(feedback, { type: 'finish', atMs: feedback.continueAvailableAtMs }, content)
+    expect(asCompleted(state).viewedImageIndices).toEqual([[1, 0]])
+  })
+
   it('enforces 200ms Continue and 120ms image-navigation protections', () => {
     let state = started('classic')
     state = reduceGame(state, { type: 'navigate-image', direction: 1, atMs: 100 }, content)
@@ -452,6 +526,38 @@ describe('deterministic MinasGuess game core', () => {
     expect(isValidMatchRules(valid)).toBe(true)
     expect(isValidMatchRules({ ...valid, totalDurationMs: 1_000 })).toBe(false)
     expect(isValidMatchRules({ ...valid, totalDurationMs: null })).toBe(true)
+
+    const fourImages = buildMatchRules({
+      roundDurationMs: 20_000,
+      cityCount: 1,
+      maxHints: 1,
+      maxImages: 4,
+      totalClock: false,
+    })
+    expect(fourImages.maxImages).toBe(4)
+    expect(isValidMatchRules(fourImages)).toBe(true)
+    expect(isValidMatchRules({ ...fourImages, maxImages: 5 })).toBe(false)
+
+    const firstCity = content.cities[0]!
+    const futureContent = {
+      ...content,
+      cities: content.cities.map((city) => city.id === firstCity.id
+        ? { ...city, imageIds: [...city.imageIds, `${city.id}-3`, `${city.id}-4`] }
+        : city),
+    }
+    const [futurePlan] = buildRoundPlans(
+      futureContent, [firstCity.id], fourImages, sequenceRng([0.25]), { matchesPlayed: 0, cities: {} },
+    )
+    const accepted = reduceGame(createGameState(), {
+      type: 'start', mode: 'classic', rules: fourImages, cityOrder: [firstCity.id],
+      roundPlans: [{ ...futurePlan!, initialImageIndex: 3 }], atMs: 0,
+    }, futureContent)
+    expect(asActive(accepted).imageIndex).toBe(3)
+    const rejected = reduceGame(createGameState(), {
+      type: 'start', mode: 'classic', rules: fourImages, cityOrder: [firstCity.id],
+      roundPlans: [{ ...futurePlan!, initialImageIndex: 4 }], atMs: 0,
+    }, futureContent)
+    expect(rejected.phase).toBe('menu')
   })
 })
 

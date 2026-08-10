@@ -77,7 +77,7 @@ describe('finish match command', () => {
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
   })
 
-  it('skipRanking keeps carimbo and achievements but does not write ranking', () => {
+  it('competition keeps collection effects but skips ranking and solo replay learning', () => {
     const storage = memory()
     const result = withRules({
       mode: 'classic',
@@ -97,6 +97,7 @@ describe('finish match command', () => {
       content,
       storage,
       skipRanking: true,
+      skipReplayProfile: true,
     })
 
     expect(output.ranking).toBeNull()
@@ -105,7 +106,8 @@ describe('finish match command', () => {
     expect(output.travelProgress).not.toBeNull()
     expect(output.achievements).not.toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).not.toBeNull()
-    expect(storage.getItem('minasguess_replay_profile_v1')).not.toBeNull()
+    expect(output.replayProfile).toBeNull()
+    expect(storage.getItem('minasguess_replay_profile_v2')).toBeNull()
   })
 
   it('records Personalizado in a ranking isolated by its rule combination', () => {

@@ -28,8 +28,8 @@ export function cityNotebookEntry(
 ): CityNotebookEntry {
   const city = content.cities.find((candidate) => candidate.id === cityId)
   if (!city) throw new Error(`City notebook city not found: ${cityId}`)
-  if (city.imageIds.length !== 2) {
-    throw new Error(`City notebook requires exactly two images: city=${cityId}, found=${city.imageIds.length}`)
+  if (city.imageIds.length < 2 || city.imageIds.length > 4) {
+    throw new Error(`City notebook requires two to four images: city=${cityId}, found=${city.imageIds.length}`)
   }
 
   const images = city.imageIds.map((imageId, order) => {

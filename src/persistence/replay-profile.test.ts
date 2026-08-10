@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
 import { rulesForMode, type GameResult } from '../game-core'
-import { createReplayProfileRepository, REPLAY_PROFILE_KEY } from './replay-profile'
+import { createReplayProfileRepository, LEGACY_REPLAY_PROFILE_KEY, REPLAY_PROFILE_KEY } from './replay-profile'
 import type { StorageLike } from './storage'
 
 const content = contentManifestSchema.parse(manifestJson)
@@ -22,19 +22,26 @@ function result(overrides: Partial<GameResult> = {}): GameResult {
     history: [false, true],
     roundsSeen: 2,
     initialImageIndices: [1, 0],
+    viewedImageIndices: [[1, 0], [0]],
     ...overrides,
   }
 }
 
 describe('adaptive replay profile', () => {
+  it('keeps an empty planning read side-effect free', () => {
+    const storage = memory()
+    expect(createReplayProfileRepository(storage, validIds).read().matchesPlayed).toBe(0)
+    expect(storage.getItem(REPLAY_PROFILE_KEY)).toBeNull()
+  })
+
   it('records seen, missed, correct, and initial clue counts idempotently', () => {
     const storage = memory()
     const repository = createReplayProfileRepository(storage, validIds)
     const first = repository.apply('attempt-1', result())
 
     expect(first.matchesPlayed).toBe(1)
-    expect(first.cities[validIds[0]!] ).toMatchObject({ seen: 1, correct: 0, missed: 1, lastMatch: 1, lastInitialImageIndex: 1, imageStartCounts: [0, 1] })
-    expect(first.cities[validIds[1]!] ).toMatchObject({ seen: 1, correct: 1, missed: 0, lastMatch: 1, lastInitialImageIndex: 0, imageStartCounts: [1] })
+    expect(first.cities[validIds[0]!] ).toMatchObject({ seen: 1, correct: 0, missed: 1, lastMatch: 1, lastInitialImageIndex: 1, imageViewCounts: [1, 1] })
+    expect(first.cities[validIds[1]!] ).toMatchObject({ seen: 1, correct: 1, missed: 0, lastMatch: 1, lastInitialImageIndex: 0, imageViewCounts: [1] })
     expect(repository.apply('attempt-1', result())).toEqual(first)
 
     const reloaded = createReplayProfileRepository(storage, validIds).read()
@@ -55,19 +62,93 @@ describe('adaptive replay profile', () => {
     expect(profile.cities[validIds[1]!] ).toBeUndefined()
   })
 
-  it('recovers from malformed storage and drops unknown city ids', () => {
+  it('merges independent result contributions instead of losing a stale-tab result', () => {
+    const storageA = memory()
+    const storageB = memory()
+    const repositoryA = createReplayProfileRepository(storageA, validIds)
+    const repositoryB = createReplayProfileRepository(storageB, validIds)
+    const cityOrder = [validIds[0]!]
+
+    repositoryA.apply('tab-a', result({
+      cityOrder,
+      history: [true],
+      roundsSeen: 1,
+      initialImageIndices: [0],
+      viewedImageIndices: [[0]],
+    }))
+    repositoryB.apply('tab-b', result({
+      cityOrder,
+      history: [true],
+      roundsSeen: 1,
+      initialImageIndices: [1],
+      viewedImageIndices: [[1]],
+    }))
+
+    storageA.setItem(REPLAY_PROFILE_KEY, storageB.getItem(REPLAY_PROFILE_KEY)!)
+    const healed = repositoryA.read()
+    expect(healed).toMatchObject({ matchesPlayed: 2 })
+    expect(healed.cities[cityOrder[0]!]).toMatchObject({
+      seen: 2, correct: 2, missed: 0, imageViewCounts: [1, 1],
+    })
+    expect(healed.processedResultIds).toEqual(['tab-a', 'tab-b'])
+
+    const reloaded = createReplayProfileRepository(storageA, validIds).read()
+    expect(reloaded).toEqual(healed)
+  })
+
+  it('falls back to the initial clue for legacy results without viewed-image data', () => {
+    const repository = createReplayProfileRepository(null, validIds)
+    const profile = repository.apply('legacy-result', result({
+      cityOrder: [validIds[0]!],
+      history: [true],
+      roundsSeen: 1,
+      initialImageIndices: [1],
+      viewedImageIndices: undefined,
+    }))
+    expect(profile.cities[validIds[0]!]!.imageViewCounts).toEqual([0, 1])
+  })
+
+  it('preserves a valid v2 baseline when contribution metadata is malformed', () => {
     const storage = memory()
     storage.setItem(REPLAY_PROFILE_KEY, JSON.stringify({
+      version: 2,
+      baseline: {
+        version: 2,
+        matchesPlayed: 3,
+        cities: {
+          [validIds[0]!]: {
+            seen: 3, correct: 2, missed: 1, lastMatch: 3,
+            imageViewCounts: [2, 1], lastInitialImageIndex: 1,
+          },
+        },
+        processedResultIds: ['baseline-result'],
+      },
+      contributions: 'bad',
+    }))
+
+    const profile = createReplayProfileRepository(storage, validIds).read()
+    expect(profile).toMatchObject({ matchesPlayed: 3, processedResultIds: ['baseline-result'] })
+    expect(profile.cities[validIds[0]!]).toMatchObject({ seen: 3, correct: 2, imageViewCounts: [2, 1] })
+  })
+
+  it('migrates the v1 profile, recovers malformed fields, and drops unknown city ids', () => {
+    const storage = memory()
+    storage.setItem(LEGACY_REPLAY_PROFILE_KEY, JSON.stringify({
+      version: 1,
       matchesPlayed: 'bad',
       cities: { unknown: { seen: 99 }, [validIds[0]!]: { seen: 2, correct: 1, missed: 1, lastMatch: 2, imageStartCounts: [1, 1], lastInitialImageIndex: 1 } },
       processedResultIds: ['saved'],
     }))
-    const profile = createReplayProfileRepository(storage, validIds).read()
+    const repository = createReplayProfileRepository(storage, validIds)
+    const profile = repository.read()
 
     expect(profile.matchesPlayed).toBe(0)
     expect(profile.cities.unknown).toBeUndefined()
-    expect(profile.cities[validIds[0]!]?.seen).toBe(2)
+    expect(profile.cities[validIds[0]!]).toMatchObject({ seen: 2, imageViewCounts: [1, 1] })
     expect(profile.processedResultIds).toEqual(['saved'])
+
+    repository.apply('after-migration', result({ roundsSeen: 1 }))
+    expect(storage.getItem(REPLAY_PROFILE_KEY)).not.toBeNull()
   })
 })
 

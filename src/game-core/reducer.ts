@@ -98,6 +98,7 @@ function activeRound(
     roundPenalty: 0,
     fetimonFreeHintUsed: false,
     imageIndex: roundPlans[0]?.initialImageIndex ?? 0,
+    viewedImageIndices: [[roundPlans[0]?.initialImageIndex ?? 0]],
     nowMs,
     lastImageNavAtMs: null,
   }
@@ -154,7 +155,10 @@ function navigateImage(state: ActiveRoundState, direction: -1 | 1, atMs: number,
   if (imageCount < 2) return state
   if (state.lastImageNavAtMs !== null && Math.abs(atMs - state.lastImageNavAtMs) < IMAGE_NAV_GUARD_MS) return state
   const imageIndex = (state.imageIndex + direction + imageCount) % imageCount
-  return { ...state, imageIndex, nowMs: Math.max(state.nowMs, atMs), lastImageNavAtMs: atMs }
+  const viewedImageIndices = state.viewedImageIndices.map((indices, index) => index === state.roundIndex
+    ? indices.includes(imageIndex) ? indices : [...indices, imageIndex]
+    : indices)
+  return { ...state, imageIndex, viewedImageIndices, nowMs: Math.max(state.nowMs, atMs), lastImageNavAtMs: atMs }
 }
 
 function feedback(state: ActiveRoundState, outcome: RoundOutcome, selectedOptionIndex: number | null): AnsweredFeedbackState {
@@ -181,6 +185,10 @@ function continueRound(state: AnsweredFeedbackState, atMs: number): GameState {
     roundPenalty: 0,
     fetimonFreeHintUsed: false,
     imageIndex: state.roundPlans[state.roundIndex + 1]?.initialImageIndex ?? 0,
+    viewedImageIndices: [
+      ...state.viewedImageIndices,
+      [state.roundPlans[state.roundIndex + 1]?.initialImageIndex ?? 0],
+    ],
     nowMs,
     lastImageNavAtMs: null,
   }
@@ -206,6 +214,7 @@ function result(state: ActiveRoundState | AnsweredFeedbackState, status: GameRes
     history: [...state.history],
     roundsSeen: Math.min(state.cityOrder.length, state.roundIndex + 1),
     initialImageIndices: state.roundPlans.map((plan) => plan.initialImageIndex),
+    viewedImageIndices: state.viewedImageIndices.map((indices) => [...indices]),
   }
   return status === 'completed' ? { phase: 'result-completed', result: gameResult } : { phase: 'result-timeout', result: gameResult }
 }

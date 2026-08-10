@@ -9,6 +9,8 @@ export type GameCore = Readonly<{
   getState(): GameState
   dispatch(event: GameEvent): GameState
   start(mode: GameMode, rules?: MatchRules): GameState
+  /** Plan a shared-device competition leg without reading solo learning history. */
+  startIndependent(mode: GameMode, rules?: MatchRules): GameState
   replay(): GameState
 }>
 
@@ -24,8 +26,7 @@ export function createGameCore(content: ContentManifest, dependencies: Readonly<
     return state
   }
 
-  const planMatch = (rules: MatchRules) => {
-    const history = dependencies.replayHistory?.() ?? EMPTY_REPLAY_HISTORY
+  const planMatch = (rules: MatchRules, history: ReplayHistory = dependencies.replayHistory?.() ?? EMPTY_REPLAY_HISTORY) => {
     const cityOrder = selectAdaptiveCityIds(content, dependencies.rng, history, rules.cityCount)
     const roundPlans = buildRoundPlans(content, cityOrder, rules, dependencies.rng, history)
     return { cityOrder, roundPlans }
@@ -41,6 +42,16 @@ export function createGameCore(content: ContentManifest, dependencies: Readonly<
         mode,
         rules: matchRules,
         ...planMatch(matchRules),
+        atMs: dependencies.clock.nowMs(),
+      })
+    },
+    startIndependent: (mode, rules) => {
+      const matchRules = rules ?? rulesForMode(mode)
+      return dispatch({
+        type: 'start',
+        mode,
+        rules: matchRules,
+        ...planMatch(matchRules, EMPTY_REPLAY_HISTORY),
         atMs: dependencies.clock.nowMs(),
       })
     },

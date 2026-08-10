@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import manifestJson from '../content/generated/content-manifest.json'
 import { currentClueMedia, prefetchNextLikelyClue } from '../content/asset-loader'
-import { contentManifestSchema } from '../content/schema'
+import { contentManifestSchema, type ContentManifest } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
 import { shouldGrantFetimonFreeHint } from '../collectibles/fetimon-reward'
@@ -238,6 +238,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setCustomUi(null)
     userCue('transition', `start:${mode}`)
     const next = runtime.session.start(mode, rules)
+    prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
   }, [clearNotices, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
@@ -264,6 +265,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     resetMatchCollectibles()
     userCue('click', 'result:replay')
     const next = runtime.session.replay()
+    prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
   }, [clearNotices, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
@@ -326,6 +328,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       replayProfile: runtime.replayProfile,
       suppressEffects: suppressPersistence,
       skipRanking: inCompetitionPlaying || skipRankingRef.current,
+      skipReplayProfile: inCompetitionPlaying,
       rankingStorageKey: rankingStorageKeyRef.current ?? undefined,
     })
     setFinishOutput(output)
@@ -507,7 +510,8 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     // After P1 the core phase is result; home() then start() boots a fresh leg.
     // Keep competition on handoff until start succeeds (do not leave menu + playing shell).
     runtime.session.home()
-    const next = runtime.session.start(nextCompetition.setup.rulesMode, nextCompetition.setup.rules)
+    const next = runtime.session.startIndependent(nextCompetition.setup.rulesMode, nextCompetition.setup.rules)
+    prefetchFirstPlannedClue(runtime.content, next)
     if (next.phase !== 'active-round') {
       const menu = runtime.session.home()
       setGameState(menu)
@@ -767,6 +771,18 @@ function createRuntime(overrides: AppDependencies): Runtime {
     replayProfile,
     secrets: createSecretsRepository(storage),
   }
+}
+
+function prefetchFirstPlannedClue(content: ContentManifest, state: GameState): void {
+  if (state.phase !== 'active-round') return
+  const cityId = state.cityOrder[0]
+  if (!cityId) return
+  prefetchNextLikelyClue(content, cityId, {
+    preload: (url) => {
+      const image = new Image()
+      image.src = url
+    },
+  }, state.roundPlans[0]?.initialImageIndex ?? 0)
 }
 
 function initialState(runtime: Runtime): GameState {

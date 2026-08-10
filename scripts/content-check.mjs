@@ -17,15 +17,18 @@ const curiosityCount = rounds.filter((round) => typeof round.curiosidade === 'st
 const editorialContract = rounds.every((round) => {
   const options = Array.isArray(round.opcoes) ? round.opcoes : []
   const hints = Array.isArray(round.dicas) ? round.dicas : []
-  return options.length === 4
+  const images = Array.isArray(round.imagens) ? round.imagens : []
+  return images.length >= 2
+    && images.length <= 4
+    && options.length === 4
     && new Set(options).size === 4
     && Number.isInteger(round.indiceCorreto)
     && options[round.indiceCorreto - 1] === round.cidadeCorreta
     && hints.length === 2
 })
 
-if (rounds.length !== 37 || activeImageCount !== 74 || sourceIds.size !== 37 || curiosityCount !== 37 || !editorialContract) {
+if (rounds.length !== 37 || sources.length !== activeImageCount || sourceIds.size !== 37 || curiosityCount !== 37 || !editorialContract) {
   throw new Error(`Web source parity failed: cities=${rounds.length}, activeImages=${activeImageCount}, sourceCities=${sourceIds.size}, curiosity=${curiosityCount}, editorial=${editorialContract}`)
 }
 
-console.log('CONTENT_SOURCE_PARITY_OK cities=37 activeImages=74 sourceCities=37 curiosity=37')
+console.log(`CONTENT_SOURCE_PARITY_OK cities=37 activeImages=${activeImageCount} sourceCities=37 curiosity=37`)

@@ -25,7 +25,8 @@ const PUBLIC_ROOT = resolve(WEB_ROOT, 'public')
 const IMAGE_ROOT = resolve(PUBLIC_ROOT, 'content/images')
 const FORBIDDEN_RUNTIME_KEY = /^(?:sprite|animation|frame|sid|objecttype|construct)$/i
 const CITY_COUNT = 37
-const ACTIVE_IMAGE_COUNT = CITY_COUNT * 2
+const MIN_IMAGES_PER_CITY = 2
+const MAX_IMAGES_PER_CITY = 4
 const HINT_COUNT = 2
 const SOURCE_WIDTH = 1290
 const SOURCE_HEIGHT = 1006
@@ -91,7 +92,9 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
   for (const rawRound of input.rounds) {
     const cityId = requiredString(rawRound.id, 'round id')
     const images = requiredArray<RawImage>(rawRound.imagens, `images for ${cityId}`)
-    if (images.length !== 2) throw new Error(`Expected two active images for ${cityId}`)
+    if (images.length < MIN_IMAGES_PER_CITY || images.length > MAX_IMAGES_PER_CITY) {
+      throw new Error(`Expected ${MIN_IMAGES_PER_CITY}-${MAX_IMAGES_PER_CITY} active images for ${cityId}`)
+    }
 
     const imageIds: string[] = []
     for (const [order, rawImage] of images.entries()) {
@@ -217,7 +220,11 @@ async function readInput(): Promise<Input> {
   const parsedSources = JSON.parse(sourcesText) as unknown
   const rounds = requiredArray<RawRound>(parsedRounds.classicModeRounds, 'classicModeRounds')
   const sources = requiredArray<RawSource>(parsedSources, 'image sources')
-  if (rounds.length !== CITY_COUNT || sources.length !== ACTIVE_IMAGE_COUNT) throw new Error(`Expected ${CITY_COUNT} rounds and ${ACTIVE_IMAGE_COUNT} sources, received ${rounds.length} and ${sources.length}`)
+  const activeImageCount = rounds.reduce((total, round) => total
+    + requiredArray<RawImage>(round.imagens, `images for ${requiredString(round.id, 'round id')}`).length, 0)
+  if (rounds.length !== CITY_COUNT || sources.length !== activeImageCount) {
+    throw new Error(`Expected ${CITY_COUNT} rounds and ${activeImageCount} sources, received ${rounds.length} and ${sources.length}`)
+  }
   return { rounds, sources, sourceDigest: sha256(`${roundsText}\n${sourcesText}`) }
 }
 
@@ -333,15 +340,26 @@ function attributionFor(source: RawSource, assetId: string, cityId: string): Att
 
 function assertRuntimeContract(manifest: ContentManifest, attributions: AttributionBundle): void {
   if (new Set(manifest.cities.map((city) => city.id)).size !== CITY_COUNT) throw new Error('City IDs must be unique')
-  if (new Set(manifest.assets.map((asset) => asset.id)).size !== ACTIVE_IMAGE_COUNT) throw new Error('Asset IDs must be unique')
-  if (manifest.cities.some((city) => city.imageIds.length !== 2)) throw new Error('Every city must preserve primary and secondary image order')
+  if (new Set(manifest.assets.map((asset) => asset.id)).size !== manifest.assets.length) throw new Error('Asset IDs must be unique')
+  if (manifest.cities.some((city) => city.imageIds.length < MIN_IMAGES_PER_CITY || city.imageIds.length > MAX_IMAGES_PER_CITY)) throw new Error('Every city must preserve between two and four ordered images')
   if (manifest.cities.some((city) => new Set(city.options).size !== 4)) throw new Error('Every city must have four unique answer options')
   const activeCityNames = new Set(manifest.cities.map((city) => city.name))
   if (manifest.cities.some((city) => city.options.some((option) => !activeCityNames.has(option)))) throw new Error('Every answer option must reference an active city')
   if (manifest.cities.some((city) => city.distractorCityIds.length < 4 || new Set(city.distractorCityIds).size !== city.distractorCityIds.length)) throw new Error('Every city must have a varied, unique distractor pool')
   if (manifest.cities.some((city) => city.options[city.correctOptionIndex - 1] !== city.name)) throw new Error('Every city must align the correct answer index with its name')
   if (manifest.cities.some((city) => city.hints.length !== HINT_COUNT)) throw new Error(`Every city must have exactly ${HINT_COUNT} progressive hints`)
-  if (manifest.assets.some((asset) => asset.order < 0 || asset.order > 1)) throw new Error('Asset order must remain primary or secondary')
+  if (manifest.cities.some((city) => city.imageIds.some((imageId, order) => {
+    const asset = manifest.assets.find((candidate) => candidate.id === imageId)
+    return !asset || asset.cityId !== city.id || asset.order !== order
+  }))) throw new Error('Every city asset must preserve contiguous image order')
+  const attributionIds = new Set(attributions.attributions.map((attribution) => attribution.id))
+  if (attributions.attributions.length !== manifest.assets.length || attributionIds.size !== manifest.assets.length) {
+    throw new Error('Every active asset must have one unique attribution')
+  }
+  if (manifest.assets.some((asset) => {
+    const attribution = attributions.attributions.find((candidate) => candidate.id === asset.attributionId)
+    return !attribution || attribution.cityId !== asset.cityId
+  })) throw new Error('Every asset attribution must belong to the same city')
   if (attributions.attributions.some((attribution) => !attribution.license.name || !attribution.author || !attribution.credit)) {
     throw new Error('Every active asset must retain complete license and attribution metadata')
   }

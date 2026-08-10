@@ -12,20 +12,20 @@ const manifest = contentManifestSchema.parse(manifestJson)
 const attributions = attributionBundleSchema.parse(attributionsJson)
 
 describe('generated MinasGuess content', () => {
-  it('preserves the 37-city, 74-image content contract', () => {
+  it('preserves the current beta snapshot at 37 cities and 74 images', () => {
     expect(manifest.cities).toHaveLength(37)
     expect(manifest.assets).toHaveLength(74)
     expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(37)
-    expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(74)
-    expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length === 2 && city.curiosity.length > 0)).toBe(true)
+    expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(manifest.assets.length)
+    expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length >= 2 && city.imageIds.length <= 4 && city.curiosity.length > 0)).toBe(true)
     expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)
     expect(manifest.assets.every((asset) => asset.width === 1290 && asset.height === 1006)).toBe(true)
   })
 
-  it('keeps primary and secondary image ordering without Construct runtime keys', () => {
+  it('keeps two-to-four city images in contiguous order without Construct runtime keys', () => {
     for (const city of manifest.cities) {
       const orderedAssets = city.imageIds.map((id) => manifest.assets.find((asset) => asset.id === id))
-      expect(orderedAssets.map((asset) => asset?.order)).toEqual([0, 1])
+      expect(orderedAssets.map((asset) => asset?.order)).toEqual(city.imageIds.map((_, order) => order))
     }
 
     const keys = collectKeys({ manifest, attributions })
@@ -38,7 +38,7 @@ describe('generated MinasGuess content', () => {
   })
 
   it('keeps a reviewable attribution entry for every published asset', () => {
-    expect(attributions.attributions).toHaveLength(74)
+    expect(attributions.attributions).toHaveLength(manifest.assets.length)
     expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.license.name && entry.license.terms)).toBe(true)
     expect(attributions.attributions.every((entry) => entry.license.url?.startsWith('https://'))).toBe(true)
     expect(attributions.attributions.every((entry) => entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:') || entry.sourceUrl.startsWith('https://www.flickr.com/photos/'))).toBe(true)
