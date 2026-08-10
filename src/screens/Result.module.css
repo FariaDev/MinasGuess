@@ -42,13 +42,6 @@
   animation: result-enter 180ms ease-out both;
 }
 
-/* Host for the full-screen reveal (board is not mounted). */
-.revealHost {
-  min-height: min(100dvh, 100svh);
-  padding-block-end: 0;
-  animation: none;
-}
-
 .confetti {
   position: fixed;
   z-index: 4;

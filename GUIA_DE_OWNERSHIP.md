@@ -132,7 +132,7 @@ flowchart TD
 | Conteúdo | Validar e resolver cidades, imagens e atribuições | `src/content/` |
 | Persistência | Ler e escrever ranking, carimbos e Fetimons no navegador | `src/persistence/` |
 | Áudio | Desbloquear e tocar efeitos sonoros | `src/audio/` |
-| Finalização | Gravar ranking/carimbo e selecionar áudio final; `skipRanking` na competição | `src/app/commands/finish-match.ts` |
+| Finalização | Gravar ranking/carimbo e devolver o cue final; `App` decide quando reproduzi-lo e `skipRanking` continua valendo na competição | `src/app/commands/finish-match.ts`, `src/app/App.tsx` |
 
 ## 5. Fluxo completo de uma resposta
 
@@ -235,10 +235,20 @@ answered-feedback
 active-round da próxima cidade
 -> finish na sexta rodada
 result-completed
+-> PostMatchJourney       // Clássico/Desafio solo; pode ser pulada
+-> Result completo        // o som final toca somente quando este board abre
 -> open-mode-selection  // também aceito a partir do result (nav “Modos”)
 ```
 
 Se o tempo total do Desafio chegar a zero, a fase vira `result-timeout`.
+
+O modo Personalizado solo usa o mesmo `PostMatchJourney` do Clássico e do
+Desafio, sem criar posts ou alterar o percurso da câmera. O primeiro post
+distribui uma foto representativa de cada cidade em composições próprias para
+3, 6 e 9 rodadas; o segundo gera o contador e os marcadores com o mesmo total.
+A tentativa também entra em um ranking local próprio da combinação completa de
+regras escolhida, sem contaminar os rankings dos presets Clássico e Desafio.
+A competição preserva seu fluxo próprio de handoff e placares.
 
 `startMode` / `openModeSelection` limpam `resultId` da sessão de finalização
 para a próxima partida gravar ranking/carimbo de novo. Vitória de resultado
@@ -423,9 +433,11 @@ altera replay, retorno à Home, ranking, carimbo ou qualquer regra da partida.
   timeout de rodada. Cada chamada causada por uma interação recebe um sufixo
   de ocorrência único, para que uma revanche possa tocar novamente a mesma
   ação sem perder a proteção contra duplicação do adapter;
-- `src/app/commands/finish-match.ts` escolhe o efeito final: suspense para
+- `src/app/commands/finish-match.ts` escolhe e devolve o efeito final: suspense para
   timeout, trombone de derrota para zero a dois acertos e aplauso da plateia
   para três a seis acertos;
+- `src/app/App.tsx` guarda esse cue durante a jornada cinematográfica e só o
+  envia ao adapter depois que o board completo do Resultado entra na tela;
 - `src/screens/Result.tsx` decide o tratamento visual pelo mesmo limite:
   vitória recebe confetti decorativo e derrota recebe um breve balanço do
   placar e do marcador. `Result.module.css` desativa esses movimentos quando o
@@ -463,11 +475,14 @@ reducer termina a partida e produz GameResult
 -> finishMatch recebe o GameResult
 -> resultCue observa status, hits e total de cidades
 -> retorna finalVictory, finalDefeat ou suspenseDefeat
+-> Clássico/Desafio exibem PostMatchJourney
+-> ResultExperience abre o board completo
+-> App libera o cue pendente
 -> browser-adapter consulta CUE_MAP
 -> navegador reproduz o MP3
 ```
 
-`finishMatch` usa o identificador `result:<resultId>` ao pedir a reprodução.
+`App` usa o identificador `result:<resultId>` ao pedir a reprodução.
 O adapter deduplica esse identificador para o efeito não tocar novamente caso
 React execute o fluxo de finalização mais de uma vez.
 
@@ -1891,3 +1906,88 @@ não integra o código ativo deste repositório.
 - Validação: `gh`/curl no workers.dev; sync `main` ↔ `origin/main`.
 - Riscos ou limites: playtest humano (#1, #2, #6) e itens P2 de a11y/persistência
   (#8–#12) e e2e de produção (#7) seguem abertos.
+
+### 2026-08-08 — Jornada cinematográfica antes do Resultado
+
+- Comportamento: o popup simplificado de cartões deixou de participar do fluxo.
+  Partidas solo Clássico e Desafio mostram o mural `PostMatchJourney`, com
+  opção de pular e abertura automática do board completo ao terminar. O board
+  completo continua visualmente e funcionalmente igual. Personalizado solo
+  abre esse board diretamente; Competição mantém handoff e placares próprios.
+- Áudio: `finishMatch` continua escolhendo o cue final, mas não o reproduz.
+  `App` o mantém pendente durante a jornada e o libera uma única vez quando
+  `ResultExperience` confirma a entrada do board. Personalizado e Competição,
+  que não usam a jornada, reproduzem no respectivo resultado existente.
+- Arquivos: `App.tsx`, `finish-match.ts`, `ResultExperience.tsx`,
+  `PostMatchJourney*`, helpers `post-match-*`, `Result.tsx`, assets em
+  `public/result-journey/`, testes unitários/e2e e este guia. O conjunto
+  `ResultReveal*`/`result-reveal*` foi removido.
+- Validação: `content:check`, `audio:check`, typecheck/build, lint e 199 testes
+  Vitest. A matriz E2E usa o helper histórico `dismissResultReveal`, que agora
+  pula a jornada quando ela estiver presente.
+- Riscos ou limites: o Personalizado aceita 3/6/9 cidades e ainda não recebeu
+  a jornada. A composição atual possui seis posições de polaroid e repetiria
+  posições acima desse total; a adaptação depende de aprovação antes de ser
+  implementada.
+
+### 2026-08-08 — Jornada adaptativa no Personalizado solo
+
+- Comportamento: o Personalizado solo passa pelo mesmo mural cinematográfico
+  de cinco posts antes do board completo. A animação, o percurso da câmera e a
+  ordem dos posts permanecem iguais. Personalizado 1v1 continua no fluxo da
+  Competição e não usa o mural entre as pernas.
+- Primeiro post: mantém uma foto representativa por cidade. Três cidades usam
+  uma composição espaçada; seis preservam a composição anterior; nove usam
+  uma grade artesanal 3×3 sem repetir posições.
+- Segundo post: contador, rótulo acessível e marcadores acompanham o total real
+  de 3, 6 ou 9 rodadas. Nove marcadores se organizam em duas linhas para não
+  comprimir o restante do post.
+- Áudio: no Personalizado solo, o cue final também fica pendente durante a
+  jornada e toca uma única vez quando o board completo entra na tela.
+- Arquivos: `App.tsx`, `PostMatchJourney.tsx`,
+  `PostMatchJourney.module.css`, testes de App/Result/Journey e este guia.
+- Validação: `content:check`, `audio:check`, typecheck/build, lint e 203 testes
+  Vitest. No navegador, o cenário de nove cidades exibiu os marcadores em duas
+  linhas sem sobreposição e não gerou erros ou avisos no console.
+
+### 2026-08-08 — Ranking local do Personalizado solo
+
+- Correção: o Personalizado solo deixou de enviar `skipRanking`, permitindo que
+  o terceiro post receba posição e linhas reais em vez do estado vazio.
+- Isolamento: cada combinação de modo base, rodadas, tempo, dicas, fotos e
+  relógio total recebe uma chave local própria. Assim, uma partida personalizada
+  não altera os rankings fixos de seis rodadas do Clássico e do Desafio e também
+  não é comparada com outra configuração personalizada incompatível.
+- Competição: as pernas 1v1 continuam sem ranking individual; os placares de
+  handoff e resumo da disputa permanecem como fonte oficial desse fluxo.
+- Arquivos: `App.tsx`, `finish-match.ts`, `persistence/ranking.ts`, testes dessas
+  áreas e este guia.
+- Validação: `content:check`, `audio:check`, typecheck/build, lint, 30 testes
+  focados e a suíte completa com 205 testes Vitest aprovados. A suíte completa
+  foi repetida com um worker após dois timeouts de concorrência; os dois testes
+  também passaram isoladamente.
+
+
+### 2026-08-09 — Merge do snapshot externo da jornada pós-partida
+
+- Integração: o ZIP do colaborador foi tratado como um overlay sobre o commit
+  `a93a69f`, inferido por comparação byte a byte: 793 arquivos em comum eram
+  idênticos, 12 foram modificados, 21 adicionados e os quatro arquivos do reveal
+  anterior foram removidos. `node_modules/`, `dist/`, `.wrangler/` e todos os
+  arquivos inalterados ficaram fora do merge.
+- Comportamento incorporado: jornada cinematográfica antes do board em partidas
+  solo, cue final adiado até a abertura do board e ranking do Personalizado
+  isolado pela combinação de regras. Competição continua sem a jornada.
+- Revisão: a documentação obsoleta de `ResultExperience` foi alinhada ao
+  Personalizado adaptativo. Os cinco PNGs novos foram inspecionados e ganharam
+  um README de proveniência; autoria/licença precisa ser confirmada antes da
+  publicação e foi adicionada ao checklist de release.
+- Validação: `npm run qa:local` aprovado após instalar os navegadores locais do
+  Playwright: conteúdo e áudio válidos, build/typecheck, lint, 205 testes Vitest
+  e matriz E2E com 192 aprovados/80 pulados conforme os projetos aplicáveis.
+  Smoke real adicional em Chromium desktop e mobile confirmou canvas 4200×2400,
+  assets sem 404, ausência de overflow horizontal e console sem erros.
+- Limites: a jornada dura cerca de 22–27 segundos se não for pulada e usa um
+  canvas grande mais PNGs sem variantes responsivas. Antes do release ainda são
+  necessários playtest em aparelhos reais, verificação de fluidez/memória e a
+  confirmação de direitos dos assets registrada acima.

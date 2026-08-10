@@ -1,4 +1,3 @@
-import type { BrowserAudioAdapter } from '../../audio'
 import type { ContentManifest } from '../../content/schema'
 import type { GameResult } from '../../game-core/types'
 import {
@@ -17,13 +16,14 @@ export type FinishMatchRequest = Readonly<{
   date: string
   content: ContentManifest
   storage?: StorageLike | null
-  audio?: Pick<BrowserAudioAdapter, 'playCue'>
   travel?: ReturnType<typeof createTravelStampRepository>
   achievements?: ReturnType<typeof createAchievementRepository>
   /** Preview/deep-link: skip ranking, carimbo, achievements, audio. */
   suppressEffects?: boolean
   /** Competition: keep collection side effects, skip local ranking only. */
   skipRanking?: boolean
+  /** Personalizado solo: isolates attempts with the same rule combination. */
+  rankingStorageKey?: string
 }>
 
 export function finishMatch(request: FinishMatchRequest) {
@@ -34,12 +34,13 @@ export function finishMatch(request: FinishMatchRequest) {
       travelProgress: null,
       achievements: null,
       newlyUnlockedAchievements: [],
+      resultCue: null,
     }
   }
   const attempt = attemptFor(request)
   const ranking = request.skipRanking
     ? null
-    : createRankingRepository(request.storage).record(attempt)
+    : createRankingRepository(request.storage).record(attempt, request.rankingStorageKey)
   const cityNames = Object.fromEntries(request.content.cities.map((city) => [city.id, city.name]))
   const travelRepository = request.travel ?? createTravelStampRepository(request.storage, request.content.cities.length)
   const travelStamp = travelRepository.apply(attempt, cityNames)
@@ -48,18 +49,17 @@ export function finishMatch(request: FinishMatchRequest) {
   const achievementResult: AchievementApplyResult = achievementRepository.apply(attempt, {
     partidasJogadas: travelProgress.partidasJogadas,
   })
-  const cue = resultCue(request.result)
-  if (cue) void request.audio?.playCue(cue, `result:${request.resultId}`)
   return {
     ranking,
     travelStamp,
     travelProgress,
     achievements: achievementResult.progress,
     newlyUnlockedAchievements: achievementResult.newlyUnlocked,
+    resultCue: resultCue(request.result),
   }
 }
 
-function resultCue(result: GameResult): 'suspenseDefeat' | 'finalVictory' | 'finalDefeat' {
+export function resultCue(result: GameResult): 'suspenseDefeat' | 'finalVictory' | 'finalDefeat' {
   if (result.status === 'timeout') return 'suspenseDefeat'
   return isVictoryResult(result) ? 'finalVictory' : 'finalDefeat'
 }

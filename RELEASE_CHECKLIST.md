@@ -55,3 +55,5 @@ Checklist:
 - [x] `index.html` com cache curto / revalidate (`max-age=0, must-revalidate`)
 - [ ] preview social conferido em uma ferramenta de Open Graph
 - [ ] beta observada com 5–8 pessoas antes de mudanças visuais
+- [ ] autoria/licença dos assets em `public/result-journey/` confirmada e
+      registrada conforme o README desse diretório

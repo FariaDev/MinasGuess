@@ -256,57 +256,14 @@ describe('result celebration and defeat feedback', () => {
   })
 })
 
-describe('result reveal sequence', () => {
-  it('starts on the reveal overlay and opens the board when skipped', async () => {
-    renderResult(fixtureResult('completed', 4), {
-      travelStamp: {
-        title: 'Passaporte MG',
-        city: 'Sul de Minas',
-        progress: 'Continue explorando',
-        newCityIds: [],
-      },
-    })
+describe('result board entry', () => {
+  it('renders the complete board directly; the cinematic wrapper owns the pre-result experience', () => {
+    renderResult(fixtureResult('completed', 4))
 
-    await waitFor(() => expect(screen.getByTestId('result-reveal')).toBeInTheDocument())
-    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'reveal')
-    expect(screen.queryByTestId('result-confetti')).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByTestId('result-reveal-skip'))
-
-    expect(screen.queryByTestId('result-reveal')).not.toBeInTheDocument()
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
     expect(screen.getByTestId('result-actions')).toBeInTheDocument()
     expect(screen.getByTestId('result-confetti')).toBeInTheDocument()
-  })
-
-  it('advances through cards and opens the board on the last step', async () => {
-    renderResult(fixtureResult('completed', 5), {
-      travelStamp: {
-        title: 'Novo carimbo',
-        city: 'Varginha',
-        progress: '1/30',
-        newCityIds: ['varginha'],
-      },
-      matchFetimons: [{ id: 'lobino', name: 'Lobino', isNew: true, freeHint: false }],
-      newlyUnlockedAchievements: [{ id: 'first-trip', title: 'Primeira viagem' }],
-    })
-
-    await waitFor(() => expect(screen.getByTestId('result-reveal')).toBeInTheDocument())
-    // title → score → hits → passport → fetimons → achievements = 6 cards
-    for (let i = 0; i < 5; i += 1) {
-      fireEvent.click(screen.getByTestId('result-reveal-advance'))
-      expect(screen.getByTestId('result-reveal')).toBeInTheDocument()
-    }
-    expect(screen.getByTestId('result-reveal-advance')).toHaveTextContent('Ver resumo completo')
-    fireEvent.click(screen.getByTestId('result-reveal-advance'))
     expect(screen.queryByTestId('result-reveal')).not.toBeInTheDocument()
-    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
-  })
-
-  it('skips the reveal on preview routes', () => {
-    renderBoard(fixtureResult('completed', 3))
-    expect(screen.queryByTestId('result-reveal')).not.toBeInTheDocument()
-    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
   })
 })
 

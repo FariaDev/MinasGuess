@@ -1,9 +1,14 @@
-import type { GameMode, RoundOutcome } from '../game-core/types'
+import type { GameMode, MatchRules, RoundOutcome } from '../game-core/types'
 import { readJson, type StorageLike, writeJson } from './storage'
 
 export const RANKING_KEYS: Readonly<Record<GameMode, string>> = {
   classic: 'minasguess_ranking_classic_6r',
   challenge: 'minasguess_ranking_challenge_6r',
+}
+
+export function customRankingStorageKey(mode: GameMode, rules: MatchRules): string {
+  const totalClock = rules.totalDurationMs === null ? 'off' : 'on'
+  return `minasguess_ranking_custom_${mode}_${rules.cityCount}r_${rules.roundDurationMs}ms_${rules.maxHints}h_${rules.maxImages}f_total-${totalClock}`
 }
 
 export type RankingAttempt = Readonly<{
@@ -29,12 +34,12 @@ export type RankingProjection = Readonly<{
 }>
 
 export function createRankingRepository(storage: StorageLike | null | undefined) {
-  const read = (mode: GameMode): readonly RankingAttempt[] => normaliseList(readJson(storage, RANKING_KEYS[mode]), mode)
+  const read = (mode: GameMode, storageKey = RANKING_KEYS[mode]): readonly RankingAttempt[] => normaliseList(readJson(storage, storageKey), mode)
 
-  const record = (attempt: RankingAttempt): RankingProjection => {
+  const record = (attempt: RankingAttempt, storageKey = RANKING_KEYS[attempt.mode]): RankingProjection => {
     const current = normaliseAttempt(attempt, attempt.mode)
     if (!current) throw new Error('A ranking attempt requires a valid id and mode')
-    const ranking = [...read(current.mode)]
+    const ranking = [...read(current.mode, storageKey)]
     const index = ranking.findIndex((entry) => entry.id === current.id)
     if (index >= 0) {
       const prior = ranking[index]
@@ -44,7 +49,7 @@ export function createRankingRepository(storage: StorageLike | null | undefined)
     ranking.sort(compareAttempts)
     const position = Math.max(1, ranking.findIndex((entry) => entry.id === current.id) + 1)
     const entries = ranking.slice(0, 10)
-    writeJson(storage, RANKING_KEYS[current.mode], entries)
+    writeJson(storage, storageKey, entries)
     const storedCurrent = entries.find((entry) => entry.id === current.id) ?? current
     const top = entries.slice(0, 5)
     const displayEntries = top.some((entry) => entry.id === current.id)

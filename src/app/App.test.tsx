@@ -327,7 +327,7 @@ describe('web application slice', () => {
       fireEvent.click(screen.getByTestId('quiz-continue'))
     }
 
-    expect(screen.getByTestId('result-screen')).toBeVisible()
+    expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeTruthy()
     expect(storage.getItem('minasguess_achievements_v1')).toBeTruthy()
   })
@@ -354,17 +354,60 @@ describe('web application slice', () => {
       fireEvent.click(screen.getByTestId('quiz-continue'))
     }
 
-    // finishMatch is sync in the result effect; flush microtasks so reveal mounts.
+    // Persistence finalizes while the cinematic journey owns the viewport.
     await act(async () => { await Promise.resolve() })
-    act(() => { vi.advanceTimersByTime(500) })
-    const skipReveal = screen.queryByTestId('result-reveal-skip')
-    if (skipReveal) fireEvent.click(skipReveal)
+    expect(screen.getByTestId('post-match-journey')).toBeVisible()
+    expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(0)
+
+    fireEvent.click(screen.getByTestId('journey-skip'))
+    await act(async () => { await Promise.resolve() })
     expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
+    expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
     fireEvent.click(screen.getByTestId('answer-option-1'))
     await act(async () => { await Promise.resolve() })
 
     expect(audio.playedCueIds.filter((cueId) => cueId.startsWith('answer:0:1:interaction:'))).toHaveLength(2)
+  })
+
+  it('shows the same cinematic journey before the Personalizado solo result board', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const audio = deduplicatingAudio()
+    const storage = memory()
+    render(<App dependencies={{
+      audio,
+      storage,
+      clock: { nowMs: () => nowMs },
+      rng: { next: () => 0.999 },
+      resultId: () => 'custom-result',
+    }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Personalizado' }))
+    fireEvent.click(screen.getByRole('button', { name: '3' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar partida' }))
+
+    for (let round = 0; round < 3; round += 1) {
+      fireEvent.click(screen.getByTestId('answer-option-1'))
+      await act(async () => { await Promise.resolve() })
+      nowMs += 250
+      act(() => { vi.advanceTimersByTime(250) })
+      fireEvent.click(screen.getByTestId('quiz-continue'))
+    }
+
+    await act(async () => { await Promise.resolve() })
+    expect(screen.getByTestId('post-match-journey')).toBeVisible()
+    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
+    expect(screen.getByTestId('journey-post-ranking')).toHaveTextContent('1º lugar')
+    expect(storage.getItem('minasguess_ranking_custom_classic_3r_30000ms_2h_2f_total-off')).not.toBeNull()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(audio.playedCueIds.filter((cueId) => cueId === 'result:custom-result')).toHaveLength(0)
+
+    fireEvent.click(screen.getByTestId('journey-skip'))
+    await act(async () => { await Promise.resolve() })
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
+    expect(audio.playedCueIds.filter((cueId) => cueId === 'result:custom-result')).toHaveLength(1)
   })
 })
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
 import { fetimonById, isFetimonId } from '../collectibles/catalog'
@@ -10,14 +10,10 @@ import styles from './Result.module.css'
 import { cityLearnMoreUrl } from '../util/external-links'
 import { passportSealLabel } from './passport-seal'
 import { selectResultMascot } from './result-mascot'
-import { buildResultRevealSteps } from './result-reveal'
-import { ResultReveal } from './ResultReveal'
 import { buildResultSharePayload, deliverResultShare } from './result-share'
 import { selectResultTitle } from './result-title'
 import { isVictoryResult } from './result-victory'
 import type { ResultState } from './types'
-
-type ResultPhase = 'waiting' | 'reveal' | 'board'
 
 // [left%, delay s, duration s] — denser burst, slower fall for a fuller victory beat.
 const CONFETTI_PARTICLES = [
@@ -117,15 +113,6 @@ export function Result({
   const [historyExpanded, setHistoryExpanded] = useState(false)
   const [rankingExpanded, setRankingExpanded] = useState(false)
   const [shareState, setShareState] = useState<'idle' | 'pending' | 'shared' | 'copied' | 'manual'>('idle')
-  /** Once true, the player left the reveal (skip, last advance, or failsafe). */
-  const [boardUnlocked, setBoardUnlocked] = useState(false)
-  const [forceBoard, setForceBoard] = useState(false)
-  const [revealIndex, setRevealIndex] = useState(0)
-  const reduceMotion = useMemo(() => (
-    typeof window !== 'undefined'
-      && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-  ), [])
-  const finishReady = !achievementsPending && !secretsPending
   const selectedCityId = result.cityOrder[selectedRound] ?? result.cityOrder[0]!
   const selectedCity = content.cities.find((city) => city.id === selectedCityId)
   const selectedOutcome = result.history[selectedRound]
@@ -144,84 +131,7 @@ export function Result({
     secretsPending,
   })
   const fetimonIcons = uniqueFetimonIcons(matchFetimons)
-  const revealSteps = useMemo(() => {
-    if (previewMode || !finishReady) return []
-    return buildResultRevealSteps({
-      result,
-      travelStamp,
-      matchFetimons,
-      newlyUnlockedAchievements,
-      newlyUnlockedSecrets,
-      reduceMotion,
-      resolveFetimonIcon: (id) => {
-        if (!isFetimonId(id)) return null
-        const fetimon = fetimonById(id)
-        return { name: fetimon.name, assetSrc: fetimon.assetSrc }
-      },
-    })
-  }, [
-    finishReady,
-    matchFetimons,
-    newlyUnlockedAchievements,
-    newlyUnlockedSecrets,
-    previewMode,
-    reduceMotion,
-    result,
-    travelStamp,
-  ])
-  // Derive phase — no setState in render/effect for the happy path.
-  const phase: ResultPhase = previewMode || boardUnlocked || forceBoard
-    ? 'board'
-    : !finishReady
-      ? 'waiting'
-      : revealSteps.length === 0
-        ? 'board'
-        : 'reveal'
-  const showReveal = phase === 'reveal'
-  const showBoardChrome = phase === 'board'
   const tone = isTimeout ? 'timeout' as const : isVictory ? 'victory' as const : 'defeat' as const
-  const safeRevealIndex = Math.min(revealIndex, Math.max(revealSteps.length - 1, 0))
-
-  const openBoard = useCallback(() => {
-    setBoardUnlocked(true)
-  }, [])
-
-  const advanceReveal = useCallback(() => {
-    setRevealIndex((current) => {
-      if (current >= revealSteps.length - 1) {
-        setBoardUnlocked(true)
-        return current
-      }
-      return current + 1
-    })
-  }, [revealSteps.length])
-
-  // Land at the top of the board when leaving the reveal.
-  useEffect(() => {
-    if (!boardUnlocked && !forceBoard) return
-    window.scrollTo?.(0, 0)
-  }, [boardUnlocked, forceBoard])
-
-  // Failsafe: never leave the player stuck waiting if finish stalls.
-  useEffect(() => {
-    if (previewMode || boardUnlocked || finishReady) return
-    const timerId = window.setTimeout(() => setForceBoard(true), 450)
-    return () => window.clearTimeout(timerId)
-  }, [boardUnlocked, finishReady, previewMode])
-
-  // Lock page scroll while the reveal owns the viewport (board is unmounted).
-  useEffect(() => {
-    if (!showReveal) return
-    const previousOverflow = document.body.style.overflow
-    const previousHtmlOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-    window.scrollTo?.(0, 0)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      document.documentElement.style.overflow = previousHtmlOverflow
-    }
-  }, [showReveal])
 
   const shareResult = async () => {
     setShareState('pending')
@@ -241,28 +151,6 @@ export function Result({
     return () => window.clearTimeout(timerId)
   }, [shareState])
 
-  // During reveal the board is not mounted — full-screen paper scrim only.
-  if (showReveal) {
-    return <section
-      className={`${styles.screen} ${styles.revealHost} ${isTimeout ? styles.timeout : isVictory ? styles.victory : styles.defeat}`}
-      aria-label="Celebração do resultado"
-      data-testid="result-screen"
-      data-result-status={result.status}
-      data-result-mode={result.mode}
-      data-result-tone={tone}
-      data-result-perfect={isPerfect ? 'true' : 'false'}
-      data-result-phase={phase}
-    >
-      <ResultReveal
-        steps={revealSteps}
-        stepIndex={safeRevealIndex}
-        tone={tone}
-        onAdvance={advanceReveal}
-        onSkip={openBoard}
-      />
-    </section>
-  }
-
   return <section
     className={`${styles.screen} ${isTimeout ? styles.timeout : isVictory ? styles.victory : styles.defeat}`}
     aria-labelledby="result-title"
@@ -271,9 +159,9 @@ export function Result({
     data-result-mode={result.mode}
     data-result-tone={tone}
     data-result-perfect={isPerfect ? 'true' : 'false'}
-    data-result-phase={phase}
+    data-result-phase="board"
   >
-    {isVictory && showBoardChrome ? <div className={styles.confetti} data-testid="result-confetti" aria-hidden="true">
+    {isVictory ? <div className={styles.confetti} data-testid="result-confetti" aria-hidden="true">
       {CONFETTI_PARTICLES.map(([left, delay, duration], index) => <i
         key={`${left}-${delay}`}
         className={styles[`confettiTone${index % 4}`]}

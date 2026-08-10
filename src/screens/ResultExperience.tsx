@@ -1,0 +1,43 @@
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
+import { Result } from './Result'
+import { PostMatchJourney } from './PostMatchJourney'
+import { buildPostMatchJourney } from './post-match-journey-data'
+
+type ResultProps = ComponentProps<typeof Result>
+
+export function ResultExperience({
+  cinematic,
+  onResultBoardShown,
+  ...resultProps
+}: Readonly<ResultProps & {
+  /** False for preview and competition; solo modes use the journey. */
+  cinematic: boolean
+  onResultBoardShown?: () => void
+}>) {
+  const shouldPlayJourney = cinematic && !resultProps.previewMode
+  const [stage, setStage] = useState<'journey' | 'standard-result'>(() => (
+    shouldPlayJourney ? 'journey' : 'standard-result'
+  ))
+  const boardNotifiedRef = useRef(false)
+  const showStandardResult = useCallback(() => setStage('standard-result'), [])
+
+  useEffect(() => {
+    if (!shouldPlayJourney || stage !== 'standard-result' || boardNotifiedRef.current) return
+    boardNotifiedRef.current = true
+    onResultBoardShown?.()
+  }, [onResultBoardShown, shouldPlayJourney, stage])
+
+  if (stage === 'journey') {
+    return <PostMatchJourney
+      model={buildPostMatchJourney({
+        result: resultProps.state.result,
+        ranking: resultProps.ranking,
+        content: resultProps.content,
+        currentAttemptId: resultProps.currentAttemptId,
+      })}
+      onContinue={showStandardResult}
+    />
+  }
+
+  return <Result {...resultProps} />
+}

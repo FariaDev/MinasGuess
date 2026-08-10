@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRankingRepository, type RankingAttempt } from './ranking'
+import { createRankingRepository, customRankingStorageKey, type RankingAttempt } from './ranking'
 import { createTravelStampRepository } from './travel-stamp'
 import type { StorageLike } from './storage'
 
@@ -25,6 +25,31 @@ describe('local persistence adapters', () => {
     expect(result.displayEntries.at(-1)?.id).toBe('current')
     repository.record(attempt('high-0', 200, 6, 1, 'replacement-date'))
     expect(repository.read('classic').find((entry) => entry.id === 'high-0')?.date).toBe('2026-07-10T00:00:00.000Z')
+  })
+
+  it('isolates Personalizado rankings from standard and from other rule combinations', () => {
+    const storage = memory()
+    const repository = createRankingRepository(storage)
+    const threeRoundKey = customRankingStorageKey('classic', {
+      roundDurationMs: 30_000,
+      totalDurationMs: null,
+      cityCount: 3,
+      maxHints: 2,
+      maxImages: 2,
+    })
+    const nineRoundKey = customRankingStorageKey('classic', {
+      roundDurationMs: 30_000,
+      totalDurationMs: null,
+      cityCount: 9,
+      maxHints: 2,
+      maxImages: 2,
+    })
+
+    repository.record({ ...attempt('custom-three', 200, 2, 10), total: 3 }, threeRoundKey)
+
+    expect(repository.read('classic', threeRoundKey)).toHaveLength(1)
+    expect(repository.read('classic', nineRoundKey)).toEqual([])
+    expect(repository.read('classic')).toEqual([])
   })
 
   it('discovers unique correct cities, supports suppression, legacy data, and reload idempotence', () => {
