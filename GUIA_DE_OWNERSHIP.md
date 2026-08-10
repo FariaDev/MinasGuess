@@ -2056,3 +2056,23 @@ não integra o código ativo deste repositório.
   repetitivos. Cruzília é a próxima cidade candidata; não foi ativada sem os
   dois originais locais completos. A conferência em aparelhos reais continua
   obrigatória antes da publicação.
+
+### 2026-08-10 — Santuário como segunda pista de Santa Rita
+
+- Correção editorial: a busca ampliada nas quatro páginas de resultados do
+  Flickr com licenças abertas encontrou uma pista local melhor que o Rio
+  Sapucaí. O segundo frame agora mostra o Santuário de Santa Rita de Cássia;
+  Inatel + Santuário combina tecnologia e patrimônio identificável.
+- Proveniência: foto de Fora do Eixo, identificada na própria página como
+  Santuário de Santa Rita de Cássia, Coletivo Roda D'água e Santa Rita do
+  Sapucaí-MG. O Flickr declara CC BY-SA 2.0; o original 5184×3456 foi recortado
+  para 1290×1006 sem ampliação. URL, licença, autoria, crédito e processamento
+  estão em `source/assets/city_images/sources.json` e na pesquisa editorial.
+- Arquivos: imagem fonte, registro de direitos, dicas, curiosidade, observação
+  editorial, pesquisa, testes de conteúdo/aplicação e derivados gerados foram
+  atualizados. O teste de créditos aceita Flickr somente como página de origem
+  HTTPS revisável; continua bloqueando qualquer indicação de “All rights
+  reserved”.
+- Validação: `npm run content:generate` produziu 37 cidades, 74 assets, 444
+  variantes e 74 fallbacks. `npm run qa:local` passou com conteúdo/áudio,
+  build/typecheck, lint, 205 testes Vitest e 192 E2E aprovados/80 pulados.

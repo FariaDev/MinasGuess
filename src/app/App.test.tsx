@@ -124,7 +124,7 @@ describe('web application slice', () => {
     expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/A resposta era Santa Rita do Sapucaí|Itajubá|registrada/)
     expect(screen.getByTestId('curiosity-speech')).toBeVisible()
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Curiosidade/)
-    expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Rio Sapucaí.*Inatel/i)
+    expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Santuário de Santa Rita de Cássia.*Inatel/i)
     const learnMore = screen.getByTestId('quiz-learn-more')
     expect(learnMore).toBeVisible()
     expect(learnMore.getAttribute('href') ?? '').toMatch(/wikipedia\.org/)

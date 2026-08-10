@@ -33,7 +33,7 @@ describe('generated MinasGuess content', () => {
   })
 
   it('carries the oracle curiosity into the derived editorial manifest', () => {
-    expect(manifest.cities.find((city) => city.id === 'santa-rita-do-sapucai')?.curiosity).toContain('Rio Sapucaí')
+    expect(manifest.cities.find((city) => city.id === 'santa-rita-do-sapucai')?.curiosity).toContain('Santuário de Santa Rita de Cássia')
     expect(manifest.cities.every((city) => city.curiosity.trim().length > 0)).toBe(true)
   })
 
@@ -41,8 +41,9 @@ describe('generated MinasGuess content', () => {
     expect(attributions.attributions).toHaveLength(74)
     expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.license.name && entry.license.terms)).toBe(true)
     expect(attributions.attributions.every((entry) => entry.license.url?.startsWith('https://'))).toBe(true)
-    expect(attributions.attributions.every((entry) => entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:'))).toBe(true)
-    expect(attributions.attributions.every((entry) => !entry.sourceUrl.toLowerCase().includes('flickr') && !entry.credit.toLowerCase().includes('all rights reserved') && !entry.license.terms.toLowerCase().includes('all rights reserved'))).toBe(true)
+    expect(attributions.attributions.every((entry) => entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:') || entry.sourceUrl.startsWith('https://www.flickr.com/photos/'))).toBe(true)
+    expect(attributions.attributions.every((entry) => !entry.credit.toLowerCase().includes('all rights reserved') && !entry.license.terms.toLowerCase().includes('all rights reserved'))).toBe(true)
+    expect(attributions.attributions.find((entry) => entry.id === 'santa-rita-do-sapucai-2')?.sourceUrl).toBe('https://www.flickr.com/photos/foradoeixo/12087509235/')
   })
 
   it('returns only the current clue and prefetches one likely next primary clue', () => {

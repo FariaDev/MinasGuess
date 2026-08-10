@@ -18,7 +18,7 @@ melhoria:
 
 | prioridade | cidade/par atual | avaliação editorial | próxima ação indicada |
 | --- | --- | --- | --- |
-| P0 — resolvido | Santa Rita: Inatel + microeletrônica | correto, mas inteiramente tecnológico | manter o Inatel e mostrar também o Rio Sapucaí e a cidade |
+| P0 — resolvido | Santa Rita: Inatel + microeletrônica | correto, mas inteiramente tecnológico | manter o Inatel e acrescentar o Santuário de Santa Rita de Cássia como patrimônio identificável |
 | P1 | Extrema: duas vistas da Cachoeira do Salto | repetição do mesmo atrativo | trocar uma por patrimônio/vida urbana com licença aberta |
 | P1 | Campanha: Catedral + praça da Catedral | par concentrado no mesmo conjunto | procurar Casa de Vital Brazil ou outro patrimônio civil |
 | P1 | Maria da Fé: igreja + rua da igreja | não representa oliveiras, frio ou ferrovia | procurar estação, oliveiras ou arte local em resolução suficiente |
@@ -55,7 +55,7 @@ ampliação, convertida a PNG RGB 8-bit sRGB e registrada também em
 
 | asset | cidade / assunto | página do arquivo | autor | licença | original |
 | --- | --- | --- | --- | --- | ---: |
-| `santa-rita-do-sapucai-2` | Santa Rita do Sapucaí — Rio Sapucaí e paisagem urbana | [Rio Sapucaí em Santa Rita do Sapucaí.jpg](https://commons.wikimedia.org/wiki/File:Rio_Sapuca%C3%AD_em_Santa_Rita_do_Sapuca%C3%AD.jpg) | WOtP | CC BY-SA 3.0 | 2048×1536 |
+| `santa-rita-do-sapucai-2` | Santa Rita do Sapucaí — Santuário de Santa Rita de Cássia | [Mundo Minas • Sul de Minas](https://www.flickr.com/photos/foradoeixo/12087509235/) | Fora do Eixo | CC BY-SA 2.0 | 5184×3456 |
 | `brazopolis-1` | Brazópolis — Telescópio de 1,6 m do Observatório do Pico dos Dias | [Telescópio de 1,6 m..jpg](https://commons.wikimedia.org/wiki/File:Telesc%C3%B3pio_de_1,6_m..jpg) | Rodrigo Carvalho | CC BY-SA 4.0 | 2560×1920 |
 | `brazopolis-2` | Brazópolis — Vista urbana de Brazópolis e Igreja Matriz | [Brazópolis visto da Rodovia MG-295.jpg](https://commons.wikimedia.org/wiki/File:Braz%C3%B3polis_visto_da_Rodovia_MG-295.jpg) | Themium | CC0 | 4728×2520 |
 | `cristina-1` | Cristina — Igreja Matriz do Divino Espírito Santo | [Matriz Cristina MG.jpg](https://commons.wikimedia.org/wiki/File:Matriz_Cristina_MG.jpg) | Fllavionogueira | CC BY-SA 4.0 | 4608×3456 |
@@ -77,10 +77,21 @@ pela mesma licença sejam preservados. Por isso ela foi incluída explicitamente
 na allowlist do pipeline em vez de ser silenciosamente normalizada para outra
 versão.
 
+### Revisão complementar de Santa Rita — 2026-08-10
+
+Uma busca inicial concentrada no Wikimedia Commons não encontrou um segundo
+marco local forte. A busca ampliada nas quatro páginas de resultados do Flickr
+com licenças abertas localizou a série *Mundo Minas • Sul de Minas*. A página da
+foto identifica diretamente o Santuário de Santa Rita de Cássia, o Coletivo
+Roda D'água e Santa Rita do Sapucaí-MG; o metadado estruturado do Flickr declara
+CC BY-SA 2.0. O original de 5184×3456 permitiu recorte sem ampliação. Esse ativo
+substitui o Rio Sapucaí, que era correto geograficamente, mas genérico como pista.
+
 ## Decisões de enquadramento
 
 - Santa Rita mantém o Inatel como uma das identidades da cidade, não como a
-  identidade inteira.
+  identidade inteira; o segundo frame usa o Santuário de Santa Rita de Cássia,
+  um marco local específico, em vez da paisagem genérica do Rio Sapucaí.
 - Nenhuma cidade nova usa dois panoramas genéricos.
 - Retratos verticais de Piranguinho foram recortados com o objeto central
   preservado em 1280×800 e 360×740.

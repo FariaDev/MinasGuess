@@ -10,14 +10,14 @@
         "Elói Mendes"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Santa Rita do Sapucaí é atravessada pelo Rio Sapucaí e combina essa paisagem com educação, eletrônica e empreendedorismo ligados ao Inatel.",
+      "curiosidade": "Santa Rita do Sapucaí reúne o Santuário de Santa Rita de Cássia e instituições como o Inatel, combinando patrimônio religioso com educação, eletrônica e empreendedorismo.",
       "dicas": [
-        "Observe uma cidade do Vale do Sapucaí que mistura rio, morros e vida universitária.",
-        "Rio Sapucaí, Inatel e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
+        "Observe uma cidade do Vale do Sapucaí que reúne um santuário histórico e vida universitária.",
+        "Santuário de Santa Rita de Cássia, Inatel e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_santa_rita",
-      "observacaoSprite": "Par editorial 2026-08-09: frame 0 preserva o Inatel; frame 1 mostra o Rio Sapucaí e a paisagem urbana para representar a cidade além da tecnologia.",
+      "observacaoSprite": "Par editorial 2026-08-10: frame 0 preserva o Inatel; frame 1 mostra o Santuário de Santa Rita de Cássia para combinar tecnologia e patrimônio local identificável.",
       "imagem": "Img_santa_rita",
       "imagens": [
         {
