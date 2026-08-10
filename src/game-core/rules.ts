@@ -7,7 +7,7 @@ export const HINT_PENALTY_POINTS = 25
 export const ROUND_MAX_POINTS = 100
 
 export const MIN_CITY_COUNT = 1
-export const MAX_CITY_COUNT = 30
+export const MAX_CITY_COUNT = 37
 export const MIN_MAX_HINTS = 0
 export const MAX_MAX_HINTS = 2
 export const MIN_MAX_IMAGES = 1

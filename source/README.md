@@ -3,9 +3,9 @@
 Esta pasta torna o MinasGuess Web independente da implementação Construct 3.
 Ela contém somente as fontes necessárias para reproduzir o conteúdo publicado:
 
-- `files/classic_rounds.json`: 30 rodadas editoriais;
+- `files/classic_rounds.json`: 37 rodadas editoriais;
 - `assets/city_images/sources.json`: créditos, licenças e caminhos das imagens;
-- `images/`: 60 imagens ativas;
+- `images/`: 74 imagens ativas;
 - `files/mg_audio_*.wav`: seis WAVs mestres próprios usados pelo pipeline.
 
 ## Política das imagens
@@ -25,8 +25,9 @@ cidade precisam ser distintos.
 O catálogo aceita domínio público, CC0, CC BY e CC BY-SA compatíveis com a
 distribuição e os recortes do jogo. Registros Flickr marcados “All rights
 reserved” ou com licença NC/ND são bloqueados; uma página pública não é prova
-de autorização. A auditoria completa das 60 imagens está em
-`research/minasguess-image-quality-rights-audit.md`.
+de autorização. A auditoria histórica das primeiras 60 imagens está em
+`research/minasguess-image-quality-rights-audit.md`; a expansão e a revisão
+editorial atuais estão em `research/minasguess-editorial-expansion-37.md`.
 
 Os 18 registros históricos da aplicação web foram copiados byte a byte do
 snapshot final preservado no repositório privado
@@ -57,3 +58,9 @@ npm run qa:local
 
 Não edite manualmente `src/content/generated/`, `public/content/images/` ou
 `public/audio/`; esses caminhos são derivados.
+
+Em 2026-08-09, o catálogo passou a 37 cidades. A expansão acrescentou
+Brazópolis, Cristina, Piranguinho, Guaxupé, Guapé, Cambuquira e Carrancas, com pares visuais complementares. Santa
+Rita do Sapucaí também deixou de usar duas pistas do Inatel: o segundo frame
+agora mostra o Rio Sapucaí e a paisagem urbana. A seleção factual e a proveniência desse lote estão em
+`research/minasguess-editorial-expansion-37.md`.

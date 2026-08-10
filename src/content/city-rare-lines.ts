@@ -30,6 +30,13 @@ export const CITY_RARE_LINES: Readonly<Record<string, string>> = {
   'ouro-fino': 'Menino da Porteira na memória; a estrada ainda assobia.',
   'sao-lourenco': 'Águas e Maria Fumaça: viagem no tempo de propósito.',
   'tres-coracoes': 'Terra do Rei: o troféu na praça pede foto de família.',
+  brazopolis: 'No Pico dos Dias, a noite começa olhando muito mais longe.',
+  cristina: 'Entre casarões e montanhas, até a estação guarda histórias.',
+  piranguinho: 'Aqui o pé de moleque cresceu até virar festa e identidade.',
+  guaxupe: 'Catedral na praça, café na memória e conversa no caminho.',
+  guape: 'A cidade mudou de lugar, mas não deixou a memória submergir.',
+  cambuquira: 'Cada fonte do parque parece contar uma água diferente.',
+  carrancas: 'Entre poços e quedas d’água, ninguém termina de contar as cachoeiras.',
 }
 
 export function getCityRareLine(cityId: string): string | null {

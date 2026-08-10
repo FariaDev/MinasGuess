@@ -14,7 +14,7 @@ describe('credits screen', () => {
     expect(within(lucas!).getByText('Programação e design')).toBeVisible()
     expect(screen.getByText('imagens registradas')).toBeVisible()
     expect(screen.getByText('cidades retratadas')).toBeVisible()
-    expect(screen.getByText(/Ver os/)).toHaveTextContent('Ver os 60 registros individuais')
+    expect(screen.getByText(/Ver os/)).toHaveTextContent('Ver os 74 registros individuais')
   })
 
   it('credits Maria Clara as idealizadora e apoio no design', () => {

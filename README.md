@@ -91,7 +91,7 @@ npx playwright install chromium firefox webkit
 | Lint | `npm run lint` |
 | Testes unitários | `npm run test:run` |
 | E2E completo | `npm run test:e2e` |
-| Matriz das 30 cidades (1280×800 e 360×740) | `npm run test:e2e:content` |
+| Matriz das 37 cidades (1280×800 e 360×740) | `npm run test:e2e:content` |
 | Axe estrutural desktop/mobile | `npm run test:a11y` |
 | Smoke Firefox/WebKit | `npm run test:cross-browser` |
 | Capturas visuais | `npm run test:visual` |
@@ -103,8 +103,8 @@ npx playwright install chromium firefox webkit
 
 ## Conteúdo e assets
 
-- **30 cidades** no manifesto versionado em `src/content/generated/`.
-- **60 imagens ativas** com AVIF e WebP (480, 960 e 1280 px) e fallback JPEG em
+- **37 cidades** no manifesto versionado em `src/content/generated/`.
+- **74 imagens ativas** com AVIF e WebP (480, 960 e 1280 px) e fallback JPEG em
   `public/content/images/`. Originais e metadados em `source/`.
 - Critérios de qualidade e direitos (domínio público, CC BY, CC BY-SA etc.) e a
   auditoria de 2026-08-01:

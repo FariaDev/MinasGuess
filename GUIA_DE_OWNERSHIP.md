@@ -2021,3 +2021,38 @@ não integra o código ativo deste repositório.
   chance de dica grátis permanecem iguais.
 - Validação: conteúdo e áudio, build/typecheck, lint e os 205 testes Vitest
   aprovados; teste focado de spawn confirmou a nova taxa configurada.
+
+
+### 2026-08-09 — Revisão editorial e expansão para 37 cidades
+
+- Problema editorial: qualidade técnica e licença não garantiam uma boa
+  representação. Santa Rita do Sapucaí usava duas imagens do Inatel, enquanto
+  outros pares repetiam cachoeira, igreja ou paisagem genérica sem mostrar
+  dimensões complementares da cidade.
+- Santa Rita: o frame principal do Inatel foi preservado, mas a microeletrônica
+  deu lugar ao Rio Sapucaí e à paisagem urbana. Dicas e curiosidade agora
+  combinam rio, Vale do Sapucaí, educação e tecnologia.
+- Expansão: foram acrescentadas Brazópolis, Cristina, Piranguinho, Guaxupé,
+  Guapé, Cambuquira e Carrancas. O catálogo passou de 30/60 para 37 cidades e
+  74 imagens. Cada nova cidade combina ciência, cultura, memória, patrimônio ou
+  natureza em dois frames distintos; as falas raras também cobrem os sete IDs.
+- Proveniência: os 15 ativos novos/substituídos vêm de páginas de arquivo do
+  Wikimedia Commons, com domínio público, CC0, CC BY ou CC BY-SA. Originais,
+  autores, licenças, dimensões, recortes e fontes factuais estão registrados em
+  `source/assets/city_images/sources.json` e
+  `research/minasguess-editorial-expansion-37.md`. A allowlist passou a aceitar
+  explicitamente CC BY-SA 2.5 para a Matriz de Piranguinho, sem rebatizar a
+  licença.
+- Pipeline: contratos, schema, checagens, coleção, créditos, limite do core e
+  matriz E2E acompanham 37 cidades/74 assets. O gerador produziu 444 variantes
+  responsivas e 74 fallbacks; oito seeds determinísticos cobrem as 37 cidades.
+- Validação: `npm run qa:local` passou. `content:check`, `audio:check`,
+  build/typecheck, lint e os 205 testes Vitest ficaram verdes; a matriz
+  Playwright terminou com 192 aprovados e 80 pulados por aplicabilidade.
+  `test:e2e:content` percorreu as 37 cidades nas duas fotos, dicas,
+  curiosidades e créditos em 1280×800 e 360×740.
+- Próximos lotes: Extrema, Campanha, Maria da Fé, Alfenas, Gonçalves, Andradas,
+  Carmo de Minas e Três Pontas continuam priorizadas para pares menos
+  repetitivos. Cruzília é a próxima cidade candidata; não foi ativada sem os
+  dois originais locais completos. A conferência em aparelhos reais continua
+  obrigatória antes da publicação.

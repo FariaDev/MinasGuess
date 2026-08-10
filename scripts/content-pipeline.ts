@@ -24,7 +24,7 @@ const ATTRIBUTIONS_PATH = resolve(WEB_ROOT, 'src/content/generated/attributions.
 const PUBLIC_ROOT = resolve(WEB_ROOT, 'public')
 const IMAGE_ROOT = resolve(PUBLIC_ROOT, 'content/images')
 const FORBIDDEN_RUNTIME_KEY = /^(?:sprite|animation|frame|sid|objecttype|construct)$/i
-const CITY_COUNT = 30
+const CITY_COUNT = 37
 const ACTIVE_IMAGE_COUNT = CITY_COUNT * 2
 const HINT_COUNT = 2
 const SOURCE_WIDTH = 1290
@@ -37,6 +37,7 @@ const ALLOWED_LICENSES = new Set([
   'CC BY 3.0',
   'CC BY 4.0',
   'CC BY-SA 2.0',
+  'CC BY-SA 2.5',
   'CC BY-SA 3.0',
   'CC BY-SA 4.0',
 ])

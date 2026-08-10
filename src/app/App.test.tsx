@@ -116,7 +116,7 @@ describe('web application slice', () => {
     expect(screen.getByRole('button', { name: 'Usar dica' })).toBeVisible()
 
     fireEvent.click(screen.getByRole('button', { name: 'Usar dica' }))
-    expect(screen.getAllByText(/tecnologia/i)[0]).toBeVisible()
+    expect(screen.getAllByText(/Vale do Sapucaí/i)[0]).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: /Alternativa 2: Itajubá/i }))
     act(() => { vi.advanceTimersByTime(160) })
     expect(screen.getByTestId('quiz-feedback')).toBeVisible()
@@ -124,7 +124,7 @@ describe('web application slice', () => {
     expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/A resposta era Santa Rita do Sapucaí|Itajubá|registrada/)
     expect(screen.getByTestId('curiosity-speech')).toBeVisible()
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Curiosidade/)
-    expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Inatel virou símbolo/i)
+    expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Rio Sapucaí.*Inatel/i)
     const learnMore = screen.getByTestId('quiz-learn-more')
     expect(learnMore).toBeVisible()
     expect(learnMore.getAttribute('href') ?? '').toMatch(/wikipedia\.org/)

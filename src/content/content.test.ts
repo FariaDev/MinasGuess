@@ -12,11 +12,11 @@ const manifest = contentManifestSchema.parse(manifestJson)
 const attributions = attributionBundleSchema.parse(attributionsJson)
 
 describe('generated MinasGuess content', () => {
-  it('preserves the 30-city, 60-image content contract', () => {
-    expect(manifest.cities).toHaveLength(30)
-    expect(manifest.assets).toHaveLength(60)
-    expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(30)
-    expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(60)
+  it('preserves the 37-city, 74-image content contract', () => {
+    expect(manifest.cities).toHaveLength(37)
+    expect(manifest.assets).toHaveLength(74)
+    expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(37)
+    expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(74)
     expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.hints.length === 2 && city.imageIds.length === 2 && city.curiosity.length > 0)).toBe(true)
     expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)
     expect(manifest.assets.every((asset) => asset.width === 1290 && asset.height === 1006)).toBe(true)
@@ -33,12 +33,12 @@ describe('generated MinasGuess content', () => {
   })
 
   it('carries the oracle curiosity into the derived editorial manifest', () => {
-    expect(manifest.cities.find((city) => city.id === 'santa-rita-do-sapucai')?.curiosity).toContain('Inatel')
+    expect(manifest.cities.find((city) => city.id === 'santa-rita-do-sapucai')?.curiosity).toContain('Rio Sapucaí')
     expect(manifest.cities.every((city) => city.curiosity.trim().length > 0)).toBe(true)
   })
 
   it('keeps a reviewable attribution entry for every published asset', () => {
-    expect(attributions.attributions).toHaveLength(60)
+    expect(attributions.attributions).toHaveLength(74)
     expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.license.name && entry.license.terms)).toBe(true)
     expect(attributions.attributions.every((entry) => entry.license.url?.startsWith('https://'))).toBe(true)
     expect(attributions.attributions.every((entry) => entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:'))).toBe(true)

@@ -10,14 +10,14 @@
         "Elói Mendes"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Santa Rita une tecnologia e montanha: o Inatel virou símbolo do Vale da Eletrônica.",
+      "curiosidade": "Santa Rita do Sapucaí é atravessada pelo Rio Sapucaí e combina essa paisagem com educação, eletrônica e empreendedorismo ligados ao Inatel.",
       "dicas": [
-        "Pense em uma cidade sul-mineira muito ligada à tecnologia.",
-        "Inatel, telecomunicações e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
+        "Observe uma cidade do Vale do Sapucaí que mistura rio, morros e vida universitária.",
+        "Rio Sapucaí, Inatel e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_santa_rita",
-      "observacaoSprite": "Par Gate B 2026-08-02: frame 0 fachada do Inatel e frame 1 microeletrônica no Inatel; crops 1290×1006 sem upscale, alinhados às dicas de tecnologia.",
+      "observacaoSprite": "Par editorial 2026-08-09: frame 0 preserva o Inatel; frame 1 mostra o Rio Sapucaí e a paisagem urbana para representar a cidade além da tecnologia.",
       "imagem": "Img_santa_rita",
       "imagens": [
         {
@@ -885,6 +885,209 @@
         },
         {
           "sprite": "Img_tres_coracoes",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "brazopolis",
+      "cidadeCorreta": "Brazópolis",
+      "opcoes": [
+        "Itajubá",
+        "Brazópolis",
+        "Piranguinho",
+        "Paraisópolis"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Brazópolis divide com Piranguçu o Pico dos Dias, onde o Laboratório Nacional de Astrofísica mantém telescópios voltados à pesquisa e à divulgação científica.",
+      "dicas": [
+        "Pense em uma cidade da Mantiqueira ligada à observação do céu.",
+        "Observatório do Pico dos Dias, LNA e o telescópio de 1,6 metro apontam para Brazópolis."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_brazopolis",
+      "imagem": "Img_brazopolis",
+      "imagens": [
+        {
+          "sprite": "Img_brazopolis",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_brazopolis",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "cristina",
+      "cidadeCorreta": "Cristina",
+      "opcoes": [
+        "Maria da Fé",
+        "Carmo de Minas",
+        "Cristina",
+        "Itanhandu"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "Cristina combina arquitetura de diferentes épocas, a antiga estação ferroviária e uma paisagem cercada pela Mantiqueira.",
+      "dicas": [
+        "Procure uma pequena cidade histórica entre montanhas, conhecida como Cidade Imperatriz.",
+        "Igreja Matriz do Divino Espírito Santo, antiga estação e o nome Cristina fecham a resposta."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_cristina",
+      "imagem": "Img_cristina",
+      "imagens": [
+        {
+          "sprite": "Img_cristina",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_cristina",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "piranguinho",
+      "cidadeCorreta": "Piranguinho",
+      "opcoes": [
+        "Santa Rita do Sapucaí",
+        "Piranguinho",
+        "Brazópolis",
+        "Pouso Alegre"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Piranguinho transformou a tradição do pé de moleque em identidade local e celebra anualmente uma versão gigante do doce.",
+      "dicas": [
+        "Pense em uma cidade do Vale do Sapucaí conhecida por um doce de amendoim.",
+        "A Festa do Maior Pé de Moleque e a Igreja de Santa Isabel apontam para Piranguinho."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_piranguinho",
+      "imagem": "Img_piranguinho",
+      "imagens": [
+        {
+          "sprite": "Img_piranguinho",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_piranguinho",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "guaxupe",
+      "cidadeCorreta": "Guaxupé",
+      "opcoes": [
+        "Alfenas",
+        "Guaxupé",
+        "Machado",
+        "Poços de Caldas"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Guaxupé reúne uma forte história ligada ao café com a Catedral de Nossa Senhora das Dores e espaços culturais no centro.",
+      "dicas": [
+        "Pense em um polo do café no sudoeste mineiro com centro urbano marcante.",
+        "Catedral de Nossa Senhora das Dores, praça central e tradição cafeeira apontam para Guaxupé."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_guaxupe",
+      "imagem": "Img_guaxupe",
+      "imagens": [
+        {
+          "sprite": "Img_guaxupe",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_guaxupe",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "guape",
+      "cidadeCorreta": "Guapé",
+      "opcoes": [
+        "Alfenas",
+        "Lambari",
+        "Guapé",
+        "Caxambu"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "A formação do Lago de Furnas inundou a antiga sede de Guapé na década de 1960; a cidade foi reconstruída em outro local.",
+      "dicas": [
+        "A primeira imagem guarda a memória de uma cidade transformada pelas águas de Furnas.",
+        "Antiga sede inundada, Lago de Furnas e Parque do Paredão apontam para Guapé."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_guape",
+      "imagem": "Img_guape",
+      "imagens": [
+        {
+          "sprite": "Img_guape",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_guape",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "cambuquira",
+      "cidadeCorreta": "Cambuquira",
+      "opcoes": [
+        "Caxambu",
+        "Lambari",
+        "Cambuquira",
+        "São Lourenço"
+      ],
+      "indiceCorreto": 3,
+      "curiosidade": "Cambuquira cresceu em torno de suas águas minerais e preserva no centro o Parque das Águas e um pequeno teatro histórico.",
+      "dicas": [
+        "Pense em uma estância hidromineral menor do Circuito das Águas.",
+        "Theatro Municipal e Fonte Roxo Rodrigues no Parque das Águas apontam para Cambuquira."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_cambuquira",
+      "imagem": "Img_cambuquira",
+      "imagens": [
+        {
+          "sprite": "Img_cambuquira",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_cambuquira",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "carrancas",
+      "cidadeCorreta": "Carrancas",
+      "opcoes": [
+        "São Thomé das Letras",
+        "Carrancas",
+        "Aiuruoca",
+        "Bueno Brandão"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Carrancas reúne igrejas e caminhos antigos com dezenas de poços e quedas d’água, como as do Complexo da Zilda.",
+      "dicas": [
+        "Procure uma cidade pequena conhecida por complexos de cachoeiras e formações rochosas.",
+        "Complexo da Zilda e Igreja Matriz de Nossa Senhora da Conceição apontam para Carrancas."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_carrancas",
+      "imagem": "Img_carrancas",
+      "imagens": [
+        {
+          "sprite": "Img_carrancas",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_carrancas",
           "frame": 1
         }
       ]

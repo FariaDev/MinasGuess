@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const seeds = [0.005, 0.285, 0.245, 0.435, 0.065, 0.215, 0.261, 0.138]
-const expectedCities = 30
+const seeds = [0.0001, 0.1622, 0.1389, 0.1715, 0.1905, 0.1177, 0.2174, 0.1516]
+const expectedCities = 37
 
 for (const targetProject of ['desktop-low', 'mobile'] as const) {
   test(`renders every city, image, hint and curiosity safely on ${targetProject}`, async ({ page }, testInfo) => {
