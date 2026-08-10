@@ -27,6 +27,8 @@ describe('finish match command', () => {
     expect(first.ranking?.entries).toHaveLength(1)
     expect(second.ranking?.entries).toHaveLength(1)
     expect(second.travelStamp?.newCityIds).toEqual([])
+    expect(first.replayProfile?.matchesPlayed).toBe(1)
+    expect(second.replayProfile?.matchesPlayed).toBe(1)
     expect(first.resultCue).toBe('finalVictory')
     expect(second.resultCue).toBe('finalVictory')
   })
@@ -68,6 +70,7 @@ describe('finish match command', () => {
       travelProgress: null,
       achievements: null,
       newlyUnlockedAchievements: [],
+      replayProfile: null,
       resultCue: null,
     })
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
@@ -102,6 +105,7 @@ describe('finish match command', () => {
     expect(output.travelProgress).not.toBeNull()
     expect(output.achievements).not.toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).not.toBeNull()
+    expect(storage.getItem('minasguess_replay_profile_v1')).not.toBeNull()
   })
 
   it('records Personalizado in a ranking isolated by its rule combination', () => {

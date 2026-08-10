@@ -17,7 +17,7 @@ describe('generated MinasGuess content', () => {
     expect(manifest.assets).toHaveLength(74)
     expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(37)
     expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(74)
-    expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.hints.length === 2 && city.imageIds.length === 2 && city.curiosity.length > 0)).toBe(true)
+    expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length === 2 && city.curiosity.length > 0)).toBe(true)
     expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)
     expect(manifest.assets.every((asset) => asset.width === 1290 && asset.height === 1006)).toBe(true)
   })
@@ -46,17 +46,21 @@ describe('generated MinasGuess content', () => {
     expect(attributions.attributions.find((entry) => entry.id === 'santa-rita-do-sapucai-2')?.sourceUrl).toBe('https://www.flickr.com/photos/foradoeixo/12087509235/')
   })
 
-  it('returns only the current clue and prefetches one likely next primary clue', () => {
+  it('returns the current clue and prefetches the planned next clue', () => {
     const city = manifest.cities[0]
     if (!city) throw new Error('Fixture city is missing')
     const current = currentClueMedia(manifest, city.id)
     const preloaded: string[] = []
 
     prefetchNextLikelyClue(manifest, city.id, { preload: (url) => preloaded.push(url) })
+    prefetchNextLikelyClue(manifest, city.id, { preload: (url) => preloaded.push(url) }, 1)
 
     expect(current.sources).toHaveLength(6)
     expect(current.fallback).toContain(`/content/images/${city.imageIds[0]}/fallback.jpg`)
-    expect(preloaded).toEqual([expect.stringContaining(`/content/images/${city.imageIds[0]}/1280.avif`)])
+    expect(preloaded).toEqual([
+      expect.stringContaining(`/content/images/${city.imageIds[0]}/1280.avif`),
+      expect.stringContaining(`/content/images/${city.imageIds[1]}/1280.avif`),
+    ])
   })
 
   it('records the SHA-256 of fallback bytes, not a decoded string', async () => {

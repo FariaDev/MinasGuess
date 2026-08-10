@@ -8,6 +8,10 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Clássico' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
+  const initialOptions = await page.getByTestId('quiz-options').getByRole('button').allTextContents()
+  expect(initialOptions).toHaveLength(4)
+  expect(new Set(initialOptions).size).toBe(4)
+  const playedCities = [await correctCityName(page)]
 
   if (isMobile) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
@@ -38,12 +42,15 @@ test('completes deterministic Classic at every responsive target and returns thr
     const rect = element.getBoundingClientRect()
     return rect.width > 0 && rect.height > 0
   }))).toBe(true)
+  expect(await page.getByTestId('quiz-options').getByRole('button').allTextContents()).toEqual(initialOptions)
   const decisionHeightBeforeAnswer = await page.getByTestId('quiz-decision-card').evaluate((card) => card.getBoundingClientRect().height)
   const photoGeometryBeforeAnswer = await page.getByTestId('clue-frame').evaluate((photo) => {
     const rect = photo.getBoundingClientRect()
     return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
   })
-  await page.getByRole('button', { name: /Alternativa 2: Itajubá/i }).click()
+  const firstCorrectOption = Number(await page.getByTestId('quiz-screen').getAttribute('data-correct-option'))
+  const firstWrongOption = firstCorrectOption === 1 ? 2 : 1
+  await page.getByTestId(`answer-option-${firstWrongOption}`).click()
   await expect(page.getByTestId('quiz-feedback')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
   if (!isMobile) {
@@ -73,6 +80,7 @@ test('completes deterministic Classic at every responsive target and returns thr
   await continueFromFeedback(page, 1)
 
   for (let round = 1; round < 6; round += 1) {
+    playedCities.push(await correctCityName(page))
     await answerCurrentCityCorrectly(page)
     if (round === 2) await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
     await continueFromFeedback(page, round === 5 ? null : round + 1)
@@ -95,6 +103,7 @@ test('completes deterministic Classic at every responsive target and returns thr
 
   await page.getByRole('button', { name: 'Jogar novamente' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
+  expect(playedCities).not.toContain(await correctCityName(page))
   if (isMobile) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   } else {
@@ -103,6 +112,15 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
   await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
 })
+
+async function correctCityName(page: Page): Promise<string> {
+  const quiz = page.locator('[data-screen="quiz"] [data-correct-option]')
+  const correctOption = await quiz.getAttribute('data-correct-option')
+  if (!correctOption) throw new Error('Current round did not expose its deterministic answer index')
+  const label = await page.getByTestId(`answer-option-${correctOption}`).getAttribute('aria-label')
+  if (!label) throw new Error('Correct option did not expose an accessible label')
+  return label.replace(/^Alternativa \d+:\s*/, '')
+}
 
 async function answerCurrentCityCorrectly(page: Page) {
   const quiz = page.locator('[data-screen="quiz"] [data-correct-option]')

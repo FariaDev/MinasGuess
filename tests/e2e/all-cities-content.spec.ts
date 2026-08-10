@@ -29,11 +29,11 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
         await expect(imageCredit).toBeVisible()
         await expect(imageCredit).toContainText(/Fonte: .+ · .+/)
         await expect(imageCredit).not.toHaveAttribute('href', /.+/)
-        const cityId = firstSource?.match(/images\/(.+?)-1\//)?.[1]
+        const cityId = firstSource?.match(/images\/(.+?)-[12]\//)?.[1]
         expect(cityId, `Could not read city id from ${firstSource}`).toBeTruthy()
         visited.add(cityId!)
 
-        await page.getByTestId('clue-nav-next').click()
+        await page.locator("button[aria-label^='Mostrar pista '][aria-pressed='false']").click()
         await expect.poll(() => image.getAttribute('src')).not.toBe(firstSource)
         await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true)
         await expect(imageCredit).toContainText(/Fonte: .+ · .+/)

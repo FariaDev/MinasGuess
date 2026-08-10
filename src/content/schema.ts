@@ -34,6 +34,8 @@ export const contentCitySchema = z.object({
   question: z.string().min(1),
   curiosity: z.string().min(1),
   options: z.array(z.string().min(1)).length(4),
+  /** Curated active-city candidates; runtime samples three per round. */
+  distractorCityIds: z.array(z.string().min(1)).min(4).max(10),
   correctOptionIndex: z.number().int().min(1).max(4),
   hints: z.array(z.string().min(1)).length(2),
   imageIds: z.array(z.string().min(1)).min(1),

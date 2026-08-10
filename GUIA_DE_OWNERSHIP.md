@@ -125,7 +125,7 @@ flowchart TD
 | Núcleo | Manter estado interno e despachar ao reducer | `src/game-core/api.ts` |
 | Regras | Calcular transições, resposta, tempo e fim | `src/game-core/reducer.ts`, `rules.ts` |
 | Tipos | Definir estados, eventos e resultados possíveis | `src/game-core/types.ts` |
-| Seleção | Sortear seis cidades distintas | `src/game-core/selection.ts` |
+| Seleção | Montar partidas adaptativas, evitando repetição e priorizando lacunas | `src/game-core/selection.ts`, `round-plan.ts` |
 | Interface | Renderizar Home, modos, quiz, resultado, Coleção e competição | `src/screens/*.tsx` |
 | Competição | Orquestrar 1v1 no mesmo aparelho (setup, handoff, placar); não é `GameMode` do core | `src/competition/` |
 | Colecionáveis | Definir Fetimons e suas colocações sem alterar as fotografias | `src/collectibles/catalog.ts`, `public/collectibles/` |
@@ -178,9 +178,9 @@ devolve um valor.
 
 Em `game-core/reducer.ts`, a função de resposta:
 
-- encontra a cidade atual;
-- valida o índice escolhido;
-- compara com `correctOptionIndex`;
+- encontra a cidade atual e o plano congelado da rodada;
+- valida o índice exibido escolhido;
+- compara com o `correctOptionIndex` derivado da ordem embaralhada;
 - soma pontos se houver acerto;
 - incrementa `hits` se houver acerto;
 - registra `true`, `false` ou `null` no histórico;
@@ -249,6 +249,13 @@ distribui uma foto representativa de cada cidade em composições próprias para
 A tentativa também entra em um ranking local próprio da combinação completa de
 regras escolhida, sem contaminar os rankings dos presets Clássico e Desafio.
 A competição preserva seu fluxo próprio de handoff e placares.
+
+Antes de `active-round`, a sessão congela um plano determinístico por rodada:
+cidade, quatro opções embaralhadas e foto inicial. O perfil local evita as
+cidades da partida imediatamente anterior, favorece inéditas e depois recupera
+cidades erradas ou pouco praticadas. Cada cidade possui um pool editorial de
+seis distratores ativos; três são sorteados com baixa repetição dentro da mesma
+partida. O reducer nunca sorteia durante render, dica ou troca de fotografia.
 
 `startMode` / `openModeSelection` limpam `resultId` da sessão de finalização
 para a próxima partida gravar ranking/carimbo de novo. Vitória de resultado
@@ -359,7 +366,7 @@ Exemplos:
 
 Fontes editoriais:
 
-- `source/files/classic_rounds.json`
+- `source/files/classic_rounds.json` (rodadas e pools curados de distratores)
 - `source/assets/city_images/sources.json`
 - imagens originais registradas sob `source/images/`
 
@@ -385,6 +392,8 @@ Não edite os derivados manualmente. Altere a fonte correta e regenere.
   `minasguess_travel_progress_v1`;
 - `src/persistence/fetimon-collection.ts`: Fetimons encontrados, usando
   `minasguess_fetimon_collection_v1`;
+- `src/persistence/replay-profile.ts`: exposição, erros e foto inicial por cidade,
+  usando `minasguess_replay_profile_v1`;
 - `src/app/commands/finish-match.ts`: aciona a persistência no final.
 
 Não existe backend, login ou banco remoto. Os dados ficam no navegador atual.
@@ -2076,3 +2085,34 @@ não integra o código ativo deste repositório.
 - Validação: `npm run content:generate` produziu 37 cidades, 74 assets, 444
   variantes e 74 fallbacks. `npm run qa:local` passou com conteúdo/áudio,
   build/typecheck, lint, 205 testes Vitest e 192 E2E aprovados/80 pulados.
+
+### 2026-08-10 — Replay adaptativo e alternativas variadas
+
+- Núcleo: cada partida recebe um `RoundPlan` congelado antes do primeiro render.
+  A posição correta é embaralhada, três distratores são sorteados de um pool
+  editorial de seis cidades ativas e a foto inicial alterna conforme a exposição
+  anterior. Dicas, relógio e navegação não refazem sorteios; o reducer permanece
+  determinístico para o plano recebido.
+- Seleção: cidades da partida imediatamente anterior perdem prioridade enquanto
+  houver alternativas. Cidades inéditas entram primeiro; erros e baixa exposição
+  aumentam a chance de retorno após o intervalo de recência. O sorteio continua
+  sem cidades duplicadas e respeita 3/6/9 rodadas do Personalizado.
+- Conteúdo: `classic_rounds.json` agora traz pools curados por ID, sempre entre
+  as 37 cidades ativas. O pipeline bloqueia ID desconhecido, resposta dentro do
+  próprio pool, duplicata, pool curto e alternativa textual fora do catálogo.
+  Paraisópolis saiu do quarteto legado de Brazópolis porque não é cidade ativa.
+  Nenhuma fotografia ou licença foi alterada; o catálogo continua com duas
+  imagens por cidade, mas ambas podem iniciar a rodada no Clássico.
+- Persistência: `minasguess_replay_profile_v1` guarda somente contadores locais
+  por cidade, erros, partida mais recente e foto inicial. A gravação é tolerante
+  a `localStorage` ausente/corrompido, idempotente por resultado e ignora rodadas
+  que não chegaram a ser apresentadas antes de um timeout total.
+- Integração: o prefetch acompanha a foto inicial planejada; Quiz, feedback,
+  áudio, Fetimons, ranking, carimbos, Desafio, Competição e Personalizado usam o
+  mesmo plano sem mudar o visual congelado. Challenge e regras com uma imagem
+  continuam limitados à pista principal.
+- Validação: `npm run qa:local` aprovado — 37 cidades, 74 assets, 444 variantes,
+  74 fallbacks e 8 áudios; build/typecheck e lint verdes; 211 testes Vitest e
+  192 E2E aprovados, com 80 pulados por aplicabilidade. A matriz E2E percorreu as
+  37 cidades nas duas fotos em desktop e mobile, e o replay comprovou que a
+  primeira cidade seguinte não repete as seis recém-jogadas.

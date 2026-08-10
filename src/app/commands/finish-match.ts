@@ -7,6 +7,7 @@ import {
 import type { RankingAttempt } from '../../persistence/ranking'
 import { createRankingRepository } from '../../persistence/ranking'
 import { createTravelStampRepository } from '../../persistence/travel-stamp'
+import { createReplayProfileRepository } from '../../persistence/replay-profile'
 import type { StorageLike } from '../../persistence/storage'
 import { isVictoryResult } from '../../game-core/rules'
 
@@ -18,6 +19,7 @@ export type FinishMatchRequest = Readonly<{
   storage?: StorageLike | null
   travel?: ReturnType<typeof createTravelStampRepository>
   achievements?: ReturnType<typeof createAchievementRepository>
+  replayProfile?: ReturnType<typeof createReplayProfileRepository>
   /** Preview/deep-link: skip ranking, carimbo, achievements, audio. */
   suppressEffects?: boolean
   /** Competition: keep collection side effects, skip local ranking only. */
@@ -34,6 +36,7 @@ export function finishMatch(request: FinishMatchRequest) {
       travelProgress: null,
       achievements: null,
       newlyUnlockedAchievements: [],
+      replayProfile: null,
       resultCue: null,
     }
   }
@@ -49,12 +52,16 @@ export function finishMatch(request: FinishMatchRequest) {
   const achievementResult: AchievementApplyResult = achievementRepository.apply(attempt, {
     partidasJogadas: travelProgress.partidasJogadas,
   })
+  const replayProfileRepository = request.replayProfile
+    ?? createReplayProfileRepository(request.storage, request.content.cities.map((city) => city.id))
+  const replayProfile = replayProfileRepository.apply(request.resultId, request.result)
   return {
     ranking,
     travelStamp,
     travelProgress,
     achievements: achievementResult.progress,
     newlyUnlockedAchievements: achievementResult.newlyUnlocked,
+    replayProfile,
     resultCue: resultCue(request.result),
   }
 }

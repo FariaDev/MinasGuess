@@ -1,7 +1,8 @@
 import type { ContentManifest } from '../content/schema'
 import { reduceGame, createGameState } from './reducer'
+import { buildRoundPlans } from './round-plan'
 import { rulesForMode } from './rules'
-import { selectUniqueCityIds } from './selection'
+import { EMPTY_REPLAY_HISTORY, selectAdaptiveCityIds, type ReplayHistory } from './selection'
 import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchRules } from './types'
 
 export type GameCore = Readonly<{
@@ -11,12 +12,23 @@ export type GameCore = Readonly<{
   replay(): GameState
 }>
 
-export function createGameCore(content: ContentManifest, dependencies: Readonly<{ clock: GameClock; rng: GameRng }>): GameCore {
+export function createGameCore(content: ContentManifest, dependencies: Readonly<{
+  clock: GameClock
+  rng: GameRng
+  replayHistory?: () => ReplayHistory
+}>): GameCore {
   let state = createGameState()
 
   const dispatch = (event: GameEvent): GameState => {
     state = reduceGame(state, event, content)
     return state
+  }
+
+  const planMatch = (rules: MatchRules) => {
+    const history = dependencies.replayHistory?.() ?? EMPTY_REPLAY_HISTORY
+    const cityOrder = selectAdaptiveCityIds(content, dependencies.rng, history, rules.cityCount)
+    const roundPlans = buildRoundPlans(content, cityOrder, rules, dependencies.rng, history)
+    return { cityOrder, roundPlans }
   }
 
   return {
@@ -28,21 +40,18 @@ export function createGameCore(content: ContentManifest, dependencies: Readonly<
         type: 'start',
         mode,
         rules: matchRules,
-        cityOrder: selectUniqueCityIds(content, dependencies.rng, matchRules.cityCount),
+        ...planMatch(matchRules),
         atMs: dependencies.clock.nowMs(),
       })
     },
     replay: () => {
       const current = state
-      const cityCount = (current.phase === 'result-completed' || current.phase === 'result-timeout')
-        ? current.result.rules.cityCount
-        : rulesForMode('classic').cityCount
       const rules = (current.phase === 'result-completed' || current.phase === 'result-timeout')
         ? current.result.rules
-        : undefined
+        : rulesForMode('classic')
       return dispatch({
         type: 'replay',
-        cityOrder: selectUniqueCityIds(content, dependencies.rng, cityCount),
+        ...planMatch(rules),
         atMs: dependencies.clock.nowMs(),
         rules,
       })

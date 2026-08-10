@@ -25,6 +25,7 @@ import { finishMatch } from './commands/finish-match'
 import { createAchievementRepository } from '../persistence/achievements'
 import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
 import { customRankingStorageKey } from '../persistence/ranking'
+import { createReplayProfileRepository } from '../persistence/replay-profile'
 import { SECRET_CATALOG, createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
 import { createTravelStampRepository } from '../persistence/travel-stamp'
@@ -82,6 +83,7 @@ type Runtime = Readonly<{
   fetimons: ReturnType<typeof createFetimonCollectionRepository>
   travel: ReturnType<typeof createTravelStampRepository>
   achievements: ReturnType<typeof createAchievementRepository>
+  replayProfile: ReturnType<typeof createReplayProfileRepository>
   secrets: ReturnType<typeof createSecretsRepository>
 }>
 
@@ -154,6 +156,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   // Single tick source for active-round and feedback (Challenge total must keep draining during feedback).
   const timerActive = roundActive
   const prefetchCityId = roundActive ? gameState.cityOrder[gameState.roundIndex + 1] : undefined
+  const prefetchImageIndex = roundActive ? gameState.roundPlans[gameState.roundIndex + 1]?.initialImageIndex ?? 0 : 0
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = technicalScreenFor(state)
@@ -320,6 +323,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       storage: suppressPersistence ? null : runtime.storage,
       travel: runtime.travel,
       achievements: runtime.achievements,
+      replayProfile: runtime.replayProfile,
       suppressEffects: suppressPersistence,
       skipRanking: inCompetitionPlaying || skipRankingRef.current,
       rankingStorageKey: rankingStorageKeyRef.current ?? undefined,
@@ -412,8 +416,8 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
         const image = new Image()
         image.src = url
       },
-    })
-  }, [prefetchCityId, runtime.content])
+    }, prefetchImageIndex)
+  }, [prefetchCityId, prefetchImageIndex, runtime.content])
 
   const refreshCollectionState = useCallback(() => {
     const fetimons = runtime.fetimons.read()
@@ -741,22 +745,26 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
 
 function createRuntime(overrides: AppDependencies): Runtime {
   const storage = overrides.storage === undefined ? browserStorage() : overrides.storage
+  const clock = overrides.clock ?? { nowMs: () => Date.now() }
+  const replayProfile = createReplayProfileRepository(storage, content.cities.map((city) => city.id))
   const session = createGameSession(content, {
-    clock: overrides.clock ?? { nowMs: () => Date.now() },
+    clock,
     rng: overrides.rng ?? { next: () => Math.random() },
+    replayHistory: () => replayProfile.read(),
   })
   return {
     content,
     session,
     storage,
     audio: overrides.audio ?? createDefaultAudio(),
-    clock: overrides.clock ?? { nowMs: () => Date.now() },
+    clock,
     resultId: overrides.resultId ?? defaultResultId,
     date: overrides.date ?? (() => new Date().toISOString()),
     // Collection repos always use real storage; preview routes suppress writes via suppressPersistence.
     fetimons: createFetimonCollectionRepository(storage),
     travel: createTravelStampRepository(storage, content.cities.length),
     achievements: createAchievementRepository(storage),
+    replayProfile,
     secrets: createSecretsRepository(storage),
   }
 }

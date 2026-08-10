@@ -117,7 +117,9 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Usar dica' }))
     expect(screen.getAllByText(/Vale do Sapucaí/i)[0]).toBeVisible()
-    fireEvent.click(screen.getByRole('button', { name: /Alternativa 2: Itajubá/i }))
+    const firstCorrectOption = Number(screen.getByTestId('quiz-screen').getAttribute('data-correct-option'))
+    const firstWrongOption = firstCorrectOption === 1 ? 2 : 1
+    fireEvent.click(screen.getByTestId(`answer-option-${firstWrongOption}`))
     act(() => { vi.advanceTimersByTime(160) })
     expect(screen.getByTestId('quiz-feedback')).toBeVisible()
     expect(screen.getByTestId('quiz-feedback-title')).toBeVisible()
@@ -132,7 +134,7 @@ describe('web application slice', () => {
     expect(screen.queryByTestId('quiz-neutral-status')).not.toBeInTheDocument()
     expect(screen.getByTestId('quiz-continue')).toBeDisabled()
     await act(async () => { await Promise.resolve() })
-    expect(audio.playCue).toHaveBeenCalledWith('selectDefeat', interactionCue('answer:0:2'))
+    expect(audio.playCue).toHaveBeenCalledWith('selectDefeat', interactionCue(`answer:0:${firstWrongOption}`))
 
     act(() => {
       nowMs += 250
@@ -198,6 +200,7 @@ describe('web application slice', () => {
   it('discovers Lobino in Varginha, persists it, and exposes it in the Collection', async () => {
     vi.useFakeTimers()
     const spawnSpy = mockLobinoSpawn()
+    const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(false)
     const storage = memory()
     const audio = fakeAudio()
     render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
@@ -222,6 +225,7 @@ describe('web application slice', () => {
     expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
+    grantSpy.mockRestore()
     spawnSpy.mockRestore()
   })
 
@@ -237,6 +241,7 @@ describe('web application slice', () => {
   it('re-meets an already collected Fetimon and reports that it passed by', async () => {
     vi.useFakeTimers()
     const spawnSpy = mockLobinoSpawn()
+    const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(false)
     const storage = memory()
     preloadFetimon(storage, ['lobino'])
     const audio = fakeAudio()
@@ -254,6 +259,7 @@ describe('web application slice', () => {
     await act(async () => { await Promise.resolve() })
     expect(audio.playCue).toHaveBeenCalledWith('selectVictory', interactionCue('fetimon:lobino'))
     expect(screen.getByText(/Continue de olho — ele pode voltar a dar dicas/)).toBeVisible()
+    grantSpy.mockRestore()
     spawnSpy.mockRestore()
   })
 
@@ -361,7 +367,7 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByTestId('journey-skip'))
     await act(async () => { await Promise.resolve() })
-    expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /Partida concluída\.|Rota perfeita\./ })).toBeVisible()
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
     fireEvent.click(screen.getByTestId('answer-option-1'))

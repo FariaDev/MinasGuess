@@ -49,6 +49,7 @@ type RawRound = {
   curiosidade?: unknown
   pergunta?: unknown
   opcoes?: unknown
+  distractorCityIds?: unknown
   indiceCorreto?: unknown
   dicas?: unknown
   imagens?: unknown
@@ -84,6 +85,7 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
   const assets: ContentManifest['assets'] = []
   const cities: ContentManifest['cities'] = []
   const attributions: AttributionBundle['attributions'] = []
+  const activeCityIds = new Set(input.rounds.map((round) => requiredString(round.id, 'round id')))
   const sourceByFile = new Map(input.sources.map((source) => [requiredString(source.spriteFile, 'spriteFile'), source]))
 
   for (const rawRound of input.rounds) {
@@ -178,9 +180,11 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
 
     const cityName = requiredString(rawRound.cidadeCorreta, `city name for ${cityId}`)
     const options = requiredStringArray(rawRound.opcoes, `options for ${cityId}`, 4)
+    const distractorCityIds = requiredStringArray(rawRound.distractorCityIds, `distractor pool for ${cityId}`)
     const correctOptionIndex = requiredPositiveInteger(rawRound.indiceCorreto, `correct option for ${cityId}`)
     const hints = requiredStringArray(rawRound.dicas, `hints for ${cityId}`, HINT_COUNT)
     assertEditorialRound(cityId, cityName, options, correctOptionIndex, hints)
+    assertDistractorPool(cityId, distractorCityIds, activeCityIds)
 
     cities.push({
       id: cityId,
@@ -188,6 +192,7 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
       question: requiredString(rawRound.pergunta, `question for ${cityId}`),
       curiosity: requiredString(rawRound.curiosidade, `curiosity for ${cityId}`),
       options,
+      distractorCityIds,
       correctOptionIndex,
       hints,
       imageIds,
@@ -331,6 +336,9 @@ function assertRuntimeContract(manifest: ContentManifest, attributions: Attribut
   if (new Set(manifest.assets.map((asset) => asset.id)).size !== ACTIVE_IMAGE_COUNT) throw new Error('Asset IDs must be unique')
   if (manifest.cities.some((city) => city.imageIds.length !== 2)) throw new Error('Every city must preserve primary and secondary image order')
   if (manifest.cities.some((city) => new Set(city.options).size !== 4)) throw new Error('Every city must have four unique answer options')
+  const activeCityNames = new Set(manifest.cities.map((city) => city.name))
+  if (manifest.cities.some((city) => city.options.some((option) => !activeCityNames.has(option)))) throw new Error('Every answer option must reference an active city')
+  if (manifest.cities.some((city) => city.distractorCityIds.length < 4 || new Set(city.distractorCityIds).size !== city.distractorCityIds.length)) throw new Error('Every city must have a varied, unique distractor pool')
   if (manifest.cities.some((city) => city.options[city.correctOptionIndex - 1] !== city.name)) throw new Error('Every city must align the correct answer index with its name')
   if (manifest.cities.some((city) => city.hints.length !== HINT_COUNT)) throw new Error(`Every city must have exactly ${HINT_COUNT} progressive hints`)
   if (manifest.assets.some((asset) => asset.order < 0 || asset.order > 1)) throw new Error('Asset order must remain primary or secondary')
@@ -484,6 +492,14 @@ function assertEditorialRound(cityId: string, cityName: string, options: string[
   if (new Set(options).size !== options.length) throw new Error(`Answer options must be unique for ${cityId}`)
   if (options[correctOptionIndex - 1] !== cityName) throw new Error(`Correct answer index does not match ${cityName} for ${cityId}`)
   if (hints.length !== HINT_COUNT) throw new Error(`Expected exactly ${HINT_COUNT} hints for ${cityId}`)
+}
+
+function assertDistractorPool(cityId: string, distractorCityIds: string[], activeCityIds: ReadonlySet<string>): void {
+  if (distractorCityIds.length < 4 || distractorCityIds.length > 10) throw new Error(`Distractor pool for ${cityId} must contain 4 to 10 cities`)
+  if (new Set(distractorCityIds).size !== distractorCityIds.length) throw new Error(`Distractor pool must be unique for ${cityId}`)
+  if (distractorCityIds.includes(cityId)) throw new Error(`Distractor pool cannot contain its answer for ${cityId}`)
+  const unknown = distractorCityIds.find((candidateId) => !activeCityIds.has(candidateId))
+  if (unknown) throw new Error(`Unknown distractor city for ${cityId}: ${unknown}`)
 }
 
 function requiredPositiveInteger(value: unknown, label: string): number {

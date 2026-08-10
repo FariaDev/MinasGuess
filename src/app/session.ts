@@ -1,6 +1,7 @@
 import type { ContentManifest } from '../content/schema'
 import { currentCity } from '../game-core/reducer'
 import { createGameCore, type GameCore } from '../game-core/api'
+import type { ReplayHistory } from '../game-core/selection'
 import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchRules } from '../game-core/types'
 
 export type GameSession = Readonly<{
@@ -12,7 +13,7 @@ export type GameSession = Readonly<{
   home(): GameState
 }>
 
-export function createGameSession(content: ContentManifest, dependencies: Readonly<{ clock: GameClock; rng: GameRng }>): GameSession {
+export function createGameSession(content: ContentManifest, dependencies: Readonly<{ clock: GameClock; rng: GameRng; replayHistory?: () => ReplayHistory }>): GameSession {
   const core = createGameCore(content, dependencies)
 
   const dispatch = (event: GameEvent): GameState => core.dispatch(event)

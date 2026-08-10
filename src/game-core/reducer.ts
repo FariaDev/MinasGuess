@@ -9,7 +9,8 @@ import {
   rulesForMode,
   speedBonus,
 } from './rules'
-import type { AnsweredFeedbackState, ActiveRoundState, GameEvent, GameResult, GameState, MatchRules, RoundOutcome } from './types'
+import { legacyRoundPlans, validRoundPlans } from './round-plan'
+import type { AnsweredFeedbackState, ActiveRoundState, GameEvent, GameResult, GameState, MatchRules, RoundOutcome, RoundPlan } from './types'
 
 export function createGameState(): GameState {
   return { phase: 'menu' }
@@ -25,12 +26,12 @@ export function reduceGame(state: GameState, event: GameEvent, content: ContentM
       // Allow from result so multi-leg flows (competition) can boot the next match
       // without an intermediate home — mid-round start stays rejected.
       const rules = resolveStartRules(event.mode, event.rules)
-      return canStartMatch(state)
-        && (event.mode === 'classic' || event.mode === 'challenge')
-        && rules !== null
-        && validCityOrder(event.cityOrder, content, rules.cityCount)
-        ? activeRound(event.mode, rules, event.cityOrder, event.atMs)
-        : state
+      if (!canStartMatch(state)
+        || (event.mode !== 'classic' && event.mode !== 'challenge')
+        || rules === null
+        || !validCityOrder(event.cityOrder, content, rules.cityCount)) return state
+      const roundPlans = resolveRoundPlans(event.roundPlans, content, event.cityOrder, rules)
+      return roundPlans ? activeRound(event.mode, rules, event.cityOrder, roundPlans, event.atMs) : state
     }
     case 'tick':
       return state.phase === 'active-round' || state.phase === 'answered-feedback' ? tick(state, event.deltaMs) : state
@@ -49,9 +50,9 @@ export function reduceGame(state: GameState, event: GameEvent, content: ContentM
     case 'replay': {
       if (!isResult(state)) return state
       const rules = event.rules && isValidMatchRules(event.rules) ? event.rules : state.result.rules
-      return validCityOrder(event.cityOrder, content, rules.cityCount)
-        ? activeRound(state.result.mode, rules, event.cityOrder, event.atMs)
-        : state
+      if (!validCityOrder(event.cityOrder, content, rules.cityCount)) return state
+      const roundPlans = resolveRoundPlans(event.roundPlans, content, event.cityOrder, rules)
+      return roundPlans ? activeRound(state.result.mode, rules, event.cityOrder, roundPlans, event.atMs) : state
     }
     case 'home':
       return { phase: 'menu' }
@@ -62,7 +63,10 @@ export function currentCity(state: ActiveRoundState | AnsweredFeedbackState, con
   const cityId = state.cityOrder[state.roundIndex]
   const city = content.cities.find((candidate) => candidate.id === cityId)
   if (!city) throw new Error(`Selected city is missing from content: ${cityId ?? 'unknown'}`)
-  return city
+  const plan = state.roundPlans[state.roundIndex]
+  if (!plan) return city
+  const correctOptionIndex = plan.options.indexOf(city.name) + 1
+  return { ...city, options: [...plan.options], correctOptionIndex }
 }
 
 function resolveStartRules(mode: ActiveRoundState['mode'], override: MatchRules | undefined): MatchRules | null {
@@ -74,6 +78,7 @@ function activeRound(
   mode: ActiveRoundState['mode'],
   rules: MatchRules,
   cityOrder: readonly string[],
+  roundPlans: readonly RoundPlan[],
   nowMs: number,
 ): ActiveRoundState {
   return {
@@ -81,6 +86,7 @@ function activeRound(
     mode,
     rules,
     cityOrder: [...cityOrder],
+    roundPlans: roundPlans.map((plan) => ({ ...plan, options: [...plan.options] })),
     roundIndex: 0,
     score: 0,
     hits: 0,
@@ -91,7 +97,7 @@ function activeRound(
     hintIndex: 0,
     roundPenalty: 0,
     fetimonFreeHintUsed: false,
-    imageIndex: 0,
+    imageIndex: roundPlans[0]?.initialImageIndex ?? 0,
     nowMs,
     lastImageNavAtMs: null,
   }
@@ -174,7 +180,7 @@ function continueRound(state: AnsweredFeedbackState, atMs: number): GameState {
     hintIndex: 0,
     roundPenalty: 0,
     fetimonFreeHintUsed: false,
-    imageIndex: 0,
+    imageIndex: state.roundPlans[state.roundIndex + 1]?.initialImageIndex ?? 0,
     nowMs,
     lastImageNavAtMs: null,
   }
@@ -198,8 +204,20 @@ function result(state: ActiveRoundState | AnsweredFeedbackState, status: GameRes
     remainingMs: state.totalRemainingMs,
     speedBonus: bonus,
     history: [...state.history],
+    roundsSeen: Math.min(state.cityOrder.length, state.roundIndex + 1),
+    initialImageIndices: state.roundPlans.map((plan) => plan.initialImageIndex),
   }
   return status === 'completed' ? { phase: 'result-completed', result: gameResult } : { phase: 'result-timeout', result: gameResult }
+}
+
+function resolveRoundPlans(
+  plans: readonly RoundPlan[] | undefined,
+  content: ContentManifest,
+  cityOrder: readonly string[],
+  rules: MatchRules,
+): readonly RoundPlan[] | null {
+  if (plans === undefined) return legacyRoundPlans(content, cityOrder)
+  return validRoundPlans(plans, content, cityOrder, rules) ? plans : null
 }
 
 function validCityOrder(cityOrder: readonly string[], content: ContentManifest, cityCount: number): boolean {

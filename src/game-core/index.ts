@@ -1,5 +1,6 @@
 export * from './api'
 export * from './reducer'
+export * from './round-plan'
 export * from './rules'
 export * from './selection'
 export * from './types'

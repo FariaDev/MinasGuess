@@ -41,8 +41,8 @@ export function currentClueMedia(manifest: ContentManifest, cityId: string, imag
   }
 }
 
-export function prefetchNextLikelyClue(manifest: ContentManifest, nextCityId: string, prefetcher: ImagePrefetcher): void {
-  const asset = assetFor(manifest, nextCityId, 0)
+export function prefetchNextLikelyClue(manifest: ContentManifest, nextCityId: string, prefetcher: ImagePrefetcher, imageOrder = 0): void {
+  const asset = assetFor(manifest, nextCityId, imageOrder)
   const largestVariant = asset.variants.at(-1)
 
   prefetcher.preload(largestVariant?.avif ?? asset.fallback.src)

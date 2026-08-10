@@ -2,6 +2,12 @@ export type GameMode = 'classic' | 'challenge'
 export type GamePhase = 'menu' | 'mode-selection' | 'active-round' | 'answered-feedback' | 'result-completed' | 'result-timeout'
 export type RoundOutcome = true | false | null
 
+/** Runtime variation chosen before a round starts; reducer stays deterministic. */
+export type RoundPlan = Readonly<{
+  options: readonly string[]
+  initialImageIndex: number
+}>
+
 /** Per-match rules. Classic/Challenge are presets via `rulesForMode`. */
 export type MatchRules = Readonly<{
   roundDurationMs: number
@@ -16,6 +22,7 @@ export type ActiveRoundState = Readonly<{
   mode: GameMode
   rules: MatchRules
   cityOrder: readonly string[]
+  roundPlans: readonly RoundPlan[]
   roundIndex: number
   score: number
   hits: number
@@ -50,6 +57,10 @@ export type GameResult = Readonly<{
   remainingMs: number | null
   speedBonus: number
   history: readonly RoundOutcome[]
+  /** Number of rounds actually presented before completion/total timeout. */
+  roundsSeen?: number
+  /** Initial clue chosen for each round, used by local replay learning. */
+  initialImageIndices?: readonly number[]
 }>
 
 export type GameState =
@@ -62,7 +73,7 @@ export type GameState =
 
 export type GameEvent =
   | Readonly<{ type: 'open-mode-selection' }>
-  | Readonly<{ type: 'start'; mode: GameMode; cityOrder: readonly string[]; atMs: number; rules?: MatchRules }>
+  | Readonly<{ type: 'start'; mode: GameMode; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules }>
   | Readonly<{ type: 'tick'; deltaMs: number }>
   | Readonly<{ type: 'answer'; optionIndex: number; atMs: number }>
   | Readonly<{ type: 'hint' }>
@@ -71,7 +82,7 @@ export type GameEvent =
   | Readonly<{ type: 'navigate-image'; direction: -1 | 1; atMs: number }>
   | Readonly<{ type: 'continue'; atMs: number }>
   | Readonly<{ type: 'finish'; atMs: number }>
-  | Readonly<{ type: 'replay'; cityOrder: readonly string[]; atMs: number; rules?: MatchRules }>
+  | Readonly<{ type: 'replay'; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules }>
   | Readonly<{ type: 'home' }>
 
 export type GameClock = Readonly<{ nowMs(): number }>

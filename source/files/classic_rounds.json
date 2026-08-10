@@ -9,6 +9,14 @@
         "Pouso Alegre",
         "Elói Mendes"
       ],
+      "distractorCityIds": [
+        "itajuba",
+        "pouso-alegre",
+        "piranguinho",
+        "brazopolis",
+        "varginha",
+        "eloi-mendes"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Santa Rita do Sapucaí reúne o Santuário de Santa Rita de Cássia e instituições como o Inatel, combinando patrimônio religioso com educação, eletrônica e empreendedorismo.",
       "dicas": [
@@ -38,6 +46,14 @@
         "Varginha",
         "Poços de Caldas",
         "Lavras"
+      ],
+      "distractorCityIds": [
+        "tres-pontas",
+        "machado",
+        "eloi-mendes",
+        "alfenas",
+        "guaxupe",
+        "lavras"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Varginha vai além do ET: a estação e a nave em formato de disco voador misturam memória ferroviária e cultura pop local.",
@@ -69,6 +85,14 @@
         "Pouso Alegre",
         "Itamonte"
       ],
+      "distractorCityIds": [
+        "caxambu",
+        "sao-lourenco",
+        "lambari",
+        "cambuquira",
+        "andradas",
+        "guaxupe"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Poços tem cara de estância clássica: jardins, teleférico, Palace Casino e águas termais no mesmo passeio.",
       "dicas": [
@@ -98,6 +122,14 @@
         "Três Pontas",
         "Varginha",
         "Elói Mendes"
+      ],
+      "distractorCityIds": [
+        "varginha",
+        "machado",
+        "eloi-mendes",
+        "alfenas",
+        "lavras",
+        "campanha"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Três Pontas carrega serra no nome e na paisagem, junto com café, música e devoção ao Padre Victor.",
@@ -129,6 +161,14 @@
         "Itajubá",
         "Pouso Alegre"
       ],
+      "distractorCityIds": [
+        "santa-rita-do-sapucai",
+        "pouso-alegre",
+        "brazopolis",
+        "piranguinho",
+        "maria-da-fe",
+        "passa-quatro"
+      ],
       "indiceCorreto": 3,
       "curiosidade": "Itajubá é uma cidade de vale e engenharia, com a UNIFEI e a Pedra Aguda como pistas fortes.",
       "dicas": [
@@ -158,6 +198,14 @@
         "Elói Mendes",
         "Machado",
         "Três Pontas"
+      ],
+      "distractorCityIds": [
+        "varginha",
+        "tres-pontas",
+        "machado",
+        "lavras",
+        "campanha",
+        "pouso-alegre"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Elói Mendes tem ritmo de cidade menor, centro religioso marcante e paisagem de interior perto de Varginha.",
@@ -189,6 +237,14 @@
         "Lavras",
         "Itajubá"
       ],
+      "distractorCityIds": [
+        "santa-rita-do-sapucai",
+        "itajuba",
+        "piranguinho",
+        "brazopolis",
+        "extrema",
+        "camanducaia"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Pouso Alegre é um polo regional: Theatro Municipal, catedral e praça central entregam seu lado urbano e histórico.",
       "dicas": [
@@ -218,6 +274,14 @@
         "Poços de Caldas",
         "São Thomé das Letras",
         "Itamonte"
+      ],
+      "distractorCityIds": [
+        "sao-lourenco",
+        "lambari",
+        "cambuquira",
+        "baependi",
+        "itamonte",
+        "pocos-de-caldas"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Caxambu é Circuito das Águas em modo clássico: fontes minerais, parque e turismo de saúde no centro da cidade.",
@@ -249,6 +313,14 @@
         "Caxambu",
         "São Thomé das Letras"
       ],
+      "distractorCityIds": [
+        "passa-quatro",
+        "itanhandu",
+        "maria-da-fe",
+        "aiuruoca",
+        "baependi",
+        "goncalves"
+      ],
       "indiceCorreto": 2,
       "curiosidade": "Itamonte fica na porta da Mantiqueira, com igreja de centro, estrada de serra, trilhas e clima de montanha alta.",
       "dicas": [
@@ -278,6 +350,14 @@
         "Machado",
         "Pouso Alegre",
         "Itajubá"
+      ],
+      "distractorCityIds": [
+        "campanha",
+        "tres-coracoes",
+        "baependi",
+        "carrancas",
+        "sao-thome-das-letras",
+        "tres-pontas"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Lavras pode aparecer pelo lado universitário da UFLA ou pelo centro histórico, não só por jardins de campus.",
@@ -310,6 +390,14 @@
         "Três Pontas",
         "Lavras"
       ],
+      "distractorCityIds": [
+        "tres-pontas",
+        "varginha",
+        "eloi-mendes",
+        "alfenas",
+        "guaxupe",
+        "carmo-de-minas"
+      ],
       "indiceCorreto": 2,
       "curiosidade": "Machado combina café, vida de cidade média e devoção ao Santuário Menino Jesus de Praga.",
       "dicas": [
@@ -339,6 +427,14 @@
         "Caxambu",
         "Itamonte",
         "Poços de Caldas"
+      ],
+      "distractorCityIds": [
+        "carrancas",
+        "baependi",
+        "aiuruoca",
+        "lavras",
+        "caxambu",
+        "campanha"
       ],
       "indiceCorreto": 1,
       "curiosidade": "São Thomé joga com pedra, mirante e mistério: a Casa da Pirâmide é uma pista quase cinematográfica.",
@@ -370,6 +466,14 @@
         "Poços de Caldas",
         "Gonçalves"
       ],
+      "distractorCityIds": [
+        "camanducaia",
+        "goncalves",
+        "bueno-brandao",
+        "monte-siao",
+        "ouro-fino",
+        "andradas"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Extrema fica na Mantiqueira e aparece muito pelo turismo de natureza, trilhas e cachoeiras.",
       "dicas": [
@@ -399,6 +503,14 @@
         "Maria da Fé",
         "Caxambu",
         "Passa Quatro"
+      ],
+      "distractorCityIds": [
+        "extrema",
+        "camanducaia",
+        "bueno-brandao",
+        "maria-da-fe",
+        "aiuruoca",
+        "passa-quatro"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Gonçalves tem cara de Mantiqueira calma: cachoeira, estrada rural e paisagem de montanha.",
@@ -430,6 +542,14 @@
         "Maria da Fé",
         "Caxambu"
       ],
+      "distractorCityIds": [
+        "itamonte",
+        "itanhandu",
+        "maria-da-fe",
+        "cristina",
+        "goncalves",
+        "aiuruoca"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Passa Quatro combina Mantiqueira, ferrovia turística e memória histórica no Túnel da Mantiqueira.",
       "dicas": [
@@ -459,6 +579,14 @@
         "Caxambu",
         "Lavras",
         "São Thomé das Letras"
+      ],
+      "distractorCityIds": [
+        "caxambu",
+        "sao-lourenco",
+        "aiuruoca",
+        "sao-thome-das-letras",
+        "campanha",
+        "carrancas"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Baependi tem identidade religiosa forte ligada a Nhá Chica e também paisagens de água e serra.",
@@ -490,6 +618,14 @@
         "Passa Quatro",
         "Itajubá"
       ],
+      "distractorCityIds": [
+        "cristina",
+        "carmo-de-minas",
+        "passa-quatro",
+        "itanhandu",
+        "goncalves",
+        "itajuba"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Maria da Fé é lembrada pelo frio, pela altitude e pelo cultivo de oliveiras que virou marca local.",
       "dicas": [
@@ -519,6 +655,14 @@
         "Poços de Caldas",
         "Três Pontas",
         "Extrema"
+      ],
+      "distractorCityIds": [
+        "pocos-de-caldas",
+        "guaxupe",
+        "alfenas",
+        "ouro-fino",
+        "monte-siao",
+        "bueno-brandao"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Andradas ganha personalidade pelo Pico do Gavião, ponto famoso para voo livre na serra.",
@@ -550,6 +694,14 @@
         "Alfenas",
         "Guaxupé"
       ],
+      "distractorCityIds": [
+        "varginha",
+        "machado",
+        "guaxupe",
+        "tres-pontas",
+        "guape",
+        "eloi-mendes"
+      ],
       "indiceCorreto": 3,
       "curiosidade": "Alfenas combina a rotina universitária da UNIFAL-MG com a presença do Lago de Furnas, que também marca a paisagem e o turismo local.",
       "dicas": [
@@ -578,6 +730,14 @@
         "Itamonte",
         "Gonçalves",
         "Baependi"
+      ],
+      "distractorCityIds": [
+        "baependi",
+        "sao-thome-das-letras",
+        "carrancas",
+        "itamonte",
+        "passa-quatro",
+        "goncalves"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Aiuruoca reúne o Pico do Papagaio, o Vale do Matutu e cachoeiras em uma das paisagens mais marcantes da Mantiqueira mineira.",
@@ -608,6 +768,14 @@
         "Gonçalves",
         "Andradas"
       ],
+      "distractorCityIds": [
+        "extrema",
+        "goncalves",
+        "camanducaia",
+        "andradas",
+        "ouro-fino",
+        "monte-siao"
+      ],
       "indiceCorreto": 2,
       "curiosidade": "Bueno Brandão ficou conhecido pelo conjunto de cachoeiras espalhadas por uma paisagem rural de serra.",
       "dicas": [
@@ -636,6 +804,14 @@
         "Monte Sião",
         "Passa Quatro",
         "Camanducaia"
+      ],
+      "distractorCityIds": [
+        "extrema",
+        "goncalves",
+        "bueno-brandao",
+        "monte-siao",
+        "ouro-fino",
+        "passa-quatro"
       ],
       "indiceCorreto": 4,
       "curiosidade": "Camanducaia tem duas escalas bem diferentes: a cidade do vale e o distrito de Monte Verde, conhecido pelo clima e pelas araucárias.",
@@ -666,6 +842,14 @@
         "Baependi",
         "Três Corações"
       ],
+      "distractorCityIds": [
+        "tres-coracoes",
+        "lavras",
+        "baependi",
+        "cambuquira",
+        "lambari",
+        "eloi-mendes"
+      ],
       "indiceCorreto": 2,
       "curiosidade": "Campanha preserva um centro histórico ligado à Catedral de Santo Antônio e é lembrada também por ter sido a terra natal de Vital Brazil.",
       "dicas": [
@@ -694,6 +878,14 @@
         "Maria da Fé",
         "Carmo de Minas",
         "Machado"
+      ],
+      "distractorCityIds": [
+        "maria-da-fe",
+        "cristina",
+        "sao-lourenco",
+        "lambari",
+        "machado",
+        "itanhandu"
       ],
       "indiceCorreto": 3,
       "curiosidade": "Carmo de Minas aparece no mapa do café de altitude: seus cafezais convivem com a paisagem da Mantiqueira e o centro da cidade.",
@@ -724,6 +916,14 @@
         "Passa Quatro",
         "Itajubá"
       ],
+      "distractorCityIds": [
+        "itamonte",
+        "passa-quatro",
+        "maria-da-fe",
+        "cristina",
+        "carmo-de-minas",
+        "aiuruoca"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Itanhandu fica no corredor da Mantiqueira e combina memória de cidade pequena, igreja central e vistas amplas para a serra.",
       "dicas": [
@@ -752,6 +952,14 @@
         "São Lourenço",
         "Poços de Caldas",
         "Lambari"
+      ],
+      "distractorCityIds": [
+        "caxambu",
+        "sao-lourenco",
+        "cambuquira",
+        "carmo-de-minas",
+        "campanha",
+        "pocos-de-caldas"
       ],
       "indiceCorreto": 4,
       "curiosidade": "Lambari mistura a tradição das águas minerais com o Casino do Lago e a mata protegida do Parque Estadual de Nova Baden.",
@@ -782,6 +990,14 @@
         "Extrema",
         "Ouro Fino"
       ],
+      "distractorCityIds": [
+        "ouro-fino",
+        "andradas",
+        "bueno-brandao",
+        "extrema",
+        "camanducaia",
+        "pocos-de-caldas"
+      ],
       "indiceCorreto": 1,
       "curiosidade": "Monte Sião transformou a cerâmica artesanal em uma das marcas mais reconhecíveis de sua identidade local.",
       "dicas": [
@@ -810,6 +1026,14 @@
         "Alfenas",
         "Ouro Fino",
         "Machado"
+      ],
+      "distractorCityIds": [
+        "monte-siao",
+        "andradas",
+        "bueno-brandao",
+        "extrema",
+        "camanducaia",
+        "machado"
       ],
       "indiceCorreto": 3,
       "curiosidade": "Ouro Fino ficou eternizado na cultura popular pelo Menino da Porteira, mas também guarda construções históricas e um santuário no centro.",
@@ -840,6 +1064,14 @@
         "Baependi",
         "Lambari"
       ],
+      "distractorCityIds": [
+        "caxambu",
+        "lambari",
+        "cambuquira",
+        "carmo-de-minas",
+        "maria-da-fe",
+        "baependi"
+      ],
       "indiceCorreto": 2,
       "curiosidade": "São Lourenço junta o passeio pelas fontes do Parque das Águas à viagem do Trem das Águas, que parte da estação local.",
       "dicas": [
@@ -869,6 +1101,14 @@
         "Campanha",
         "Três Corações"
       ],
+      "distractorCityIds": [
+        "campanha",
+        "lavras",
+        "varginha",
+        "tres-pontas",
+        "eloi-mendes",
+        "machado"
+      ],
       "indiceCorreto": 4,
       "curiosidade": "Três Corações é conhecida como terra natal de Pelé e transforma essa memória em praça, estátua e Museu Terra do Rei.",
       "dicas": [
@@ -896,7 +1136,15 @@
         "Itajubá",
         "Brazópolis",
         "Piranguinho",
-        "Paraisópolis"
+        "Pouso Alegre"
+      ],
+      "distractorCityIds": [
+        "itajuba",
+        "santa-rita-do-sapucai",
+        "piranguinho",
+        "pouso-alegre",
+        "maria-da-fe",
+        "cristina"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Brazópolis divide com Piranguçu o Pico dos Dias, onde o Laboratório Nacional de Astrofísica mantém telescópios voltados à pesquisa e à divulgação científica.",
@@ -927,6 +1175,14 @@
         "Cristina",
         "Itanhandu"
       ],
+      "distractorCityIds": [
+        "maria-da-fe",
+        "carmo-de-minas",
+        "itanhandu",
+        "passa-quatro",
+        "brazopolis",
+        "itajuba"
+      ],
       "indiceCorreto": 3,
       "curiosidade": "Cristina combina arquitetura de diferentes épocas, a antiga estação ferroviária e uma paisagem cercada pela Mantiqueira.",
       "dicas": [
@@ -955,6 +1211,14 @@
         "Piranguinho",
         "Brazópolis",
         "Pouso Alegre"
+      ],
+      "distractorCityIds": [
+        "brazopolis",
+        "itajuba",
+        "santa-rita-do-sapucai",
+        "pouso-alegre",
+        "maria-da-fe",
+        "cristina"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Piranguinho transformou a tradição do pé de moleque em identidade local e celebra anualmente uma versão gigante do doce.",
@@ -985,6 +1249,14 @@
         "Machado",
         "Poços de Caldas"
       ],
+      "distractorCityIds": [
+        "alfenas",
+        "machado",
+        "varginha",
+        "andradas",
+        "pocos-de-caldas",
+        "tres-pontas"
+      ],
       "indiceCorreto": 2,
       "curiosidade": "Guaxupé reúne uma forte história ligada ao café com a Catedral de Nossa Senhora das Dores e espaços culturais no centro.",
       "dicas": [
@@ -1013,6 +1285,14 @@
         "Lambari",
         "Guapé",
         "Caxambu"
+      ],
+      "distractorCityIds": [
+        "alfenas",
+        "guaxupe",
+        "varginha",
+        "lambari",
+        "cambuquira",
+        "caxambu"
       ],
       "indiceCorreto": 3,
       "curiosidade": "A formação do Lago de Furnas inundou a antiga sede de Guapé na década de 1960; a cidade foi reconstruída em outro local.",
@@ -1043,6 +1323,14 @@
         "Cambuquira",
         "São Lourenço"
       ],
+      "distractorCityIds": [
+        "caxambu",
+        "lambari",
+        "sao-lourenco",
+        "campanha",
+        "carmo-de-minas",
+        "baependi"
+      ],
       "indiceCorreto": 3,
       "curiosidade": "Cambuquira cresceu em torno de suas águas minerais e preserva no centro o Parque das Águas e um pequeno teatro histórico.",
       "dicas": [
@@ -1071,6 +1359,14 @@
         "Carrancas",
         "Aiuruoca",
         "Bueno Brandão"
+      ],
+      "distractorCityIds": [
+        "sao-thome-das-letras",
+        "lavras",
+        "baependi",
+        "aiuruoca",
+        "campanha",
+        "tres-coracoes"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Carrancas reúne igrejas e caminhos antigos com dezenas de poços e quedas d’água, como as do Complexo da Zilda.",
