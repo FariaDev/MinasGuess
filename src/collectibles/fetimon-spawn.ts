@@ -3,9 +3,9 @@ import { FETIMON_IDS, type FetimonId, type FetimonPlacement } from './catalog'
 
 /**
  * Chance that a Classic clue photo hides a Fetimon.
- * With 6 cities × 2 photos ≈ 12 clues, ~22% yields roughly 2–3 encounters per match.
+ * With 6 cities × 2 photos ≈ 12 clues, 12% yields roughly 1–2 encounters per match.
  */
-export const FETIMON_SPAWN_CHANCE_PERCENT = 22
+export const FETIMON_SPAWN_CHANCE_PERCENT = 12
 
 const SAFE_LEFT = { min: 8, max: 82 } as const
 const SAFE_TOP = { min: 12, max: 72 } as const

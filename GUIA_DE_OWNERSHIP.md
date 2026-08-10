@@ -2009,3 +2009,15 @@ não integra o código ativo deste repositório.
 - Validação: `npm run qa:local` aprovado — conteúdo/áudio, build/typecheck, lint,
   205 testes Vitest e matriz Playwright com 192 aprovados e 80 pulados conforme
   a aplicabilidade dos projetos.
+
+### 2026-08-09 — Fetimons mais raros no Clássico
+
+- Balanceamento: a chance determinística por foto caiu de 22% para 12%. Em uma
+  partida de seis cidades com as duas fotos vistas, a média teórica passa de
+  2,64 para 1,44 encontros; a probabilidade de três ou mais cai de cerca de 51%
+  para 17%. Não foi adicionado limite artificial por partida.
+- Escopo: somente `FETIMON_SPAWN_CHANCE_PERCENT` e sua documentação mudaram.
+  Challenge continua sem Fetimons; posições, identidade sorteada, reencontros e
+  chance de dica grátis permanecem iguais.
+- Validação: conteúdo e áudio, build/typecheck, lint e os 205 testes Vitest
+  aprovados; teste focado de spawn confirmou a nova taxa configurada.
