@@ -42,6 +42,16 @@ describe('ResultExperience', () => {
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
     expect(onResultBoardShown).not.toHaveBeenCalled()
   })
+
+  it('focuses the complete board after the journey finishes automatically', async () => {
+    setReducedMotion(true)
+    const onResultBoardShown = vi.fn()
+    render(<ResultExperience {...resultProps()} cinematic onResultBoardShown={onResultBoardShown} />)
+
+    await waitFor(() => expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board'))
+    expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toHaveFocus()
+    expect(onResultBoardShown).toHaveBeenCalledOnce()
+  })
 })
 
 function resultProps() {

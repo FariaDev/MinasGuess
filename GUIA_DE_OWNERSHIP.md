@@ -388,9 +388,9 @@ Derivados utilizados pelo navegador:
 - `public/content/images/`
 
 O pacote de atribuições publicado preserva também o registro de processamento
-de cada imagem. A tela de Créditos mostra essas alterações junto de autoria,
-título, fonte e licença, inclusive quando houve recorte, redimensionamento ou
-conversão de formato.
+de cada imagem. A tela de Créditos e o Caderno da Cidade mostram essas
+alterações junto de autoria, título, fonte e licença, inclusive quando houve
+recorte, redimensionamento ou conversão de formato.
 
 Não edite os derivados manualmente. Altere a fonte correta e regenere.
 
@@ -2167,18 +2167,18 @@ não integra o código ativo deste repositório.
 ### 2026-08-10 — Correções finais da revisão antes do push
 
 - Comportamento: a jornada pós-partida e o board final agora recebem foco no
-  título durante a transição; os Créditos exibem o tratamento aplicado a cada
-  imagem publicada; abas antigas não duplicam contribuições de replay já
-  compactadas.
+  título durante a transição; Créditos e Caderno da Cidade exibem o tratamento
+  aplicado a cada imagem publicada; abas antigas não duplicam contribuições de
+  replay já compactadas.
 - Arquivos: `PostMatchJourney.tsx`, `ResultExperience.tsx`, `Result.tsx`,
-  schema/pipeline/atribuições de conteúdo, `Credits.tsx`, `replay-profile.ts`,
-  testes e este guia.
+  schema/pipeline/atribuições de conteúdo, `Credits.tsx`, `CityNotebook.tsx`,
+  `replay-profile.ts`, testes e este guia.
 - Fluxo: a troca de estágio move o foco entre os dois `h1`; o pipeline leva o
   campo editorial `processing` da fonte ao pacote gerado e a tela o apresenta;
   a compactação registra os IDs dobrados e filtra contribuições obsoletas ao
   mesclar.
 - Validação: `npm run qa:local` aprovado — 37 cidades, 74 assets, 444 variantes,
-  74 fallbacks e 8 áudios; build/typecheck e lint verdes; 222 testes Vitest e
+  74 fallbacks e 8 áudios; build/typecheck e lint verdes; 223 testes Vitest e
   192 E2E aprovados, com 80 pulados por aplicabilidade.
 - Riscos ou limites: foco programático ocorre somente no percurso
   cinematográfico; prévias e competição continuam sem captura de foco. O índice

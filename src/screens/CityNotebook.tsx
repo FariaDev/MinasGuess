@@ -89,6 +89,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
               <dl>
                 <div><dt>Autor</dt><dd>{image.credit.author}</dd></div>
                 <div><dt>Crédito</dt><dd>{image.credit.credit}</dd></div>
+                <div><dt>Alterações</dt><dd>{image.credit.processing}</dd></div>
                 <div>
                   <dt>Licença</dt>
                   <dd>{image.credit.licenseUrl

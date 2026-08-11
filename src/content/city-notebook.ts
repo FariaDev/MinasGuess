@@ -8,6 +8,7 @@ export type CityNotebookImage = Readonly<{
     title: string
     author: string
     credit: string
+    processing: string
     sourceUrl: string
     licenseName: string
     licenseUrl: string | null
@@ -54,6 +55,7 @@ export function cityNotebookEntry(
         title: attribution.title,
         author: attribution.author,
         credit: attribution.credit,
+        processing: attribution.processing,
         sourceUrl: attribution.sourceUrl,
         licenseName: attribution.license.name,
         licenseUrl: attribution.license.url,
