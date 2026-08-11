@@ -26,6 +26,8 @@ type ReplayContribution = Readonly<{
 type StoredReplayProfile = Readonly<{
   version: 2
   baseline: ReplayProfile
+  /** Compact identity index prevents stale tabs from replaying folded contributions. */
+  foldedResultIds: readonly string[]
   contributions: readonly ReplayContribution[]
 }>
 
@@ -58,6 +60,7 @@ export function createReplayProfileRepository(
     sessionState = compactStoredProfile(mergeStoredProfiles(sessionState, {
       version: 2,
       baseline: emptyProfile(),
+      foldedResultIds: [],
       contributions: [contribution],
     }))
     writeJson(storage, REPLAY_PROFILE_KEY, sessionState)
@@ -93,7 +96,10 @@ function contributionFor(
 }
 
 function projectProfile(stored: StoredReplayProfile): ReplayProfile {
-  return orderedContributions(stored.contributions).reduce(applyContribution, stored.baseline)
+  const foldedResultIds = new Set(stored.foldedResultIds)
+  return orderedContributions(stored.contributions)
+    .filter((contribution) => !foldedResultIds.has(contribution.resultId))
+    .reduce(applyContribution, stored.baseline)
 }
 
 function applyContribution(profile: ReplayProfile, contribution: ReplayContribution): ReplayProfile {
@@ -125,11 +131,20 @@ function applyContribution(profile: ReplayProfile, contribution: ReplayContribut
 }
 
 function compactStoredProfile(stored: StoredReplayProfile): StoredReplayProfile {
+  const foldedResultIds = new Set(stored.foldedResultIds)
   const ordered = orderedContributions(stored.contributions)
+    .filter((contribution) => !foldedResultIds.has(contribution.resultId))
   if (ordered.length <= PROCESSED_RESULT_ID_CAP) return { ...stored, contributions: ordered }
   const foldCount = ordered.length - PROCESSED_RESULT_ID_CAP
-  const baseline = ordered.slice(0, foldCount).reduce(applyContribution, stored.baseline)
-  return { version: 2, baseline, contributions: ordered.slice(foldCount) }
+  const folded = ordered.slice(0, foldCount)
+  const baseline = folded.reduce(applyContribution, stored.baseline)
+  for (const contribution of folded) foldedResultIds.add(contribution.resultId)
+  return {
+    version: 2,
+    baseline,
+    foldedResultIds: [...foldedResultIds],
+    contributions: ordered.slice(foldCount),
+  }
 }
 
 function orderedContributions(contributions: readonly ReplayContribution[]): ReplayContribution[] {
@@ -146,6 +161,7 @@ function mergeStoredProfiles(first: StoredReplayProfile, second: StoredReplayPro
   return {
     version: 2,
     baseline: mergeProfiles(first.baseline, second.baseline),
+    foldedResultIds: [...new Set([...first.foldedResultIds, ...second.foldedResultIds])],
     contributions: orderedContributions([...contributions.values()]),
   }
 }
@@ -155,7 +171,7 @@ function storedProfilesEqual(first: StoredReplayProfile, second: StoredReplayPro
 }
 
 function legacyStoredProfile(value: unknown, validIds: ReadonlySet<string>): StoredReplayProfile {
-  return { version: 2, baseline: normaliseProfile(value, validIds), contributions: [] }
+  return { version: 2, baseline: normaliseProfile(value, validIds), foldedResultIds: [], contributions: [] }
 }
 
 function normaliseStoredProfile(value: unknown, validIds: ReadonlySet<string>): StoredReplayProfile {
@@ -164,10 +180,13 @@ function normaliseStoredProfile(value: unknown, validIds: ReadonlySet<string>): 
     return legacyStoredProfile(value, validIds)
   }
   const baseline = normaliseProfile(item.baseline, validIds)
+  const foldedResultIds = Array.isArray(item.foldedResultIds)
+    ? [...new Set(item.foldedResultIds.filter((id): id is string => typeof id === 'string' && Boolean(id)))]
+    : []
   const contributions = (Array.isArray(item.contributions) ? item.contributions : [])
     .map((entry) => normaliseContribution(entry, validIds))
     .filter((entry): entry is ReplayContribution => entry !== null)
-  return { version: 2, baseline, contributions }
+  return { version: 2, baseline, foldedResultIds, contributions }
 }
 
 function normaliseContribution(value: unknown, validIds: ReadonlySet<string>): ReplayContribution | null {

@@ -19,11 +19,13 @@ export function ResultExperience({
     shouldPlayJourney ? 'journey' : 'standard-result'
   ))
   const boardNotifiedRef = useRef(false)
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null)
   const showStandardResult = useCallback(() => setStage('standard-result'), [])
 
   useEffect(() => {
     if (!shouldPlayJourney || stage !== 'standard-result' || boardNotifiedRef.current) return
     boardNotifiedRef.current = true
+    resultHeadingRef.current?.focus()
     onResultBoardShown?.()
   }, [onResultBoardShown, shouldPlayJourney, stage])
 
@@ -39,5 +41,5 @@ export function ResultExperience({
     />
   }
 
-  return <Result {...resultProps} />
+  return <Result {...resultProps} headingRef={shouldPlayJourney ? resultHeadingRef : undefined} />
 }

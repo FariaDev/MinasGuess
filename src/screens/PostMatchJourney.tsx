@@ -57,6 +57,7 @@ const JOURNEY_MASCOTS = {
 } as const
 
 export function PostMatchJourney({ model, onContinue }: Readonly<{ model: JourneyModel; onContinue: () => void }>) {
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -72,6 +73,10 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
   const frameIdsRef = useRef(new Set<number>())
   const frameResolversRef = useRef(new Set<() => void>())
   const timerResolversRef = useRef(new Map<number, () => void>())
+
+  useEffect(() => {
+    titleRef.current?.focus()
+  }, [])
 
   const cancelAnimation = useCallback(() => {
     runTokenRef.current += 1
@@ -147,7 +152,7 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
     <header className={styles.topbar}>
       <div>
         <p className={styles.eyebrow}>diário de viagem · sul de minas</p>
-        <h1 id="journey-title">O caminho continua</h1>
+        <h1 id="journey-title" ref={titleRef} tabIndex={-1}>O caminho continua</h1>
       </div>
       <span className={styles.chapterLabel} aria-hidden="true">caderno de chegada</span>
     </header>

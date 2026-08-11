@@ -96,6 +96,30 @@ describe('adaptive replay profile', () => {
     expect(reloaded).toEqual(healed)
   })
 
+  it('does not replay a stale-tab contribution after the persisted ledger compacts it', () => {
+    const storage = memory()
+    const staleRepository = createReplayProfileRepository(storage, validIds)
+    const activeRepository = createReplayProfileRepository(storage, validIds)
+    const oneRound = result({
+      cityOrder: [validIds[0]!],
+      history: [true],
+      roundsSeen: 1,
+      initialImageIndices: [0],
+      viewedImageIndices: [[0]],
+    })
+
+    staleRepository.apply('stale-result', oneRound)
+    for (let index = 1; index <= 400; index += 1) activeRepository.apply(`active-${index}`, oneRound)
+
+    const before = activeRepository.read()
+    expect(before).toMatchObject({ matchesPlayed: 401 })
+    expect(before.cities[validIds[0]!]!.seen).toBe(401)
+
+    const after = staleRepository.read()
+    expect(after).toMatchObject({ matchesPlayed: 401 })
+    expect(after.cities[validIds[0]!]!.seen).toBe(401)
+  })
+
   it('falls back to the initial clue for legacy results without viewed-image data', () => {
     const repository = createReplayProfileRepository(null, validIds)
     const profile = repository.apply('legacy-result', result({

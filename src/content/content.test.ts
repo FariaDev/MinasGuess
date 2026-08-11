@@ -39,7 +39,7 @@ describe('generated MinasGuess content', () => {
 
   it('keeps a reviewable attribution entry for every published asset', () => {
     expect(attributions.attributions).toHaveLength(manifest.assets.length)
-    expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.license.name && entry.license.terms)).toBe(true)
+    expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.processing && entry.license.name && entry.license.terms)).toBe(true)
     expect(attributions.attributions.every((entry) => entry.license.url?.startsWith('https://'))).toBe(true)
     expect(attributions.attributions.every((entry) => entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:') || entry.sourceUrl.startsWith('https://www.flickr.com/photos/'))).toBe(true)
     expect(attributions.attributions.every((entry) => !entry.credit.toLowerCase().includes('all rights reserved') && !entry.license.terms.toLowerCase().includes('all rights reserved'))).toBe(true)

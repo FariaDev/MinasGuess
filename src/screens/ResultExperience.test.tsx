@@ -24,12 +24,14 @@ describe('ResultExperience', () => {
     expect(screen.getByTestId('post-match-journey')).toBeInTheDocument()
     expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
     expect(onResultBoardShown).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'O caminho continua' })).toHaveFocus()
 
     fireEvent.click(screen.getByTestId('journey-skip'))
 
     await waitFor(() => expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board'))
     expect(screen.queryByTestId('result-reveal')).not.toBeInTheDocument()
     expect(onResultBoardShown).toHaveBeenCalledOnce()
+    expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toHaveFocus()
   })
 
   it('opens the complete board directly when the cinematic experience is explicitly disabled', () => {

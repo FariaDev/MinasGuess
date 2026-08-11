@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type Ref } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
 import { fetimonById, isFetimonId } from '../collectibles/catalog'
@@ -58,6 +58,7 @@ export function Result({
   achievementsPending = false,
   secretsPending = false,
   previewMode = false,
+  headingRef,
   onReplay,
   onCollection,
   onHome,
@@ -73,6 +74,7 @@ export function Result({
   achievementsPending?: boolean
   secretsPending?: boolean
   previewMode?: boolean
+  headingRef?: Ref<HTMLHeadingElement>
   onReplay: () => void
   onCollection: () => void
   onHome: () => void
@@ -192,7 +194,7 @@ export function Result({
           data-testid="result-performance-title"
         >{performanceTitle.label}</p>
         <div className={styles.verdictRow}>
-          <h1 id="result-title">{isTimeout ? 'Partida encerrada.' : isPerfect ? 'Rota perfeita.' : 'Partida concluída.'}</h1>
+          <h1 id="result-title" ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{isTimeout ? 'Partida encerrada.' : isPerfect ? 'Rota perfeita.' : 'Partida concluída.'}</h1>
           <div
             className={styles.mascotResult}
             data-testid="result-mascot"

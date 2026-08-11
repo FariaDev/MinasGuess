@@ -15,6 +15,7 @@ describe('credits screen', () => {
     expect(screen.getByText('imagens registradas')).toBeVisible()
     expect(screen.getByText('cidades retratadas')).toBeVisible()
     expect(screen.getByText(/Ver os/)).toHaveTextContent('Ver os 74 registros individuais')
+    expect(screen.getAllByText(/^Alterações:/)).toHaveLength(74)
   })
 
   it('credits Maria Clara as idealizadora e apoio no design', () => {
@@ -47,7 +48,7 @@ describe('credits screen', () => {
     render(<Credits onBack={vi.fn()} />)
 
     expect(screen.getByText(/FETIN\/INATEL/)).toBeVisible()
-    expect(screen.getByText(/As fotos não são da equipe/)).toBeVisible()
+    expect(screen.getByText(/Autor, título, fonte, licença e alterações/)).toBeVisible()
     expect(screen.queryByText(/sem exigência de atribuição/i)).toBeNull()
   })
 

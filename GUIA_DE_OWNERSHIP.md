@@ -246,6 +246,9 @@ O modo Personalizado solo usa o mesmo `PostMatchJourney` do Clássico e do
 Desafio, sem criar posts ou alterar o percurso da câmera. O primeiro post
 distribui uma foto representativa de cada cidade em composições próprias para
 3, 6 e 9 rodadas; o segundo gera o contador e os marcadores com o mesmo total.
+A entrada na jornada move o foco para seu título; ao pular ou concluir a
+animação, o foco segue para o título do board completo, para teclado e leitor
+de tela não perderem o contexto entre componentes desmontados.
 A tentativa também entra em um ranking local próprio da combinação completa de
 regras escolhida, sem contaminar os rankings dos presets Clássico e Desafio.
 A competição preserva seu fluxo próprio de handoff e placares.
@@ -383,6 +386,11 @@ Derivados utilizados pelo navegador:
 - `src/content/generated/content-manifest.json`
 - `src/content/generated/attributions.json`
 - `public/content/images/`
+
+O pacote de atribuições publicado preserva também o registro de processamento
+de cada imagem. A tela de Créditos mostra essas alterações junto de autoria,
+título, fonte e licença, inclusive quando houve recorte, redimensionamento ou
+conversão de formato.
 
 Não edite os derivados manualmente. Altere a fonte correta e regenere.
 
@@ -2133,10 +2141,12 @@ não integra o código ativo deste repositório.
   equilibra a próxima pista por exposição real; resultados antigos continuam
   usando a foto inicial como fallback.
 - Persistência: `minasguess_replay_profile_v2` migra o agregado `v1` e mantém um
-  ledger limitado de contribuições por `resultId`. Abas com estados divergentes
-  podem recompor e curar o agregado sem perder uma partida; leituras vazias e
-  rotas técnicas continuam sem escrever no navegador. Metadados `v2` malformados
-  não descartam um baseline válido.
+  ledger limitado de contribuições detalhadas por `resultId`. IDs já dobrados no
+  baseline permanecem em um índice compacto separado, para uma aba antiga não
+  reaplicar partidas depois da compactação. Abas com estados divergentes podem
+  recompor e curar o agregado sem perder ou duplicar uma partida; leituras vazias
+  e rotas técnicas continuam sem escrever no navegador. Metadados `v2`
+  malformados não descartam um baseline válido.
 - Modos: Competição e Personalizado 1v1 usam `startIndependent`, sem ler nem
   atualizar a aprendizagem solo. Ranking continua desligado nesses turnos, mas
   Carimbo, conquistas e Coleção preservam os efeitos anteriores.
@@ -2153,3 +2163,24 @@ não integra o código ativo deste repositório.
 - Validação: `npm run qa:local` aprovado — 37 cidades, 74 assets, 444 variantes,
   74 fallbacks e 8 áudios; build/typecheck e lint verdes; 221 testes Vitest
   e 192 E2E aprovados, com 80 pulados por aplicabilidade.
+
+### 2026-08-10 — Correções finais da revisão antes do push
+
+- Comportamento: a jornada pós-partida e o board final agora recebem foco no
+  título durante a transição; os Créditos exibem o tratamento aplicado a cada
+  imagem publicada; abas antigas não duplicam contribuições de replay já
+  compactadas.
+- Arquivos: `PostMatchJourney.tsx`, `ResultExperience.tsx`, `Result.tsx`,
+  schema/pipeline/atribuições de conteúdo, `Credits.tsx`, `replay-profile.ts`,
+  testes e este guia.
+- Fluxo: a troca de estágio move o foco entre os dois `h1`; o pipeline leva o
+  campo editorial `processing` da fonte ao pacote gerado e a tela o apresenta;
+  a compactação registra os IDs dobrados e filtra contribuições obsoletas ao
+  mesclar.
+- Validação: `npm run qa:local` aprovado — 37 cidades, 74 assets, 444 variantes,
+  74 fallbacks e 8 áudios; build/typecheck e lint verdes; 222 testes Vitest e
+  192 E2E aprovados, com 80 pulados por aplicabilidade.
+- Riscos ou limites: foco programático ocorre somente no percurso
+  cinematográfico; prévias e competição continuam sem captura de foco. O índice
+  de IDs compactados cresce mais devagar que o ledger completo, mas acompanha o
+  histórico para garantir deduplicação exata entre abas muito antigas.

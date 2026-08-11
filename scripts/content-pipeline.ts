@@ -329,6 +329,7 @@ function attributionFor(source: RawSource, assetId: string, cityId: string): Att
     imageUrl: requiredString(source.imageUrl, 'image URL'),
     author: requiredFirstString([source.author, source.artist], 'source author'),
     credit: requiredString(source.credit, 'source credit'),
+    processing: requiredString(source.processing, 'source processing record'),
     license: {
       name: requiredString(source.licenseShortName, 'license name'),
       url: optionalUrl(source.licenseUrl),

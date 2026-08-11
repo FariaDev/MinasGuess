@@ -70,7 +70,7 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
           <p className={styles.sectionEyebrow}>Imagens</p>
           <h2 id="credit-sources-title">Autoria e licenças, sem atalho.</h2>
         </div>
-        <p className={styles.sourceLead}>As fotos não são da equipe. Autor, título, fonte e licença vêm do banco gerado do projeto.</p>
+        <p className={styles.sourceLead}>As fotos não são da equipe. Autor, título, fonte, licença e alterações vêm do banco gerado do projeto.</p>
         <ul className={styles.sourceSummary} aria-label="Resumo dos registros de imagem">
           <li><strong>{attributions.length}</strong><span>imagens registradas</span></li>
           <li><strong>{new Set(attributions.map((record) => record.cityId)).size}</strong><span>cidades retratadas</span></li>
@@ -83,6 +83,7 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
               <strong>{record.city}</strong>
               <span>{record.author} · {record.license.name}</span>
               <small>{record.title}</small>
+              <small>Alterações: {record.processing}</small>
               <a href={record.sourceUrl} target="_blank" rel="noreferrer">Abrir fonte registrada</a>
             </li>)}
           </ul>

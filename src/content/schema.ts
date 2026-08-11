@@ -57,6 +57,7 @@ export const attributionSchema = z.object({
   imageUrl: z.string().url(),
   author: z.string().min(1),
   credit: z.string().min(1),
+  processing: z.string().min(1),
   license: z.object({
     name: z.string().min(1),
     url: z.string().url().nullable(),
