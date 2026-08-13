@@ -2326,3 +2326,14 @@ não integra o código ativo deste repositório.
   ignorados no `.gitignore`.
 - P0 residual: o frame 0 de Machado continua sendo o Santuário de Brazlândia
   (DF). Não foi trocado neste commit.
+
+### 2026-08-13 — Machado frame 0: Prainha no lugar de Brazlândia
+
+- Comportamento: o Challenge/frame 0 deixou o `File:Fachada Santuario Menino
+  Jesus.jpg` (Brazlândia-DF) e voltou a usar a Prainha aérea do banco da
+  equipe (`Banco de imagens/Machado/Prainha.png`, 1290×1006, sem upscale).
+  Frame 1 permanece a Ponte do Rio Sapucaí.
+- Pipeline: `team-submission` + licença `Authorized original` passaram a ser
+  aceitos, com URL no repositório do projeto. Dicas, curiosidade e fala rara
+  citam Prainha + ponte, não o santuário.
+- Validar com `content:generate` e a suíte local.

@@ -30,7 +30,7 @@ const MAX_IMAGES_PER_CITY = 4
 const HINT_COUNT = 2
 const SOURCE_WIDTH = 1290
 const SOURCE_HEIGHT = 1006
-const ALLOWED_SOURCE_TYPES = new Set(['wikimedia-commons', 'flickr'])
+const ALLOWED_SOURCE_TYPES = new Set(['wikimedia-commons', 'flickr', 'team-submission'])
 const ALLOWED_LICENSES = new Set([
   'Public domain',
   'CC0',
@@ -41,6 +41,7 @@ const ALLOWED_LICENSES = new Set([
   'CC BY-SA 2.5',
   'CC BY-SA 3.0',
   'CC BY-SA 4.0',
+  'Authorized original',
 ])
 
 type RawImage = { sprite?: unknown; frame?: unknown }
@@ -241,6 +242,12 @@ function assertSourceRights(source: RawSource, cityId: string, order: number): v
 
   const licenseName = requiredString(source.licenseShortName, `${label} license`)
   if (!ALLOWED_LICENSES.has(licenseName)) throw new Error(`License is not approved for ${label}: ${licenseName}`)
+  if (sourceType === 'team-submission' && licenseName !== 'Authorized original') {
+    throw new Error(`Team-submission must use Authorized original for ${label}`)
+  }
+  if (licenseName === 'Authorized original' && sourceType !== 'team-submission') {
+    throw new Error(`Authorized original is only valid on team-submission for ${label}`)
+  }
   const rightsText = [source.title, source.author, source.artist, source.credit, source.sourceUrl, source.imageUrl, source.usageTerms, source.licenseShortName].filter((value) => typeof value === 'string').join(' ')
   if (/all\s+rights\s+reserved|\bNC\b|\bND\b/i.test(rightsText)) throw new Error(`Blocked rights statement for ${label}`)
   if (source.copyrightRisk !== 'low') throw new Error(`Expected low copyright risk for ${label}`)
@@ -262,13 +269,30 @@ function assertSourceRights(source: RawSource, cityId: string, order: number): v
   if (sourceType === 'flickr' && !sourceHost.endsWith('flickr.com')) {
     throw new Error(`Flickr source URL must point to Flickr for ${label}`)
   }
+  if (sourceType === 'team-submission' && !isProjectRepoUrl(sourceUrl)) {
+    throw new Error(`Team-submission source URL must point to FariaDev/MinasGuess for ${label}`)
+  }
   if (sourceType === 'wikimedia-commons' && imageHost !== 'upload.wikimedia.org') {
     throw new Error(`Wikimedia image URL must point to upload.wikimedia.org for ${label}`)
   }
   if (sourceType === 'flickr' && !imageHost.endsWith('flickr.com')) {
     throw new Error(`Flickr image URL must point to Flickr for ${label}`)
   }
-  requiredUrl(source.licenseUrl, `${label} license URL`)
+  if (sourceType === 'team-submission' && !isProjectRepoUrl(imageUrl)) {
+    throw new Error(`Team-submission image URL must point to FariaDev/MinasGuess for ${label}`)
+  }
+  const licenseUrl = requiredUrl(source.licenseUrl, `${label} license URL`)
+  if (sourceType === 'team-submission' && !isProjectRepoUrl(licenseUrl)) {
+    throw new Error(`Team-submission license URL must point to FariaDev/MinasGuess for ${label}`)
+  }
+}
+
+function isProjectRepoUrl(url: string): boolean {
+  const parsed = new URL(url)
+  const host = parsed.hostname.toLowerCase()
+  const path = parsed.pathname.toLowerCase()
+  return (host === 'github.com' || host === 'raw.githubusercontent.com')
+    && path.startsWith('/fariadev/minasguess/')
 }
 
 async function validateSourceImage(path: string, source: RawSource, assetId: string): Promise<void> {

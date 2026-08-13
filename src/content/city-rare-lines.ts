@@ -10,7 +10,7 @@ export const CITY_RARE_LINES: Readonly<Record<string, string>> = {
   caxambu: 'Água mineral e parque: veraneio que não envelheceu.',
   itamonte: 'Na subida, o frio chega antes da placa.',
   lavras: 'Campus e calçada: conversa em tom de universidade.',
-  machado: 'Ponte, rio e fé — a cidade cabe em mais de um cartão-postal.',
+  machado: 'Na Prainha o lago é doce; a ponte fecha o cartão-postal.',
   'sao-thome-das-letras': 'A pedra conta a história antes do guia.',
   extrema: 'Na divisa, o salto fala mais alto que a placa de São Paulo.',
   goncalves: 'Névoa, pousada e trilha de grilos: inverno de cinema.',

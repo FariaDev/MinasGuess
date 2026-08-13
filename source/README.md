@@ -25,7 +25,10 @@ cidade precisam ser distintos.
 O catálogo aceita domínio público, CC0, CC BY e CC BY-SA compatíveis com a
 distribuição e os recortes do jogo. Registros Flickr marcados “All rights
 reserved” ou com licença NC/ND são bloqueados; uma página pública não é prova
-de autorização. A auditoria histórica das primeiras 60 imagens está em
+de autorização. Um original da equipe (`team-submission`, licença
+`Authorized original`) só entra com autorização explícita do owner e fica
+versionado em `source/images/`; hoje isso vale só para a Prainha de Machado,
+restaurada no frame 0. A auditoria histórica das primeiras 60 imagens está em
 `research/minasguess-image-quality-rights-audit.md`; a revisão de 37 cidades
 está em `research/minasguess-editorial-expansion-37.md`; o lote de 40 está em
 `research/minasguess-editorial-expansion-40.md`.

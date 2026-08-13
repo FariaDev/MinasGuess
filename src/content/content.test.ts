@@ -41,7 +41,13 @@ describe('generated MinasGuess content', () => {
     expect(attributions.attributions).toHaveLength(manifest.assets.length)
     expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.processing && entry.license.name && entry.license.terms)).toBe(true)
     expect(attributions.attributions.every((entry) => entry.license.url?.startsWith('https://'))).toBe(true)
-    expect(attributions.attributions.every((entry) => entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:') || entry.sourceUrl.startsWith('https://www.flickr.com/photos/'))).toBe(true)
+    expect(attributions.attributions.every((entry) => {
+      const open = entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:')
+        || entry.sourceUrl.startsWith('https://www.flickr.com/photos/')
+      const team = entry.sourceUrl.startsWith('https://github.com/FariaDev/MinasGuess/')
+        && entry.imageUrl.startsWith('https://github.com/FariaDev/MinasGuess/')
+      return open || team
+    })).toBe(true)
     expect(attributions.attributions.every((entry) => !entry.credit.toLowerCase().includes('all rights reserved') && !entry.license.terms.toLowerCase().includes('all rights reserved'))).toBe(true)
     expect(attributions.attributions.find((entry) => entry.id === 'santa-rita-do-sapucai-2')?.sourceUrl).toBe('https://www.flickr.com/photos/foradoeixo/12087509235/')
   })
