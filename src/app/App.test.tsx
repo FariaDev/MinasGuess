@@ -116,7 +116,7 @@ describe('web application slice', () => {
     expect(screen.getByRole('button', { name: 'Usar dica' })).toBeVisible()
 
     fireEvent.click(screen.getByRole('button', { name: 'Usar dica' }))
-    expect(screen.getAllByText(/Vale do Sapucaí/i)[0]).toBeVisible()
+    expect(screen.getAllByText(/santuário histórico e vida universitária/i)[0]).toBeVisible()
     const firstCorrectOption = Number(screen.getByTestId('quiz-screen').getAttribute('data-correct-option'))
     const firstWrongOption = firstCorrectOption === 1 ? 2 : 1
     fireEvent.click(screen.getByTestId(`answer-option-${firstWrongOption}`))

@@ -23,7 +23,7 @@ describe('deterministic MinasGuess game core', () => {
     expect(asActive(state).mode).toBe('challenge')
   })
 
-  it('selects six unique cities reproducibly from the 37-city source', () => {
+  it('selects six unique cities reproducibly from the 50-city source', () => {
     const first = selectUniqueCityIds(content, sequenceRng([0.1, 0.8, 0.3, 0.6, 0.2, 0.9]))
     const second = selectUniqueCityIds(content, sequenceRng([0.1, 0.8, 0.3, 0.6, 0.2, 0.9]))
 

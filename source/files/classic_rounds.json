@@ -20,7 +20,7 @@
       "indiceCorreto": 1,
       "curiosidade": "Santa Rita do Sapucaí reúne o Santuário de Santa Rita de Cássia e instituições como o Inatel, combinando patrimônio religioso com educação, eletrônica e empreendedorismo.",
       "dicas": [
-        "Observe uma cidade do Vale do Sapucaí que reúne um santuário histórico e vida universitária.",
+        "Observe uma cidade do Sul de Minas que reúne um santuário histórico e vida universitária.",
         "Santuário de Santa Rita de Cássia, Inatel e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
       ],
       "pergunta": "Onde é esse lugar?",
@@ -53,7 +53,9 @@
         "eloi-mendes",
         "alfenas",
         "guaxupe",
-        "lavras"
+        "lavras",
+        "capitolio",
+        "passos"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Varginha vai além do ET: a estação e a nave em formato de disco voador misturam memória ferroviária e cultura pop local.",
@@ -134,7 +136,7 @@
       "indiceCorreto": 2,
       "curiosidade": "Três Pontas carrega serra no nome e na paisagem, junto com café, música e devoção ao Padre Victor.",
       "dicas": [
-        "Olhe para a serra: ela não é só paisagem, é identidade da cidade.",
+        "Pense em uma cidade cafeeira do Sul de Minas com uma serra bem visível no horizonte.",
         "Serra de Três Pontas ou Igreja Matriz Nossa Senhora d'Ajuda fecham a resposta."
       ],
       "pergunta": "Onde é esse lugar?",
@@ -208,10 +210,10 @@
         "pouso-alegre"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "Elói Mendes tem ritmo de cidade menor, centro religioso marcante e paisagem de interior perto de Varginha.",
+      "curiosidade": "Elói Mendes reúne a Igreja Matriz do Divino Espírito Santo, protegida como patrimônio municipal, e o monumento do Cristo na paisagem urbana.",
       "dicas": [
-        "Pense em uma cidade menor da região de Varginha.",
-        "Igreja Matriz e Cristo local puxam para Elói Mendes."
+        "Pense numa cidade do Sul de Minas com patrimônio religioso e um Cristo visível na paisagem.",
+        "Igreja Matriz do Divino Espírito Santo e Cristo local formam o par decisivo."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_eloi_mendes",
@@ -246,10 +248,10 @@
         "camanducaia"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Pouso Alegre é um polo regional: Theatro Municipal, catedral e praça central entregam seu lado urbano e histórico.",
+      "curiosidade": "Pouso Alegre reúne no centro o Theatro Municipal, a Catedral e a Praça Senador José Bento, em um conjunto de memória urbana.",
       "dicas": [
-        "Pense em uma das cidades mais urbanas do Sul de Minas.",
-        "Theatro Municipal, Catedral e Praça Senador José Bento apontam para Pouso Alegre."
+        "Pense em uma cidade do Sul de Minas com marcos históricos concentrados ao redor de uma praça central.",
+        "Theatro Municipal, Catedral e Praça Senador José Bento formam o trio decisivo."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_pouso_alegre",
@@ -281,7 +283,8 @@
         "cambuquira",
         "baependi",
         "itamonte",
-        "pocos-de-caldas"
+        "pocos-de-caldas",
+        "cruzilia"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Caxambu é Circuito das Águas em modo clássico: fontes minerais, parque e turismo de saúde no centro da cidade.",
@@ -357,13 +360,15 @@
         "baependi",
         "carrancas",
         "sao-thome-das-letras",
-        "tres-pontas"
+        "tres-pontas",
+        "cruzilia",
+        "passos"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Lavras pode aparecer pelo lado universitário da UFLA ou pelo centro histórico, não só por jardins de campus.",
+      "curiosidade": "Lavras combina a presença histórica da UFLA com a Igreja de Nossa Senhora do Rosário, marco protegido de seu centro.",
       "dicas": [
-        "Pense em uma cidade universitária importante do Sul de Minas.",
-        "UFLA e Igreja do Rosário ajudam a fechar em Lavras."
+        "Pense em uma cidade universitária do Sul de Minas com patrimônio religioso no centro.",
+        "UFLA e Igreja do Rosário formam o par decisivo."
       ],
       "observacaoConteudo": "Texto e imagens revisados em 2026-06-15 a partir da curadoria expandida.",
       "pergunta": "Onde é esse lugar?",
@@ -396,13 +401,14 @@
         "eloi-mendes",
         "alfenas",
         "guaxupe",
-        "carmo-de-minas"
+        "carmo-de-minas",
+        "passos"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "Machado combina café, vida de cidade média e devoção ao Santuário Menino Jesus de Praga.",
+      "curiosidade": "Machado combina a tradição cafeeira com o Santuário Menino Jesus de Praga e a paisagem do Rio Sapucaí.",
       "dicas": [
-        "Pense em uma cidade cafeeira entre Lavras, Varginha e Alfenas.",
-        "Ponte do Rio Sapucaí e Santuário Menino Jesus de Praga apontam para Machado."
+        "Pense numa cidade do Sul de Minas cuja história econômica passa pelo café.",
+        "Ponte do Rio Sapucaí e Santuário Menino Jesus de Praga formam o par decisivo."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_machado",
@@ -475,9 +481,9 @@
         "andradas"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Extrema fica na Mantiqueira e aparece muito pelo turismo de natureza, trilhas e cachoeiras.",
+      "curiosidade": "Extrema fica na Mantiqueira, na divisa com São Paulo; a Cachoeira do Salto é o marco natural que o jogo mostra.",
       "dicas": [
-        "Pense em uma cidade na divisa com São Paulo, cheia de turismo de aventura.",
+        "Pense em uma cidade na divisa com São Paulo, na serra, sem cara de estância clássica.",
         "Cachoeira do Salto e paisagens da Mantiqueira apontam para Extrema."
       ],
       "pergunta": "Onde é esse lugar?",
@@ -501,7 +507,7 @@
       "opcoes": [
         "Gonçalves",
         "Maria da Fé",
-        "Caxambu",
+        "Camanducaia",
         "Passa Quatro"
       ],
       "distractorCityIds": [
@@ -513,10 +519,10 @@
         "passa-quatro"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Gonçalves tem cara de Mantiqueira calma: cachoeira, estrada rural e paisagem de montanha.",
+      "curiosidade": "Gonçalves é um município pequeno da Mantiqueira, de estrada rural e cachoeiras como Sete Quedas, do Simão e do Retiro.",
       "dicas": [
-        "Pense em turismo de montanha mais rural e menos urbano.",
-        "Cachoeiras e vista serrana combinam com Gonçalves."
+        "Pense em um vilarejo de montanha mais rural e menos urbano.",
+        "Cachoeiras como Sete Quedas e a vista serrana apontam para Gonçalves."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_goncalves",
@@ -586,7 +592,8 @@
         "aiuruoca",
         "sao-thome-das-letras",
         "campanha",
-        "carrancas"
+        "carrancas",
+        "cruzilia"
       ],
       "indiceCorreto": 1,
       "curiosidade": "Baependi tem identidade religiosa forte ligada a Nhá Chica e também paisagens de água e serra.",
@@ -700,7 +707,9 @@
         "guaxupe",
         "tres-pontas",
         "guape",
-        "eloi-mendes"
+        "eloi-mendes",
+        "capitolio",
+        "passos"
       ],
       "indiceCorreto": 3,
       "curiosidade": "Alfenas combina a rotina universitária da UNIFAL-MG com a presença do Lago de Furnas, que também marca a paisagem e o turismo local.",
@@ -737,13 +746,14 @@
         "carrancas",
         "itamonte",
         "passa-quatro",
-        "goncalves"
+        "goncalves",
+        "cruzilia"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Aiuruoca reúne o Pico do Papagaio, o Vale do Matutu e cachoeiras em uma das paisagens mais marcantes da Mantiqueira mineira.",
+      "curiosidade": "Aiuruoca reúne o Pico do Papagaio, o Matutu e os vales e cachoeiras da Serra da Mantiqueira.",
       "dicas": [
         "Procure montanhas altas, água e um destino de trilha na Mantiqueira.",
-        "Pico do Papagaio, Vale do Matutu ou Cachoeira dos Garcias fecham em Aiuruoca."
+        "Pico do Papagaio, Matutu e Vale dos Garcias formam o conjunto de pistas."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_aiuruoca",
@@ -959,7 +969,8 @@
         "cambuquira",
         "carmo-de-minas",
         "campanha",
-        "pocos-de-caldas"
+        "pocos-de-caldas",
+        "capitolio"
       ],
       "indiceCorreto": 4,
       "curiosidade": "Lambari mistura a tradição das águas minerais com o Casino do Lago e a mata protegida do Parque Estadual de Nova Baden.",
@@ -999,10 +1010,10 @@
         "pocos-de-caldas"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Monte Sião transformou a cerâmica artesanal em uma das marcas mais reconhecíveis de sua identidade local.",
+      "curiosidade": "Monte Sião preserva uma tradição de porcelana artesanal azul e branca, ligada à fábrica que começou a produzir na cidade em 1959.",
       "dicas": [
-        "Pense em uma cidade de fronteira conhecida por artesanato e cerâmica.",
-        "Peças de cerâmica produzidas em Monte Sião são a pista decisiva."
+        "Pense numa cidade do Sul de Minas conhecida por tricô e porcelana artesanal.",
+        "A porcelana azul e branca produzida na cidade é a pista decisiva."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_monte_siao",
@@ -1070,7 +1081,8 @@
         "cambuquira",
         "carmo-de-minas",
         "maria-da-fe",
-        "baependi"
+        "baependi",
+        "cruzilia"
       ],
       "indiceCorreto": 2,
       "curiosidade": "São Lourenço junta o passeio pelas fontes do Parque das Águas à viagem do Trem das Águas, que parte da estação local.",
@@ -1110,10 +1122,10 @@
         "machado"
       ],
       "indiceCorreto": 4,
-      "curiosidade": "Três Corações é conhecida como terra natal de Pelé e transforma essa memória em praça, estátua e Museu Terra do Rei.",
+      "curiosidade": "Três Corações é a terra natal de Pelé e guarda essa memória na praça, na estátua e na Casa Rei Pelé.",
       "dicas": [
         "Pense em uma cidade do Sul de Minas ligada a um dos maiores nomes do futebol.",
-        "Pelé, Museu Terra do Rei e Praça do Pelé apontam para Três Corações."
+        "Pelé e a Casa Rei Pelé apontam para Três Corações."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_tres_coracoes",
@@ -1184,10 +1196,10 @@
         "itajuba"
       ],
       "indiceCorreto": 3,
-      "curiosidade": "Cristina combina arquitetura de diferentes épocas, a antiga estação ferroviária e uma paisagem cercada pela Mantiqueira.",
+      "curiosidade": "Cristina conserva casarões, a antiga estação ferroviária e uma matriz ligada à formação do município.",
       "dicas": [
-        "Procure uma pequena cidade histórica entre montanhas, conhecida como Cidade Imperatriz.",
-        "Igreja Matriz do Divino Espírito Santo, antiga estação e o nome Cristina fecham a resposta."
+        "Procure uma pequena cidade histórica entre montanhas, com memória ferroviária.",
+        "Igreja Matriz do Divino Espírito Santo e antiga estação formam as pistas principais."
       ],
       "pergunta": "Onde é esse lugar?",
       "imagemAtual": "Img_cristina",
@@ -1255,7 +1267,9 @@
         "varginha",
         "andradas",
         "pocos-de-caldas",
-        "tres-pontas"
+        "tres-pontas",
+        "capitolio",
+        "passos"
       ],
       "indiceCorreto": 2,
       "curiosidade": "Guaxupé reúne uma forte história ligada ao café com a Catedral de Nossa Senhora das Dores e espaços culturais no centro.",
@@ -1292,7 +1306,9 @@
         "varginha",
         "lambari",
         "cambuquira",
-        "caxambu"
+        "caxambu",
+        "capitolio",
+        "passos"
       ],
       "indiceCorreto": 3,
       "curiosidade": "A formação do Lago de Furnas inundou a antiga sede de Guapé na década de 1960; a cidade foi reconstruída em outro local.",
@@ -1366,10 +1382,11 @@
         "baependi",
         "aiuruoca",
         "campanha",
-        "tres-coracoes"
+        "tres-coracoes",
+        "cruzilia"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "Carrancas reúne igrejas e caminhos antigos com dezenas de poços e quedas d’água, como as do Complexo da Zilda.",
+      "curiosidade": "Carrancas combina caminhos antigos com poços e quedas d’água, incluindo o Complexo da Zilda e sua igreja matriz histórica.",
       "dicas": [
         "Procure uma cidade pequena conhecida por complexos de cachoeiras e formações rochosas.",
         "Complexo da Zilda e Igreja Matriz de Nossa Senhora da Conceição apontam para Carrancas."
@@ -1384,6 +1401,494 @@
         },
         {
           "sprite": "Img_carrancas",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "cruzilia",
+      "cidadeCorreta": "Cruzília",
+      "opcoes": [
+        "Caxambu",
+        "Cruzília",
+        "Baependi",
+        "São Lourenço"
+      ],
+      "distractorCityIds": [
+        "caxambu",
+        "baependi",
+        "sao-lourenco",
+        "aiuruoca",
+        "carrancas",
+        "lavras"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Cruzília reúne o Cine Vitória na praça principal, a tradição dos queijos da Mantiqueira e o Museu Nacional do Cavalo Mangalarga Marchador.",
+      "dicas": [
+        "Pense em uma cidade alta da Mantiqueira ligada a cinema de praça, queijos e cavalos de raça.",
+        "Cine Vitória, queijarias premiadas e o museu do Mangalarga Marchador apontam para Cruzília."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_cruzilia",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é o Cine Vitória com recorte enviesado à fachada; frame 1 é a Fazenda Traituba. Queijaria Cruzília ficou de fora por spoiler de branding.",
+      "imagem": "Img_cruzilia",
+      "imagens": [
+        {
+          "sprite": "Img_cruzilia",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_cruzilia",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "capitolio",
+      "cidadeCorreta": "Capitólio",
+      "opcoes": [
+        "Guapé",
+        "Capitólio",
+        "Alfenas",
+        "Lambari"
+      ],
+      "distractorCityIds": [
+        "guape",
+        "alfenas",
+        "lambari",
+        "varginha",
+        "guaxupe",
+        "passos"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Capitólio ficou conhecido pelos cânions e paredões rochosos do Lago de Furnas, o chamado Mar de Minas.",
+      "dicas": [
+        "Procure paredões altos e águas de represa no sudoeste mineiro.",
+        "Cânions de Capitólio e o Lago de Furnas fecham a resposta."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_capitolio",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é o cânion ao nível da água; frame 1 é o mirante. Evita dois paredões quase iguais.",
+      "imagem": "Img_capitolio",
+      "imagens": [
+        {
+          "sprite": "Img_capitolio",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_capitolio",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "passos",
+      "cidadeCorreta": "Passos",
+      "opcoes": [
+        "Guaxupé",
+        "Passos",
+        "Varginha",
+        "Machado"
+      ],
+      "distractorCityIds": [
+        "guaxupe",
+        "alfenas",
+        "varginha",
+        "guape",
+        "machado",
+        "lavras"
+      ],
+      "indiceCorreto": 2,
+      "curiosidade": "Passos concentra memória cívica no antigo fórum e na Praça do Rosário, onde fica a Casa da Cultura.",
+      "dicas": [
+        "Pense numa cidade do sudoeste mineiro cujo centro guarda um antigo fórum.",
+        "Antigo Fórum, Praça do Rosário e Casa da Cultura formam as pistas principais."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_passos",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é o Antigo Fórum; frame 1 é o aéreo da Praça do Rosário. Avenida da Moda ficou de fora por rua comercial genérica.",
+      "imagem": "Img_passos",
+      "imagens": [
+        {
+          "sprite": "Img_passos",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_passos",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "paraguacu",
+      "cidadeCorreta": "Paraguaçu",
+      "opcoes": [
+        "Paraguaçu",
+        "Três Pontas",
+        "Alfenas",
+        "Machado"
+      ],
+      "distractorCityIds": [
+        "tres-pontas",
+        "alfenas",
+        "machado",
+        "varginha"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Em 1998, um avião instalado numa entrada da cidade foi escolhido como símbolo municipal; a cafeicultura havia chegado ao município em 1885.",
+      "dicas": [
+        "Pense numa cidade cafeeira do Sul de Minas, na faixa entre Três Pontas e Alfenas.",
+        "O Avião Monumento e a torre da Matriz apontam para Paraguaçu."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_paraguacu",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é o Avião Monumento; frame 1 é a Igreja Matriz. Pasto/café e morro de antenas ficaram de fora.",
+      "imagem": "Img_paraguacu",
+      "imagens": [
+        {
+          "sprite": "Img_paraguacu",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_paraguacu",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "conceicao-dos-ouros",
+      "cidadeCorreta": "Conceição dos Ouros",
+      "opcoes": [
+        "Conceição dos Ouros",
+        "Santa Rita do Sapucaí",
+        "Pouso Alegre",
+        "Ouro Fino"
+      ],
+      "distractorCityIds": [
+        "santa-rita-do-sapucai",
+        "pouso-alegre",
+        "ouro-fino",
+        "brazopolis",
+        "carmo-de-minas",
+        "guaxupe"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "A Prefeitura apresenta Conceição dos Ouros como a Capital Nacional do Polvilho, com dezenas de fábricas ligadas a essa produção.",
+      "dicas": [
+        "Pense numa cidade do extremo sul de Minas, na Serra da Mantiqueira e na bacia do Sapucaí-Mirim.",
+        "A vista do Cruzeiro e o polvilho Caribé produzido em Ouros apontam para Conceição dos Ouros."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_conceicao_dos_ouros",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a vista do Cruzeiro; frame 1 é o polvilho Caribé. A Matriz não entra no texto porque não está no par visual.",
+      "imagem": "Img_conceicao_dos_ouros",
+      "imagens": [
+        {
+          "sprite": "Img_conceicao_dos_ouros",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_conceicao_dos_ouros",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "ibiraci",
+      "cidadeCorreta": "Ibiraci",
+      "opcoes": [
+        "Ibiraci",
+        "Passos",
+        "Capitólio",
+        "Guapé"
+      ],
+      "distractorCityIds": [
+        "passos",
+        "capitolio",
+        "guape",
+        "alfenas",
+        "guaxupe",
+        "pocos-de-caldas"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "O nome Ibiraci é interpretado pela Prefeitura a partir do tupi; o município também abriga a barragem Mascarenhas de Moraes no Rio Grande.",
+      "dicas": [
+        "Pense num município do sudoeste mineiro junto ao Rio Grande e à divisa com São Paulo.",
+        "A Matriz de Nossa Senhora das Dores e a barragem Mascarenhas de Moraes apontam para Ibiraci."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_ibiraci",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a Matriz; frame 1 é a barragem Mascarenhas de Moraes. Rio/cânion genérico ficou de fora.",
+      "imagem": "Img_ibiraci",
+      "imagens": [
+        {
+          "sprite": "Img_ibiraci",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_ibiraci",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "bom-repouso",
+      "cidadeCorreta": "Bom Repouso",
+      "opcoes": [
+        "Bom Repouso",
+        "Gonçalves",
+        "Camanducaia",
+        "Bueno Brandão"
+      ],
+      "distractorCityIds": [
+        "goncalves",
+        "camanducaia",
+        "bueno-brandao",
+        "extrema",
+        "passa-quatro",
+        "cambuquira"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "A produção de morangos é uma das marcas econômicas e turísticas de Bom Repouso, município integrado às Serras Verdes do Sul de Minas.",
+      "dicas": [
+        "Pense numa cidade alta das Serras Verdes, na Mantiqueira Sul-Mineira, ligada ao cultivo de morangos.",
+        "Nossa Senhora das Graças e a Matriz de São Sebastião e São Roque apontam para esta cidade."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_bom_repouso",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é Nossa Senhora das Graças; frame 1 é a Matriz São Sebastião e São Roque. O mirante ficou de fora por spoiler.",
+      "imagem": "Img_bom_repouso",
+      "imagens": [
+        {
+          "sprite": "Img_bom_repouso",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_bom_repouso",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "pirangucu",
+      "cidadeCorreta": "Piranguçu",
+      "opcoes": [
+        "Piranguçu",
+        "Itajubá",
+        "Brazópolis",
+        "Piranguinho"
+      ],
+      "distractorCityIds": [
+        "itajuba",
+        "brazopolis",
+        "piranguinho",
+        "maria-da-fe"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "Segundo a história municipal, o nome Piranguçu se liga à ideia de uma grande pedra vermelha.",
+      "dicas": [
+        "Pense numa cidade do Alto Sapucaí, no extremo sul de Minas, entre Itajubá e as serras da Mantiqueira.",
+        "A Pedra Vermelha e a UHE São Bernardo apontam para Piranguçu."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_pirangucu",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a Pedra Vermelha; frame 1 é a UHE São Bernardo recortada para manter a infraestrutura no mobile.",
+      "imagem": "Img_pirangucu",
+      "imagens": [
+        {
+          "sprite": "Img_pirangucu",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_pirangucu",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "delfim-moreira",
+      "cidadeCorreta": "Delfim Moreira",
+      "opcoes": [
+        "Delfim Moreira",
+        "Itajubá",
+        "Maria da Fé",
+        "Brazópolis"
+      ],
+      "distractorCityIds": [
+        "itajuba",
+        "maria-da-fe",
+        "brazopolis",
+        "itamonte"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "A produção de marmelo sustentou fábricas de polpa no início do século XX; hoje o município promove um festival de pinhão, truta e azeite.",
+      "dicas": [
+        "Pense numa cidade do Sul de Minas marcada por antigas fábricas de polpa de marmelo e pelos sabores da Mantiqueira.",
+        "A Fábrica Colombo e a Igreja Matriz de Nossa Senhora da Soledade, com o Festival de Pinhão, Truta e Azeite, apontam para Delfim Moreira."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_delfim_moreira",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a fachada da Fábrica Colombo; frame 1 é o festival ao lado da Matriz. Cachoeiras ficaram só como reserva de pesquisa.",
+      "imagem": "Img_delfim_moreira",
+      "imagens": [
+        {
+          "sprite": "Img_delfim_moreira",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_delfim_moreira",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "sao-goncalo-do-sapucai",
+      "cidadeCorreta": "São Gonçalo do Sapucaí",
+      "opcoes": [
+        "São Gonçalo do Sapucaí",
+        "Santa Rita do Sapucaí",
+        "Três Corações",
+        "Campanha"
+      ],
+      "distractorCityIds": [
+        "santa-rita-do-sapucai",
+        "tres-coracoes",
+        "campanha",
+        "pouso-alegre",
+        "tres-pontas",
+        "itajuba"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "O povoado que deu origem à cidade surgiu às margens do Rio Sapucaí, no ciclo do ouro do Brasil Colônia.",
+      "dicas": [
+        "Pense numa cidade do Sul de Minas que cresceu a partir de um arraial ligado ao ouro.",
+        "A igreja matriz de duas torres e a Festa do Rosário, com sua congada, são as duas pistas visuais."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_sao_goncalo_do_sapucai",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a Matriz de duas torres; frame 1 é a Festa do Rosário/congada de 2011. A vista da sede ficou só como reserva.",
+      "imagem": "Img_sao_goncalo_do_sapucai",
+      "imagens": [
+        {
+          "sprite": "Img_sao_goncalo_do_sapucai",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_sao_goncalo_do_sapucai",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "poco-fundo",
+      "cidadeCorreta": "Poço Fundo",
+      "opcoes": [
+        "Poço Fundo",
+        "Machado",
+        "Carmo de Minas",
+        "Guaxupé"
+      ],
+      "distractorCityIds": [
+        "machado",
+        "carmo-de-minas",
+        "guaxupe",
+        "alfenas",
+        "tres-pontas",
+        "ouro-fino"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "A COOPFAM, cooperativa de cafeicultores de Poço Fundo, trabalha com café de agricultura familiar.",
+      "dicas": [
+        "Pense numa cidade do Sul de Minas onde café de agricultura familiar e paisagens de cachoeira convivem.",
+        "Cachoeira Grande e a sede serrana vista do alto, com a matriz no miolo, apontam para Poço Fundo."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_poco_fundo",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a Cachoeira Grande; frame 1 é a sede 2022. A figueira da avenida ficou só como reserva.",
+      "imagem": "Img_poco_fundo",
+      "imagens": [
+        {
+          "sprite": "Img_poco_fundo",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_poco_fundo",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "sao-sebastiao-do-rio-verde",
+      "cidadeCorreta": "São Sebastião do Rio Verde",
+      "opcoes": [
+        "São Sebastião do Rio Verde",
+        "São Lourenço",
+        "Itamonte",
+        "Caxambu"
+      ],
+      "distractorCityIds": [
+        "sao-lourenco",
+        "itamonte",
+        "caxambu",
+        "baependi",
+        "itanhandu",
+        "passa-quatro"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "O município esteve ligado à antiga Estação de Pouso Alto, parte da história ferroviária do Sul de Minas.",
+      "dicas": [
+        "Imagine uma cidade pequena do Sul de Minas, cercada pela Mantiqueira e marcada por uma antiga ligação ferroviária.",
+        "A igreja na praça e uma ponte metálica sobre um curso d’água formam o par visual da cidade."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_sao_sebastiao_do_rio_verde",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é a Praça da Matriz; frame 1 é a ponte metálica. A praça central ficou só como reserva. Não confundir com São Sebastião da Bela Vista nem São Sebastião do Paraíso.",
+      "imagem": "Img_sao_sebastiao_do_rio_verde",
+      "imagens": [
+        {
+          "sprite": "Img_sao_sebastiao_do_rio_verde",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_sao_sebastiao_do_rio_verde",
+          "frame": 1
+        }
+      ]
+    },
+    {
+      "id": "arantina",
+      "cidadeCorreta": "Arantina",
+      "opcoes": [
+        "Arantina",
+        "Passa Quatro",
+        "Baependi",
+        "Caxambu"
+      ],
+      "distractorCityIds": [
+        "passa-quatro",
+        "baependi",
+        "caxambu",
+        "itamonte",
+        "sao-lourenco",
+        "carrancas"
+      ],
+      "indiceCorreto": 1,
+      "curiosidade": "As torres da antiga cerâmica lembram a fábrica que produzia telhas francesas na década de 1940, quando o lugar ainda era distrito de Bom Jardim de Minas.",
+      "dicas": [
+        "Pense em um pequeno município do Sul de Minas cuja história cresceu ao redor dos trilhos e de atividades produtivas locais.",
+        "A antiga estação ferroviária e as torres da Cerâmica Nossa Senhora Aparecida são as pistas mais específicas desta rodada."
+      ],
+      "pergunta": "Onde é esse lugar?",
+      "imagemAtual": "Img_arantina",
+      "observacaoSprite": "Par editorial 2026-08-12: frame 0 é o cruzamento ferroviário com FERREA/trilhos no 360; frame 1 são as torres da antiga cerâmica. O túnel do Espraiado ficou só como reserva.",
+      "imagem": "Img_arantina",
+      "imagens": [
+        {
+          "sprite": "Img_arantina",
+          "frame": 0
+        },
+        {
+          "sprite": "Img_arantina",
           "frame": 1
         }
       ]

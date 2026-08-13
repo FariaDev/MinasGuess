@@ -56,9 +56,9 @@ describe('collection screen', () => {
     expect(varginhaCard).toHaveTextContent('Varginha')
     expect(varginhaCard).toHaveTextContent('Carimbo conquistado')
     expect(screen.getByText('Varginha')).toBeVisible()
-    expect(screen.getAllByText('Cidade não descoberta')).toHaveLength(36)
+    expect(screen.getAllByText('Cidade não descoberta')).toHaveLength(49)
     expect(screen.getByTestId('collection-fetimon-rail').querySelectorAll('[data-fetimon-card]')).toHaveLength(3)
-    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(37)
+    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(50)
     expect(screen.getByText('Primeira viagem')).toBeVisible()
     expect(screen.getAllByText('Conquista escondida')).toHaveLength(4)
     expect(screen.getByText('Primeira fala da estrada')).toBeVisible()
@@ -130,7 +130,7 @@ describe('collection screen', () => {
     expect(onPlay).toHaveBeenCalledOnce()
   })
 
-  it('opens only a discovered city notebook and keeps all 37 stamps rendered', async () => {
+  it('opens only a discovered city notebook and keeps all 50 stamps rendered', async () => {
     render(<Collection
       content={content}
       fetimons={{ version: 1, foundIds: [] }}
@@ -146,7 +146,7 @@ describe('collection screen', () => {
       onPlay={vi.fn()}
     />)
 
-    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(37)
+    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(50)
     expect(screen.queryByTestId('city-notebook')).not.toBeInTheDocument()
     fireEvent.click(screen.getAllByRole('button', { name: /não descoberta, caderno bloqueado/i })[0]!)
     expect(screen.queryByTestId('city-notebook')).not.toBeInTheDocument()

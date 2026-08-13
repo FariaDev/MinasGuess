@@ -579,7 +579,7 @@ Mapa atual:
 - `app/App.test.tsx`: integração React, navegação, áudio, partida, persistência,
   replay, Home e descoberta de Fetimon;
 - `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
-- `content/content.test.ts`: contrato de 30 cidades, 60 imagens e atribuições;
+- `content/content.test.ts`: contrato de 50 cidades, 100 imagens e atribuições;
 - `content/city-notebook.test.ts`: cidade, duas a quatro imagens em ordem, créditos,
   ausência de spoilers e erros de vínculo editorial;
 - `persistence/persistence.test.ts`: dados antigos, inválidos, ordenação e
@@ -612,7 +612,7 @@ Eles abrem a aplicação em um navegador e interagem como uma pessoa:
 
 - `classic.spec.ts`: seis rodadas, resultado, replay e Home;
 - `challenge.spec.ts`: fluxo do Desafio e timeouts;
-- `all-cities-content.spec.ts`: todas as 30 cidades e seus conteúdos;
+- `all-cities-content.spec.ts`: todas as 50 cidades e seus conteúdos;
 - `accessibility.spec.ts`: verificações estruturais Axe, inclusive Caderno,
   visualizador aberto e fallback manual;
 - `cross-browser.spec.ts`: Firefox e WebKit;
@@ -2184,3 +2184,145 @@ não integra o código ativo deste repositório.
   cinematográfico; prévias e competição continuam sem captura de foco. O índice
   de IDs compactados cresce mais devagar que o ledger completo, mas acompanha o
   histórico para garantir deduplicação exata entre abas muito antigas.
+
+### 2026-08-12 — Expansão editorial para 40 cidades
+
+- Expansão: o catálogo passou de 37/74 para 40 cidades e 80 imagens, ainda no
+  recorte do Sul de Minas. Entraram Cruzília (Cine Vitória + Fazenda Traituba),
+  Capitólio (cânion ao nível da água + mirante de Furnas) e Passos (Antigo
+  Fórum + aéreo da Praça do Rosário e Casa da Cultura).
+- Decisões de par: a Queijaria Cruzília ficou de fora porque o branding
+  **CRUZÍLIA** é spoiler de quiz; queijos entram só no texto. Em Passos, a
+  Avenida da Moda falhou a auditoria (rua comercial genérica); o segundo frame
+  usa o aéreo da Praça do Rosário em vez de um segundo aéreo quase igual.
+- Proveniência: os seis PNGs 1290×1006 vieram de originais Wikimedia Commons
+  CC BY-SA 3.0/4.0, sem ampliação. Autores, páginas, URLs originais, recortes e
+  fatos de apoio estão em `source/assets/city_images/sources.json` e
+  `research/minasguess-editorial-expansion-40.md`.
+- Pipeline: `CITY_COUNT`, schema, `MAX_CITY_COUNT`, checagens, Coleção,
+  Créditos, falas raras e matriz E2E acompanham 40/80. O gerador produziu 480
+  variantes e 80 fallbacks. Os oito seeds existentes ainda cobrem as 40
+  cidades (Cruzília, Capitólio e Passos entram na sétima partida).
+- Validação: `npm run qa:local` aprovado — 40 cidades, 80 assets, 480
+  variantes, 80 fallbacks e 8 áudios; build/typecheck e lint verdes; 223
+  testes Vitest e 192 E2E aprovados, com 80 pulados por aplicabilidade. A
+  matriz percorreu as 40 cidades nas duas fotos, dicas, curiosidades e créditos
+  em 1280×800 e 360×740.
+- Próximos lotes: Extrema, Campanha, Maria da Fé e Alfenas continuam no backlog
+  visual das cidades já ativas. Jacutinga e Muzambinho ficam reservadas até
+  haver originais abertos suficientes e sem colisão de Cristo.
+
+### 2026-08-12 — Auditoria 40 + textos (Luna max + Grok)
+
+- Auditoria: 25+ filhos Grok 4.6 leram as 80 fotos e os textos; 4 `codex exec`
+  `gpt-5.6-luna` reasoning max ficaram na checagem factual e nas candidatas.
+  Relatório em `research/minasguess-editorial-review-40.md`.
+- P0: o frame 0 de Machado é o Santuário de Brazlândia (DF), não o de Machado.
+  Commons categoria Brazlândia + artigo da Wikipédia. Frame 1 (ponte) está
+  certo. Foto não foi trocada nesta fase.
+- Spoilers de nome (não trocados): Passa Quatro (“PASSA QUATRO” na estação) e
+  Itajubá (toldos da UNIFEI). Trio Cruzília/Capitólio/Passos permanece KEEP.
+- Textos aplicados: dica1 de Santa Rita sem “Vale do Sapucaí”; Três Pontas,
+  Extrema, Gonçalves e Monte Sião (porcelana); 14 falas raras. Nenhuma cidade
+  nova integrada — Muzambinho, Piumhi, Alpinópolis, Jacutinga e SSP
+  BLOCKED/REJECTED; as outras ainda em pesquisa.
+
+### 2026-08-12 — Expansão editorial para 46 cidades
+
+- Expansão: o catálogo passou de 40/80 para 46 cidades e 92 imagens. Entraram
+  Paraguaçu (Avião Monumento + Matriz), Conceição dos Ouros (Cruzeiro +
+  polvilho Caribé), Ibiraci (Matriz + barragem Mascarenhas de Moraes), Bom
+  Repouso (Nossa Senhora das Graças + Matriz São Sebastião e São Roque),
+  Piranguçu (Pedra Vermelha + UHE São Bernardo recortada) e Delfim Moreira
+  (Fábrica Colombo + festival/matriz).
+- Recorte: ainda Sul de Minas. `MATCH_CITY_COUNT` permanece 6.
+- Fora deste lote: Alterosa ficou sem reserva jogável; Itapeva, Andrelândia e
+  Soledade de Minas continuam bloqueadas por foto.
+- Proveniência: doze PNGs 1290×1006, 8-bit sRGB, sem upscale, a partir de
+  originais Commons PD/CC BY/CC BY-SA. Créditos em
+  `source/assets/city_images/sources.json`.
+- Pipeline: `CITY_COUNT`, schema, checagens, Coleção, falas raras e matriz E2E
+  acompanham 46/92. O gerador produziu 552 variantes e 92 fallbacks.
+- Validação: `npm run qa:local` aprovado — 46 cidades, 92 assets, 552
+  variantes, 92 fallbacks e 8 áudios; build/typecheck e lint verdes; 223
+  testes Vitest e 192 E2E aprovados, com 80 pulados por aplicabilidade. A
+  matriz percorreu as 46 cidades nas duas fotos, dicas, curiosidades e créditos
+  em 1280×800 e 360×740.
+- Sem commit.
+
+### 2026-08-12 — Expansão editorial para 49 cidades
+
+- Expansão: o catálogo passou de 46/92 para 49 cidades e 98 imagens. Entraram
+  São Gonçalo do Sapucaí (Matriz + Festa do Rosário/congada), Poço Fundo
+  (Cachoeira Grande + sede 2022) e São Sebastião do Rio Verde (Praça da Matriz
+  + ponte metálica).
+- Recorte: ainda Sul de Minas. `MATCH_CITY_COUNT` permanece 6.
+  `MAX_CITY_COUNT` permanece 40.
+- Fora deste lote: Natércia, Botelhos, Guaranésia, Juruaia, São Vicente de
+  Minas, Santana da Vargem e Conceição das Pedras não fecharam reserva ou
+  caíram por sobreposição/spoiler.
+- Proveniência: seis PNGs 1290×1006, 8-bit sRGB, sem upscale, a partir de
+  originais Commons CC BY-SA. Créditos em
+  `source/assets/city_images/sources.json`.
+- Pipeline: `CITY_COUNT`, schema, checagens, Coleção, falas raras e matriz E2E
+  acompanham 49/98. O gerador produziu 588 variantes e 98 fallbacks.
+- Validação: `npm run qa:local` aprovado — 49 cidades, 98 assets, 588
+  variantes, 98 fallbacks e 8 áudios; build/typecheck e lint verdes; 223
+  testes Vitest e 192 E2E aprovados, com 80 pulados por aplicabilidade. A
+  matriz percorreu as 49 cidades nas duas fotos, dicas, curiosidades e créditos
+  em 1280×800 e 360×740.
+- Sem commit.
+
+### 2026-08-12 — Expansão editorial para 50 cidades
+
+- Expansão: o catálogo passou de 49/98 para 50 cidades e 100 imagens. Entrou
+  Arantina (cruzamento ferroviário + torres da antiga Cerâmica Nossa Senhora
+  Aparecida). Dual-KEEP: lote NI READY + recorte PR + review QN KEEP-READY +
+  checagem parental do 360×740 (`FERREA` e trilhos visíveis).
+- Recorte: ainda Sul de Minas. `MATCH_CITY_COUNT` permanece 6.
+  `MAX_CITY_COUNT` permanece 40.
+- Fora deste lote: São Tomás de Aquino ficou `BLOCKED-PHOTOS`. Natércia,
+  Botelhos, Guaranésia e Juruaia continuam sem reserva distinta.
+- Proveniência: dois PNGs 1290×1006, 8-bit sRGB, sem upscale (PD + CC BY-SA
+  3.0). Créditos em `source/assets/city_images/sources.json`.
+- Pipeline: `CITY_COUNT`, schema, checagens, Coleção, falas raras e matriz E2E
+  acompanham 50/100. O gerador produziu 600 variantes e 100 fallbacks.
+- Validação: `npm run qa:local` aprovado — 50 cidades, 100 assets, 600
+  variantes, 100 fallbacks e 8 áudios; build/typecheck e lint verdes; 223
+  testes Vitest e 192 E2E aprovados, com 80 pulados por aplicabilidade. A
+  matriz percorreu as 50 cidades nas duas fotos, dicas, curiosidades e créditos
+  em 1280×800 e 360×740.
+- Sem commit.
+
+### 2026-08-12 — Recrop live: Delfim Moreira (COLOMBO no 360)
+
+- Comportamento: o frame 0 da Fábrica Colombo foi recortado de novo (PV-B)
+  para o letreiro COLOMBO e as pilastras verdes sobreviverem no 360×740.
+  Dual KEEP: recorte PV + review QO. O festival/matriz (frame 1) não mudou.
+- Arquivos: `source/images/img_delfim_moreira-animation 1-000.png`,
+  `source/assets/city_images/sources.json`, este guia.
+- Sem commit.
+
+### 2026-08-13 — Skill de expansão: não reabrir poço vazio
+
+- Processo: `~/.codex/skills/expand-minasguess-cities/SKILL.md` passou a
+  proibir reabrir cidade `BLOCKED-*` sem fonte nova (original aberto inédito,
+  autorização escrita ou marco ainda não recusado). O contrato é o mesmo no
+  Codex CLI e no Command Code; task longa não cria fotografia aberta.
+- Também ficou explícito: pergunta `Onde é esse lugar?`; distratores só com
+  IDs live; `360×740` elimina KEEP de papel; duas finais sem reserva
+  continuam `BLOCKED-PHOTOS` até o owner dispensar.
+- Sem alteração de catálogo. Sem commit.
+
+### 2026-08-13 — Commit da expansão 50/100
+
+- O lote 40→50 (Cruzília, Capitólio, Passos, Paraguaçu, Conceição dos Ouros,
+  Ibiraci, Bom Repouso, Piranguçu, Delfim Moreira, São Gonçalo do Sapucaí,
+  Poço Fundo, São Sebastião do Rio Verde, Arantina) foi commitado com fontes,
+  derivados, schema `50/100–200`, testes e docs. `MATCH_CITY_COUNT` continua 6;
+  `MAX_CITY_COUNT` continua 40 (teto do Personalizado; a UI oferece 3/6/9).
+- Fora do commit: `research/_luna_scan` (~8.7 GB), `_grok_review`,
+  `cruzilia_images` e JSONs `_expansion_*`. Esses caminhos passaram a ser
+  ignorados no `.gitignore`.
+- P0 residual: o frame 0 de Machado continua sendo o Santuário de Brazlândia
+  (DF). Não foi trocado neste commit.

@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const seeds = [0.0001, 0.1622, 0.1389, 0.1715, 0.1905, 0.1177, 0.2174, 0.1516]
-const expectedCities = 37
+const seeds = [0.0001, 0.1622, 0.1389, 0.1715, 0.1905, 0.1177, 0.2174, 0.1516, 0.2333, 0.2488]
+const expectedCities = 50
 
 for (const targetProject of ['desktop-low', 'mobile'] as const) {
   test(`renders every city, image, hint and curiosity safely on ${targetProject}`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== targetProject, `Content matrix runs only on ${targetProject}`)
-    test.setTimeout(150_000)
+    test.setTimeout(180_000)
     await page.setViewportSize(targetProject === 'desktop-low'
       ? { width: 1280, height: 800 }
       : { width: 360, height: 740 })

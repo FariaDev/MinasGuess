@@ -12,10 +12,10 @@ const manifest = contentManifestSchema.parse(manifestJson)
 const attributions = attributionBundleSchema.parse(attributionsJson)
 
 describe('generated MinasGuess content', () => {
-  it('preserves the current beta snapshot at 37 cities and 74 images', () => {
-    expect(manifest.cities).toHaveLength(37)
-    expect(manifest.assets).toHaveLength(74)
-    expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(37)
+  it('preserves the current beta snapshot at 50 cities and 100 images', () => {
+    expect(manifest.cities).toHaveLength(50)
+    expect(manifest.assets).toHaveLength(100)
+    expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(50)
     expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(manifest.assets.length)
     expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length >= 2 && city.imageIds.length <= 4 && city.curiosity.length > 0)).toBe(true)
     expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)

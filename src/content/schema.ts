@@ -44,8 +44,8 @@ export const contentCitySchema = z.object({
 export const contentManifestSchema = z.object({
   schemaVersion: z.literal(1),
   sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
-  cities: z.array(contentCitySchema).length(37),
-  assets: z.array(contentAssetSchema).min(74).max(148),
+  cities: z.array(contentCitySchema).length(50),
+  assets: z.array(contentAssetSchema).min(100).max(200),
 }).strict()
 
 export const attributionSchema = z.object({
@@ -69,7 +69,7 @@ export const attributionSchema = z.object({
 export const attributionBundleSchema = z.object({
   schemaVersion: z.literal(1),
   sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
-  attributions: z.array(attributionSchema).min(74).max(148),
+  attributions: z.array(attributionSchema).min(100).max(200),
 }).strict()
 
 export type ContentManifest = z.infer<typeof contentManifestSchema>

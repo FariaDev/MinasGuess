@@ -106,7 +106,7 @@ test('keeps all Collection items in two native rails and survives 200% text', as
   await page.goto('/?screen=collection')
   await expectNoDocumentOverflow(page)
   await expect(page.locator('[data-fetimon-card]')).toHaveCount(3)
-  await expect(page.locator('[data-city-card]')).toHaveCount(37)
+  await expect(page.locator('[data-city-card]')).toHaveCount(50)
   await expect(page.getByRole('tab')).toHaveCount(0)
   // Rails keep the page compact; headroom for secrets/achievements rails + stamp names.
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_600)

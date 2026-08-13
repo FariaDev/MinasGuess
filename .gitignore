@@ -16,6 +16,10 @@ test-results
 review
 *.local
 
+# Editorial research scratch (Commons dumps, thumbs, agent worktrees)
+research/_*
+research/cruzilia_images/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

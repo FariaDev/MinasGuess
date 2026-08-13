@@ -27,8 +27,8 @@ const editorialContract = rounds.every((round) => {
     && hints.length === 2
 })
 
-if (rounds.length !== 37 || sources.length !== activeImageCount || sourceIds.size !== 37 || curiosityCount !== 37 || !editorialContract) {
+if (rounds.length !== 50 || sources.length !== activeImageCount || sourceIds.size !== 50 || curiosityCount !== 50 || !editorialContract) {
   throw new Error(`Web source parity failed: cities=${rounds.length}, activeImages=${activeImageCount}, sourceCities=${sourceIds.size}, curiosity=${curiosityCount}, editorial=${editorialContract}`)
 }
 
-console.log(`CONTENT_SOURCE_PARITY_OK cities=37 activeImages=${activeImageCount} sourceCities=37 curiosity=37`)
+console.log(`CONTENT_SOURCE_PARITY_OK cities=50 activeImages=${activeImageCount} sourceCities=50 curiosity=50`)

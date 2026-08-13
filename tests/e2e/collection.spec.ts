@@ -134,7 +134,7 @@ test('opens a discovered City Notebook by pointer and keyboard with nested photo
   await expect(locked).toHaveAttribute('aria-disabled', 'true')
   await locked.click({ force: true })
   await expect(page.getByTestId('city-notebook')).toHaveCount(0)
-  await expect(page.locator('[data-city-card]')).toHaveCount(37)
+  await expect(page.locator('[data-city-card]')).toHaveCount(50)
 })
 
 test('keeps the City Notebook within narrow, landscape, and 200% text viewports', async ({ page }, testInfo) => {

@@ -3,9 +3,9 @@
 Esta pasta torna o MinasGuess Web independente da implementação Construct 3.
 Ela contém somente as fontes necessárias para reproduzir o conteúdo publicado:
 
-- `files/classic_rounds.json`: 37 rodadas editoriais;
+- `files/classic_rounds.json`: 50 rodadas editoriais;
 - `assets/city_images/sources.json`: créditos, licenças e caminhos das imagens;
-- `images/`: 74 imagens ativas;
+- `images/`: 100 imagens ativas;
 - `files/mg_audio_*.wav`: seis WAVs mestres próprios usados pelo pipeline.
 
 ## Política das imagens
@@ -26,8 +26,9 @@ O catálogo aceita domínio público, CC0, CC BY e CC BY-SA compatíveis com a
 distribuição e os recortes do jogo. Registros Flickr marcados “All rights
 reserved” ou com licença NC/ND são bloqueados; uma página pública não é prova
 de autorização. A auditoria histórica das primeiras 60 imagens está em
-`research/minasguess-image-quality-rights-audit.md`; a expansão e a revisão
-editorial atuais estão em `research/minasguess-editorial-expansion-37.md`.
+`research/minasguess-image-quality-rights-audit.md`; a revisão de 37 cidades
+está em `research/minasguess-editorial-expansion-37.md`; o lote de 40 está em
+`research/minasguess-editorial-expansion-40.md`.
 
 Os 18 registros históricos da aplicação web foram copiados byte a byte do
 snapshot final preservado no repositório privado
@@ -64,3 +65,20 @@ Brazópolis, Cristina, Piranguinho, Guaxupé, Guapé, Cambuquira e Carrancas, co
 Rita do Sapucaí também deixou de usar duas pistas do Inatel: o segundo frame
 agora mostra o Rio Sapucaí e a paisagem urbana. A seleção factual e a proveniência desse lote estão em
 `research/minasguess-editorial-expansion-37.md`.
+
+Em 2026-08-12, o catálogo passou a 40 cidades. A expansão acrescentou
+Cruzília, Capitólio e Passos, ainda no recorte do Sul de Minas, com pares
+visuais de dimensões distintas. A seleção factual e a proveniência estão em
+`research/minasguess-editorial-expansion-40.md`.
+
+Ainda em 2026-08-12, o catálogo passou a 46 cidades. A expansão acrescentou
+Paraguaçu, Conceição dos Ouros, Ibiraci, Bom Repouso, Piranguçu e Delfim
+Moreira, a partir do lote dual-KEEP da pesquisa Gate A.
+
+Na mesma data, o catálogo passou a 49 cidades. A expansão acrescentou São
+Gonçalo do Sapucaí, Poço Fundo e São Sebastião do Rio Verde, a partir do lote
+dual-KEEP da onda ZA–ZJ.
+
+Ainda em 2026-08-12, o catálogo passou a 50 cidades. A expansão acrescentou
+Arantina (cruzamento ferroviário + torres da antiga cerâmica), a partir do
+recorte PR que mantém FERREA e os trilhos no 360×740.
