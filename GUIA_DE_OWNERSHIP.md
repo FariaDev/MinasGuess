@@ -2690,3 +2690,6 @@ não integra o código ativo deste repositório.
 - Arquivos: `use-round-runtime.ts`, tipos/reducer do núcleo, `App.tsx`/CSS,
   testes e este guia. Sem mudança visual permanente ou na jornada do Pablo.
 - Validação: lint verde; 45 arquivos e 244 testes Vitest aprovados.
+- CI: o teste de `deltaMs` + `atMs` reutilizava uma variável estreita
+  (`ActiveRoundState`) depois do `answer`; o typecheck do `tsc -b` falhava.
+  As fases ficam em variáveis próprias (`active` / `answered` / `feedback`).
