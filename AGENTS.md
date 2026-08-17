@@ -69,3 +69,32 @@ Altere `source/` ou `assets/audio-sources/` e execute o gerador correspondente.
 Preserve o visual congelado da beta salvo pedido explícito. Não reabra Maps,
 backend, contas, ranking global ou paridade Construct por iniciativa própria.
 Preserve worktrees sujas e mudanças não relacionadas.
+
+## Estado vigente (lê isto antes de desenhar)
+
+- Home é landing fotográfica. **Não lista** os quatro modos. “Jogar agora”
+  (hero, fecho de Como funciona, navbar Modos) abre `?screen=modes`.
+- ModeSelection = índice `tablist` + **uma** ficha. Clássico pré-selecionado.
+  O nome só inspeciona; o CTA da ficha começa ou abre o setup.
+- Depois de responder, o h1 do Quiz vira o nome da cidade. A curiosidade fica
+  na foto. O painel só confirma. “Saiba mais” não repete o nome.
+- Share da **partida**: PNG + texto, sem nome de cidade. O arquivo **não** leva
+  `url` separado (WhatsApp puxava a imagem OG).
+- Share do **carimbo** (Caderno, cidade descoberta): nomeia **essa** cidade.
+  Bloqueada continua sem nome e sem Caderno.
+- Jornada pós-partida (~22–27 s) é do **Pablo**. Outro agente não enxuga, não
+  redesenha e não troca os assets em `public/result-journey/`.
+- Logo / favicon / wordmark: a designer entrega um kit. Não inventar marca.
+
+### Já rejeitado — não reabrir
+
+Home lobby / personalizar a Home / “Jogar agora” começando Clássico / tutorial
+jogável / look-cues de foto na Home / placa na foto / cartaz / lista-cardápio
+de modos / cards 2×2 de brochure na Home / mute / música / swap em massa de
+igrejas e praças.
+
+## Jornada (Pablo)
+
+Arquivos: `src/screens/PostMatchJourney*.tsx`, `post-match-journey-*.ts`,
+`public/result-journey/`. Voltar da Coleção **não** pode reiniciar a jornada.
+Competição e preview `?screen=result` não usam a jornada.

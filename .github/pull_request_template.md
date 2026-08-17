@@ -17,6 +17,7 @@
 
 Confirme que **não** reabre por iniciativa própria:
 
-- Maps / backend / contas / ranking global
-- Redesign visual amplo (beta congelada)
+- Maps / backend / contas / ranking global / paridade Construct
+- Redesign visual amplo, logo nova, Home lobby, “Jogar agora” começando Clássico
+- Jornada pós-partida (recorte do Pablo) sem pedido explícito
 - Edição manual de `src/content/generated/`, `public/content/images/`, `public/audio/`

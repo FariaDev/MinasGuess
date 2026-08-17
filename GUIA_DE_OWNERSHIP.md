@@ -35,6 +35,24 @@ Uma forma precisa de explicar isso ao orientador é:
 > manualmente todas as linhas, mas consigo explicar o fluxo principal, as regras
 > e como o projeto é verificado.
 
+## Estado vigente (2026-08-16)
+
+Leia isto antes do registro contínuo. O registro guarda tentativas revertidas;
+esta seção é o que vale agora.
+
+- Home: landing fotográfica. Sem os quatro modos. “Jogar agora” e o item
+  Modos da navbar abrem `?screen=modes`.
+- ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
+- Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
+- Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
+- Share do carimbo: só no Caderno de cidade descoberta; nomeia essa cidade.
+- Jornada (~22–27 s): recorte do Pablo. Voltar da Coleção não a reinicia.
+- Catálogo: 50/100. Nove stills trocados em 2026-08-16; Carmo fala do coreto.
+
+Não reabrir: Maps, contas, ranking global, Construct, logo, Home lobby,
+“Jogar agora” começando Clássico, tutorial jogável, look-cues, plaque,
+cartaz, cardápio de modos, mute, música, swap em massa de igrejas.
+
 ## 2. Vocabulário mínimo
 
 ### JavaScript, TypeScript e React
@@ -458,6 +476,14 @@ no texto da legenda.
 `AbortError` representa cancelamento voluntário e encerra silenciosamente o
 fluxo. Outras falhas tentam o próximo nível. Esse estado é temporário e não
 altera replay, retorno à Home, ranking, carimbo ou qualquer regra da partida.
+
+### Compartilhamento do carimbo
+
+`src/screens/city-share.ts` e `city-share-card.ts` montam o share de uma
+cidade **já descoberta**, a partir do Caderno. O texto e o PNG levam o nome
+dessa cidade, a curiosidade e o selo. A entrega reusa `deliverResultShare`,
+então o arquivo também omite `url`. Cidade bloqueada não abre Caderno e não
+pode ser compartilhada.
 
 ### Áudio
 
@@ -2527,4 +2553,14 @@ não integra o código ativo deste repositório.
   Quiz, Collection/Caderno/ImageViewer CSS, ModeSelection, App,
   `reducer.ts`, testes, este guia.
 - Validação: `content:generate` 50/100; vitest ModeSelection/App/núcleo.
+
+### 2026-08-16 — Docs para handoff (Pablo / agentes)
+
+- Comportamento: `AGENTS.md` e o README passam a descrever o estado vigente
+  (Home sem modos, ficha, Descubra, dois shares, jornada do Pablo). Este
+  guia ganha a seção “Estado vigente” no topo e o share do carimbo na
+  seção de interface.
+- Arquivos: `AGENTS.md`, `README.md`, `public/result-journey/README.md`,
+  template de PR, este guia.
+- Sem mudança de jogo.
 

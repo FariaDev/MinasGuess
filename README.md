@@ -20,9 +20,11 @@ pipeline editorial deste projeto.
 ### Fluxo
 
 ```text
-Home → Modos → Instruções → Quiz / feedback → Resultado
-                ↘ Coleção (Passaporte, Fetimons, conquistas, segredos, Caderno)
+Home → Jogar agora → Modos (ficha) → Quiz / Descubra → [jornada solo] → Resultado
+                  ↘ Coleção (Passaporte, Fetimons, Caderno + share do carimbo)
 ```
+
+Não há tela de Instruções. A Home não lista os quatro modos.
 
 ### Modos
 
@@ -40,10 +42,10 @@ Home → Modos → Instruções → Quiz / feedback → Resultado
 - **Coleção:** Passaporte (carimbos por cidade), **Fetimons** escondidos em
   fotos do Clássico, conquistas cosméticas, segredos e **falas raras** da
   estrada.
-- **Caderno da Cidade** nas paradas descobertas (curiosidades e créditos das
-  fotos).
-- Títulos de desempenho no resultado e compartilhamento de texto (sem nomes de
-  cidade no share).
+- **Caderno da Cidade** nas paradas descobertas (curiosidade, duas fotos,
+  créditos e **Compartilhar carimbo** com o nome dessa cidade).
+- Títulos de desempenho no resultado. Share da **partida** é um cartão PNG +
+  texto, **sem** nomes de cidade; o arquivo não leva `url` separado.
 - Créditos públicos no rodapé da Home e na rota técnica `?screen=credits`.
 
 ## Stack e arquitetura
@@ -153,10 +155,11 @@ cache e playtest com 5–8 pessoas).
 
 | Documento | Uso |
 | --- | --- |
-| [`AGENTS.md`](AGENTS.md) | Regras para agentes de IA e limites de escopo |
+| [`AGENTS.md`](AGENTS.md) | Regras para agentes de IA, estado vigente e o que não reabrir |
 | [`GUIA_DE_OWNERSHIP.md`](GUIA_DE_OWNERSHIP.md) | Ownership técnico + registro contínuo |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Checklist de publicação e dispositivos |
 | [`public/brand/README.md`](public/brand/README.md) | Sistema de marca |
+| [`public/result-journey/README.md`](public/result-journey/README.md) | Jornada pós-partida (recorte do Pablo) |
 
 ## Fora de escopo da beta
 
@@ -166,3 +169,6 @@ Por decisão de produto (ver `AGENTS.md`):
 - Backend, contas de usuário ou ranking global  
 - Paridade com o Construct  
 - Redesign visual amplo (o visual da beta está congelado salvo pedido explícito)
+- Logo / favicon novos (kit da designer)
+- Enxugar ou redesenhar a jornada pós-partida sem o Pablo
+- Home lobby, “Jogar agora” começando o Clássico, tutorial jogável
