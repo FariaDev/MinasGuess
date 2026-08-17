@@ -239,6 +239,22 @@ describe('deterministic MinasGuess game core', () => {
     expect(feedback.roundRemainingMs).toBe(30_000)
   })
 
+  it('drains by elapsed delta while keeping tick time on the absolute clock', () => {
+    let state = asActive(started('challenge'))
+    state = asActive(reduceGame(state, { type: 'tick', deltaMs: 100, atMs: 100 }, content))
+    state = asFeedback(reduceGame(state, {
+      type: 'answer',
+      optionIndex: currentCity(state, content).correctOptionIndex,
+      atMs: 180,
+    }, content))
+    const feedback = asFeedback(reduceGame(state, { type: 'tick', deltaMs: 120, atMs: 220 }, content))
+
+    expect(feedback.elapsedMs).toBe(220)
+    expect(feedback.totalRemainingMs).toBe(89_780)
+    expect(feedback.nowMs).toBe(220)
+    expect(feedback.continueAvailableAtMs).toBe(380)
+  })
+
   it('drains Challenge total continuously during feedback without a second redundant source', () => {
     // App uses one interval across active-round + feedback (no extra deadline tick).
     let state = started('challenge')

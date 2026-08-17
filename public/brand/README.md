@@ -29,4 +29,6 @@
 
 ## Fontes
 
-A interface usa os arquivos locais `LondrinaSolid-Regular.ttf` e `LondrinaSolid-Black.ttf`, sob a SIL Open Font License incluída em `public/fonts/OFL-LondrinaSolid.txt`.
+A interface publica as fontes locais em WOFF2. Os TTF originais editáveis ficam
+em `assets/font-sources/`; a SIL Open Font License da Londrina está em
+`public/fonts/OFL-LondrinaSolid.txt`.

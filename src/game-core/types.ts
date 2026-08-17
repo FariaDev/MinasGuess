@@ -78,7 +78,7 @@ export type GameState =
 export type GameEvent =
   | Readonly<{ type: 'open-mode-selection' }>
   | Readonly<{ type: 'start'; mode: GameMode; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules }>
-  | Readonly<{ type: 'tick'; deltaMs: number }>
+  | Readonly<{ type: 'tick'; deltaMs: number; atMs?: number }>
   | Readonly<{ type: 'answer'; optionIndex: number; atMs: number }>
   | Readonly<{ type: 'hint' }>
   /** Reveal next city hint without penalty (Fetimon gift; once per round). */

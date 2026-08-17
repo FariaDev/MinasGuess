@@ -34,7 +34,7 @@ export function reduceGame(state: GameState, event: GameEvent, content: ContentM
       return roundPlans ? activeRound(event.mode, rules, event.cityOrder, roundPlans, event.atMs) : state
     }
     case 'tick':
-      return state.phase === 'active-round' || state.phase === 'answered-feedback' ? tick(state, event.deltaMs) : state
+      return state.phase === 'active-round' || state.phase === 'answered-feedback' ? tick(state, event.deltaMs, event.atMs) : state
     case 'answer':
       return state.phase === 'active-round' ? answer(state, event.optionIndex, event.atMs, content) : state
     case 'hint':
@@ -104,7 +104,7 @@ function activeRound(
   }
 }
 
-function tick(state: ActiveRoundState | AnsweredFeedbackState, deltaMs: number): GameState {
+function tick(state: ActiveRoundState | AnsweredFeedbackState, deltaMs: number, atMs?: number): GameState {
   if (!Number.isFinite(deltaMs) || deltaMs <= 0) return state
   const elapsedMs = state.elapsedMs + deltaMs
   const freezeChallengeTotal = state.phase === 'answered-feedback' && state.roundIndex === state.cityOrder.length - 1
@@ -114,7 +114,10 @@ function tick(state: ActiveRoundState | AnsweredFeedbackState, deltaMs: number):
   const roundRemainingMs = state.phase === 'active-round'
     ? Math.max(0, state.roundRemainingMs - deltaMs)
     : state.roundRemainingMs
-  const progressed = { ...state, elapsedMs, totalRemainingMs, roundRemainingMs, nowMs: state.nowMs + deltaMs }
+  const absoluteNowMs = atMs !== undefined && Number.isFinite(atMs)
+    ? Math.max(state.nowMs, atMs)
+    : state.nowMs + deltaMs
+  const progressed = { ...state, elapsedMs, totalRemainingMs, roundRemainingMs, nowMs: absoluteNowMs }
 
   if (totalRemainingMs === 0) {
     const closed = progressed.phase === 'active-round'

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import attributionsJson from './generated/attributions.json'
 import manifestJson from './generated/content-manifest.json'
 import { currentClueMedia, prefetchNextLikelyClue } from './asset-loader'
+import type { ImagePrefetchRequest } from './asset-loader'
 import { attributionBundleSchema, contentManifestSchema } from './schema'
 import { requiresAssetRegeneration } from '../../scripts/content-pipeline'
 
@@ -56,17 +57,18 @@ describe('generated MinasGuess content', () => {
     const city = manifest.cities[0]
     if (!city) throw new Error('Fixture city is missing')
     const current = currentClueMedia(manifest, city.id)
-    const preloaded: string[] = []
+    const preloaded: ImagePrefetchRequest[] = []
 
-    prefetchNextLikelyClue(manifest, city.id, { preload: (url) => preloaded.push(url) })
-    prefetchNextLikelyClue(manifest, city.id, { preload: (url) => preloaded.push(url) }, 1)
+    prefetchNextLikelyClue(manifest, city.id, { preload: (request) => preloaded.push(request) })
+    prefetchNextLikelyClue(manifest, city.id, { preload: (request) => preloaded.push(request) }, 1)
 
     expect(current.sources).toHaveLength(6)
     expect(current.fallback).toContain(`/content/images/${city.imageIds[0]}/fallback.jpg`)
-    expect(preloaded).toEqual([
-      expect.stringContaining(`/content/images/${city.imageIds[0]}/1280.avif`),
-      expect.stringContaining(`/content/images/${city.imageIds[1]}/1280.avif`),
-    ])
+    expect(preloaded).toEqual(city.imageIds.slice(0, 2).map((imageId) => ({
+      src: expect.stringContaining(`/content/images/${imageId}/1280.avif`),
+      srcSet: expect.stringMatching(new RegExp(`${imageId}/480\\.avif 480w, .+${imageId}/960\\.avif 960w, .+${imageId}/1280\\.avif 1280w`)),
+      sizes: '(max-width: 62rem) 100vw, 70vw',
+    })))
   })
 
   it('records the SHA-256 of fallback bytes, not a decoded string', async () => {

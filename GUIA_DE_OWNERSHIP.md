@@ -104,7 +104,8 @@ flowchart TD
     C["src/content/generated/<br/>manifesto e atribuições"]
     D["public/content e public/audio<br/>assets para o navegador"]
     E["main.tsx"]
-    F["App.tsx<br/>orquestração e efeitos"]
+    F["App.tsx<br/>composição e orquestração"]
+    N["app/runtime, routes e hooks<br/>dependências e efeitos recorrentes"]
     G["session.ts / game-core/api.ts<br/>fachada e estado interno"]
     H["game-core/reducer.ts<br/>transições e regras"]
     I["screens/*.tsx<br/>interface React"]
@@ -118,6 +119,8 @@ flowchart TD
     B --> D
     E --> F
     C --> F
+    F --> N
+    N --> G
     F --> G
     G --> H
     H --> G
@@ -138,7 +141,10 @@ flowchart TD
 | Área | Responsabilidade | Arquivos principais |
 | --- | --- | --- |
 | Entrada | Entregar o HTML e montar React | `index.html`, `src/main.tsx` |
-| Orquestração | Conectar telas, núcleo, timer, áudio, URL e efeitos | `src/app/App.tsx` |
+| Orquestração | Conectar telas, núcleo e fluxos de competição, coleção e resultado | `src/app/App.tsx` |
+| Runtime web | Montar conteúdo, sessão e adapters de persistência/áudio uma vez | `src/app/runtime.ts` |
+| Rotas técnicas | Interpretar `?screen=` e mapear fases do jogo para telas | `src/app/routes.ts` |
+| Efeitos recorrentes | Desbloquear/descartar áudio; manter relógio e prefetch da rodada | `src/app/use-user-audio.ts`, `use-round-runtime.ts` |
 | Sessão | Oferecer operações convenientes sobre o núcleo | `src/app/session.ts` |
 | Núcleo | Manter estado interno e despachar ao reducer | `src/game-core/api.ts` |
 | Regras | Calcular transições, resposta, tempo e fim | `src/game-core/reducer.ts`, `rules.ts` |
@@ -150,7 +156,14 @@ flowchart TD
 | Conteúdo | Validar e resolver cidades, imagens e atribuições | `src/content/` |
 | Persistência | Ler e escrever ranking, carimbos e Fetimons no navegador | `src/persistence/` |
 | Áudio | Desbloquear e tocar efeitos sonoros | `src/audio/` |
-| Finalização | Gravar ranking/carimbo e devolver o cue final; `App` decide quando reproduzi-lo e `skipRanking` continua valendo na competição | `src/app/commands/finish-match.ts`, `src/app/App.tsx` |
+| Finalização | Aplicar ranking, carimbo, conquistas, replay e segredos com uma tentativa canônica; devolver o cue final para o `App` | `src/app/commands/finish-match.ts`, `src/app/App.tsx` |
+
+`App.tsx` continua sendo o ponto de composição React, mas não cria mais seus
+adapters nem implementa diretamente os ciclos de vida de áudio e rodada. O
+módulo `runtime.ts` esconde a montagem das dependências atrás de
+`createAppRuntime`; `routes.ts` concentra a tradução entre URL, fase e tela; os
+hooks internos possuem efeitos sem interface visual. Essa divisão é estrutural:
+não muda regras, telas, persistência nem a jornada pós-partida.
 
 ## 5. Fluxo completo de uma resposta
 
@@ -353,6 +366,27 @@ O visualizador de imagem continua sendo modal e restaura o foco no botão que o
 abriu. Enquanto o `<dialog>` está ativo, `ImageViewer.tsx` bloqueia a rolagem do
 documento; fora dele, o Quiz mobile deixa a página rolar normalmente.
 
+### Carregamento e relógio do Quiz
+
+- `src/app/lazy-screens.ts` é a fronteira das telas tardias. Resultado/jornada,
+  Coleção, Créditos, setups e telas da Competição são chunks separados; Home,
+  seleção de modo, Quiz e shell continuam no caminho inicial e fora dos
+  boundaries de `Suspense`. Cada tela tardia tem boundary próprio com fallback
+  visível e estável. O chunk do Resultado começa a baixar ao entrar em qualquer
+  rodada ativa, cobrindo também timeout antecipado do Desafio;
+- `src/content/asset-loader.ts` entrega ao adapter de prefetch `src`, `srcSet` e
+  `sizes`. Assim, o navegador escolhe entre 480, 960 e 1280 px conforme viewport
+  e densidade, em vez de baixar sempre o maior AVIF;
+- `src/app/use-round-runtime.ts` mantém uma única fonte de `tick`. O scheduler
+  de vida longa acorda no máximo a cada 120 ms, ou antes em um deadline de
+  rodada, total ou liberação do botão Continuar. Hint, troca de pista e resposta
+  atualizam o estado observado sem destruir o timeout. O delta vem somente do
+  `clock` e do último tick; o instante absoluto acompanha o evento para o núcleo
+  não somar `nowMs` duas vezes;
+- `src/styles/global.css` referencia somente os sete WOFF2 publicados em
+  `public/fonts/`. Os TTF editáveis ficam em `assets/font-sources/` e não entram
+  no artefato web.
+
 O Caderno da Cidade acrescenta uma segunda origem para esse mesmo visualizador.
 `Collection.tsx` mantém apenas o ID da cidade selecionada e abre
 `CityNotebook.tsx` para carimbos já conquistados. O Caderno usa `<dialog>`
@@ -428,7 +462,9 @@ Não edite os derivados manualmente. Altere a fonte correta e regenere.
 - `src/persistence/replay-profile.ts`: exposição real das fotos, erros e foto
   inicial por cidade, usando `minasguess_replay_profile_v2`; a leitura migra o
   perfil legado `v1` sem apagar o progresso;
-- `src/app/commands/finish-match.ts`: aciona a persistência no final.
+- `src/app/commands/finish-match.ts`: cria uma tentativa canônica e a aplica a
+  ranking, carimbo, conquistas, replay e segredos no final. O `App` apenas
+  publica os resultados no estado React e coordena competição/áudio.
 
 Não existe backend, login ou banco remoto. Os dados ficam no navegador atual.
 Limpar o armazenamento do navegador remove ranking e progresso. A descoberta de
@@ -491,10 +527,10 @@ pode ser compartilhada.
   derivados publicados em `public/audio/`;
 - `src/audio/browser-adapter.ts` desbloqueia o áudio após interação, impede o
   mesmo `cueId` de tocar duas vezes e reproduz o arquivo correspondente;
-- `src/app/App.tsx` emite cues de navegação, seleção, transição, resposta e
-  timeout de rodada. Cada chamada causada por uma interação recebe um sufixo
-  de ocorrência único, para que uma revanche possa tocar novamente a mesma
-  ação sem perder a proteção contra duplicação do adapter;
+- `src/app/App.tsx` escolhe os cues de navegação, seleção, transição e resposta;
+  `src/app/use-user-audio.ts` cuida do desbloqueio por interação, descarte
+  seguro em StrictMode e sufixo de ocorrência único. `use-round-runtime.ts`
+  emite o timeout da rodada;
 - `src/app/commands/finish-match.ts` escolhe e devolve o efeito final: suspense para
   timeout, trombone de derrota para zero a dois acertos e aplauso da plateia
   para três a seis acertos;
@@ -619,7 +655,8 @@ Mapa atual:
 - `app/session.test.ts`: conexão entre sessão e núcleo;
 - `app/App.test.tsx`: integração React, navegação, áudio, partida, persistência,
   replay, Home e descoberta de Fetimon;
-- `app/commands/finish-match.test.ts`: ranking, carimbo, áudio e idempotência;
+- `app/commands/finish-match.test.ts`: ranking, carimbo, conquistas, replay,
+  segredos, áudio e idempotência;
 - `content/content.test.ts`: contrato de 50 cidades, 100 imagens e atribuições;
 - `content/city-notebook.test.ts`: cidade, duas a quatro imagens em ordem, créditos,
   ausência de spoilers e erros de vínculo editorial;
@@ -639,11 +676,15 @@ Mapa atual:
   callbacks preservados;
 - `screens/Collection.test.tsx`: cartões, bloqueio sem revelação, Caderno,
   visualizador aninhado e restauração de foco;
-- `test/architecture.test.ts`: presença de camadas e uma proteção estrutural
-  básica.
+- `test/architecture.test.ts`: presença de camadas, independência do Construct
+  e inspeção de todos os arquivos produtivos do `game-core` contra imports de
+  React/camadas web e globals do navegador;
+- `test/setup.ts`: adapters mínimos de Canvas e mídia no jsdom. Eles preservam
+  o fallback sem renderização dos unitários; Canvas e reprodução reais ficam
+  para o Playwright.
 
-Limitação conhecida: o teste de arquitetura é superficial. Gates verdes não
-garantem automaticamente boa arquitetura.
+O guard arquitetural protege as dependências mais críticas, mas não substitui
+revisão de design nem prova automaticamente que toda abstração é adequada.
 
 ### Testes E2E com Playwright
 
@@ -1490,8 +1531,8 @@ não integra o código ativo deste repositório.
 ### 2026-08-02 — Correções da auditoria beta
 
 - Comportamento: o timer do Desafio não drena 2× no feedback (uma fonte de
-  tick: intervalo em `active-round` + feedback; sem one-shot deadline
-  redundante); rotas de review `?screen=quiz|result` não gravam ranking/
+  tick em `active-round` + feedback, hoje implementada pelo scheduler único de
+  `use-round-runtime.ts`); rotas de review `?screen=quiz|result` não gravam ranking/
   coleções/FETIN/falas até o jogador sair do preview; Result em prévia não
   mostra “Registrando…” eterno; timeout não conta como “completou”
   Desafio/`both-modes`; cap de `processedResultIds`; sync de segredos no
@@ -2564,3 +2605,88 @@ não integra o código ativo deste repositório.
   template de PR, este guia.
 - Sem mudança de jogo.
 
+### 2026-08-16 — Refactor incremental do App e lint verde
+
+- Estrutura: `App.tsx` continua compondo telas e fluxos, mas a montagem do
+  runtime, as rotas técnicas, o ciclo de vida do áudio e relógio/prefetch de
+  rodada agora vivem em módulos próprios sob `src/app/`. O arquivo caiu de
+  845 para 669 linhas, sem mudar interface, regras, persistência ou jornada.
+- Lint: o driver `research/_playtest/verify-fixes.mjs` declara corretamente
+  globals de Node e navegador, em vez de quebrar o gate global.
+- Arquivos: `eslint.config.js`, `App.tsx`, `runtime.ts`, `routes.ts`,
+  `use-user-audio.ts`, `use-round-runtime.ts`, testes de rotas e este guia.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  239 testes Vitest; E2E 192 aprovados e 80 pulados pela matriz, incluindo
+  Chromium, Firefox e WebKit.
+
+### 2026-08-16 — Finalização canônica e testes com mais sinal
+
+- Estrutura: `finishMatch` passa a aplicar a mesma tentativa a ranking,
+  carimbo, conquistas, replay e segredos. `App.tsx` não reconstrói mais esse
+  registro nem chama a data duas vezes; continua responsável apenas por estado
+  React, cue adiado e transição da competição.
+- Proteção: o teste de arquitetura percorre todos os `.ts` produtivos do
+  `game-core`, não apenas o barrel `index.ts`.
+- Testes: adapters do jsdom mantêm Canvas indisponível e mídia inofensiva sem
+  despejar dezenas de mensagens “not implemented”; o navegador real continua
+  coberto pelo Playwright.
+- Arquivos: `finish-match.ts` e teste, `App.tsx`, `architecture.test.ts`,
+  `test/setup.ts` e este guia.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  239 testes Vitest; E2E direcionado de Clássico, Desafio e Coleção com 14
+  aprovados e 6 pulados pela matriz em desktop-low/mobile.
+
+### 2026-08-16 — Skills locais removidas
+
+- Ferramentas: removidos `.agents/skills/` e `skills-lock.json`, resíduos da
+  instalação por `npx` que já havia sido desativada. Nenhum arquivo era usado
+  pelo build, testes ou runtime, e não restaram referências ativas.
+- Recuperação: todos os arquivos removidos eram versionados e continuam
+  recuperáveis pelo histórico Git.
+- Sem mudança de jogo, interface ou conteúdo.
+- Validação: conteúdo e áudio, build/typecheck, lint e 239 testes Vitest.
+
+### 2026-08-16 — Carregamento e timer mais leves
+
+- Imagens: o prefetch da próxima pista fornece `srcSet`/`sizes`; o navegador
+  escolhe AVIF 480, 960 ou 1280 conforme tela e densidade, sem fixar 1280.
+- Fontes: sete TTF foram convertidos para WOFF2 completos. Os originais saíram
+  da pasta pública e permanecem em `assets/font-sources/` para manutenção.
+- Chunks: Resultado/jornada, Coleção, Créditos, Personalizado e telas da
+  Competição carregam sob demanda. Cada uma possui fallback próprio; Home e
+  Quiz ficam fora do `Suspense`. O Resultado é antecipado ao iniciar a partida.
+- Timer: o intervalo de 50 ms virou um scheduler único de vida longa, com passo
+  máximo de 120 ms e antecipação por deadlines. Hint, pista e resposta não o
+  reiniciam; o delta real não perde o trecho anterior à ação.
+- Visual, regras, conteúdo, persistência e assets da jornada não mudaram.
+- Arquivos: `asset-loader.ts`, `use-round-runtime.ts`, `lazy-screens.ts`,
+  `App.tsx`, fontes/CSS, testes e este guia.
+- Resultado medido: fontes públicas caíram de ~1,6 MiB em TTF para ~688 KiB
+  em WOFF2; o chunk inicial foi de 664,32 para 564,48 kB e o CSS inicial de
+  173,82 para 74,92 kB. O build ainda avisa que o JS inicial supera 500 kB.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  239 testes Vitest; E2E direcionado de marca, Clássico e Coleção com 10
+  aprovados e 6 pulados por aplicabilidade em desktop-low/mobile.
+
+### 2026-08-16 — Correção do scheduler e dos fallbacks tardios
+
+- Bug: o timeout do relógio dependia do objeto `state`; alternar pistas a cada
+  120 ms cancelava cada tick e congelava o countdown. `answer` e
+  `navigate-image` também podiam descartar o tempo desde o último tick.
+- Correção: o scheduler agora vive durante toda a fase de rodada/feedback,
+  observa o estado por referência sem ser recriado e calcula `deltaMs` apenas
+  pelo relógio. O tick leva o instante absoluto ao reducer.
+- Proteção: testes de integração usam limites inferior e superior para cobrir
+  navegação após 80 + 160 ms, tentativas de alternância em passos de 80 ms por
+  ~1 s e resposta 80 ms depois do último tick no Desafio — as ações começam
+  dentro da janela de 120 ms e detectam reset do scheduler, congelamento,
+  descarte de gap e drenagem dupla, respeitando a guarda de navegação de 120 ms.
+  Outro caso troca a pista 131 ms antes do deadline e exige timeout sem extensão.
+  O reducer também possui contrato direto para `deltaMs` + `atMs` absoluto.
+- Suporte: `createTestClock` concentra relógio injetado e avanço dos timers; o
+  helper de pista sempre clica a opção realmente inativa, independente do plano.
+- Carregamento: Home/Quiz saíram do boundary compartilhado; cada chunk tardio
+  tem fallback próprio, e Resultado começa o preload na primeira rodada.
+- Arquivos: `use-round-runtime.ts`, tipos/reducer do núcleo, `App.tsx`/CSS,
+  testes e este guia. Sem mudança visual permanente ou na jornada do Pablo.
+- Validação: lint verde; 45 arquivos e 244 testes Vitest aprovados.

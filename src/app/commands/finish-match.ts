@@ -8,6 +8,7 @@ import type { RankingAttempt } from '../../persistence/ranking'
 import { createRankingRepository } from '../../persistence/ranking'
 import { createTravelStampRepository } from '../../persistence/travel-stamp'
 import { createReplayProfileRepository } from '../../persistence/replay-profile'
+import { createSecretsRepository } from '../../persistence/secrets'
 import type { StorageLike } from '../../persistence/storage'
 import { isVictoryResult } from '../../game-core/rules'
 
@@ -20,7 +21,9 @@ export type FinishMatchRequest = Readonly<{
   travel?: ReturnType<typeof createTravelStampRepository>
   achievements?: ReturnType<typeof createAchievementRepository>
   replayProfile?: ReturnType<typeof createReplayProfileRepository>
-  /** Preview/deep-link: skip ranking, carimbo, achievements, audio. */
+  secrets?: ReturnType<typeof createSecretsRepository>
+  fetimonCount?: number
+  /** Preview/deep-link: skip all persistence and the result cue. */
   suppressEffects?: boolean
   /** Competition: keep collection side effects, skip local ranking only. */
   skipRanking?: boolean
@@ -38,6 +41,8 @@ export function finishMatch(request: FinishMatchRequest) {
       travelProgress: null,
       achievements: null,
       newlyUnlockedAchievements: [],
+      secretsProgress: null,
+      newlyUnlockedSecrets: [],
       replayProfile: null,
       resultCue: null,
     }
@@ -54,6 +59,10 @@ export function finishMatch(request: FinishMatchRequest) {
   const achievementResult: AchievementApplyResult = achievementRepository.apply(attempt, {
     partidasJogadas: travelProgress.partidasJogadas,
   })
+  const secretsResult = (request.secrets ?? createSecretsRepository(request.storage)).applyMatch(attempt, {
+    discoveredCount: Object.keys(travelProgress.discoveredCities).length,
+    fetimonCount: request.fetimonCount ?? 0,
+  })
   const replayProfile = request.skipReplayProfile
     ? null
     : (request.replayProfile
@@ -65,6 +74,8 @@ export function finishMatch(request: FinishMatchRequest) {
     travelProgress,
     achievements: achievementResult.progress,
     newlyUnlockedAchievements: achievementResult.newlyUnlocked,
+    secretsProgress: secretsResult.progress,
+    newlyUnlockedSecrets: secretsResult.newlyUnlocked,
     replayProfile,
     resultCue: resultCue(request.result),
   }

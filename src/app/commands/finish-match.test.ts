@@ -29,6 +29,9 @@ describe('finish match command', () => {
     expect(second.travelStamp?.newCityIds).toEqual([])
     expect(first.replayProfile?.matchesPlayed).toBe(1)
     expect(second.replayProfile?.matchesPlayed).toBe(1)
+    expect(first.newlyUnlockedSecrets.map((item) => item.id)).toContain('perfect-secret')
+    expect(second.newlyUnlockedSecrets).toEqual([])
+    expect(second.secretsProgress?.processedResultIds).toEqual(['same-result'])
     expect(first.resultCue).toBe('finalVictory')
     expect(second.resultCue).toBe('finalVictory')
   })
@@ -70,6 +73,8 @@ describe('finish match command', () => {
       travelProgress: null,
       achievements: null,
       newlyUnlockedAchievements: [],
+      secretsProgress: null,
+      newlyUnlockedSecrets: [],
       replayProfile: null,
       resultCue: null,
     })

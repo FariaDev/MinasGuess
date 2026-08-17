@@ -71,6 +71,15 @@
   box-shadow: 0 0 0 0.375rem var(--color-brass-halo);
 }
 
+.deferredScreenFallback {
+  display: grid;
+  min-block-size: 50dvh;
+  padding: var(--space-6);
+  place-items: center;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
 @media (min-width: 43rem) and (max-height: 48rem) {
   .appShell[data-screen="quiz"] {
     padding-block: var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
@@ -91,5 +100,3 @@
   .siteHeader { margin-block-end: var(--space-3); }
   .wordmark { min-block-size: 2.75rem; }
 }
-
-

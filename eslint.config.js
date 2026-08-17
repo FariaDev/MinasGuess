@@ -21,6 +21,12 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['research/_playtest/**/*.mjs'],
+    // Playtest drivers run in Node, while callbacks passed to page.evaluate
+    // are executed in the browser.
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: { ecmaVersion: 2023, globals: globals.browser },
     plugins: { 'react-hooks': reactHooks, 'react-refresh': reactRefresh },

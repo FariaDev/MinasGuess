@@ -47,12 +47,12 @@ describe('web application slice', () => {
     expect(screen.queryByRole('button', { name: 'Créditos e fontes das imagens' })).not.toBeInTheDocument()
   })
 
-  it('opens Competition and Personalizado setups from mode selection', () => {
+  it('opens Competition and Personalizado setups from mode selection', async () => {
     render(<App />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Competição' }))
     fireEvent.click(screen.getByRole('button', { name: 'Montar disputa' }))
-    expect(screen.getByRole('heading', { name: /Montar disputa/i })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /Montar disputa/i })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Melhor de 5' })).toBeVisible()
     // Setup "← Voltar" returns to mode selection (core phase stays mode-selection).
     fireEvent.click(screen.getByRole('button', { name: '← Voltar' }))
@@ -60,7 +60,7 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
     fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
-    expect(screen.getByRole('heading', { name: /Personalizado|Montar|regras/i })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /Personalizado|Montar|regras/i })).toBeVisible()
   })
 
   it('keeps navigation silent except for cues and exposes no mute control', async () => {
@@ -186,6 +186,78 @@ describe('web application slice', () => {
     expect(audio.playCue).toHaveBeenCalledWith('suspenseDefeat', interactionCue('round-timeout:0'))
   })
 
+  it('keeps draining the round across a clue navigation inside the scheduler window', () => {
+    vi.useFakeTimers()
+    const time = createTestClock()
+    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+
+    time.advanceBy(80)
+    switchToOtherClue()
+    time.advanceBy(160)
+
+    const remainingMs = Number(screen.getByTestId('quiz-screen').getAttribute('data-round-remaining-ms'))
+    expect(remainingMs).toBeGreaterThanOrEqual(29_740)
+    expect(remainingMs).toBeLessThanOrEqual(29_780)
+  })
+
+  it('does not freeze the round while clues alternate for one second', () => {
+    vi.useFakeTimers()
+    const time = createTestClock()
+    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+
+    for (let step = 0; step < 12; step += 1) {
+      time.advanceBy(80)
+      switchToOtherClue(false)
+    }
+    time.advanceBy(40)
+
+    const remainingMs = Number(screen.getByTestId('quiz-screen').getAttribute('data-round-remaining-ms'))
+    expect(remainingMs).toBeGreaterThanOrEqual(29_020)
+    expect(remainingMs).toBeLessThanOrEqual(29_060)
+  })
+
+  it('keeps Challenge total time continuous across an answer and its feedback', () => {
+    vi.useFakeTimers()
+    const time = createTestClock()
+    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Desafio' }))
+
+    time.advanceBy(120)
+    time.advanceBy(80)
+    fireEvent.click(screen.getByTestId('answer-option-1'))
+    time.advanceBy(160)
+
+    const remainingMs = Number(screen.getByTestId('quiz-screen').getAttribute('data-total-remaining-ms'))
+    expect(remainingMs).toBeGreaterThanOrEqual(89_620)
+    expect(remainingMs).toBeLessThanOrEqual(89_660)
+  })
+
+  it('does not extend the round when a clue changes just before its deadline', () => {
+    vi.useFakeTimers()
+    const time = createTestClock()
+    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+
+    for (let step = 0; step < 119; step += 1) time.advanceBy(250)
+    time.advanceBy(119)
+    switchToOtherClue()
+    time.advanceBy(131)
+
+    expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
+    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/tempo fechou antes da resposta/i)
+  })
+
   it('lets people compare clues and start a mode from Home', async () => {
     render(<App />)
 
@@ -226,6 +298,7 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Coleção' })[0]!)
+    await settleDynamicImports()
     expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
@@ -322,6 +395,7 @@ describe('web application slice', () => {
       date: () => '2026-08-02T00:00:00.000Z',
     }} />)
 
+    await settleDynamicImports()
     expect(screen.getByTestId('result-screen')).toBeVisible()
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
@@ -340,6 +414,7 @@ describe('web application slice', () => {
       fireEvent.click(screen.getByTestId('quiz-continue'))
     }
 
+    await settleDynamicImports()
     expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeTruthy()
     expect(storage.getItem('minasguess_achievements_v1')).toBeTruthy()
@@ -368,17 +443,17 @@ describe('web application slice', () => {
     }
 
     // Persistence finalizes while the cinematic journey owns the viewport.
-    await act(async () => { await Promise.resolve() })
+    await settleDynamicImports()
     expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(0)
 
     fireEvent.click(screen.getByTestId('journey-skip'))
-    await act(async () => { await Promise.resolve() })
+    await settleDynamicImports()
     expect(screen.getByRole('heading', { name: /Partida concluída\.|Rota perfeita\./ })).toBeVisible()
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
     fireEvent.click(screen.getByTestId('answer-option-1'))
-    await act(async () => { await Promise.resolve() })
+    await settleDynamicImports()
 
     expect(audio.playedCueIds.filter((cueId) => cueId.startsWith('answer:0:1:interaction:'))).toHaveLength(2)
   })
@@ -399,6 +474,7 @@ describe('web application slice', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
     fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
+    await settleDynamicImports()
     fireEvent.click(screen.getByRole('button', { name: '3' }))
     fireEvent.click(screen.getByRole('button', { name: 'Começar partida' }))
 
@@ -410,7 +486,7 @@ describe('web application slice', () => {
       fireEvent.click(screen.getByTestId('quiz-continue'))
     }
 
-    await act(async () => { await Promise.resolve() })
+    await settleDynamicImports()
     expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
     expect(screen.getByTestId('journey-post-ranking')).toHaveTextContent('1º lugar')
@@ -444,12 +520,13 @@ describe('web application slice', () => {
       fireEvent.click(screen.getByTestId('quiz-continue'))
     }
 
-    await act(async () => { await Promise.resolve() })
+    await settleDynamicImports()
     fireEvent.click(screen.getByTestId('journey-skip'))
     await act(async () => { await Promise.resolve() })
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver coleção' }))
+    await settleDynamicImports()
     expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
     fireEvent.click(screen.getAllByRole('button', { name: 'Voltar' })[1]!)
 
@@ -458,9 +535,35 @@ describe('web application slice', () => {
   })
 })
 
+async function settleDynamicImports(): Promise<void> {
+  await act(async () => { await vi.dynamicImportSettled() })
+}
+
 function memory(): StorageLike {
   const values = new Map<string, string>()
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } }
+}
+
+function createTestClock(initialMs = 0) {
+  let nowMs = initialMs
+  return {
+    clock: { nowMs: () => nowMs },
+    advanceBy(deltaMs: number) {
+      act(() => {
+        nowMs += deltaMs
+        vi.advanceTimersByTime(deltaMs)
+      })
+    },
+  }
+}
+
+function switchToOtherClue(expectSwitch = true): void {
+  const firstClue = screen.getByRole('button', { name: 'Mostrar pista 1' })
+  const secondClue = screen.getByRole('button', { name: 'Mostrar pista 2' })
+  const target = firstClue.getAttribute('aria-pressed') === 'true' ? secondClue : firstClue
+  expect(target).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(target)
+  if (expectSwitch) expect(target).toHaveAttribute('aria-pressed', 'true')
 }
 
 function preloadFetimon(storage: StorageLike, foundIds: readonly string[]): void {

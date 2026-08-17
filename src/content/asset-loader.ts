@@ -11,9 +11,17 @@ export type ClueMedia = Readonly<{
   sources: readonly ResponsiveSource[]
 }>
 
+export type ImagePrefetchRequest = Readonly<{
+  src: string
+  srcSet: string
+  sizes: string
+}>
+
 export interface ImagePrefetcher {
-  preload(url: string): void
+  preload(request: ImagePrefetchRequest): void
 }
+
+const CLUE_IMAGE_SIZES = '(max-width: 62rem) 100vw, 70vw'
 
 function assetFor(manifest: ContentManifest, cityId: string, imageOrder: number): ContentAsset {
   const city = manifest.cities.find((candidate) => candidate.id === cityId)
@@ -45,5 +53,9 @@ export function prefetchNextLikelyClue(manifest: ContentManifest, nextCityId: st
   const asset = assetFor(manifest, nextCityId, imageOrder)
   const largestVariant = asset.variants.at(-1)
 
-  prefetcher.preload(largestVariant?.avif ?? asset.fallback.src)
+  prefetcher.preload({
+    src: largestVariant?.avif ?? asset.fallback.src,
+    srcSet: asset.variants.map((variant) => `${variant.avif} ${variant.width}w`).join(', '),
+    sizes: CLUE_IMAGE_SIZES,
+  })
 }

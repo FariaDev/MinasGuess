@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -13,16 +13,28 @@ describe('web architecture foundation', () => {
 
   it('declares MinasGuess font and visual tokens', () => {
     const tokens = readFileSync(resolve(sourceRoot, 'design-system', 'tokens.css'), 'utf8')
+    const globalStyles = readFileSync(resolve(sourceRoot, 'styles', 'global.css'), 'utf8')
+    const publishedFonts = readdirSync(resolve(process.cwd(), 'public', 'fonts'))
     expect(tokens).toContain('--font-body: "DM Sans"')
     expect(tokens).toContain('--font-display: "Teachers"')
     expect(tokens).toContain('--color-green-950')
     expect(tokens).toContain('--color-cream')
     expect(tokens).toContain('--color-gold-strong')
+    expect(globalStyles).toContain('format("woff2")')
+    expect(globalStyles).not.toContain('.ttf')
+    expect(publishedFonts.filter((file) => file.endsWith('.woff2'))).toHaveLength(7)
+    expect(publishedFonts.some((file) => file.endsWith('.ttf'))).toBe(false)
   })
 
   it('keeps game core free from UI and browser ownership', () => {
-    const core = readFileSync(resolve(sourceRoot, 'game-core', 'index.ts'), 'utf8')
-    expect(core).not.toMatch(/react|window|document|localStorage|audio/i)
+    const coreFiles = sourceFiles(resolve(sourceRoot, 'game-core'))
+    expect(coreFiles.length).toBeGreaterThan(0)
+
+    for (const file of coreFiles) {
+      const core = readFileSync(file, 'utf8')
+      expect(core, file).not.toMatch(/from\s+['"](?:react|\.\.\/(?:app|screens|persistence|audio))(?:\/|['"])/)
+      expect(core, file).not.toMatch(/\b(?:window|document|localStorage|Audio)\b/)
+    }
   })
 
   it('keeps the web repository independent from the frozen Construct archive', () => {
@@ -40,3 +52,11 @@ describe('web architecture foundation', () => {
     expect(releaseBuild).toContain("resolve(root, 'dist', 'client', 'index.html')")
   })
 })
+
+function sourceFiles(directory: string): readonly string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = resolve(directory, entry.name)
+    if (entry.isDirectory()) return sourceFiles(path)
+    return entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [path] : []
+  })
+}

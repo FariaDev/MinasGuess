@@ -1,10 +1,10 @@
 @import "../design-system/tokens.css";
 
-/* The approved font files live in the repository root's fonts/ source set and
-   are bundled into the web app under public/fonts/. */
+/* Approved local fonts are served as WOFF2 to preserve the exact families and
+   variable axes with substantially fewer transferred bytes. */
 @font-face {
   font-family: "DM Sans";
-  src: url("/fonts/DMSans-VariableFont_opsz,wght.ttf") format("truetype");
+  src: url("/fonts/DMSans-VariableFont_opsz,wght.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -12,7 +12,7 @@
 
 @font-face {
   font-family: "DM Sans";
-  src: url("/fonts/DMSans-Italic-VariableFont_opsz,wght.ttf") format("truetype");
+  src: url("/fonts/DMSans-Italic-VariableFont_opsz,wght.woff2") format("woff2");
   font-style: italic;
   font-weight: 100 900;
   font-display: swap;
@@ -20,7 +20,7 @@
 
 @font-face {
   font-family: "Inter";
-  src: url("/fonts/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  src: url("/fonts/Inter-VariableFont_opsz,wght.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -28,7 +28,7 @@
 
 @font-face {
   font-family: "Londrina Solid";
-  src: url("/fonts/LondrinaSolid-Regular.ttf") format("truetype");
+  src: url("/fonts/LondrinaSolid-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -36,7 +36,7 @@
 
 @font-face {
   font-family: "Londrina Solid";
-  src: url("/fonts/LondrinaSolid-Black.ttf") format("truetype");
+  src: url("/fonts/LondrinaSolid-Black.woff2") format("woff2");
   font-style: normal;
   font-weight: 900;
   font-display: swap;
@@ -44,7 +44,7 @@
 
 @font-face {
   font-family: "Teachers";
-  src: url("/fonts/Teachers-VariableFont_wght.ttf") format("truetype");
+  src: url("/fonts/Teachers-VariableFont_wght.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -52,7 +52,7 @@
 
 @font-face {
   font-family: "Teachers";
-  src: url("/fonts/Teachers-Italic-VariableFont_wght.ttf") format("truetype");
+  src: url("/fonts/Teachers-Italic-VariableFont_wght.woff2") format("woff2");
   font-style: italic;
   font-weight: 100 900;
   font-display: swap;
