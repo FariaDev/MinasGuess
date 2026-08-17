@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CityNotebookEntry, CityNotebookImage } from '../content/city-notebook'
+import { renderCityShareCardFile } from './city-share-card'
+import { buildCitySharePayload, deliverCityShare } from './city-share'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './CityNotebook.module.css'
@@ -11,6 +13,11 @@ export function CityNotebook({ entry, onClose }: Readonly<{
   const dialogRef = useRef<HTMLDialogElement>(null)
   const viewerTriggerRef = useRef<HTMLButtonElement>(null)
   const [viewerImage, setViewerImage] = useState<CityNotebookImage | null>(null)
+  const [shareState, setShareState] = useState<'idle' | 'pending' | 'shared' | 'copied' | 'manual'>('idle')
+  const sharePayload = buildCitySharePayload(
+    entry,
+    new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
+  )
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -39,6 +46,25 @@ export function CityNotebook({ entry, onClose }: Readonly<{
     window.requestAnimationFrame(() => viewerTriggerRef.current?.focus())
   }
 
+  useEffect(() => {
+    if (shareState !== 'shared' && shareState !== 'copied') return
+    const timerId = window.setTimeout(() => setShareState('idle'), 3_000)
+    return () => window.clearTimeout(timerId)
+  }, [shareState])
+
+  const shareCity = async () => {
+    setShareState('pending')
+    const cardFile = await renderCityShareCardFile(entry)
+    const outcome = await deliverCityShare(sharePayload, {
+      share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : undefined,
+      canShare: typeof navigator.canShare === 'function' ? (data) => navigator.canShare(data) : undefined,
+      copy: typeof navigator.clipboard?.writeText === 'function'
+        ? (text) => navigator.clipboard.writeText(text)
+        : undefined,
+    }, cardFile)
+    setShareState(outcome === 'cancelled' ? 'idle' : outcome)
+  }
+
   return <>
     <dialog
       aria-labelledby="city-notebook-title"
@@ -54,16 +80,51 @@ export function CityNotebook({ entry, onClose }: Readonly<{
             <h2 id="city-notebook-title">{entry.name}</h2>
             <span>Carimbo conquistado</span>
           </div>
-          <button
-            autoFocus
-            aria-label={`Fechar Caderno da Cidade de ${entry.name}`}
-            className={styles.closeButton}
-            data-testid="city-notebook-close"
-            onClick={onClose}
-          >
-            Fechar
-          </button>
+          <div className={styles.headerActions}>
+            <button
+              aria-label={`Compartilhar carimbo de ${entry.name}`}
+              className={styles.shareButton}
+              data-testid="city-notebook-share"
+              disabled={shareState === 'pending'}
+              onClick={() => void shareCity()}
+              type="button"
+            >
+              {shareState === 'pending' ? 'Compartilhando…' : 'Compartilhar carimbo'}
+            </button>
+            <button
+              autoFocus
+              aria-label={`Fechar Caderno da Cidade de ${entry.name}`}
+              className={styles.closeButton}
+              data-testid="city-notebook-close"
+              onClick={onClose}
+            >
+              Fechar
+            </button>
+          </div>
         </header>
+        {shareState === 'shared' || shareState === 'copied' || shareState === 'manual' ? <div className={styles.shareFeedback}>
+          <p
+            aria-atomic="true"
+            aria-live="polite"
+            data-testid="city-notebook-share-status"
+            role="status"
+          >
+            {shareState === 'shared'
+              ? 'Carimbo compartilhado.'
+              : shareState === 'copied'
+                ? 'Carimbo copiado.'
+                : 'Não foi possível compartilhar ou copiar. Selecione o texto abaixo e copie manualmente.'}
+          </p>
+          {shareState === 'manual' ? <textarea
+            aria-label="Texto do carimbo para copiar manualmente"
+            className={styles.shareManual}
+            data-testid="city-notebook-share-manual"
+            onFocus={(event) => event.currentTarget.select()}
+            readOnly
+            rows={6}
+            value={sharePayload.clipboardText}
+          /> : null}
+        </div> : null}
 
         <section className={styles.curiosity} aria-labelledby="city-notebook-curiosity">
           <p id="city-notebook-curiosity">Curiosidade</p>

@@ -203,6 +203,19 @@ describe('deterministic MinasGuess game core', () => {
     expect(state.phase).toBe('result-timeout')
     expect(asTimeout(state).speedBonus).toBe(0)
     expect(asTimeout(state).score).toBe(0)
+    expect(asTimeout(state).history).toEqual([null])
+    expect(asTimeout(state).roundsSeen).toBe(1)
+  })
+
+  it('records the open Challenge round when the total clock expires mid-match', () => {
+    const first = asActive(started('challenge'))
+    let state = reduceGame(first, { type: 'answer', optionIndex: currentCity(first, content).correctOptionIndex, atMs: 0 }, content)
+    state = reduceGame(asFeedback(state), { type: 'continue', atMs: asFeedback(state).continueAvailableAtMs }, content)
+    state = reduceGame(asActive(state), { type: 'tick', deltaMs: 90_000 }, content)
+
+    expect(asTimeout(state).history).toEqual([true, null])
+    expect(asTimeout(state).roundsSeen).toBe(2)
+    expect(asTimeout(state).hits).toBe(1)
   })
 
   it('allows Challenge total time to expire during intermediate feedback', () => {

@@ -149,6 +149,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     cueId: string
   }> | null>(null)
   const resultBoardShownRef = useRef(false)
+  const [resultBoardShown, setResultBoardShown] = useState(false)
   const audioDisposeTimerRef = useRef<number | null>(null)
   const noticeSequenceRef = useRef(0)
   const userCueSequenceRef = useRef(0)
@@ -219,6 +220,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     finalizedResultIdRef.current = null
     pendingResultCueRef.current = null
     resultBoardShownRef.current = false
+    setResultBoardShown(false)
     setCurrentAttemptId(null)
     setFinishOutput(null)
   }, [])
@@ -272,6 +274,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
 
   const playDeferredResultCue = useCallback(() => {
     resultBoardShownRef.current = true
+    setResultBoardShown(true)
     const pending = pendingResultCueRef.current
     if (!pending) return
     pendingResultCueRef.current = null
@@ -709,7 +712,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   return <ScreenShell screen={currentScreen} onHome={goHome}>
     {informationalScreen === 'credits' ? <Credits onBack={closeInformational} /> : null}
     {informationalScreen === 'collection' ? <Collection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} onBack={closeInformational} onPlay={playFromCollection} /> : null}
-    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} onChooseMode={openModeSelection} onSelectMode={handleModeSelect} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
+    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
     {!informationalScreen && competition?.kind === 'setup' ? <CompetitionSetup onBack={() => setCompetition(null)} onConfirm={confirmCompetitionSetup} /> : null}
     {!informationalScreen && customUi === 'setup' ? <CustomSetup onBack={() => setCustomUi(null)} onConfirm={confirmCustomSetup} /> : null}
@@ -736,7 +739,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       achievementsPending={!suppressPersistence && finishOutput === null}
       secretsPending={!suppressPersistence && finishOutput === null}
       previewMode={suppressPersistence}
-      cinematic={cinematicResult}
+      cinematic={cinematicResult && !resultBoardShown}
       onResultBoardShown={playDeferredResultCue}
       onReplay={replay}
       onCollection={() => openInformational('collection')}

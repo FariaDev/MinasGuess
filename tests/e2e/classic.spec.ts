@@ -6,7 +6,7 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.addInitScript(() => { Math.random = () => 0.999 })
   await page.goto('/?screen=home')
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
   const initialOptions = await page.getByTestId('quiz-options').getByRole('button').allTextContents()
   expect(initialOptions).toHaveLength(4)

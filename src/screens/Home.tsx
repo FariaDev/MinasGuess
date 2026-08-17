@@ -4,27 +4,24 @@ import { Mascot } from '../brand/Mascot'
 import type { MascotPose } from '../brand/mascote'
 import type { ClueMedia } from '../content/asset-loader'
 import { contactMailto } from '../util/external-links'
-import { MODE_SELECTION_CARDS, type ModeSelectionChoice } from './mode-copy'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './Home.module.css'
 
 const mechanicsSteps = [
-  { title: 'Observe', description: 'Procure arquitetura, relevo, vegetação e pequenos detalhes no enquadramento.', example: 'Uma fotografia abre a rodada.', mascot: 'bussola' },
-  { title: 'Compare', description: 'No Clássico, alterne as duas fotos da mesma cidade. Em outros modos, uma pista já basta — e dicas entram se o modo permitir.', example: '1 ou 2 fotos · dicas conforme o modo', mascot: 'cafe' },
-  { title: 'Escolha', description: 'Cruze as pistas e marque a cidade que faz mais sentido entre quatro alternativas.', example: 'Quatro cidades. Uma resposta.', mascot: 'foco' },
-  { title: 'Descubra', description: 'Confira o destino correto e conheça uma curiosidade local antes de avançar.', example: 'Resposta + curiosidade', mascot: 'festa' },
+  { title: 'Observe', description: 'Procure arquitetura, relevo, vegetação e um detalhe no quadro.', mascot: 'bussola' },
+  { title: 'Compare', description: 'Se houver duas fotos, alterne. Dica só entra se o modo deixar.', mascot: 'cafe' },
+  { title: 'Escolha', description: 'Quatro cidades. Marque a que faz mais sentido.', mascot: 'foco' },
+  { title: 'Descubra', description: 'A resposta certa e uma curiosidade do lugar.', mascot: 'festa' },
 ] as const satisfies ReadonlyArray<{
   title: string
   description: string
-  example: string
   mascot: MascotPose
 }>
 
-export function Home({ featureMedia, secondaryMedia, onChooseMode, onSelectMode, onCollection, onCredits }: Readonly<{
+export function Home({ featureMedia, secondaryMedia, onChooseMode, onCollection, onCredits }: Readonly<{
   featureMedia: ClueMedia
   secondaryMedia: ClueMedia
   onChooseMode: () => void
-  onSelectMode: (choice: ModeSelectionChoice) => void
   onCollection: () => void
   onCredits: () => void
 }>) {
@@ -36,7 +33,7 @@ export function Home({ featureMedia, secondaryMedia, onChooseMode, onSelectMode,
       <a className={styles.brand} href="#atlas-inicio" aria-label="Voltar ao início"><BrandNavbarMark /></a>
       <nav aria-label="Navegação principal">
         <a href="#atlas-mechanics">Como jogar</a>
-        <a href="#atlas-modos">Modos</a>
+        <button type="button" onClick={onChooseMode}>Modos</button>
       </nav>
       <button className={styles.collectionButton} onClick={onCollection}>Coleção</button>
     </header>
@@ -83,69 +80,14 @@ export function Home({ featureMedia, secondaryMedia, onChooseMode, onSelectMode,
           <div className={styles.timelineCopy}>
             <h3>{step.title}</h3>
             <p>{step.description}</p>
-            <strong>{step.example}</strong>
           </div>
           <Mascot pose={step.mascot} className={styles.mascotStep} />
         </li>)}
       </ol>
       <p className={styles.mechanicsClose}>
         Pronto?{' '}
-        <a className={styles.mechanicsCloseLink} href="#atlas-modos">Escolha um modo abaixo</a>.
+        <button className={styles.mechanicsCloseLink} onClick={onChooseMode} type="button">Jogar agora</button>.
       </p>
-    </section>
-
-    <section className={styles.modes} id="atlas-modos" aria-labelledby="atlas-modes-title">
-      <div className={styles.sectionHeading}>
-        <h2 id="atlas-modes-title">Modos de jogar</h2>
-        <p>Solo com calma, contra o relógio, disputa no mesmo aparelho, ou regras do seu jeito.</p>
-      </div>
-      <div
-        aria-label="Modos de jogo"
-        className={styles.modeStops}
-        data-testid="home-modes-rail"
-        role="region"
-        tabIndex={0}
-      >
-        {MODE_SELECTION_CARDS.map((mode, index) => {
-          const number = String(index + 1).padStart(2, '0')
-          if (mode.disabled) {
-            return <article
-              className={`${styles.modeStop} ${styles.modeStopDisabled}`}
-              data-mode={mode.id}
-              key={mode.id}
-              aria-disabled="true"
-            >
-              <span className={styles.modeMarker} aria-hidden="true">{number}</span>
-              <span className={styles.modeEyebrow}>{mode.eyebrow}</span>
-              <strong className={styles.modeTitle}>{mode.cardTitle}</strong>
-              <p className={styles.modeSummary}>{mode.cardSummary}</p>
-              <ul className={styles.modeFacts}>
-                {mode.shortFacts.map((fact) => <li key={fact}>{fact}</li>)}
-              </ul>
-              <span className={styles.modePlayMuted}>{mode.playLabel}</span>
-            </article>
-          }
-
-          return <article
-            className={styles.modeStop}
-            data-mode={mode.id}
-            key={mode.id}
-          >
-            <span className={styles.modeMarker} aria-hidden="true">{number}</span>
-            <span className={styles.modeEyebrow}>{mode.eyebrow}</span>
-            <strong className={styles.modeTitle}>{mode.cardTitle}</strong>
-            <p className={styles.modeSummary}>{mode.cardSummary}</p>
-            <ul className={styles.modeFacts}>
-              {mode.shortFacts.map((fact) => <li key={fact}>{fact}</li>)}
-            </ul>
-            <button
-              className={styles.modePlay}
-              type="button"
-              onClick={() => onSelectMode(mode.id as ModeSelectionChoice)}
-            >{mode.playLabel}<span aria-hidden="true">→</span></button>
-          </article>
-        })}
-      </div>
     </section>
 
     <section className={styles.finalCta} aria-labelledby="atlas-final-title">

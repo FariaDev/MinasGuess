@@ -23,7 +23,7 @@ export const CITY_RARE_LINES: Readonly<Record<string, string>> = {
   'bueno-brandao': 'Cachoeira atrás de cachoeira: o GPS é o barulho d’água.',
   camanducaia: 'Monte Verde no cartão; Camanducaia na assinatura.',
   campanha: 'Centro histórico de fatiota antiga, com orgulho.',
-  'carmo-de-minas': 'O cafezal sobe a serra; a matriz fica no meio do aroma.',
+  'carmo-de-minas': 'O coreto na praça; a matriz do Carmo fecha o cartão-postal.',
   itanhandu: 'Igreja na frente, Mantiqueira no fundo.',
   lambari: 'Cassino do Lago e ar de verão antigo.',
   'monte-siao': 'Porcelana azul e branca em cada vitrine.',

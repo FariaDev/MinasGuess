@@ -15,6 +15,8 @@ export type ModeCopy = Readonly<{
 
 export type ModeSelectionChoice = GameMode | 'competition' | 'custom'
 
+export type ModeCardTier = 'featured' | 'secondary'
+
 export type SelectionCardCopy = Readonly<{
   id: ModeSelectionChoice
   label: string
@@ -23,6 +25,7 @@ export type SelectionCardCopy = Readonly<{
   cardSummary: string
   shortFacts: readonly string[]
   playLabel: string
+  tier: ModeCardTier
   disabled?: boolean
 }>
 
@@ -59,6 +62,7 @@ export const COMPETITION_CARD: SelectionCardCopy = {
   cardSummary: 'Vocês se revezam no mesmo aparelho. No fim, o placar decide.',
   shortFacts: ['1 vs 1', 'partida ou até melhor de 7', 'clássico ou desafio'],
   playLabel: 'Montar disputa',
+  tier: 'secondary',
 }
 
 export const CUSTOM_CARD: SelectionCardCopy = {
@@ -69,10 +73,10 @@ export const CUSTOM_CARD: SelectionCardCopy = {
   cardSummary: 'Solo ou 1 vs 1: escolha rodadas, tempo, dicas e fotos.',
   shortFacts: ['solo ou 1v1', 'rodadas e tempo', 'até melhor de 7'],
   playLabel: 'Montar partida',
+  tier: 'secondary',
 }
 
-/** Cards shown on ModeSelection in 2×2 order. */
-export const MODE_SELECTION_CARDS: readonly SelectionCardCopy[] = [
+export const MODE_FEATURED_CARDS: readonly SelectionCardCopy[] = [
   {
     id: 'classic',
     label: MODE_COPY.classic.label,
@@ -81,6 +85,7 @@ export const MODE_SELECTION_CARDS: readonly SelectionCardCopy[] = [
     cardSummary: MODE_COPY.classic.cardSummary,
     shortFacts: MODE_COPY.classic.shortFacts,
     playLabel: MODE_COPY.classic.playLabel,
+    tier: 'featured',
   },
   {
     id: 'challenge',
@@ -90,9 +95,19 @@ export const MODE_SELECTION_CARDS: readonly SelectionCardCopy[] = [
     cardSummary: MODE_COPY.challenge.cardSummary,
     shortFacts: MODE_COPY.challenge.shortFacts,
     playLabel: MODE_COPY.challenge.playLabel,
+    tier: 'featured',
   },
+]
+
+export const MODE_SECONDARY_CARDS: readonly SelectionCardCopy[] = [
   COMPETITION_CARD,
   CUSTOM_CARD,
+]
+
+/** Featured Clássico/Desafio first, then Competição/Personalizado. */
+export const MODE_SELECTION_CARDS: readonly SelectionCardCopy[] = [
+  ...MODE_FEATURED_CARDS,
+  ...MODE_SECONDARY_CARDS,
 ]
 
 export function modeCopy(mode: GameMode): ModeCopy {

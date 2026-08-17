@@ -32,17 +32,17 @@ export function pickFeedbackCopy(input: Readonly<{
   if (input.outcome === 'correct') {
     return {
       title,
-      body: `${input.cityName} registrada por ${Math.max(0, input.points)} pontos.`,
+      body: `${Math.max(0, input.points)} pontos nesta olhada.`,
     }
   }
   if (input.outcome === 'timeout') {
     return {
       title,
-      body: `A cidade era ${input.cityName}.`,
+      body: 'O tempo fechou antes da resposta.',
     }
   }
   return {
     title,
-    body: `A resposta era ${input.cityName}.`,
+    body: 'A foto era de outro lugar.',
   }
 }

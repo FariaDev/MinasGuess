@@ -122,7 +122,7 @@
     padding-block-end: max(0.35rem, env(safe-area-inset-bottom));
     line-height: 1.2;
   }
-  .credit a { min-height: 32px; }
+  .credit a { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

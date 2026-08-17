@@ -83,7 +83,8 @@ async function prepareChallenge(page: Page, seedClassic = false) {
 
 async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Desafio' }).click()
+  await page.getByRole('tab', { name: 'Desafio' }).click()
+  await page.getByRole('button', { name: 'Jogar Desafio' }).click()
   // Desafio starts the match immediately (no intermediate instructions screen).
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)

@@ -30,7 +30,11 @@ for (const state of states) {
       await startClassic(page)
       if (state.id === 'classic-correct-feedback') await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
       if (state.id === 'classic-wrong-feedback') await page.getByRole('button', { name: /Alternativa 2: Itajubá/i }).click()
-      await expect(page.getByRole('heading', { name: /Onde é esse lugar/i })).toBeVisible()
+      if (state.id === 'classic-quiz') {
+        await expect(page.getByRole('heading', { name: /Onde é esse lugar/i })).toBeVisible()
+      } else {
+        await expect(page.getByTestId('quiz-question')).toHaveText(/Santa Rita do Sapucaí/i)
+      }
     } else if (state.id === 'challenge-quiz' || state.id === 'challenge-correct-feedback' || state.id === 'challenge-timeout-feedback') {
       await startChallenge(page)
       if (state.id === 'challenge-correct-feedback') await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
@@ -83,13 +87,14 @@ for (const state of states) {
 
 async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Desafio' }).click()
+  await page.getByRole('tab', { name: 'Desafio' }).click()
+  await page.getByRole('button', { name: 'Jogar Desafio' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
 }
 
 async function startClassic(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="classic"]')).toHaveCount(1)
 }
 

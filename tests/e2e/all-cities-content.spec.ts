@@ -84,6 +84,6 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
 
 async function startClassic(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).click()
   await expect(page.getByTestId('quiz-screen')).toBeVisible()
 }

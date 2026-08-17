@@ -79,7 +79,8 @@ test('supports keyboard discovery, moves focus safely, and excludes Fetimons fro
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
   await page.evaluate(() => window.localStorage.removeItem('minasguess_fetimon_collection_v1'))
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Desafio' }).click()
+  await page.getByRole('tab', { name: 'Desafio' }).click()
+  await page.getByRole('button', { name: 'Jogar Desafio' }).click()
   await expect(page.getByRole('button', { name: /Fetimon escondido/i })).toHaveCount(0)
 })
 
@@ -112,6 +113,7 @@ test('opens a discovered City Notebook by pointer and keyboard with nested photo
   await expect(page.getByTestId('city-notebook-photo-2')).toBeVisible()
   await expect(notebook.getByText('Autor')).toHaveCount(2)
   await expect(notebook.getByRole('link', { name: 'Ver fonte' })).toHaveCount(2)
+  await expect(page.getByTestId('city-notebook-share')).toBeVisible()
 
   const expand = notebook.getByRole('button', { name: 'Ampliar fotografia' }).first()
   await expand.click()
@@ -171,7 +173,7 @@ async function useVarginhaSeed(page: Page) {
 
 async function startClassic(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).click()
   await expect(page.getByTestId('quiz-screen')).toBeVisible()
 }
 

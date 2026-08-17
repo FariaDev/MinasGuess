@@ -12,13 +12,25 @@ test('uses native sharing with a spoiler-free Home payload', async ({ page }) =>
   await page.getByTestId('result-share').click()
   await expect(page.getByTestId('result-share-status')).toHaveText('Resultado compartilhado.')
 
-  const payload = await page.evaluate(() => (window as Window & { __sharePayload?: ShareData }).__sharePayload)
+  const payload = await page.evaluate(() => {
+    const shared = (window as Window & { __sharePayload?: ShareData }).__sharePayload
+    return {
+      title: shared?.title,
+      text: shared?.text,
+      url: shared?.url,
+      fileName: shared?.files?.[0]?.name ?? null,
+      fileType: shared?.files?.[0]?.type ?? null,
+    }
+  })
   expect(payload).toMatchObject({
     title: 'MinasGuess — Clássico',
-    url: 'http://127.0.0.1:4173/',
+    url: undefined,
+    fileName: 'minasguess-resultado.png',
+    fileType: 'image/png',
   })
-  expect(payload?.text).toMatch(/🟩|🟥|⬜/)
-  expect(payload?.text).not.toMatch(/Varginha|Ouro Preto|ranking|localhost/i)
+  expect(payload.text).toMatch(/🟩|🟥|⬜/)
+  expect(payload.text).toContain('http://127.0.0.1:4173/')
+  expect(payload.text).not.toMatch(/Varginha|Ouro Preto|ranking|localhost/i)
 })
 
 test('falls back to clipboard when native sharing is unavailable', async ({ page }) => {

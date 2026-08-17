@@ -85,6 +85,9 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   const feedbackIcon = feedbackState
     ? feedbackState.outcome === true ? '✓' : feedbackState.outcome === false ? '×' : '◷'
     : ''
+  const roundPoints = feedbackKind === 'correct' || feedbackKind === null
+    ? Math.max(0, 100 - state.roundPenalty)
+    : 0
   const visibleHint = state.hintIndex > 0 ? city.hints[state.hintIndex - 1] : null
   const isFinalRound = state.roundIndex === state.cityOrder.length - 1
   const [hintSheetOpen, setHintSheetOpen] = useState(false)
@@ -274,12 +277,16 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
       >
         <div className={styles.decisionTopline} data-testid="quiz-round-meta">
           <span>Rodada {String(state.roundIndex + 1).padStart(2, '0')}</span>
-          <strong>{Math.max(0, 100 - state.roundPenalty)} pontos</strong>
+          <strong>{roundPoints} pontos</strong>
         </div>
 
-        <div className={styles.questionBlock}>
-          <p className={styles.questionLabel}>Escolha uma cidade</p>
-          <h1 className={styles.question} id="quiz-title" data-testid="quiz-question">{city.question}</h1>
+        <div className={styles.questionBlock} data-revealed={answered ? 'true' : undefined}>
+          <p className={styles.questionLabel}>{answered
+            ? feedbackKind === 'correct' ? 'Você descobriu' : 'A cidade era'
+            : 'Escolha uma cidade'}</p>
+          <h1 className={styles.question} id="quiz-title" data-testid="quiz-question">
+            {answered ? city.name : city.question}
+          </h1>
         </div>
 
         {!allowHints ? <p className={styles.modeNote} data-testid="quiz-mode-note"><strong>Sem dicas</strong><span>{allowImageNav ? 'Sem dicas nesta partida' : 'Uma pista · bônus por tempo restante'}</span></p> : <div className={styles.hintRow} data-testid="quiz-hint-row">
@@ -323,7 +330,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
               href={cityLearnMoreUrl(city.name)}
               rel="noreferrer"
               target="_blank"
-            >Saiba mais sobre {city.name}</a>
+            >Saiba mais</a>
           </FeedbackPanel>
         </div> : null}
 

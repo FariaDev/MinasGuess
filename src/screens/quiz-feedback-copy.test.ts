@@ -18,24 +18,24 @@ describe('pickFeedbackCopy', () => {
       points: 75,
     })
     expect(first).toEqual(again)
-    expect(first.body).toBe('Varginha registrada por 75 pontos.')
+    expect(first.body).toBe('75 pontos nesta olhada.')
   })
 
-  it('reveals the city on wrong and timeout outcomes', () => {
+  it('keeps wrong and timeout bodies from repeating the city name', () => {
     expect(pickFeedbackCopy({
       outcome: 'wrong',
       cityId: 'itajuba',
       roundIndex: 0,
       cityName: 'Itajubá',
       points: 0,
-    }).body).toBe('A resposta era Itajubá.')
+    }).body).toBe('A foto era de outro lugar.')
     expect(pickFeedbackCopy({
       outcome: 'timeout',
       cityId: 'itajuba',
       roundIndex: 1,
       cityName: 'Itajubá',
       points: 0,
-    }).body).toBe('A cidade era Itajubá.')
+    }).body).toBe('O tempo fechou antes da resposta.')
   })
 
   it('can pick different titles across different seeds', () => {

@@ -52,7 +52,18 @@ export function buildResultSharePayload(
 export async function deliverResultShare(
   payload: ResultSharePayload,
   capabilities: ResultShareCapabilities,
+  file?: File | null,
 ): Promise<ResultShareOutcome> {
+  const fileShare = file ? withShareFile(payload.native, file) : null
+  if (fileShare && canUseNativeShare(fileShare, capabilities)) {
+    try {
+      await capabilities.share(fileShare)
+      return 'shared'
+    } catch (error) {
+      if (isAbortError(error)) return 'cancelled'
+    }
+  }
+
   if (canUseNativeShare(payload.native, capabilities)) {
     try {
       await capabilities.share(payload.native)
@@ -78,6 +89,20 @@ function outcomeMarker(outcome: RoundOutcome): string {
   if (outcome === true) return '🟩'
   if (outcome === false) return '🟥'
   return '⬜'
+}
+
+function withShareFile(native: ShareData, file: File): ShareData {
+  // A separate `url` makes WhatsApp/macOS attach the site OG image next to
+  // the card. Keep the Home link only in the caption.
+  const url = typeof native.url === 'string' ? native.url : ''
+  const text = [native.text, url]
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .join('\n\n')
+  return {
+    title: native.title,
+    text,
+    files: [file],
+  }
 }
 
 function publicHomeUrl(homeUrl: string): string {

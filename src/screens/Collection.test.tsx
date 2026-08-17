@@ -42,6 +42,8 @@ describe('collection screen', () => {
     />)
 
     expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    expect(screen.getByText('Fetimons, carimbos, conquistas e segredos deste aparelho.')).toBeVisible()
+    expect(screen.queryByText(/Os Fetimons podem surgir/)).not.toBeInTheDocument()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
     expect(screen.getByTestId('fetimon-placeholder-tourelo')).toBeVisible()
@@ -168,6 +170,42 @@ describe('collection screen', () => {
 
     fireEvent.click(screen.getByTestId('city-notebook-close'))
     await waitFor(() => expect(trigger).toHaveFocus())
+  })
+
+  it('shares only the opened discovered city from the notebook', async () => {
+    const share = vi.fn(async (data: ShareData) => { void data })
+    const shareDescriptor = Object.getOwnPropertyDescriptor(navigator, 'share')
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share })
+
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{
+        version: 1,
+        partidasJogadas: 1,
+        discoveredCities: { varginha: 'Varginha' },
+        processedResultIds: ['result-1'],
+      }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Abrir caderno de Varginha' }))
+      fireEvent.click(screen.getByTestId('city-notebook-share'))
+
+      await waitFor(() => expect(share).toHaveBeenCalledOnce())
+      const payload = JSON.stringify(share.mock.calls[0]![0])
+      expect(payload).toContain('Varginha')
+      expect(payload).toContain('Carimbo conquistado')
+      expect(payload.toLocaleLowerCase()).not.toContain('itajubá')
+      expect(screen.getByTestId('city-notebook-share-status')).toHaveTextContent('Carimbo compartilhado.')
+    } finally {
+      if (shareDescriptor) Object.defineProperty(navigator, 'share', shareDescriptor)
+      else delete (navigator as { share?: unknown }).share
+    }
   })
 
   it('opens an enlarged notebook photograph without collectibles and restores its trigger focus', async () => {

@@ -132,6 +132,21 @@ describe('result share delivery', () => {
       copy: vi.fn(async () => { throw new Error('clipboard blocked') }),
     })).resolves.toBe('manual')
   })
+
+  it('prefers a spoiler-free image file when the browser can share files', async () => {
+    const payload = fixturePayload()
+    const file = new File([new Uint8Array([137, 80, 78, 71])], 'minasguess-resultado.png', { type: 'image/png' })
+    const share = vi.fn(async () => undefined)
+    const canShare = vi.fn((data: ShareData) => Array.isArray(data.files) && data.files.length === 1)
+
+    await expect(deliverResultShare(payload, { share, canShare }, file)).resolves.toBe('shared')
+    expect(share).toHaveBeenCalledOnce()
+    expect(share).toHaveBeenCalledWith({
+      title: payload.native.title,
+      text: `${payload.native.text}\n\n${payload.native.url}`,
+      files: [file],
+    })
+  })
 })
 
 function fixtureResult(overrides: Partial<GameResult> = {}): GameResult {

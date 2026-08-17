@@ -37,6 +37,12 @@
 }
 
 .header > div { display: grid; gap: 0.35rem; min-width: 0; }
+.header > .headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
 .header p,
 .curiosity > p,
 .photo figcaption > p {
@@ -68,6 +74,7 @@
 }
 
 .closeButton,
+.shareButton,
 .photoActions button,
 .photoActions a {
   min-height: 44px;
@@ -78,12 +85,39 @@
   transition: background-color 170ms ease-out, box-shadow 170ms ease-out, transform 170ms ease-out;
 }
 
-.closeButton {
+.closeButton,
+.shareButton {
   flex: 0 0 auto;
   min-width: 44px;
   padding-inline: 0.85rem;
-  background: var(--color-latao);
   cursor: pointer;
+}
+
+.closeButton { background: var(--color-limestone); }
+.shareButton { background: var(--color-latao); }
+
+.shareFeedback {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.shareFeedback p {
+  margin: 0;
+  color: var(--color-mata);
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.shareManual {
+  width: 100%;
+  min-height: 7rem;
+  padding: 0.7rem 0.8rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 12px;
+  background: var(--color-limestone);
+  color: var(--color-ink);
+  font: inherit;
+  resize: vertical;
 }
 
 .curiosity {
@@ -168,12 +202,15 @@
 
 .photoActions button { background: var(--color-latao); }
 .closeButton:hover,
+.shareButton:hover,
 .photoActions button:hover,
 .photoActions a:hover { box-shadow: 3px 3px 0 var(--color-ink); }
 .closeButton:active,
+.shareButton:active,
 .photoActions button:active,
 .photoActions a:active { transform: scale(0.96); }
 .closeButton:focus-visible,
+.shareButton:focus-visible,
 .photoActions button:focus-visible,
 .photoActions a:focus-visible,
 .photo dd a:focus-visible { outline: 3px solid var(--color-barro); outline-offset: 3px; }

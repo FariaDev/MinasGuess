@@ -10,6 +10,7 @@ import styles from './Result.module.css'
 import { cityLearnMoreUrl } from '../util/external-links'
 import { passportSealLabel } from './passport-seal'
 import { selectResultMascot } from './result-mascot'
+import { renderResultShareCardFile } from './result-share-card'
 import { buildResultSharePayload, deliverResultShare } from './result-share'
 import { selectResultTitle } from './result-title'
 import { isVictoryResult } from './result-victory'
@@ -137,13 +138,14 @@ export function Result({
 
   const shareResult = async () => {
     setShareState('pending')
+    const cardFile = await renderResultShareCardFile(result)
     const outcome = await deliverResultShare(sharePayload, {
       share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : undefined,
       canShare: typeof navigator.canShare === 'function' ? (data) => navigator.canShare(data) : undefined,
       copy: typeof navigator.clipboard?.writeText === 'function'
         ? (text) => navigator.clipboard.writeText(text)
         : undefined,
-    })
+    }, cardFile)
     setShareState(outcome === 'cancelled' ? 'idle' : outcome)
   }
 

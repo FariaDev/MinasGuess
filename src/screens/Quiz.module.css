@@ -649,20 +649,34 @@
   visibility: hidden;
 }
 
+.questionBlock[data-revealed="true"] .questionLabel {
+  color: var(--quiz-clay);
+}
+
 .feedback {
   animation: feedback-reveal 120ms ease-out both;
 }
 
 .feedback :global([data-testid^="feedback-panel-"]) {
-  gap: 0.35rem;
+  gap: 0.2rem;
   animation: none;
-  padding: 0.75rem 0.85rem;
-  border: 2px solid var(--quiz-ink);
-  border-radius: 14px;
-  box-shadow: 3px 3px 0 var(--quiz-ink);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.feedback :global([data-testid^="feedback-panel-"] p) { line-height: 1.3; }
+.feedback :global([data-testid^="feedback-panel-"] strong) {
+  font-size: 0.95rem;
+  font-weight: 850;
+}
+
+.feedback :global([data-testid^="feedback-panel-"] p) {
+  color: var(--quiz-green);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
 
 .neutralStatus,
 .continueStatus {
@@ -925,6 +939,12 @@
 
   .hintSummary { flex: 1; }
   .hintActions { width: auto; justify-content: flex-end; }
+  .hintRow:has(.viewHintButton) .hintActions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .hintButton { white-space: normal; }
 
   .options :global([data-testid^="answer-option-"]) {
     min-height: 48px;
@@ -991,8 +1011,8 @@
   .modeNote,
   .hint { font-size: 0.875rem; line-height: 1.15; }
   .options :global([data-testid^="answer-option-"]) { min-height: 44px; max-height: 44px; padding-block: 0.2rem; }
-  .feedback :global([data-testid^="feedback-panel-"]) { gap: 0.15rem; padding: 0.35rem 0.6rem; }
-  .feedback :global([data-testid^="feedback-panel-"] p) { font-size: 0.875rem; line-height: 1.15; }
+  .feedback :global([data-testid^="feedback-panel-"]) { gap: 0.1rem; padding: 0; }
+  .feedback :global([data-testid^="feedback-panel-"] p) { font-size: 0.875rem; line-height: 1.2; }
   .neutralStatus,
   .continueStatus { min-height: 44px; font-size: 0.875rem; }
 }

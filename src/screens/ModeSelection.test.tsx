@@ -5,21 +5,48 @@ import { ModeSelection } from './ModeSelection'
 afterEach(() => cleanup())
 
 describe('ModeSelection', () => {
-  it('shows four mode slots including competition and personalizado', () => {
+  it('shows an index of four modes and a Classic sheet by default', () => {
     render(<ModeSelection onSelect={vi.fn()} onBack={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'Clássico' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Desafio' })).toBeInTheDocument()
-    expect(document.querySelector('[data-mode="competition"]')).toBeTruthy()
-    expect(document.querySelector('[data-mode="custom"]')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Clássico' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Desafio' })).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getByRole('tab', { name: 'Competição' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Personalizado' })).toBeInTheDocument()
+    expect(screen.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'classic')
+    expect(screen.getByRole('button', { name: 'Jogar Clássico' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Escolha o modo' })).toBeInTheDocument()
   })
 
-  it('emits competition and custom choices without starting a solo mode', () => {
+  it('inspects a mode before starting, then emits the choice from the sheet', () => {
     const onSelect = vi.fn()
     render(<ModeSelection onSelect={onSelect} onBack={vi.fn()} />)
-    fireEvent.click(document.querySelector('[data-mode="competition"]')!)
-    fireEvent.click(document.querySelector('[data-mode="custom"]')!)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Competição' }))
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(screen.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'competition')
+    fireEvent.click(screen.getByRole('button', { name: 'Montar disputa' }))
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
+
     expect(onSelect).toHaveBeenNthCalledWith(1, 'competition')
     expect(onSelect).toHaveBeenNthCalledWith(2, 'custom')
+  })
+
+  it('moves the sheet with arrow keys and keeps a single tab stop', () => {
+    render(<ModeSelection onSelect={vi.fn()} onBack={vi.fn()} />)
+    const classic = screen.getByRole('tab', { name: 'Clássico' })
+    const challenge = screen.getByRole('tab', { name: 'Desafio' })
+
+    expect(classic).toHaveAttribute('tabindex', '0')
+    expect(challenge).toHaveAttribute('tabindex', '-1')
+
+    classic.focus()
+    fireEvent.keyDown(screen.getByRole('tablist', { name: 'Modos de jogo' }), { key: 'ArrowRight' })
+
+    expect(challenge).toHaveAttribute('aria-selected', 'true')
+    expect(challenge).toHaveAttribute('tabindex', '0')
+    expect(classic).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
+    expect(challenge).toHaveFocus()
   })
 })

@@ -290,7 +290,7 @@ Ao avançar de rodada, `score`, `hits`, `history` e `cityOrder` continuam.
 Comece em:
 
 - `src/screens/Home.tsx`
-- `src/screens/mode-copy.ts` (copy Clássico/Desafio + cards da grade 2×2)
+- `src/screens/mode-copy.ts` (copy dos modos + índice/ficha da seleção)
 - `src/screens/ModeSelection.tsx` (Clássico, Desafio, Competição, Personalizado)
 - `src/screens/CompetitionSetup.tsx`, `CustomSetup.tsx`, `CompetitionHandoff.tsx`,
   `CompetitionSummary.tsx` e `src/competition/` (estado puro da disputa)
@@ -314,14 +314,19 @@ O desktop preserva a composição editorial a partir de `62rem`. Entre `42rem` e
 responsabilidade muda por tipo de conteúdo:
 
 - Home e Coleção usam faixas horizontais com CSS nativo para reduzir a altura
-  sem remover itens;
+  sem remover itens. Na Home, “Como funciona” é o loop
+  Observe/Compare/Escolha/Descubra em quatro colunas no desktop e trilho
+  vertical no telefone. A Home não lista os quatro modos: o caminho de
+  jogo é **Jogar agora** (e o item Modos da navbar), que abre a seleção;
 - Quiz usa rolagem vertical do documento, cabeçalho sticky e fotografia com
   altura visual mínima de `18rem`;
 - Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
   ranking somente por CSS no telefone; os conteúdos continuam no DOM e abertos
   no desktop;
-- ModeSelection preserva a composição sem rolagem quando cabe e libera
-  rolagem vertical abaixo de `40rem` de altura;
+- ModeSelection é um índice dos quatro nomes + uma ficha persistente
+  (Clássico pré-selecionado). O nome só inspeciona; o CTA da ficha começa
+  ou abre o setup. As tabs respondem a setas, Home e End. Em telas baixas
+  a página rola;
 - `App.module.css` é responsável pelo shell, safe areas independentes à
   esquerda e à direita e pela diferença entre altura fixa no desktop e altura
   automática no Quiz mobile.
@@ -432,13 +437,23 @@ e brancos; não inclui nomes, alternativas, ranking, data ou dados do aparelho.
 A URL é sempre a Home pública formada por `window.location.origin` e
 `import.meta.env.BASE_URL`, sem query nem hash.
 
-`Result.tsx` entrega esse payload em três níveis, sempre nesta ordem:
+`src/screens/result-share-card.ts` desenha o mesmo placar num cartão PNG
+(mascote, acertos, pontuação, título e quadrados). Sem nomes de cidade.
+`Result.tsx` tenta gerar o arquivo na hora do clique; se o canvas falhar, o
+fluxo segue só com o texto.
+
+A entrega tenta nesta ordem:
 
 ```text
-navigator.share
+navigator.share com arquivo PNG (sem campo url)
+-> navigator.share só com texto
 -> navigator.clipboard.writeText
 -> textarea somente leitura para seleção manual
 ```
+
+O share com PNG não manda `url` à parte: no WhatsApp e no Copiar do
+sistema isso virava o cartão + a imagem OG do site. O link da Home vai só
+no texto da legenda.
 
 `AbortError` representa cancelamento voluntário e encerra silenciosamente o
 fluxo. Outras falhas tentam o próximo nível. Esse estado é temporário e não
@@ -590,8 +605,10 @@ Mapa atual:
   aviso durante interação;
 - `audio/browser-adapter.test.ts`: desbloqueio, mapeamento e deduplicação;
 - `screens/Credits.test.tsx`: crédito da equipe;
-- `screens/result-share.test.ts`: texto de Clássico e Desafio, timeout, URL e
-  cadeia Web Share, clipboard, cancelamento e seleção manual;
+- `screens/result-share.test.ts`: texto de Clássico e Desafio, timeout, URL,
+  arquivo PNG quando o navegador aceita `files`, e cadeia Web Share,
+  clipboard, cancelamento e seleção manual;
+- `screens/result-share-card.test.ts`: cartão sem nomes de cidade;
 - `screens/Result.test.tsx`: efeitos finais, painéis mobile, compartilhamento e
   callbacks preservados;
 - `screens/Collection.test.tsx`: cartões, bloqueio sem revelação, Caderno,
@@ -2337,3 +2354,177 @@ não integra o código ativo deste repositório.
   aceitos, com URL no repositório do projeto. Dicas, curiosidade e fala rara
   citam Prainha + ponte, não o santuário.
 - Validar com `content:generate` e a suíte local.
+
+### 2026-08-13 — Polish: cartão de share e Coleção
+
+- Comportamento: o Resultado tenta compartilhar um PNG com mascote e placar,
+  sem nome de cidade; o texto continua como fallback. O hero da Coleção fica
+  título + uma linha. A Home permanece a landing original.
+- Arquivos: `Collection.tsx` / `Collection.module.css`, `result-share.ts`,
+  `result-share-card.ts`, `Result.tsx`, testes, este guia.
+- Validação: `npm run qa:local`.
+- Sem Maps, contas, mute, música, lobby, nem atalho do hero para o Clássico.
+
+### 2026-08-13 — Share: um cartão, não duas imagens
+
+- Comportamento: o PNG de resultado deixa de ir com `url` separado no
+  `navigator.share`. Copiar/colar no WhatsApp não puxa mais a imagem OG
+  junto do cartão; o link continua na legenda.
+- Arquivos: `result-share.ts`, testes, este guia.
+- Validação: vitest de share + e2e `result-share`.
+
+### 2026-08-13 — Home: volta ao original
+
+- Comportamento: a Home volta à landing do `main` — hero emoldurado,
+  timeline Observe/Compare/Escolha/Descubra e cards de modo com selo e
+  eyebrow. Todas as tentativas desta conversa (cartaz, placa, rodada de
+  mentira, três batidas, chips) saem.
+- Arquivos: `Home.tsx` / `Home.module.css`, `App.test.tsx`, e2e home/mobile,
+  este guia.
+- Validação: vitest App + e2e home/mobile.
+
+### 2026-08-16 — Home: “Como funciona” ensina o olho
+
+- Comportamento: a seção deixa o manual Observe/Compare/Escolha/Descubra e
+  passa a mostrar quatro recortes do catálogo — igreja, serra, cafezal,
+  detalhe. Sem número, sem mascote professor, sem regra de modo. Fecha com
+  “quatro cidades, uma certa”. Hero, modos e “Jogar agora” não mudam. As
+  cidades-fonte não são nomeadas (Lavras, Camanducaia, Carmo de Minas,
+  Cambuquira; nunca Poços).
+- Arquivos: `home-look-cues.ts`, `Home.tsx` / `Home.module.css`,
+  `ResponsiveImage.tsx` (alt opcional), testes, este guia.
+- Validação: vitest Home/look-cues + e2e home/mobile.
+- Sem tutorial jogável, lobby, cartaz, nem atalho do hero para o Clássico.
+
+### 2026-08-16 — Home: timeline de novo, mais leve
+
+- Comportamento: “Como funciona” volta ao loop Observe / Compare / Escolha /
+  Descubra em trilho vertical. Sai a grade de recortes. Cada passo fica com
+  uma frase; some a linha em caixa-alta. Mascote continua, menor. Modos
+  seguem 2×2; esta seção não copia esse grid.
+- Arquivos: `Home.tsx` / `Home.module.css`, testes, este guia. Removidos
+  `home-look-cues.ts` e o teste da grade.
+- Validação: vitest Home + e2e home/mobile.
+
+### 2026-08-16 — Auditoria Luna: fotos vagas do catálogo
+
+- Processo: três `codex exec` `gpt-5.6-luna` `xhigh` leram os 100 fallbacks
+  em lotes A/B/C. Semente: `carmo-de-minas-1` (cafezal; reclamação de
+  jogadores) e `camanducaia-2` (vale). Relatórios em
+  `research/_luna_scan/vague-photos/`. Sem swap live nesta onda.
+
+### 2026-08-16 — Home: timeline larga
+
+- Comportamento: “Como funciona” ganha escala e usa a largura do desktop —
+  quatro colunas ligadas por um trilho, títulos e mascotes maiores. No
+  telefone continua vertical. Sem grade 2×2 e sem recortes de foto.
+- Arquivos: `Home.module.css`, este guia.
+- Validação: e2e home/mobile.
+
+### 2026-08-16 — Substitutas (pesquisa; sem swap)
+
+- Processo: `gpt-5.6-sol` low + inspeção do parent. Candidatas em
+  `research/_luna_scan/vague-photos/substitutas-sol.md`. Prioridade:
+  `passa-quatro-1` e `monte-siao-1` (spoiler); `carmo-de-minas-1` e
+  `camanducaia-2` (vagueza). Catálogo live intacto.
+
+### 2026-08-16 — Jornada: enxugamento revertido
+
+- Comportamento: a tentativa de encurtar o mural (relógio, folhas, câmera,
+  tipo) voltou ao estado anterior (~22–27 s). O recorte fica com o Pablo.
+- Sem mudança de fluxo, posts ou Resultado.
+
+### 2026-08-16 — Logo: tentativa revertida
+
+- Comportamento: a marca volta ao wordmark anterior (Minas em Tinta, Guess em
+  Latão, sem pino e sem mascote na navbar). Favicon, monograma, ícones e OG
+  também. A designer entrega um kit pronto (lockup, favicon, app icon, OG).
+
+### 2026-08-16 — Quatro fotos do catálogo trocadas
+
+- Comportamento: saem o letreiro de Passa Quatro, a etiqueta de Monte Sião,
+  o cafezal genérico de Carmo e o vale de Camanducaia. Entram Maria Fumaça
+  332, Cerâmica 04, Coreto Chico Cascateiro (sem a data) e o chalé de Monte
+  Verde. O segundo frame de cada cidade e os textos das rodadas não mudam.
+- Arquivos: quatro PNGs em `source/images/`, `sources.json`, derivados via
+  `content:generate`, este guia.
+- Validação: `content:generate` e `content:check` — 50/100, 600 variantes.
+- Fora: demais igrejas/praças marcadas como vagas pela auditoria Luna.
+
+### 2026-08-16 — Modos com hierarquia
+
+- Comportamento: Clássico e Desafio ficam na fileira de cima; Competição e
+  Personalizado viram cards compactos embaixo. Saem os selos 01–04. Na Home
+  do telefone some a faixa horizontal de quatro iguais. “Jogar agora”
+  continua abrindo a seleção de modo. Copy dos cards não muda.
+- Arquivos: `mode-copy.ts`, Home e ModeSelection (+ CSS), testes, e2e
+  home/mobile, este guia.
+- Validação: vitest Home/ModeSelection/App + e2e home/mobile.
+- Fora: atalho do hero para o Clássico, jornada, logo, fotos.
+
+### 2026-08-16 — Modos como lista / cardápio
+
+- Revertido: o owner rejeitou a lista seca.
+
+### 2026-08-16 — Segundo lote de fotos vagas
+
+- Comportamento: saem o cafezal/serra sem as três pontas, o vale de
+  Andradas, os parapentes sobre eucalipto, o panorama sem Pedra Aguda e a
+  Mantiqueira da BR-354. Entram a Serra de Três Pontas (WOtP), a vista
+  urbana de Andradas (PD), a decolagem no Pico do Gavião, o centro de
+  Itajubá com a pedra e a Pedra do Picu (sem a data). Textos e o outro
+  frame de cada cidade não mudam. Gonçalves-2 não tinha substituta melhor.
+- Arquivos: cinco PNGs em `source/images/`, `sources.json`, derivados via
+  `content:generate`, este guia, `source/README.md`.
+- Validação: `content:generate` e `content:check` — 50/100, 600 variantes.
+
+### 2026-08-16 — Compartilhar carimbo da Coleção
+
+- Comportamento: no Caderno de uma cidade descoberta, “Compartilhar
+  carimbo” manda um PNG (ou o texto) com o nome dessa cidade, a
+  curiosidade e o selo. Cidades bloqueadas continuam sem nome. O arquivo
+  de share não leva `url` separado, para o WhatsApp não puxar a imagem OG.
+- Arquivos: `city-share.ts`, `city-share-card.ts`, `CityNotebook`, testes,
+  e2e collection, este guia.
+- Validação: vitest city-share + Collection; e2e collection no desktop-low.
+
+### 2026-08-16 — Descubra no Quiz
+
+- Comportamento: depois de responder, o título da rodada vira o nome da
+  cidade (“Você descobriu” / “A cidade era”). A foto e a bolha de
+  curiosidade ficam no quadro. O painel de feedback perde a caixa e só
+  confirma o desfecho. Sem tutorial e sem mudar o relógio de continuar.
+- Arquivos: `Quiz.tsx` / `Quiz.module.css`, `quiz-feedback-copy.ts`,
+  testes, este guia.
+- Validação: vitest App + quiz-feedback-copy; e2e classic/mobile do Quiz.
+
+### 2026-08-16 — Home só Jogar agora + ficha na seleção
+
+- Comportamento: a Home deixa de mostrar os quatro modos. “Jogar agora”
+  (hero, fecho de Como funciona, CTA final) e o item Modos da navbar
+  abrem `?screen=modes`. Lá, um índice de nomes troca uma ficha única;
+  Clássico já vem selecionado. O CTA da ficha começa o modo ou abre o
+  setup. Sem arte por modo.
+- Arquivos: Home, ModeSelection (+ CSS), App, testes, e2e, este guia.
+- Validação: vitest Home/ModeSelection/App + e2e home/mobile.
+
+### 2026-08-16 — Playtest Luna: lote filtrado
+
+- Processo: 11 `codex exec` `gpt-5.6-luna` xhigh (10 lentes + revisão do
+  diff desta árvore). Relatórios em `research/_playtest/`. O parent
+  filtrou gosto, feature e item congelado.
+- Comportamento: curiosidade/dicas/fala rara de Carmo passam a falar do
+  coreto e da matriz, não do cafezal removido; o painel Descubra diz
+  “Saiba mais” sem repetir o nome; o hero da Coleção recupera o eyebrow;
+  Compartilhar/Fechar do Caderno ficam lado a lado; voltar da Coleção não
+  reinicia a jornada; tabs da seleção andam com setas; timeout total do
+  Desafio entra no histórico; erro/timeout mostra 0 pontos na rodada;
+  dicas empilham no telefone; crédito do visualizador volta a 44px.
+- Fora: placar da Competição visível no handoff (1v1 no mesmo aparelho),
+  avatares Fetimon, nomes livres, rótulo do Personalizado vs preset,
+  janela de 50 ms do timer, anel de foco 4px, `<main>` duplo.
+- Arquivos: `classic_rounds.json` + manifesto, `city-rare-lines.ts`,
+  Quiz, Collection/Caderno/ImageViewer CSS, ModeSelection, App,
+  `reducer.ts`, testes, este guia.
+- Validação: `content:generate` 50/100; vitest ModeSelection/App/núcleo.
+

@@ -37,12 +37,11 @@ test('keeps compact mobile screens unclipped and removes repeated Quiz metadata'
   await page.addInitScript(() => { Math.random = () => 0.999 })
 
   await page.goto('/?screen=modes')
-  await expect(page.getByRole('button', { name: 'Clássico' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Desafio' })).toBeVisible()
-  // Four mode cards may scroll vertically on short phones; keep the strip free of horizontal overflow.
+  await expect(page.getByRole('tab', { name: 'Clássico' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Desafio' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 
-  await page.getByRole('button', { name: 'Clássico' }).click()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).click()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 
   await expect(page.getByTestId('quiz-round-label')).toBeVisible()
@@ -114,7 +113,8 @@ test('keeps keyboard focus visible and core touch targets at least 44px', async 
   }))).toBe(true)
 
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Desafio' }).click()
+  await page.getByRole('tab', { name: 'Desafio' }).click()
+  await page.getByRole('button', { name: 'Jogar Desafio' }).click()
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href]')].every((target) => {
     if (target.offsetParent === null) return true
     const rect = target.getBoundingClientRect()

@@ -85,3 +85,14 @@ dual-KEEP da onda ZA–ZJ.
 Ainda em 2026-08-12, o catálogo passou a 50 cidades. A expansão acrescentou
 Arantina (cruzamento ferroviário + torres da antiga cerâmica), a partir do
 recorte PR que mantém FERREA e os trilhos no 360×740.
+
+Em 2026-08-16, quatro frames ativos foram substituídos sem mudar o tamanho
+do catálogo: `passa-quatro-1` (Maria Fumaça 332, sem letreiro),
+`monte-siao-1` (Cerâmica 04, sem etiqueta), `carmo-de-minas-1` (coreto sem
+a data `05/01/2012`) e `camanducaia-2` (chalé de Monte Verde).
+
+Ainda em 2026-08-16, um segundo lote da classe panorama/vale: `tres-pontas-1`
+(serra com as três pontas), `andradas-1` (núcleo urbano), `andradas-2`
+(decolagem de asa-delta), `itajuba-2` (cidade + Pedra Aguda) e
+`itamonte-2` (Pedra do Picu, sem a data). `goncalves-2` ficou sem substituta
+aberta melhor que o atual.

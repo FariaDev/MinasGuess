@@ -22,25 +22,10 @@ test('keeps Home compact, ordered, and horizontally contained across phone viewp
     const orderedTops = await Promise.all([primary, photo].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().top)))
     expect(orderedTops[0]).toBeLessThan(orderedTops[1]!)
 
-    // Mechanics is a vertical timeline (process); only modes stay a horizontal decision rail.
     await expect(page.getByTestId('home-mechanics-rail')).toBeVisible()
     await expect(page.getByTestId('home-mechanics-rail').locator('li')).toHaveCount(4)
     await expect.poll(() => page.getByTestId('home-mechanics-rail').evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
-
-    const modesRail = page.getByTestId('home-modes-rail')
-    await expect(modesRail).toBeVisible()
-    await expect.poll(() => modesRail.evaluate((element) => ({
-      scrollable: element.scrollWidth > element.clientWidth,
-      snap: getComputedStyle(element).scrollSnapType,
-    }))).toMatchObject({ scrollable: true, snap: 'inline mandatory' })
-
-    const firstModeCard = modesRail.locator('article').first()
-    const firstModeMarker = firstModeCard.locator('span').first()
-    await expect.poll(async () => {
-      const [railBox, markerBox] = await Promise.all([modesRail.boundingBox(), firstModeMarker.boundingBox()])
-      return Boolean(railBox && markerBox && markerBox.y >= railBox.y && markerBox.y + markerBox.height <= railBox.y + railBox.height)
-    }).toBe(true)
-    await expect(firstModeCard).toContainText('Com fotos e dicas')
+    await expect(page.getByTestId('home-modes-rail')).toHaveCount(0)
   }
 
   await page.setViewportSize({ width: 360, height: 740 })
@@ -51,9 +36,9 @@ test('keeps Home compact, ordered, and horizontally contained across phone viewp
 test('keeps low screens usable and gives the mobile Quiz a sticky, large-photo flow', async ({ page }) => {
   await page.setViewportSize({ width: 740, height: 360 })
   await page.goto('/?screen=modes')
-  await expect(page.getByRole('button', { name: 'Clássico' })).toBeVisible()
-  await page.getByRole('button', { name: 'Clássico' }).scrollIntoViewIfNeeded()
-  await page.getByRole('button', { name: 'Clássico' }).click()
+  await expect(page.getByRole('button', { name: 'Jogar Clássico' })).toBeVisible()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).scrollIntoViewIfNeeded()
+  await page.getByRole('button', { name: 'Jogar Clássico' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
 
   await page.setViewportSize({ width: 360, height: 740 })

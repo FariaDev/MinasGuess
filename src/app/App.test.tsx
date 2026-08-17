@@ -50,14 +50,16 @@ describe('web application slice', () => {
   it('opens Competition and Personalizado setups from mode selection', () => {
     render(<App />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Competição' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Competição' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar disputa' }))
     expect(screen.getByRole('heading', { name: /Montar disputa/i })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Melhor de 5' })).toBeVisible()
     // Setup "← Voltar" returns to mode selection (core phase stays mode-selection).
     fireEvent.click(screen.getByRole('button', { name: '← Voltar' }))
     expect(screen.getByRole('heading', { name: /Escolha o modo/i })).toBeVisible()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Personalizado' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
     expect(screen.getByRole('heading', { name: /Personalizado|Montar|regras/i })).toBeVisible()
   })
 
@@ -107,7 +109,7 @@ describe('web application slice', () => {
 
     render(<App dependencies={dependencies} />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
     await act(async () => { await Promise.resolve() })
     expect(window.location.search).toBe('?screen=quiz')
     await act(async () => { await Promise.resolve() })
@@ -123,7 +125,8 @@ describe('web application slice', () => {
     act(() => { vi.advanceTimersByTime(160) })
     expect(screen.getByTestId('quiz-feedback')).toBeVisible()
     expect(screen.getByTestId('quiz-feedback-title')).toBeVisible()
-    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/A resposta era Santa Rita do Sapucaí|Itajubá|registrada/)
+    expect(screen.getByTestId('quiz-question')).toHaveTextContent(/Santa Rita do Sapucaí|Itajubá/)
+    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/pontos nesta olhada|outro lugar|tempo fechou/)
     expect(screen.getByTestId('curiosity-speech')).toBeVisible()
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Curiosidade/)
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Santuário de Santa Rita de Cássia.*Inatel/i)
@@ -164,7 +167,8 @@ describe('web application slice', () => {
 
     render(<App dependencies={dependencies} />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Desafio' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Desafio' }))
 
     expect(screen.getByLabelText(/Rodada: rodada 1 de 6, 00:15, Tempo total: 01:30/)).toBeVisible()
     expect(screen.getByText(/Uma pista · bônus por tempo restante/i)).toBeVisible()
@@ -182,15 +186,15 @@ describe('web application slice', () => {
     expect(audio.playCue).toHaveBeenCalledWith('suspenseDefeat', interactionCue('round-timeout:0'))
   })
 
-  it('lets people compare clues and start a mode from Home cards', async () => {
+  it('lets people compare clues and start a mode from Home', async () => {
     render(<App />)
 
     const secondClue = screen.getByRole('button', { name: 'Mostrar pista 2' })
     fireEvent.click(secondClue)
     expect(secondClue).toHaveAttribute('aria-pressed', 'true')
 
-    expect(screen.getByText('Com fotos e dicas')).toBeVisible()
-    expect(screen.getByText('Uma foto, sem dicas')).toBeVisible()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Desafio' }))
     await act(async () => { await Promise.resolve() })
     expect(window.location.search).toBe('?screen=quiz')
@@ -206,7 +210,7 @@ describe('web application slice', () => {
     render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
     // Spawn mock only places on image 2 (or we still navigate for the classic flow).
     expect(screen.queryByRole('button', { name: 'Fetimon escondido: Lobino' })).not.toBeInTheDocument()
 
@@ -233,7 +237,8 @@ describe('web application slice', () => {
     render(<App dependencies={{ rng: { next: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Desafio' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Desafio' }))
 
     expect(screen.queryByRole('button', { name: /Fetimon escondido/i })).not.toBeInTheDocument()
   })
@@ -248,7 +253,7 @@ describe('web application slice', () => {
     render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
     expect(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' })).toBeVisible()
@@ -274,7 +279,7 @@ describe('web application slice', () => {
     render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
     fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
@@ -295,7 +300,7 @@ describe('web application slice', () => {
     render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
     fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
     fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
@@ -325,7 +330,7 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Voltar ao começo' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
 
     for (let round = 0; round < 6; round += 1) {
       fireEvent.click(screen.getByTestId('answer-option-1'))
@@ -352,7 +357,7 @@ describe('web application slice', () => {
     }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
 
     for (let round = 0; round < 6; round += 1) {
       fireEvent.click(screen.getByTestId('answer-option-1'))
@@ -392,7 +397,8 @@ describe('web application slice', () => {
     }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
-    fireEvent.click(screen.getByRole('button', { name: 'Personalizado' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
     fireEvent.click(screen.getByRole('button', { name: '3' }))
     fireEvent.click(screen.getByRole('button', { name: 'Começar partida' }))
 
@@ -416,6 +422,39 @@ describe('web application slice', () => {
     await act(async () => { await Promise.resolve() })
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:custom-result')).toHaveLength(1)
+  })
+
+  it('does not replay the journey after returning from Collection', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    render(<App dependencies={{
+      clock: { nowMs: () => nowMs },
+      rng: { next: () => 0.999 },
+      resultId: () => 'collection-return-result',
+    }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+
+    for (let round = 0; round < 6; round += 1) {
+      fireEvent.click(screen.getByTestId('answer-option-1'))
+      await act(async () => { await Promise.resolve() })
+      nowMs += 250
+      act(() => { vi.advanceTimersByTime(250) })
+      fireEvent.click(screen.getByTestId('quiz-continue'))
+    }
+
+    await act(async () => { await Promise.resolve() })
+    fireEvent.click(screen.getByTestId('journey-skip'))
+    await act(async () => { await Promise.resolve() })
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver coleção' }))
+    expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Voltar' })[1]!)
+
+    expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
   })
 })
 

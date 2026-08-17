@@ -36,7 +36,8 @@ for (const screen of screens) {
 
 async function startChallenge(page: Page) {
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
-  await page.getByRole('button', { name: 'Desafio' }).click()
+  await page.getByRole('tab', { name: 'Desafio' }).click()
+  await page.getByRole('button', { name: 'Jogar Desafio' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
 }
 

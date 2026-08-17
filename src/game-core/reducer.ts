@@ -116,7 +116,12 @@ function tick(state: ActiveRoundState | AnsweredFeedbackState, deltaMs: number):
     : state.roundRemainingMs
   const progressed = { ...state, elapsedMs, totalRemainingMs, roundRemainingMs, nowMs: state.nowMs + deltaMs }
 
-  if (totalRemainingMs === 0) return result(progressed, 'timeout')
+  if (totalRemainingMs === 0) {
+    const closed = progressed.phase === 'active-round'
+      ? feedback(progressed, null, null)
+      : progressed
+    return result(closed, 'timeout')
+  }
   if (progressed.phase === 'active-round' && roundRemainingMs === 0) return feedback(progressed, null, null)
   return progressed
 }
