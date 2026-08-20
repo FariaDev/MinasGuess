@@ -56,10 +56,6 @@ export function ModeSelectionDialPrototype({
     </header>
 
     <section className={styles.canvas}>
-      <div className={styles.intro}>
-        <h1 id="mode-title">Escolha o modo</h1>
-      </div>
-
       <div className={styles.playground}>
         <ModeDetails mode={selected} onSelect={onSelect} />
 
@@ -137,6 +133,7 @@ function ModeDetails({
     id="mode-sheet"
     role="tabpanel"
   >
+    <h1 className={styles.screenTitle} id="mode-title">Escolha o modo</h1>
     <h2>{mode.label}</h2>
     <p className={styles.modePromise}>{mode.cardTitle}</p>
     <p className={styles.modeSummary}>{mode.cardSummary}</p>

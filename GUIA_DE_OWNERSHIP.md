@@ -2799,9 +2799,11 @@ não integra o código ativo deste repositório.
 - Hierarquia: as quatro opções ficam permanentemente no próprio disco, com
   Clássico e Desafio acima e Competição e Personalizado abaixo. Todas usam a
   mesma cápsula; não há mais bandeja, disclosure ou estado adicional.
-- Composição: “Escolha o modo” virou um cabeçalho compacto e o prefixo “Modo”
-  saiu do detalhe ativo. Restam nome, promessa, resumo, regras em uma linha e
-  CTA em cápsula, sem cards, grades, mascotes, fotos ou títulos repetidos.
+- Composição: o nome do modo é o único texto de impacto. “Escolha o modo” virou
+  uma etiqueta contextual no próprio bloco de detalhes, e a promessa usa a
+  tipografia de corpo em tamanho menor. O prefixo “Modo” saiu do detalhe ativo.
+  Restam nome, promessa, resumo, regras em uma linha e CTA em cápsula, sem
+  cards, grades, mascotes, fotos ou títulos repetidos.
 - Interação: clicar no modo apenas inspeciona; o ponteiro gira para uma das
   quatro posições por 240 ms e somente o CTA inicia ou configura.
   Setas/Home/End, foco, tablist/tabpanel e `prefers-reduced-motion` continuam

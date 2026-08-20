@@ -58,22 +58,9 @@
 
 .canvas {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   width: min(76rem, 100%);
   margin-inline: auto;
   padding-block: clamp(1rem, 3vh, 2rem) 0;
-}
-
-.intro {
-  display: block;
-}
-
-.intro h1 {
-  margin: 0;
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(2.15rem, 3.2vw, 3rem);
-  font-weight: 400;
-  line-height: 1;
 }
 
 .playground {
@@ -92,6 +79,16 @@
   min-height: 23rem;
 }
 
+.screenTitle {
+  margin: 0 0 0.35rem;
+  color: var(--clay);
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 .details h2 {
   margin: 0;
   font-family: "Londrina Solid", sans-serif;
@@ -103,9 +100,9 @@
 .modePromise {
   margin: 0;
   color: var(--ink);
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(1.55rem, 2.2vw, 2rem);
-  line-height: 1;
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .modeSummary {
@@ -365,21 +362,11 @@
     padding-block-start: 1.25rem;
   }
 
-  .intro {
-    display: block;
-    padding-block-end: 0.9rem;
-    border-block-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
-  }
-
-  .intro h1 {
-    font-size: clamp(2.5rem, 11vw, 3.1rem);
-  }
-
   .playground {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    padding-block: 1.5rem 1rem;
+    padding-block: 1rem;
   }
 
   .details {
@@ -392,7 +379,7 @@
   }
 
   .modePromise {
-    font-size: clamp(1.65rem, 8vw, 2rem);
+    font-size: 1.05rem;
   }
 
   .modeSummary {
