@@ -2796,18 +2796,19 @@ não integra o código ativo deste repositório.
 - Experimento: `?screen=modes&variant=dial` mostra, somente no servidor de
   desenvolvimento, uma única direção baseada num disco físico. O build de
   produção e `?screen=modes` sem a variante continuam com a seleção estável.
-- Hierarquia: Clássico e Desafio são os dois pontos principais do disco. O
-  controle “Outros modos” revela uma bandeja curva com Competição e
-  Personalizado; fechá-la restaura o último modo principal inspecionado.
-- Composição: apenas o modo ativo recebe nome, promessa, resumo, regras em uma
-  linha e CTA em cápsula. Não há cards retangulares, grades, mascotes, fotos,
-  títulos repetidos ou animação automática.
-- Interação: clicar no modo apenas inspeciona; o ponteiro gira por 240 ms e
-  somente o CTA inicia ou configura. Setas/Home/End, foco, tablist/tabpanel e
-  `prefers-reduced-motion` continuam cobertos.
-- Responsivo: estados fechado e aberto cabem sem overflow em 1440×960 e
-  1280×720. No telefone a composição empilha, mantém alvos de pelo menos 44 px
-  e permite rolagem vertical sem overflow horizontal.
+- Hierarquia: as quatro opções ficam permanentemente no próprio disco, com
+  Clássico e Desafio acima e Competição e Personalizado abaixo. Todas usam a
+  mesma cápsula; não há mais bandeja, disclosure ou estado adicional.
+- Composição: “Escolha o modo” virou um cabeçalho compacto e o prefixo “Modo”
+  saiu do detalhe ativo. Restam nome, promessa, resumo, regras em uma linha e
+  CTA em cápsula, sem cards, grades, mascotes, fotos ou títulos repetidos.
+- Interação: clicar no modo apenas inspeciona; o ponteiro gira para uma das
+  quatro posições por 240 ms e somente o CTA inicia ou configura.
+  Setas/Home/End, foco, tablist/tabpanel e `prefers-reduced-motion` continuam
+  cobertos.
+- Responsivo: a composição cabe sem overflow em 1440×960 e 1280×720. Em
+  tablet e telefone ela empilha, mantém alvos de pelo menos 44 px e permite
+  rolagem vertical sem overflow horizontal quando a altura exigir.
 - Arquivos: `ModeSelection.tsx`, `src/screens/mode-selection-dial-prototype/` e
   este guia. Copy, conteúdo, assets e jornada do Pablo não mudaram.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;

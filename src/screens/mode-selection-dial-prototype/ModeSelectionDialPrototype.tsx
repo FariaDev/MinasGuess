@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 import { BrandNavbarMark } from '../../brand/Brand'
 import {
   MODE_SELECTION_CARDS,
@@ -10,8 +10,7 @@ import styles from './ModeSelectionDialPrototype.module.css'
 // PROTOTYPE: one tactile dial direction for ModeSelection.
 // Available only at ?screen=modes&variant=dial in the development server.
 
-const PRIMARY_IDS: readonly ModeSelectionChoice[] = ['classic', 'challenge']
-const SECONDARY_IDS: readonly ModeSelectionChoice[] = ['competition', 'custom']
+const MODE_IDS = MODE_SELECTION_CARDS.map((mode) => mode.id)
 
 type PrototypeProps = Readonly<{
   selected: SelectionCardCopy
@@ -30,48 +29,22 @@ export function ModeSelectionDialPrototype({
   onBack,
   registerTab,
 }: PrototypeProps) {
-  const [secondaryOpen, setSecondaryOpen] = useState(false)
-  const [lastPrimaryId, setLastPrimaryId] = useState<ModeSelectionChoice>('classic')
-
-  const inspectMode = (id: ModeSelectionChoice) => {
-    if (PRIMARY_IDS.includes(id)) {
-      setLastPrimaryId(id)
-      setSecondaryOpen(false)
-    } else {
-      setSecondaryOpen(true)
-    }
-    onInspect(id)
-  }
-
-  const openSecondaryModes = () => {
-    setSecondaryOpen(true)
-    onInspect('competition')
-  }
-
-  const returnToPrimaryModes = () => {
-    setSecondaryOpen(false)
-    onInspect(lastPrimaryId)
-  }
-
   const onTabListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const visibleIds = secondaryOpen
-      ? [...PRIMARY_IDS, ...SECONDARY_IDS]
-      : PRIMARY_IDS
-    const currentIndex = visibleIds.indexOf(selectedId)
+    const currentIndex = MODE_IDS.indexOf(selectedId)
     const index = currentIndex < 0 ? 0 : currentIndex
-    const last = visibleIds.length - 1
+    const last = MODE_IDS.length - 1
     const nextId = event.key === 'ArrowRight' || event.key === 'ArrowDown'
-      ? visibleIds[(index + 1) % visibleIds.length]
+      ? MODE_IDS[(index + 1) % MODE_IDS.length]
       : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-        ? visibleIds[(index - 1 + visibleIds.length) % visibleIds.length]
+        ? MODE_IDS[(index - 1 + MODE_IDS.length) % MODE_IDS.length]
         : event.key === 'Home'
-          ? visibleIds[0]
+          ? MODE_IDS[0]
           : event.key === 'End'
-            ? visibleIds[last]
+            ? MODE_IDS[last]
             : undefined
     if (!nextId) return
     event.preventDefault()
-    inspectMode(nextId)
+    onInspect(nextId)
   }
 
   return <main className={styles.screen} aria-labelledby="mode-title" data-testid="mode-dial-prototype">
@@ -84,7 +57,6 @@ export function ModeSelectionDialPrototype({
 
     <section className={styles.canvas}>
       <div className={styles.intro}>
-        <span>Modos de jogo</span>
         <h1 id="mode-title">Escolha o modo</h1>
       </div>
 
@@ -101,56 +73,24 @@ export function ModeSelectionDialPrototype({
             <div
               className={styles.dial}
               data-mode={selectedId}
-              data-tier={selected.tier}
             >
               <div className={styles.dialFace} aria-hidden="true">
                 <div className={styles.pointer} />
                 <div className={styles.hub}><span>MG</span></div>
               </div>
+              <div className={styles.lowerStops} aria-hidden="true" />
 
-              {MODE_SELECTION_CARDS.filter((mode) => PRIMARY_IDS.includes(mode.id)).map((mode) => (
+              {MODE_SELECTION_CARDS.map((mode) => (
                 <ModeTab
                   key={mode.id}
                   mode={mode}
-                  onInspect={inspectMode}
+                  onInspect={onInspect}
                   registerTab={registerTab}
                   selectedId={selectedId}
-                  variant="primary"
                 />
               ))}
             </div>
-
-            <div
-              className={styles.secondaryTray}
-              data-testid="secondary-mode-tray"
-              hidden={!secondaryOpen}
-              id="secondary-mode-tray"
-            >
-              <span className={styles.secondaryLabel}>Outros modos</span>
-              <div className={styles.secondaryChoices}>
-                {MODE_SELECTION_CARDS.filter((mode) => SECONDARY_IDS.includes(mode.id)).map((mode) => (
-                  <ModeTab
-                    key={mode.id}
-                    mode={mode}
-                    onInspect={inspectMode}
-                    registerTab={registerTab}
-                    selectedId={selectedId}
-                    variant="secondary"
-                  />
-                ))}
-              </div>
-            </div>
           </div>
-
-          <button
-            aria-controls="secondary-mode-tray"
-            aria-expanded={secondaryOpen}
-            className={styles.otherModes}
-            onClick={secondaryOpen ? returnToPrimaryModes : openSecondaryModes}
-            type="button"
-          >
-            {secondaryOpen ? '← Modos principais' : 'Outros modos ↓'}
-          </button>
         </div>
       </div>
     </section>
@@ -162,18 +102,16 @@ function ModeTab({
   onInspect,
   registerTab,
   selectedId,
-  variant,
 }: Readonly<{
   mode: SelectionCardCopy
   onInspect: (choice: ModeSelectionChoice) => void
   registerTab: (id: ModeSelectionChoice, node: HTMLButtonElement | null) => void
   selectedId: ModeSelectionChoice
-  variant: 'primary' | 'secondary'
 }>) {
   return <button
     aria-controls="mode-sheet"
     aria-selected={mode.id === selectedId}
-    className={variant === 'primary' ? styles.primaryTab : styles.secondaryTab}
+    className={styles.modeTab}
     data-mode={mode.id}
     id={`mode-tab-${mode.id}`}
     onClick={() => onInspect(mode.id)}
@@ -199,7 +137,6 @@ function ModeDetails({
     id="mode-sheet"
     role="tabpanel"
   >
-    <span className={styles.modeEyebrow}>{mode.eyebrow}</span>
     <h2>{mode.label}</h2>
     <p className={styles.modePromise}>{mode.cardTitle}</p>
     <p className={styles.modeSummary}>{mode.cardSummary}</p>
