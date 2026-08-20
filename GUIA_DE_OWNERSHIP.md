@@ -35,16 +35,17 @@ Uma forma precisa de explicar isso ao orientador é:
 > manualmente todas as linhas, mas consigo explicar o fluxo principal, as regras
 > e como o projeto é verificado.
 
-## Estado vigente (2026-08-16)
+## Estado vigente (2026-08-19)
 
 Leia isto antes do registro contínuo. O registro guarda tentativas revertidas;
 esta seção é o que vale agora.
 
 - Home: landing fotográfica. Sem os quatro modos. “Jogar agora” e o item
   Modos da navbar abrem `?screen=modes`.
-- Nesta branch descartável, o card de duas pistas da Home possui três
-  protótipos de movimento selecionáveis por `?variant=stack`, `reveal` ou
-  `guided`. Isso ainda não define o visual de produção.
+- O card fotográfico da Home usa a pilha escolhida no playtest. Clique ou
+  teclado avança para a próxima pista, a última volta à primeira e não existe
+  mais switch no canto. A lista aceita automaticamente as 2–4 imagens da
+  cidade destacada.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
@@ -324,8 +325,7 @@ Ao avançar de rodada, `score`, `hits`, `history` e `cityOrder` continuam.
 Comece em:
 
 - `src/screens/Home.tsx`
-- `src/screens/home-motion-prototype/` (experimento descartável das três
-  transições do card fotográfico da Home)
+- `src/screens/HomePhotoStack.tsx` (pilha clicável e cíclica da Home)
 - `src/screens/mode-copy.ts` (copy dos modos + índice/ficha da seleção)
 - `src/screens/ModeSelection.tsx` (Clássico, Desafio, Competição, Personalizado)
 - `src/screens/CompetitionSetup.tsx`, `CustomSetup.tsx`, `CompetitionHandoff.tsx`,
@@ -354,9 +354,9 @@ responsabilidade muda por tipo de conteúdo:
   Observe/Compare/Escolha/Descubra em quatro colunas no desktop e trilho
   vertical no telefone. A Home não lista os quatro modos: o caminho de
   jogo é **Jogar agora** (e o item Modos da navbar), que abre a seleção;
-  na branch de protótipo, o card fotográfico demonstra a troca `1 → 2` uma
-  vez, cancela a automação quando o visitante escolhe uma pista e permanece
-  estático com `prefers-reduced-motion: reduce`;
+  o card fotográfico é uma pilha clicável que percorre todas as imagens da
+  cidade destacada, mostra a posição na legenda e remove movimento com
+  `prefers-reduced-motion: reduce`;
 - Quiz usa rolagem vertical do documento, cabeçalho sticky e fotografia com
   altura visual mínima de `18rem`;
 - Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
@@ -2719,3 +2719,22 @@ não integra o código ativo deste repositório.
 - Correção pós-playtest: a revelação granular agora herda a altura mínima do
   visualizador. Sem isso, suas duas imagens absolutamente posicionadas não
   participavam do layout e o grid colapsava, deixando somente a legenda.
+
+### 2026-08-19 — Pilha fotográfica escolhida para a Home
+
+- Decisão: o playtest escolheu a pilha de fotografias; revelação granular,
+  prévia guiada, seletor flutuante e parâmetros `?variant=` saíram do código
+  ativo, mas continuam preservados nos commits anteriores da branch.
+- Interação: clicar ou acionar pelo teclado qualquer ponto da fotografia leva
+  a foto atual para trás e promove a próxima. Depois da última, volta à
+  primeira; não há mais switch no canto superior direito.
+- Escala: a Home deriva as pistas de todos os `imageIds` da cidade destacada.
+  O schema já admite de duas a quatro imagens, sem custo de interface quando o
+  editorial acrescentar uma terceira ou quarta pelo fluxo normal de `source/`.
+- Desempenho e acesso: só a primeira imagem recebe carga eager/prioridade alta;
+  as demais ficam lazy. A área clicável é um botão nativo de 44 px ou mais,
+  anuncia a próxima pista e remove entrada/transição com movimento reduzido.
+- Arquivos: `HomePhotoStack.tsx` e CSS, `Home.tsx`, `App.tsx`, testes e este
+  guia. Jornada do Pablo, modos, conteúdo e assets permanecem inalterados.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 245 testes Vitest; E2E da Home aprovado em desktop e mobile.

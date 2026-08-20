@@ -209,83 +209,6 @@
   filter: drop-shadow(0 0.75rem 1.5rem color-mix(in oklch, var(--ink) 40%, transparent));
 }
 
-.clueViewer {
-  position: relative;
-  min-height: min(67vh, 43rem);
-}
-
-.clueViewer figure {
-  position: relative;
-  min-width: 0;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  background: var(--forest);
-}
-
-.clueViewer figure {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  padding: 0.6rem;
-  border: 0;
-  border-radius: 3px;
-  background: var(--cream);
-  box-shadow: 0 1.25rem 3rem color-mix(in oklch, var(--ink) 18%, transparent);
-}
-
-/* Only the clue photograph — not the decorative mascot sibling. */
-.clueViewer figure picture,
-.clueViewer figure img {
-  width: 100%;
-  height: 100%;
-}
-
-.clueViewer figure img {
-  object-fit: cover;
-  object-position: var(--object-position, 50% 50%);
-}
-
-.clueViewer figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0.35rem 0.2rem;
-  background: var(--cream);
-  color: var(--ink);
-  font-size: 0.76rem;
-  font-weight: 750;
-}
-
-.clueSwitcher {
-  position: absolute;
-  z-index: 2;
-  inset: 1rem 1rem auto auto;
-  display: flex;
-  gap: 0.45rem;
-  padding: 0.35rem;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--cream);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
-.clueSwitcher button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  font-weight: 900;
-}
-
-.clueSwitcher button[aria-pressed="true"] {
-  background: var(--sun);
-}
-
 .sectionHeading h2,
 .finalCta h2 {
   margin: 0;
@@ -525,7 +448,6 @@
   .navbar nav { display: none; }
   .hero { grid-template-columns: 1fr; min-height: auto; }
   .heroCopy { padding-top: 2rem; }
-  .clueViewer { min-height: min(62svh, 38rem); }
   .finalCta {
     grid-template-columns: 1fr;
     justify-items: center;
@@ -625,11 +547,6 @@
     text-decoration: underline;
     text-underline-offset: 0.3rem;
   }
-  .clueViewer { min-height: 17rem; height: clamp(17rem, 52svh, 21rem); }
-  .clueViewer figure { padding: 0.4rem; border-radius: 2px; box-shadow: 0 0.75rem 1.5rem color-mix(in oklch, var(--ink) 18%, transparent); }
-  .clueViewer figcaption { padding: 0.65rem 0.3rem 0.15rem; }
-  .clueSwitcher { inset: 0.75rem 0.75rem auto auto; }
-
   .mechanics {
     padding-block: clamp(2.25rem, 7vw, 3.25rem);
     padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));

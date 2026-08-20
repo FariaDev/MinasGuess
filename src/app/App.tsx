@@ -59,8 +59,7 @@ type InformationalScreen = 'credits' | 'collection' | null
 
 const content = appContent
 const featureCity = content.cities.find((city) => city.id === 'pocos-de-caldas') ?? content.cities[0]!
-const featureMedia = currentClueMedia(content, featureCity.id)
-const secondaryFeatureMedia = currentClueMedia(content, featureCity.id, 1)
+const featureClues = featureCity.imageIds.map((_, imageIndex) => currentClueMedia(content, featureCity.id, imageIndex))
 
 type FinishOutput = ReturnType<typeof finishMatch>
 
@@ -600,7 +599,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   return <ScreenShell screen={currentScreen} onHome={goHome}>
     {informationalScreen === 'credits' ? <DeferredScreen><LazyCredits onBack={closeInformational} /></DeferredScreen> : null}
     {informationalScreen === 'collection' ? <DeferredScreen><LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} onBack={closeInformational} onPlay={playFromCollection} /></DeferredScreen> : null}
-    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
+    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home clues={featureClues} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
     {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={() => setCompetition(null)} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
     {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup onBack={() => setCustomUi(null)} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}

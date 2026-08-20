@@ -3,7 +3,7 @@ import { Mascot } from '../brand/Mascot'
 import type { MascotPose } from '../brand/mascote'
 import type { ClueMedia } from '../content/asset-loader'
 import { contactMailto } from '../util/external-links'
-import { HomeMotionPrototype } from './home-motion-prototype/HomeMotionPrototype'
+import { HomePhotoStack } from './HomePhotoStack'
 import styles from './Home.module.css'
 
 const mechanicsSteps = [
@@ -17,9 +17,8 @@ const mechanicsSteps = [
   mascot: MascotPose
 }>
 
-export function Home({ featureMedia, secondaryMedia, onChooseMode, onCollection, onCredits }: Readonly<{
-  featureMedia: ClueMedia
-  secondaryMedia: ClueMedia
+export function Home({ clues, onChooseMode, onCollection, onCredits }: Readonly<{
+  clues: readonly ClueMedia[]
   onChooseMode: () => void
   onCollection: () => void
   onCredits: () => void
@@ -43,7 +42,7 @@ export function Home({ featureMedia, secondaryMedia, onChooseMode, onCollection,
         </div>
       </div>
 
-      <HomeMotionPrototype featureMedia={featureMedia} secondaryMedia={secondaryMedia} />
+      <HomePhotoStack clues={clues} />
     </section>
 
     <section className={styles.mechanics} id="atlas-mechanics" aria-labelledby="atlas-mechanics-title">
