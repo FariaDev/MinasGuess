@@ -2787,3 +2787,29 @@ não integra o código ativo deste repositório.
   rodapé; no mobile, texto e mascote continuam empilhados.
 - Arquivos: `Home.module.css`, E2E da Home e este guia.
 - Validação: gates locais e E2E desktop/mobile.
+
+### 2026-08-20 — Protótipo tátil do disco de modos
+
+- Decisão de playtest: palco editorial, faixa de seleção e modo em foco foram
+  rejeitados por parecerem quadrados, poluídos e desorganizados. Eles continuam
+  preservados na branch `prototype/mode-selection-editorial`, commit `b2c4cc4`.
+- Experimento: `?screen=modes&variant=dial` mostra, somente no servidor de
+  desenvolvimento, uma única direção baseada num disco físico. O build de
+  produção e `?screen=modes` sem a variante continuam com a seleção estável.
+- Hierarquia: Clássico e Desafio são os dois pontos principais do disco. O
+  controle “Outros modos” revela uma bandeja curva com Competição e
+  Personalizado; fechá-la restaura o último modo principal inspecionado.
+- Composição: apenas o modo ativo recebe nome, promessa, resumo, regras em uma
+  linha e CTA em cápsula. Não há cards retangulares, grades, mascotes, fotos,
+  títulos repetidos ou animação automática.
+- Interação: clicar no modo apenas inspeciona; o ponteiro gira por 240 ms e
+  somente o CTA inicia ou configura. Setas/Home/End, foco, tablist/tabpanel e
+  `prefers-reduced-motion` continuam cobertos.
+- Responsivo: estados fechado e aberto cabem sem overflow em 1440×960 e
+  1280×720. No telefone a composição empilha, mantém alvos de pelo menos 44 px
+  e permite rolagem vertical sem overflow horizontal.
+- Arquivos: `ModeSelection.tsx`, `src/screens/mode-selection-dial-prototype/` e
+  este guia. Copy, conteúdo, assets e jornada do Pablo não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 245 testes Vitest; smoke de layout, clique, teclado, foco,
+  movimento reduzido e CTAs; E2E da Home em desktop e mobile.

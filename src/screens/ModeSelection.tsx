@@ -6,6 +6,7 @@ import {
   type ModeSelectionChoice,
   type SelectionCardCopy,
 } from './mode-copy'
+import { ModeSelectionDialPrototype } from './mode-selection-dial-prototype/ModeSelectionDialPrototype'
 import styles from './ModeSelection.module.css'
 
 const MODE_TAB_IDS = MODE_SELECTION_CARDS.map((mode) => mode.id)
@@ -46,6 +47,21 @@ export function ModeSelection({ onSelect, onBack }: Readonly<{
     if (!nextId) return
     event.preventDefault()
     selectMode(nextId)
+  }
+
+  const showDialPrototype = import.meta.env.MODE === 'development'
+    && typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('variant') === 'dial'
+
+  if (showDialPrototype) {
+    return <ModeSelectionDialPrototype
+      onBack={onBack}
+      onInspect={selectMode}
+      onSelect={onSelect}
+      registerTab={(id, node) => { tabRefs.current[id] = node }}
+      selected={selected}
+      selectedId={selectedId}
+    />
   }
 
   return <main className={styles.screen} aria-labelledby="mode-title">
