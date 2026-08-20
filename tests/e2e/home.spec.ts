@@ -35,7 +35,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(mechanics).not.toContainText('Igreja')
   await expect(mechanics).not.toContainText('Cafezal')
   await expect(page.getByTestId('home-modes-rail')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Jogar agora' })).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Jogar agora' })).toHaveCount(2)
 
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href]')].every((target) => {

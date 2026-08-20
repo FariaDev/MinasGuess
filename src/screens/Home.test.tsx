@@ -12,10 +12,13 @@ const preview = (index: number): ClueMedia => ({
   sources: [],
 })
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  window.history.replaceState(null, '', '/?screen=home')
+})
 
 describe('Home mechanics', () => {
-  it('keeps the four-step loop as a timeline, not a mode-style grid', () => {
+  it('keeps the four-step loop complete and outside a mode-style grid', () => {
     render(<Home
       clues={[preview(1), preview(2)]}
       onChooseMode={vi.fn()}
@@ -49,8 +52,31 @@ describe('Home mechanics', () => {
     fireEvent.click(play[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Modos' }))
     fireEvent.click(play[1]!)
+    expect(play).toHaveLength(2)
     expect(onChooseMode).toHaveBeenCalledTimes(3)
+    expect(screen.queryByText('Pronto?')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Jogar Clássico' })).toBeNull()
+  })
+
+  it('switches the three shareable motion prototypes without changing routes', () => {
+    render(<Home
+      clues={[preview(1), preview(2)]}
+      onChooseMode={vi.fn()}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    const prototype = screen.getByTestId('home-motion-prototype')
+    expect(prototype).toHaveAttribute('data-home-motion-variant', 'film')
+    expect(screen.getByTestId('home-final-cta')).toHaveAttribute('data-revealed', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver próxima variante' }))
+    expect(prototype).toHaveAttribute('data-home-motion-variant', 'darkroom')
+    expect(window.location.search).toBe('?screen=home&variant=darkroom')
+
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    expect(prototype).toHaveAttribute('data-home-motion-variant', 'projector')
+    expect(window.location.search).toBe('?screen=home&variant=projector')
   })
 
   it('cycles a photo stack of any supported size by clicking the photograph', () => {

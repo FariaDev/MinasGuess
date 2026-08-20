@@ -1,8 +1,8 @@
 import { BrandNavbarMark } from '../brand/Brand'
-import { Mascot } from '../brand/Mascot'
 import type { MascotPose } from '../brand/mascote'
 import type { ClueMedia } from '../content/asset-loader'
 import { contactMailto } from '../util/external-links'
+import { HomeClosingMotionPrototype } from './home-closing-motion-prototype/HomeClosingMotionPrototype'
 import { HomePhotoStack } from './HomePhotoStack'
 import styles from './Home.module.css'
 
@@ -45,41 +45,7 @@ export function Home({ clues, onChooseMode, onCollection, onCredits }: Readonly<
       <HomePhotoStack clues={clues} />
     </section>
 
-    <section className={styles.mechanics} id="atlas-mechanics" aria-labelledby="atlas-mechanics-title">
-      <div className={styles.sectionHeading}>
-        <h2 id="atlas-mechanics-title">Como funciona</h2>
-        <p>O mesmo loop a cada cidade: olhar, decidir e descobrir — em qualquer modo.</p>
-      </div>
-      <ol
-        aria-label="Etapas da mecânica do jogo"
-        className={styles.mechanicsTimeline}
-        data-testid="home-mechanics-rail"
-      >
-        {mechanicsSteps.map((step, index) => <li className={styles.timelineStep} key={step.title}>
-          <div className={styles.timelineRail} aria-hidden="true">
-            <span className={styles.timelineIndex}>{index + 1}</span>
-          </div>
-          <div className={styles.timelineCopy}>
-            <h3>{step.title}</h3>
-            <p>{step.description}</p>
-          </div>
-          <Mascot pose={step.mascot} className={styles.mascotStep} />
-        </li>)}
-      </ol>
-      <p className={styles.mechanicsClose}>
-        Pronto?{' '}
-        <button className={styles.mechanicsCloseLink} onClick={onChooseMode} type="button">Jogar agora</button>.
-      </p>
-    </section>
-
-    <section className={styles.finalCta} aria-labelledby="atlas-final-title">
-      <Mascot pose="onda" className={styles.mascotCta} />
-      <div className={styles.finalCtaCopy}>
-        <h2 id="atlas-final-title">Pronto para jogar?</h2>
-        <p>Escolha o modo e comece a adivinhar cidades do Sul de Minas.</p>
-        <button className={styles.primaryButton} onClick={onChooseMode}>Jogar agora</button>
-      </div>
-    </section>
+    <HomeClosingMotionPrototype onChooseMode={onChooseMode} steps={mechanicsSteps} />
 
     <footer className={styles.footer}>
       <span>MinasGuess · Sul de Minas Gerais</span>

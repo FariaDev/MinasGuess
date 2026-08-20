@@ -46,6 +46,9 @@ esta seção é o que vale agora.
   teclado avança para a próxima pista, a última volta à primeira e não existe
   mais switch no canto. A lista atual tem quatro fotos: duas de Poços de
   Caldas, uma de Capitólio e uma de São Thomé das Letras.
+- Nesta branch de protótipo, o fechamento da Home compara rolo fotográfico,
+  mesa de revelação e projetor de pistas por `?variant=`. Nenhuma dessas três
+  direções foi promovida; o seletor existe somente em desenvolvimento.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
@@ -350,13 +353,15 @@ O desktop preserva a composição editorial a partir de `62rem`. Entre `42rem` e
 responsabilidade muda por tipo de conteúdo:
 
 - Home e Coleção usam faixas horizontais com CSS nativo para reduzir a altura
-  sem remover itens. Na Home, “Como funciona” é o loop
-  Observe/Compare/Escolha/Descubra em quatro colunas no desktop e trilho
-  vertical no telefone. A Home não lista os quatro modos: o caminho de
-  jogo é **Jogar agora** (e o item Modos da navbar), que abre a seleção;
-  o card fotográfico é uma pilha clicável que percorre quatro imagens curadas,
-  mostra a posição na legenda e remove movimento com
-  `prefers-reduced-motion: reduce`;
+  sem remover itens. Na branch de protótipo, a Home mantém semanticamente o
+  loop Observe/Compare/Escolha/Descubra, mas oferece três composições
+  fotográficas por `?variant=`: rolo, mesa de revelação e projetor. O rolo é o
+  padrão temporário e empilha os quadros no telefone; o projetor usa uma
+  sequência longa com quadros sticky. A Home não lista os quatro modos: o
+  caminho de jogo é **Jogar agora** (e o item Modos da navbar), que abre a
+  seleção. O card fotográfico permanece uma pilha clicável que percorre quatro
+  imagens curadas e mostra a posição na legenda. Entrada de protótipo e pilha
+  respeitam `prefers-reduced-motion: reduce`;
 - Quiz usa rolagem vertical do documento, cabeçalho sticky e fotografia com
   altura visual mínima de `18rem`;
 - Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
@@ -2738,3 +2743,26 @@ não integra o código ativo deste repositório.
   guia. Jornada do Pablo, modos, conteúdo e assets permanecem inalterados.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
   45 arquivos e 245 testes Vitest; E2E da Home aprovado em desktop e mobile.
+
+### 2026-08-19 — Protótipos fotográficos para o fechamento da Home
+
+- Experimento: “Como funciona” e o CTA final ganharam três direções
+  descartáveis na Home real — rolo fotográfico (`film`), mesa de revelação
+  (`darkroom`) e projetor de pistas (`projector`) — selecionáveis por
+  `?variant=` e por barra flutuante disponível somente em desenvolvimento.
+- Estrutura: as três preservam as quatro etapas, textos e mascotes. O pequeno
+  “Pronto? Jogar agora.” saiu; hero e fechamento são agora os dois únicos CTAs
+  e continuam abrindo `?screen=modes`. A pilha de quatro fotografias não mudou.
+- Movimento: `IntersectionObserver` revela cada composição uma vez. Não há
+  loop, biblioteca nova ou persistência. Movimento reduzido e ausência de
+  observer mostram o estado final estático; o projetor observa seus quadros
+  separadamente durante o scroll.
+- Arquivos: `Home.tsx`, `src/screens/home-closing-motion-prototype/`, testes da
+  Home e este guia. Jornada do Pablo, conteúdo, modos e assets não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 246 testes Vitest. Home E2E passou em desktop/mobile; seis
+  capturas e sete contratos aplicáveis dos protótipos passaram, com o caso
+  redundante de movimento reduzido no mobile pulado intencionalmente.
+- Riscos ou limites: esta branch é material de decisão, não produção. Depois do
+  playtest, somente a direção escolhida deve ser reimplementada no fluxo ativo;
+  seletor, query e alternativas precisam permanecer fora da branch final.

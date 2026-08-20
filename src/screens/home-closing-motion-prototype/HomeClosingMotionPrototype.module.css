@@ -1,0 +1,789 @@
+.prototype {
+  position: relative;
+  width: 100%;
+}
+
+.motionSection {
+  width: 100%;
+  overflow: clip;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.motionHeading {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: clamp(3.5rem, 7vw, 6rem) max(1rem, 5vw) clamp(2.25rem, 5vw, 4rem);
+}
+
+.motionHeading > span {
+  color: var(--clay);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.motionHeading h2,
+.motionHeading p {
+  margin: 0;
+}
+
+.motionHeading h2 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3.2rem, 6vw, 6rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.motionHeading p {
+  max-width: 50rem;
+  color: color-mix(in oklch, var(--ink) 72%, var(--green));
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  font-weight: 520;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.film {
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+  background: var(--paper);
+}
+
+.filmShell {
+  position: relative;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 2.4rem 1.1rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.45rem;
+  background:
+    repeating-linear-gradient(90deg, var(--paper) 0 1.5rem, transparent 1.5rem 2.45rem) top 0.55rem left 0 / 100% 0.8rem no-repeat,
+    repeating-linear-gradient(90deg, var(--paper) 0 1.5rem, transparent 1.5rem 2.45rem) bottom 0.55rem left 0 / 100% 0.8rem no-repeat,
+    var(--ink);
+  box-shadow: 0.9rem 1rem 0 color-mix(in oklch, var(--ink) 16%, transparent);
+}
+
+.filmStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filmFrame {
+  display: grid;
+  grid-template-rows: auto minmax(9rem, 1fr) auto;
+  gap: 0.7rem;
+  min-height: 24rem;
+  padding: 0.85rem;
+  overflow: hidden;
+  border: 2px solid color-mix(in oklch, var(--ink) 92%, transparent);
+  background: var(--cream);
+  color: var(--ink);
+  opacity: 0;
+  transform: translate3d(0, 3.5rem, 0) rotate(-1.5deg);
+  transition:
+    opacity 380ms ease-out calc(var(--step-index) * 120ms),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--step-index) * 120ms);
+}
+
+.film[data-revealed="true"] .filmFrame {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0);
+}
+
+.frameNumber,
+.finalFrameNumber {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.frameNumber {
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+  color: var(--clay);
+}
+
+.filmMascot,
+.filmMascot img,
+.filmFinalMascot,
+.filmFinalMascot img,
+.printMascot,
+.printMascot img,
+.darkroomFinalMascot,
+.darkroomFinalMascot img,
+.projectorMascot,
+.projectorMascot img,
+.projectorFinalMascot,
+.projectorFinalMascot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.filmMascot,
+.filmFinalMascot,
+.printMascot,
+.darkroomFinalMascot,
+.projectorMascot,
+.projectorFinalMascot {
+  pointer-events: none;
+  user-select: none;
+}
+
+.filmMascot {
+  align-self: end;
+  justify-self: center;
+  width: min(9rem, 82%);
+  filter: drop-shadow(0 0.35rem 0.45rem color-mix(in oklch, var(--ink) 17%, transparent));
+}
+
+.frameCopy {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+}
+
+.frameCopy h3,
+.frameCopy p {
+  margin: 0;
+}
+
+.frameCopy h3 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2.1rem, 3vw, 3rem);
+  font-weight: 400;
+  line-height: 0.92;
+}
+
+.frameCopy p {
+  color: color-mix(in oklch, var(--ink) 70%, var(--green));
+  font-size: 0.95rem;
+  font-weight: 520;
+  line-height: 1.42;
+}
+
+.filmFinal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label mascot"
+    "copy mascot";
+  align-items: center;
+  gap: 1rem clamp(1.5rem, 5vw, 4rem);
+  max-width: 74rem;
+  margin: clamp(2.5rem, 6vw, 5rem) auto 0;
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 3px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--forest);
+  color: var(--cream);
+  box-shadow: 0.75rem 0.8rem 0 var(--sun);
+  opacity: 0;
+  transform: translate3d(0, 4rem, 0) scale(0.96);
+  transition: opacity 420ms ease-out 520ms, transform 820ms cubic-bezier(0.22, 1, 0.36, 1) 520ms;
+}
+
+.film[data-revealed="true"] .filmFinal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.finalFrameNumber {
+  grid-area: label;
+  align-self: end;
+  color: var(--sun);
+}
+
+.filmFinalCopy {
+  grid-area: copy;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.filmFinalCopy h2,
+.filmFinalCopy p {
+  margin: 0;
+}
+
+.filmFinalCopy h2 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3rem, 6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 0.92;
+}
+
+.filmFinalCopy p {
+  max-width: 36rem;
+  color: color-mix(in oklch, var(--cream) 76%, transparent);
+  line-height: 1.5;
+}
+
+.filmFinalCopy button { min-width: min(20rem, 100%); }
+
+.filmFinalMascot {
+  grid-area: mascot;
+  width: clamp(9rem, 18vw, 15rem);
+  filter: drop-shadow(0 0.85rem 1.2rem color-mix(in oklch, black 32%, transparent));
+}
+
+.darkroom {
+  padding-bottom: clamp(3rem, 8vw, 7rem);
+  background:
+    radial-gradient(circle at 20% 14%, color-mix(in oklch, var(--sun) 8%, transparent), transparent 28rem),
+    var(--forest);
+  color: var(--cream);
+}
+
+.darkroom .motionHeading > span { color: var(--sun); }
+.darkroom .motionHeading p { color: color-mix(in oklch, var(--cream) 72%, transparent); }
+
+.printTable {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 1.5rem max(1rem, 4vw) 4rem;
+  list-style: none;
+}
+
+.print {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(9rem, 1fr) auto;
+  gap: 0.75rem;
+  min-height: 25rem;
+  padding: 1rem 1rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--ink) 16%, transparent);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 1rem 2.5rem color-mix(in oklch, black 34%, transparent);
+  opacity: 0;
+  transform: translate3d(0, 5rem, 0) rotate(0) scale(0.9);
+  transition:
+    opacity 360ms ease-out calc(var(--step-index) * 135ms),
+    transform 820ms cubic-bezier(0.2, 0.9, 0.2, 1.08) calc(var(--step-index) * 135ms);
+}
+
+.darkroom[data-revealed="true"] .print {
+  opacity: 1;
+  transform: translate3d(var(--print-x), var(--print-y), 0) rotate(var(--print-rotation)) scale(1);
+}
+
+.printIndex {
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.printMascot {
+  align-self: end;
+  justify-self: center;
+  width: min(10rem, 84%);
+  filter: saturate(0.92) drop-shadow(0 0.25rem 0.35rem color-mix(in oklch, var(--ink) 15%, transparent));
+}
+
+.printCopy {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+}
+
+.printCopy h3,
+.printCopy p {
+  margin: 0;
+}
+
+.printCopy h3 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2.25rem, 3.1vw, 3.1rem);
+  font-weight: 400;
+  line-height: 0.92;
+}
+
+.printCopy p {
+  color: color-mix(in oklch, var(--ink) 68%, var(--green));
+  font-size: 0.96rem;
+  font-weight: 520;
+  line-height: 1.42;
+}
+
+.printMark {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.55rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2px solid color-mix(in oklch, var(--clay) 72%, transparent);
+  border-radius: 50%;
+  color: color-mix(in oklch, var(--clay) 72%, transparent);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: 0.92rem;
+  transform: rotate(-11deg);
+}
+
+.darkroomFinal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4rem);
+  max-width: 66rem;
+  margin: clamp(1rem, 5vw, 4rem) auto 0;
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0.85rem 0.95rem 0 var(--sun);
+  opacity: 0;
+  transform: translate3d(0, 5rem, 0) rotate(-1deg);
+  transition: opacity 420ms ease-out 560ms, transform 800ms cubic-bezier(0.22, 1, 0.36, 1) 560ms;
+}
+
+.darkroom[data-revealed="true"] .darkroomFinal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(-1deg);
+}
+
+.darkroomFinalMascot {
+  width: clamp(8rem, 18vw, 13rem);
+  filter: drop-shadow(0 0.5rem 0.75rem color-mix(in oklch, var(--ink) 18%, transparent));
+}
+
+.darkroomFinalCopy {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.darkroomFinalCopy > span {
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.darkroomFinalCopy h2,
+.darkroomFinalCopy p { margin: 0; }
+
+.darkroomFinalCopy h2 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 400;
+  line-height: 0.92;
+}
+
+.darkroomFinalCopy p {
+  max-width: 34rem;
+  color: color-mix(in oklch, var(--ink) 70%, var(--green));
+  line-height: 1.5;
+}
+
+.darkroomFinalCopy button { min-width: min(20rem, 100%); }
+
+.projector {
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+  background: var(--paper);
+}
+
+.projector .motionHeading {
+  position: relative;
+  z-index: 8;
+}
+
+.projectorSequence {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0 max(1rem, 5vw);
+  list-style: none;
+}
+
+.projectorStop {
+  position: relative;
+  z-index: calc(var(--step-index) + 1);
+  min-height: 68svh;
+}
+
+.projectorFrame {
+  position: sticky;
+  top: 6.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  min-height: 24rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--cream);
+  box-shadow: 0.8rem 0.9rem 0 color-mix(in oklch, var(--ink) 18%, transparent);
+  opacity: 0.22;
+  filter: blur(0.45rem) saturate(0.7);
+  transform: translate3d(0, 5rem, 0) scale(0.92);
+  transition: opacity 360ms ease-out, filter 620ms ease-out, transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.projectorStop[data-revealed="true"] .projectorFrame {
+  opacity: 1;
+  filter: blur(0) saturate(1);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.projectorCounter {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: clamp(5.5rem, 10vw, 8rem);
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.projectorCounter span {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  line-height: 0.8;
+}
+
+.projectorCounter small {
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.projectorCopy {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.projectorCopy > span {
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.projectorCopy h3,
+.projectorCopy p { margin: 0; }
+
+.projectorCopy h3 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3.25rem, 7vw, 6rem);
+  font-weight: 400;
+  line-height: 0.86;
+}
+
+.projectorCopy p {
+  max-width: 36rem;
+  color: color-mix(in oklch, var(--ink) 68%, var(--green));
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  font-weight: 520;
+  line-height: 1.5;
+}
+
+.projectorMascot {
+  width: clamp(8rem, 17vw, 13rem);
+  filter: drop-shadow(0 0.5rem 0.8rem color-mix(in oklch, var(--ink) 18%, transparent));
+}
+
+.projectorFinal {
+  position: relative;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3rem);
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 3px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--forest);
+  color: var(--cream);
+  box-shadow: 0.8rem 0.9rem 0 var(--sun);
+  opacity: 0;
+  transform: translate3d(0, 4rem, 0) scale(0.95);
+  transition: opacity 420ms ease-out, transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.projectorFinal[data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.projectorFinalCounter {
+  display: grid;
+  justify-items: center;
+  color: var(--sun);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  line-height: 0.8;
+}
+
+.projectorFinalCounter span {
+  margin-top: 0.7rem;
+  color: var(--cream);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.66rem;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.projectorFinalCopy {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+}
+
+.projectorFinalCopy h2,
+.projectorFinalCopy p { margin: 0; }
+
+.projectorFinalCopy h2 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3rem, 6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.projectorFinalCopy p {
+  max-width: 32rem;
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
+  line-height: 1.5;
+}
+
+.projectorFinalCopy button { min-width: min(20rem, 100%); }
+
+.projectorFinalMascot {
+  width: clamp(8rem, 17vw, 13rem);
+  filter: drop-shadow(0 0.75rem 1rem color-mix(in oklch, black 35%, transparent));
+}
+
+@media (max-width: 60rem) {
+  .filmShell,
+  .printTable,
+  .projectorSequence,
+  .projectorFinal {
+    margin-inline: max(1rem, 4vw);
+  }
+
+  .filmStrip,
+  .printTable { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .filmFrame,
+  .print { min-height: 21rem; }
+
+  .darkroom[data-revealed="true"] .print {
+    transform: translate3d(0, var(--print-y), 0) rotate(var(--print-rotation)) scale(1);
+  }
+}
+
+@media (max-width: 42rem) {
+  .motionHeading {
+    gap: 0.6rem;
+    padding-block: 3rem 2rem;
+    padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  .motionHeading h2 { font-size: clamp(3rem, 15vw, 4.25rem); }
+  .motionHeading p { font-size: 1rem; line-height: 1.45; }
+
+  .filmShell {
+    margin-inline: 1rem;
+    padding: 1.8rem 0.75rem;
+    background:
+      repeating-linear-gradient(90deg, var(--paper) 0 1.1rem, transparent 1.1rem 1.9rem) top 0.38rem left 0 / 100% 0.62rem no-repeat,
+      repeating-linear-gradient(90deg, var(--paper) 0 1.1rem, transparent 1.1rem 1.9rem) bottom 0.38rem left 0 / 100% 0.62rem no-repeat,
+      var(--ink);
+    box-shadow: 0.45rem 0.55rem 0 color-mix(in oklch, var(--ink) 16%, transparent);
+  }
+
+  .filmStrip,
+  .printTable { grid-template-columns: 1fr; }
+
+  .filmFrame {
+    grid-template-columns: minmax(5.5rem, 0.7fr) minmax(0, 1.3fr);
+    grid-template-rows: auto 1fr;
+    min-height: 0;
+  }
+
+  .frameNumber { grid-column: 1 / -1; }
+
+  .filmMascot {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    width: min(7rem, 100%);
+  }
+
+  .frameCopy {
+    grid-column: 2;
+    grid-row: 2;
+    align-content: center;
+    padding: 0 0 0 0.75rem;
+    border-top: 0;
+    border-left: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+  }
+
+  .frameCopy h3 { font-size: 2.35rem; }
+
+  .filmFinal {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label label"
+      "copy mascot";
+    margin: 2.5rem 1rem 0;
+    padding: 1.5rem;
+    box-shadow: 0.45rem 0.55rem 0 var(--sun);
+  }
+
+  .filmFinalCopy h2 { font-size: 3.25rem; }
+  .filmFinalCopy button { width: 100%; min-width: 0; }
+  .filmFinalMascot { width: clamp(6rem, 28vw, 8rem); }
+
+  .printTable {
+    gap: 1.35rem;
+    margin: 0;
+    padding: 0 1.5rem 3rem;
+  }
+
+  .print {
+    grid-template-columns: minmax(5rem, 0.65fr) minmax(0, 1.35fr);
+    grid-template-rows: auto 1fr;
+    min-height: 0;
+  }
+
+  .printIndex { grid-column: 1 / -1; }
+
+  .printMascot {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    width: min(7rem, 100%);
+  }
+
+  .printCopy {
+    grid-column: 2;
+    grid-row: 2;
+    align-content: center;
+    padding: 0 0 0 0.75rem;
+    border-top: 0;
+    border-left: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+  }
+
+  .printCopy h3 { font-size: 2.4rem; }
+
+  .darkroomFinal {
+    grid-template-columns: 1fr auto;
+    margin: 1rem 1rem 0;
+    padding: 1.5rem;
+    box-shadow: 0.45rem 0.55rem 0 var(--sun);
+  }
+
+  .darkroomFinalMascot {
+    grid-column: 2;
+    grid-row: 1;
+    width: clamp(6rem, 28vw, 8rem);
+  }
+
+  .darkroomFinalCopy {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-right: 6.25rem;
+  }
+
+  .darkroomFinalCopy h2 { font-size: 3.2rem; }
+  .darkroomFinalCopy button { width: 100%; min-width: 0; }
+
+  .projectorSequence {
+    margin: 0;
+    padding-inline: 1rem;
+  }
+
+  .projectorStop { min-height: 70svh; }
+
+  .projectorFrame {
+    top: 5.25rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "counter mascot"
+      "copy copy";
+    gap: 1rem;
+    min-height: 25rem;
+    padding: 1.25rem;
+    box-shadow: 0.45rem 0.55rem 0 color-mix(in oklch, var(--ink) 18%, transparent);
+  }
+
+  .projectorCounter {
+    grid-area: counter;
+    width: 5.2rem;
+  }
+
+  .projectorCopy { grid-area: copy; }
+  .projectorCopy h3 { font-size: 3.75rem; }
+
+  .projectorMascot {
+    grid-area: mascot;
+    justify-self: end;
+    width: 7.5rem;
+  }
+
+  .projectorFinal {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "counter mascot"
+      "copy copy";
+    margin: 0 1rem;
+    padding: 1.5rem;
+    box-shadow: 0.45rem 0.55rem 0 var(--sun);
+  }
+
+  .projectorFinalCounter {
+    grid-area: counter;
+    justify-self: start;
+  }
+
+  .projectorFinalCopy { grid-area: copy; }
+  .projectorFinalCopy h2 { font-size: 3.25rem; }
+  .projectorFinalCopy button { width: 100%; min-width: 0; }
+
+  .projectorFinalMascot {
+    grid-area: mascot;
+    width: 7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmFrame,
+  .filmFinal,
+  .print,
+  .darkroomFinal,
+  .projectorFrame,
+  .projectorFinal {
+    transition: none;
+  }
+}
