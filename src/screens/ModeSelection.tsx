@@ -6,6 +6,7 @@ import {
   type ModeSelectionChoice,
   type SelectionCardCopy,
 } from './mode-copy'
+import { ModeSelectionPrototype } from './mode-selection-prototype/ModeSelectionPrototype'
 import styles from './ModeSelection.module.css'
 
 const MODE_TAB_IDS = MODE_SELECTION_CARDS.map((mode) => mode.id)
@@ -48,6 +49,18 @@ export function ModeSelection({ onSelect, onBack }: Readonly<{
     selectMode(nextId)
   }
 
+  if (import.meta.env.DEV) {
+    return <ModeSelectionPrototype
+      onBack={onBack}
+      onInspect={selectMode}
+      onSelect={onSelect}
+      onTabListKeyDown={onTabListKeyDown}
+      registerTab={(id, node) => { tabRefs.current[id] = node }}
+      selected={selected}
+      selectedId={selectedId}
+    />
+  }
+
   return <main className={styles.screen} aria-labelledby="mode-title">
     <header className={styles.header}>
       <div className={styles.headerIdentity}>
@@ -73,7 +86,7 @@ export function ModeSelection({ onSelect, onBack }: Readonly<{
             data-tier={mode.tier}
             id={`mode-tab-${mode.id}`}
             key={mode.id}
-            onClick={() => setSelectedId(mode.id)}
+            onClick={() => selectMode(mode.id)}
             ref={(node) => { tabRefs.current[mode.id] = node }}
             role="tab"
             tabIndex={mode.id === selectedId ? 0 : -1}

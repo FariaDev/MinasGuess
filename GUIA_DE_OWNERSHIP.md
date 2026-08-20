@@ -2787,3 +2787,28 @@ não integra o código ativo deste repositório.
   rodapé; no mobile, texto e mascote continuam empilhados.
 - Arquivos: `Home.module.css`, E2E da Home e este guia.
 - Validação: gates locais e E2E desktop/mobile.
+
+### 2026-08-20 — Três protótipos editoriais para a seleção de modos
+
+- Experimento: a rota `?screen=modes` ganhou três direções descartáveis,
+  disponíveis somente em desenvolvimento por `?variant=stage`, `band` ou
+  `focus` e por uma barra flutuante de comparação.
+- Direções: **Palco editorial** divide frase e regras; **Faixa de seleção** usa
+  os quatro modos como a principal faixa gráfica; **Modo em foco** amplia uma
+  escolha e trata resumo e fatos como anotações laterais. Nenhuma delas usa
+  mascote, fotografia, card ou animação de entrada.
+- Contrato preservado: continuam existindo um `tablist` e um único `tabpanel`,
+  Clássico começa selecionado, clicar no nome apenas inspeciona, setas e
+  Home/End movem seleção e foco, e somente o CTA inicia ou configura a partida.
+  Trocar de protótipo mantém o modo inspecionado e atualiza a URL.
+- Limite: o build de produção continua renderizando a seleção estável. Nenhuma
+  das três direções foi promovida; a vencedora deve ser reimplementada fora da
+  pasta de protótipo depois do playtest.
+- Responsivo: as três composições cabem sem overflow em 1440×960 e 1280×720;
+  em 390×844, não há overflow horizontal, os alvos têm pelo menos 48 px e a
+  direção Focus usa apenas rolagem vertical curta.
+- Arquivos: `ModeSelection.tsx`, `src/screens/mode-selection-prototype/` e este
+  guia. Copy de modos, conteúdo, assets e jornada do Pablo não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 245 testes Vitest; smoke das três variantes (clique, teclado,
+  CTA, URL e preservação de seleção); E2E da Home aprovado em desktop e mobile.

@@ -1,0 +1,708 @@
+.screen {
+  --paper: var(--color-limestone);
+  --cream: var(--color-papel);
+  --ink: var(--color-ink);
+  --green: var(--color-folha);
+  --sun: var(--color-latao);
+  --clay: var(--color-barro);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100dvh;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, 5vw) max(5.75rem, env(safe-area-inset-bottom));
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.25rem;
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
+}
+
+.brand,
+.back,
+.tab,
+.action,
+.switcher button {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.brand {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2rem, 3.2vw, 2.7rem);
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+
+.back {
+  min-height: 46px;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 3px 3px 0 var(--ink);
+  font: inherit;
+  font-weight: 850;
+}
+
+.overline,
+.stageStatement > span,
+.bandIdentity > span,
+.focusStatement > span,
+.focusSummary > span,
+.focusFacts > span {
+  margin: 0;
+  color: var(--clay);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.tab strong {
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 400;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  padding: 0.38rem 0.65rem;
+  border: 1px solid color-mix(in oklch, var(--ink) 34%, transparent);
+  border-radius: 999px;
+  color: var(--green);
+  font-size: 0.8rem;
+  font-weight: 780;
+  line-height: 1;
+}
+
+.action,
+.actionMuted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(21rem, 100%);
+  min-height: 50px;
+  padding: 0.65rem 0.95rem;
+  border: 2px solid var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 900;
+}
+
+.action {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.actionMuted {
+  justify-content: center;
+  background: color-mix(in oklch, var(--paper) 78%, var(--ink));
+}
+
+.action b {
+  font-size: 1.25rem;
+}
+
+.brand:focus-visible,
+.back:focus-visible,
+.tab:focus-visible,
+.action:focus-visible,
+.switcher button:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 4px;
+}
+
+.back:hover,
+.action:hover {
+  background: color-mix(in oklch, var(--sun) 75%, var(--cream));
+}
+
+/* Direction 1 — the selected rules become a two-column editorial stage. */
+.stageCanvas {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.7fr) minmax(27rem, 1.3fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: clamp(2rem, 6vw, 6rem);
+  width: min(78rem, 100%);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 4vh, 3rem) 0.5rem;
+}
+
+.stageLead {
+  align-self: end;
+}
+
+.stageLead h1,
+.bandLead h1,
+.focusLead h1 {
+  margin: 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 400;
+  line-height: 0.88;
+}
+
+.stageLead h1 {
+  max-width: 7ch;
+  font-size: clamp(3.8rem, 7vw, 6.9rem);
+}
+
+.stageTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-self: end;
+  border-block: 2px solid var(--ink);
+}
+
+.stageTabs .tab {
+  position: relative;
+  min-height: 64px;
+  padding: 0.8rem 0.45rem;
+  border-inline-end: 1px solid color-mix(in oklch, var(--ink) 26%, transparent);
+  font-size: clamp(1.25rem, 1.7vw, 1.65rem);
+}
+
+.stageTabs .tab:last-child {
+  border-inline-end: 0;
+}
+
+.stageTabs .tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.stagePanel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.7fr) minmax(27rem, 1.3fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  min-height: clamp(20rem, 46vh, 30rem);
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
+}
+
+.stageStatement h2 {
+  max-width: 8ch;
+  margin: 0.45rem 0 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3.7rem, 7.4vw, 7.4rem);
+  font-weight: 400;
+  line-height: 0.82;
+  text-wrap: balance;
+}
+
+.stageDetails {
+  display: grid;
+  gap: 1.15rem;
+  align-content: center;
+  padding-inline-start: clamp(1rem, 3vw, 3rem);
+  border-inline-start: 5px solid var(--sun);
+}
+
+.stageDetails > p {
+  max-width: 31rem;
+  margin: 0;
+  color: var(--green);
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* Direction 2 — all four choices form the main graphic band. */
+.bandCanvas {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: center;
+  width: min(80rem, 100%);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 3vh, 2.25rem) 0.5rem;
+}
+
+.bandLead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.7fr);
+  align-items: end;
+  gap: 0.25rem 3rem;
+  padding-block-end: clamp(1rem, 3vh, 2rem);
+}
+
+.bandLead h1 {
+  font-size: clamp(3.5rem, 6.6vw, 6.3rem);
+}
+
+.bandLead > p:last-child {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  margin: 0;
+  padding-block-start: 0.75rem;
+  border-block-start: 4px solid var(--sun);
+  color: var(--green);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.45;
+}
+
+.bandTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--ink);
+}
+
+.bandTabs .tab {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  min-height: clamp(7rem, 15vh, 9rem);
+  padding: 1rem;
+  border-inline-end: 1px solid color-mix(in oklch, var(--cream) 24%, transparent);
+  color: var(--cream);
+  text-align: start;
+}
+
+.bandTabs .tab:last-child {
+  border-inline-end: 0;
+}
+
+.bandTabs .tab strong {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  line-height: 0.95;
+}
+
+.bandTabs .tab small {
+  color: color-mix(in oklch, var(--cream) 72%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.bandTabs .tab[aria-selected="true"] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.bandTabs .tab[aria-selected="true"] small {
+  color: var(--ink);
+}
+
+.bandPanel {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.1fr) minmax(13rem, 0.85fr) minmax(12rem, 0.8fr);
+  grid-template-rows: auto auto;
+  gap: 1rem clamp(1.25rem, 3vw, 3rem);
+  align-content: center;
+  align-items: center;
+  min-height: clamp(15rem, 32vh, 21rem);
+  border-block-end: 2px solid var(--ink);
+}
+
+.bandIdentity {
+  grid-row: 1 / 3;
+}
+
+.bandIdentity h2 {
+  max-width: 10ch;
+  margin: 0.35rem 0 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3rem, 5vw, 5rem);
+  font-weight: 400;
+  line-height: 0.86;
+  text-wrap: balance;
+}
+
+.bandSummary {
+  margin: 0;
+  color: var(--green);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.45;
+}
+
+.bandPanel .facts {
+  grid-column: 2;
+}
+
+.bandPanel .action,
+.bandPanel .actionMuted {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+/* Direction 3 — one choice dominates; the selector becomes a base rail. */
+.focusCanvas {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: center;
+  width: min(78rem, 100%);
+  margin-inline: auto;
+  padding-block: clamp(1rem, 3vh, 2rem) 0.5rem;
+}
+
+.focusLead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
+}
+
+.focusLead h1 {
+  font-size: clamp(2.6rem, 4.5vw, 4.3rem);
+}
+
+.focusPanel {
+  display: grid;
+  grid-template-columns: 0.25fr minmax(19rem, 1.35fr) minmax(14rem, 0.75fr);
+  grid-template-rows: 1fr auto;
+  gap: 1rem clamp(1rem, 3vw, 3rem);
+  align-items: center;
+  min-height: clamp(24rem, 48vh, 32rem);
+}
+
+.focusNumber {
+  align-self: start;
+  padding-block-start: 2rem;
+  color: var(--sun);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3.5rem, 6vw, 6rem);
+  line-height: 1;
+}
+
+.focusStatement h2 {
+  max-width: 8ch;
+  margin: 0.45rem 0 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(5rem, 9vw, 9rem);
+  font-weight: 400;
+  line-height: 0.75;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.focusSummary,
+.focusFacts {
+  align-self: center;
+  padding-block-start: 0.75rem;
+  border-block-start: 3px solid var(--sun);
+}
+
+.focusSummary p {
+  margin: 0.65rem 0 0;
+  color: var(--green);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.45;
+}
+
+.focusFacts {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.focusFacts .facts {
+  margin-block-start: 0.65rem;
+}
+
+.focusPanel .action,
+.focusPanel .actionMuted {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.focusTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block-start: 3px solid var(--ink);
+}
+
+.focusTabs .tab {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 58px;
+  padding: 0.65rem 0.8rem;
+  border-inline-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
+  text-align: start;
+}
+
+.focusTabs .tab:last-child {
+  border-inline-end: 0;
+}
+
+.focusTabs .tab strong {
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+}
+
+.tabNumber {
+  color: var(--clay);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+}
+
+.focusTabs .tab[aria-selected="true"] {
+  box-shadow: inset 0 5px 0 var(--sun);
+  background: var(--cream);
+}
+
+.switcher {
+  position: fixed;
+  z-index: 30;
+  inset-inline-start: 50%;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto minmax(11rem, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(31rem, calc(100vw - 2rem));
+  padding: 0.45rem;
+  border: 3px solid var(--cream);
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 12px 28px color-mix(in oklch, var(--ink) 28%, transparent);
+  color: var(--cream);
+}
+
+.switcher button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+  font: inherit;
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+
+.switcher div {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.switcher span {
+  color: var(--sun);
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.switcher strong {
+  overflow: hidden;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 55rem) {
+  .stageCanvas,
+  .stagePanel {
+    grid-template-columns: minmax(12rem, 0.75fr) minmax(21rem, 1.25fr);
+    column-gap: 2rem;
+  }
+
+  .stageStatement h2 {
+    font-size: clamp(3.3rem, 8vw, 5rem);
+  }
+
+  .bandPanel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .bandPanel .action,
+  .bandPanel .actionMuted {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .focusPanel {
+    grid-template-columns: 0.2fr minmax(17rem, 1fr) minmax(12rem, 0.65fr);
+  }
+}
+
+@media (max-width: 45rem) {
+  .screen {
+    display: block;
+    min-height: 100dvh;
+    padding-inline: 1rem;
+    padding-block-end: 6.5rem;
+  }
+
+  .header {
+    min-height: 3.5rem;
+    border-block-end: 0;
+  }
+
+  .brand { font-size: 2rem; }
+  .back { min-height: 42px; }
+
+  .stageCanvas,
+  .bandCanvas,
+  .focusCanvas {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 1rem;
+    padding-block-start: 1.25rem;
+  }
+
+  .stageLead h1,
+  .bandLead h1,
+  .focusLead h1 {
+    max-width: none;
+    font-size: clamp(3rem, 14vw, 4.1rem);
+  }
+
+  .stageTabs,
+  .bandTabs,
+  .focusTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 0;
+    background: transparent;
+    gap: 0.4rem;
+  }
+
+  .stageTabs .tab,
+  .bandTabs .tab,
+  .focusTabs .tab {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid color-mix(in oklch, var(--ink) 34%, transparent);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    box-shadow: none;
+    font-size: 1.35rem;
+    text-align: start;
+  }
+
+  .bandTabs .tab strong,
+  .focusTabs .tab strong {
+    font-size: 1.35rem;
+  }
+
+  .stageTabs .tab[aria-selected="true"],
+  .bandTabs .tab[aria-selected="true"],
+  .focusTabs .tab[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--cream);
+    box-shadow: inset 5px 0 0 var(--sun);
+  }
+
+  .bandTabs .tab small {
+    display: none;
+  }
+
+  .stagePanel,
+  .bandPanel,
+  .focusPanel {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 1rem;
+    min-height: 0;
+    padding-block: 1.5rem;
+    border-block: 2px solid var(--ink);
+  }
+
+  .stageStatement h2,
+  .bandIdentity h2,
+  .focusStatement h2 {
+    max-width: 9ch;
+    font-size: clamp(3.7rem, 16vw, 5.25rem);
+    line-height: 0.82;
+  }
+
+  .stageDetails {
+    padding-inline-start: 1rem;
+  }
+
+  .bandLead {
+    display: block;
+    padding-block-end: 0;
+  }
+
+  .bandLead > p:last-child {
+    margin-block-start: 0.8rem;
+    padding-block-start: 0.6rem;
+  }
+
+  .bandIdentity,
+  .bandPanel .facts,
+  .bandPanel .action,
+  .bandPanel .actionMuted,
+  .focusFacts,
+  .focusPanel .action,
+  .focusPanel .actionMuted {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .focusLead {
+    display: block;
+  }
+
+  .focusNumber {
+    display: none;
+  }
+
+  .focusTabs {
+    grid-row: 2;
+  }
+
+  .focusPanel {
+    grid-row: 3;
+  }
+
+  .focusSummary,
+  .focusFacts {
+    padding-block-start: 0.6rem;
+  }
+
+  .action,
+  .actionMuted {
+    width: 100%;
+  }
+
+  .switcher {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    width: calc(100vw - 1.25rem);
+    inset-block-end: max(0.6rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 24rem) {
+  .switcher strong { font-size: 0.78rem; }
+  .facts li { font-size: 0.72rem; }
+}
