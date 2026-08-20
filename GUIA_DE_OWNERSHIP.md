@@ -53,6 +53,9 @@ esta seção é o que vale agora.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
   alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
   as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
+- Movimento: uma ação tem no máximo um gesto expressivo. A pilha se move apenas
+  quando a foto troca; seleção e Quiz usam transições funcionais; o Resultado
+  tem celebração curta. A jornada do Pablo permanece o único trecho longo.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
 - Share do carimbo: só no Caderno de cidade descoberta; nomeia essa cidade.
 - Jornada (~22–27 s): recorte do Pablo. Voltar da Coleção não a reinicia.
@@ -2856,3 +2859,25 @@ não integra o código ativo deste repositório.
   verticalmente. Em 1280×720, ficha e CTA permanecem inteiros no viewport.
 - Escopo: somente composição visual e rótulos de estado. Pontuação, reducer,
   timer, hints, conteúdo, foto, curiosidade e jornada do Pablo não mudaram.
+
+### 2026-08-20 — Orçamento de movimento da interface
+
+- Regra: cada tela ou resposta do jogador reserva movimento expressivo para um
+  único gesto; cor, foco e pressão continuam como microtransições funcionais.
+- Home: a pilha não anima ao montar. A troca de 520 ms ao clicar na fotografia
+  continua sendo sua assinatura, com a mesma alternativa sem movimento.
+- Quiz: a tela não desliza ao abrir. Depois da resposta, ficha, curiosidade,
+  confirmação e CTA aparecem estáticos; a mudança de estado das alternativas é
+  o único feedback animado. A folha de dica mantém sua entrada funcional.
+- Resultado: a tela não repete uma entrada depois da jornada. Vitória usa 18
+  partículas de confete, com término total em até 3 s; derrota conserva apenas
+  um assentamento curto no placar, sem balançar também o marcador.
+- Limites: a seleção estável não ganha animação nova; no protótipo do disco,
+  somente o ponteiro responde à troca. `PostMatchJourney`, seus tempos, câmera,
+  assets e botão de pular não mudaram.
+- Proteção: `motion-budget.spec.ts` verifica Home, Quiz e Resultado em desktop
+  baixo e telefone; os contratos existentes de `prefers-reduced-motion`
+  continuam obrigatórios.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  245 testes Vitest; 15 E2E aprovados e 1 pulado por aplicabilidade entre
+  desktop-low/mobile, incluindo fluxo Clássico e movimento reduzido.

@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+
+test('reserves expressive motion for one beat at a time', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0.999 })
+
+  await page.goto('/?screen=home')
+  const photoStack = page.getByTestId('atlas-clue-viewer')
+  await expect(photoStack).toBeVisible()
+  await expect.poll(() => photoStack.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  const activePhoto = photoStack.locator('[data-active="true"]')
+  await expect(activePhoto).toBeVisible()
+  await expect.poll(() => activePhoto.evaluate((element) => getComputedStyle(element).transitionDuration)).toContain('0.52s')
+
+  await page.goto('/?screen=quiz')
+  const quiz = page.getByTestId('quiz-screen')
+  await expect(quiz).toBeVisible()
+  await expect.poll(() => quiz.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  const correct = Number(await quiz.getAttribute('data-correct-option'))
+  const wrong = correct === 1 ? 2 : 1
+  await page.getByTestId(`answer-option-${wrong}`).click()
+  await expect(page.getByTestId('quiz-feedback')).toBeVisible()
+  await expect(page.getByTestId('quiz-photo-note')).toBeVisible()
+  for (const testId of ['quiz-feedback', 'quiz-photo-note', 'quiz-continuation']) {
+    await expect.poll(() => page.getByTestId(testId).evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  }
+
+  await page.goto('/?screen=result')
+  const result = page.getByTestId('result-screen')
+  await expect(result).toBeVisible()
+  await expect.poll(() => result.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  const confetti = page.getByTestId('result-confetti')
+  await expect(confetti).toBeVisible()
+  await expect(confetti.locator('i')).toHaveCount(18)
+  const longestConfettiMs = await confetti.locator('i').evaluateAll((particles) => Math.max(...particles.map((particle) => {
+    const style = getComputedStyle(particle)
+    return (Number.parseFloat(style.animationDelay) + Number.parseFloat(style.animationDuration)) * 1_000
+  })))
+  expect(longestConfettiMs).toBeLessThanOrEqual(3_000)
+})
+
