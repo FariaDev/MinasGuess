@@ -2779,3 +2779,11 @@ não integra o código ativo deste repositório.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
   45 arquivos e 245 testes Vitest; Home e contratos mobile aprovados por E2E em
   desktop e mobile.
+
+### 2026-08-19 — Mascote alinhado ao manifesto
+
+- Layout: no desktop, o mascote `bussola` fica centralizado verticalmente com o
+  bloco de título, texto e CTA à sua esquerda. Ele não fica mais apoiado no
+  rodapé; no mobile, texto e mascote continuam empilhados.
+- Arquivos: `Home.module.css`, E2E da Home e este guia.
+- Validação: gates locais e E2E desktop/mobile.

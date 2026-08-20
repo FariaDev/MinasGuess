@@ -34,6 +34,14 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(manifesto.getByRole('heading', { name: 'Toda cidade deixa pistas.' })).toBeVisible()
   await expect(manifesto).toContainText('Elas estão na arquitetura, no relevo, na vegetação e naquele detalhe que quase passa despercebido.')
   await expect(manifesto.locator('picture')).toHaveCount(1)
+  if (testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile') {
+    await expect.poll(() => manifesto.evaluate((section) => {
+      const copy = section.querySelector('div')?.getBoundingClientRect()
+      const mascot = section.querySelector('picture')?.getBoundingClientRect()
+      if (!copy || !mascot) return Number.POSITIVE_INFINITY
+      return Math.abs((copy.top + copy.height / 2) - (mascot.top + mascot.height / 2))
+    })).toBeLessThanOrEqual(2)
+  }
   await expect(page.locator('#atlas-mechanics')).toHaveCount(0)
   await expect(page.getByTestId('home-mechanics-rail')).toHaveCount(0)
   await expect(page.getByTestId('home-final-cta')).toHaveCount(0)
