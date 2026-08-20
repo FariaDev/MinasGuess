@@ -99,7 +99,15 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   const continuationRef = useRef<HTMLDivElement>(null)
   const imageViewerTriggerRef = useRef<HTMLButtonElement>(null)
   const hintCloseRef = useRef<HTMLButtonElement>(null)
+  const hintActionRef = useRef<HTMLButtonElement>(null)
+  const hintViewRef = useRef<HTMLButtonElement>(null)
+  const hintReturnFocusRef = useRef<HTMLButtonElement | null>(null)
   const settleTimerRef = useRef<number | null>(null)
+
+  const closeHintSheet = () => {
+    setHintSheetOpen(false)
+    window.requestAnimationFrame(() => hintReturnFocusRef.current?.focus())
+  }
 
   useEffect(() => () => {
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
@@ -111,7 +119,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        setHintSheetOpen(false)
+        closeHintSheet()
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -170,7 +178,13 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   }
 
   const useHint = () => {
+    if (!hintSheetOpen) hintReturnFocusRef.current = hintActionRef.current
     onHint()
+    setHintSheetOpen(true)
+  }
+
+  const openHintSheet = () => {
+    hintReturnFocusRef.current = hintViewRef.current
     setHintSheetOpen(true)
   }
 
@@ -276,7 +290,6 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           : undefined}
       >
         <div className={styles.decisionTopline} data-testid="quiz-round-meta">
-          <span>Rodada {String(state.roundIndex + 1).padStart(2, '0')}</span>
           <strong>{roundPoints} pontos</strong>
         </div>
 
@@ -298,18 +311,21 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
                 : `Dica ${state.hintIndex} usada · −${state.roundPenalty} pontos`
             : 'Cada dica custa 25 pontos.'}</p>
           <div className={styles.hintActions}>
-            {visibleHint ? <button className={`${styles.hintButton} ${styles.viewHintButton}`} onClick={() => setHintSheetOpen(true)}>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</button> : null}
-            <button className={styles.hintButton} onClick={useHint} disabled={answered || state.hintIndex >= maxHints} data-testid="quiz-hint-button">{state.hintIndex >= maxHints ? 'Dicas usadas' : visibleHint ? 'Usar próxima dica' : 'Usar dica'}</button>
+            {visibleHint ? <button className={`${styles.hintButton} ${styles.viewHintButton}`} onClick={openHintSheet} ref={hintViewRef}>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</button> : null}
+            <button className={styles.hintButton} onClick={useHint} disabled={answered || state.hintIndex >= maxHints} data-testid="quiz-hint-button" ref={hintActionRef}>{state.hintIndex >= maxHints ? 'Dicas usadas' : visibleHint ? 'Usar próxima dica' : 'Usar dica'}</button>
           </div>
         </div>}
 
-        {hintSheetOpen && visibleHint && !answered ? <aside className={styles.hintSheet} role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title">
-          <div className={styles.hintSheetHandle} aria-hidden="true" />
-          <span>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : freeHintFromFetimon ? `Dica ${state.hintIndex} · inclui grátis · −${state.roundPenalty}` : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</span>
-          <h2 id="hint-sheet-title">Dica da rodada</h2>
-          <p>{visibleHint}</p>
-          <div><button ref={hintCloseRef} type="button" onClick={() => setHintSheetOpen(false)}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
-        </aside> : null}
+        {hintSheetOpen && visibleHint && !answered ? <>
+          <div className={styles.hintScrim} aria-hidden="true" />
+          <aside className={styles.hintSheet} role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title">
+            <div className={styles.hintSheetHandle} aria-hidden="true" />
+            <span>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : freeHintFromFetimon ? `Dica ${state.hintIndex} · inclui grátis · −${state.roundPenalty}` : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</span>
+            <h2 id="hint-sheet-title">Dica da rodada</h2>
+            <p>{visibleHint}</p>
+            <div><button ref={hintCloseRef} type="button" onClick={closeHintSheet}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
+          </aside>
+        </> : null}
 
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">
           {city.options.map((option, index) => {
@@ -324,13 +340,6 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
             <strong data-testid="quiz-feedback-title"><span aria-hidden="true">{feedbackIcon}</span> {feedbackTitle}</strong>
             <p data-testid="quiz-feedback-body">{feedbackBody}</p>
             {rareLine ? <p className={primitiveStyles.feedbackCuriosity} data-testid="quiz-rare-line"><strong>Fala da estrada</strong> {rareLine}</p> : null}
-            <a
-              className={styles.feedbackLearnMore}
-              data-testid="quiz-feedback-learn-more"
-              href={cityLearnMoreUrl(city.name)}
-              rel="noreferrer"
-              target="_blank"
-            >Saiba mais</a>
           </FeedbackPanel>
         </div> : null}
 

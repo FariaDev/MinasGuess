@@ -41,6 +41,18 @@ test('City Notebook and enlarged photograph have no automated structural WCAG A/
   await expectAxeClean(page)
 })
 
+test('Quiz hint ticket has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Hint dialog accessibility runs once on desktop')
+  await page.goto('/?screen=quiz')
+  const hintButton = page.getByTestId('quiz-hint-button')
+  await hintButton.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fechar dica' })).toBeFocused()
+  await expectAxeClean(page)
+  await page.keyboard.press('Escape')
+  await expect(hintButton).toBeFocused()
+})
+
 test('manual result sharing fallback has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Manual sharing accessibility runs once on desktop')
   await page.addInitScript(() => {

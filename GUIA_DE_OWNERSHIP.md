@@ -35,7 +35,7 @@ Uma forma precisa de explicar isso ao orientador é:
 > manualmente todas as linhas, mas consigo explicar o fluxo principal, as regras
 > e como o projeto é verificado.
 
-## Estado vigente (2026-08-19)
+## Estado vigente (2026-08-20)
 
 Leia isto antes do registro contínuo. O registro guarda tentativas revertidas;
 esta seção é o que vale agora.
@@ -50,7 +50,9 @@ esta seção é o que vale agora.
   do hero, um manifesto editorial claro fecha com “Toda cidade deixa pistas.”,
   um único mascote estático e “Jogar agora”. “O jogo” na navbar aponta para ele.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
-- Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
+- Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
+  alternativas em cápsulas; depois de responder, o h1 é o nome da cidade e o
+  painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
 - Share do carimbo: só no Caderno de cidade descoberta; nomeia essa cidade.
 - Jornada (~22–27 s): recorte do Pablo. Voltar da Coleção não a reinicia.
@@ -2816,3 +2818,26 @@ não integra o código ativo deste repositório.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
   45 arquivos e 245 testes Vitest; smoke de layout, clique, teclado, foco,
   movimento reduzido e CTAs; E2E da Home em desktop e mobile.
+
+### 2026-08-20 — Quiz como ficha de palpite tátil
+
+- Hierarquia: fotografia, pergunta e cidade revelada continuam sendo os
+  protagonistas. “Rodada 01” sai da ficha porque já existe no cabeçalho; os
+  pontos viram um selo compacto e o status de resposta fica subordinado.
+- Escolha: as quatro cidades deixam a lista retangular compartilhada e passam a
+  usar cápsulas independentes, com marcador circular, sombra curta, nomes que
+  quebram linha e alvos de pelo menos 44 px.
+- Dica: o comportamento não muda. A folha aparece como um único bilhete sobre a
+  ficha, cobre visualmente o conteúdo de fundo, mantém custo, próxima dica,
+  foco inicial e Escape, e devolve o foco ao controle que a abriu.
+- Feedback: a altura do desktop continua estável para a fotografia não saltar.
+  Cidade, comparação das respostas, confirmação e CTA ocupam o centro da ficha;
+  no telefone seguem o fluxo natural. “Saiba mais” fica somente na fotografia,
+  ao lado da fonte e da curiosidade.
+- Escopo: reducer, timers, regras, conteúdo, imagem, cabeçalho, viewer,
+  curiosidade e jornada do Pablo não mudaram.
+- Arquivos: `Quiz.tsx`, `Quiz.module.css`, E2E Classic/acessibilidade e este
+  guia.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  245 testes Vitest; E2E Classic, Challenge, mobile, acessibilidade e matriz das
+  50 cidades; inspeção em 1280×720, 834×1112, 360×740 e 320×568.
