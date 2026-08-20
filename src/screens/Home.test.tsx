@@ -34,6 +34,9 @@ describe('Home mechanics', () => {
     expect(rail).not.toHaveTextContent('Cafezal')
     expect(rail).not.toHaveTextContent('UMA FOTOGRAFIA ABRE A RODADA')
     expect(screen.queryByTestId('home-modes-rail')).toBeNull()
+    expect(document.querySelector('#atlas-mechanics')).toHaveAttribute('data-revealed', 'true')
+    expect(screen.getByTestId('home-final-cta')).toHaveAttribute('data-revealed', 'true')
+    expect(screen.queryByText('Pronto?')).toBeNull()
   })
 
   it('sends Jogar agora and Modos to mode selection, not a match', () => {

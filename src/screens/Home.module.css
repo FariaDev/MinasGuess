@@ -202,6 +202,8 @@
   margin: 0.15rem 0 0;
   opacity: 0.96;
   filter: drop-shadow(0 0.15rem 0.25rem color-mix(in oklch, var(--ink) 14%, transparent));
+  transform: translateY(0) scale(1);
+  transition: opacity 520ms ease-out, transform 680ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .mascotCta {
@@ -220,6 +222,16 @@
   margin-inline: auto;
   padding: clamp(3rem, 7vw, 5.5rem) max(1rem, 5vw);
 }
+
+.mechanics[data-revealed='false'] .mascotStep {
+  opacity: 0;
+  transform: translateY(0.8rem) scale(0.96);
+}
+
+.timelineStep:nth-child(1) .mascotStep { transition-delay: 80ms; }
+.timelineStep:nth-child(2) .mascotStep { transition-delay: 170ms; }
+.timelineStep:nth-child(3) .mascotStep { transition-delay: 260ms; }
+.timelineStep:nth-child(4) .mascotStep { transition-delay: 350ms; }
 
 .sectionHeading {
   display: grid;
@@ -280,7 +292,18 @@
   right: calc(-1 * clamp(1.25rem, 3vw, 2.25rem));
   height: 2px;
   background: color-mix(in oklch, var(--ink) 18%, transparent);
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition: transform 680ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
+
+.mechanics[data-revealed='false'] .timelineRail::before {
+  transform: scaleX(0);
+}
+
+.timelineStep:nth-child(1) .timelineRail::before { transition-delay: 70ms; }
+.timelineStep:nth-child(2) .timelineRail::before { transition-delay: 160ms; }
+.timelineStep:nth-child(3) .timelineRail::before { transition-delay: 250ms; }
 
 .timelineStep:last-child .timelineRail::before {
   display: none;
@@ -326,43 +349,9 @@
   line-height: 1.45;
 }
 
-.mechanicsClose {
-  max-width: none;
-  margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0;
-  color: color-mix(in oklch, var(--ink) 72%, var(--green));
-  font-size: 1.08rem;
-  font-weight: 500;
-  line-height: 1.45;
-}
-
-.mechanicsCloseLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 850;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22rem;
-  vertical-align: middle;
-}
-
-.mechanicsCloseLink:hover {
-  color: var(--clay);
-}
-
-.mechanicsCloseLink:focus-visible {
-  outline: 3px solid var(--clay);
-  outline-offset: 3px;
-  border-radius: 0.2rem;
-}
-
 .finalCta {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -372,9 +361,41 @@
   min-height: 28rem;
   /* Use % of the full-bleed strip — 100vw includes the scrollbar and causes horizontal overflow. */
   padding: clamp(3.5rem, 8vw, 6.5rem) max(1rem, calc((100% - 56rem) / 2));
-  background: var(--forest);
+  overflow: hidden;
   color: var(--cream);
   text-align: start;
+}
+
+.finalCta::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--forest);
+  transform: translateY(0);
+  transition: transform 720ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.finalCta[data-revealed='false']::before {
+  transform: translateY(100%);
+}
+
+.finalCta > * {
+  position: relative;
+  z-index: 1;
+}
+
+.finalCta .mascotCta,
+.finalCtaCopy {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 480ms ease-out 170ms, transform 620ms cubic-bezier(0.2, 0.75, 0.25, 1) 170ms;
+}
+
+.finalCta[data-revealed='false'] .mascotCta,
+.finalCta[data-revealed='false'] .finalCtaCopy {
+  opacity: 0;
+  transform: translateY(0.9rem);
 }
 
 .finalCtaCopy {
@@ -489,7 +510,12 @@
     left: 50%;
     width: 2px;
     height: auto;
-    transform: translateX(-50%);
+    transform: translateX(-50%) scaleY(1);
+    transform-origin: center top;
+  }
+
+  .mechanics[data-revealed='false'] .timelineRail::before {
+    transform: translateX(-50%) scaleY(0);
   }
 
   .timelineIndex {
@@ -580,11 +606,6 @@
     align-self: start;
     margin-block-start: 0.1rem;
   }
-  .mechanicsClose {
-    margin-block-start: 1.15rem;
-    font-size: 1rem;
-  }
-
   .finalCta {
     gap: 1.5rem;
     min-height: 14rem;
@@ -596,9 +617,38 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mascotStep,
+  .finalCta .mascotCta,
+  .finalCtaCopy,
+  .timelineRail::before,
+  .finalCta::before {
+    transition: none;
+  }
+
+  .mechanics[data-revealed='false'] .mascotStep,
+  .finalCta[data-revealed='false'] .mascotCta,
+  .finalCta[data-revealed='false'] .finalCtaCopy {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mechanics[data-revealed='false'] .timelineRail::before {
+    transform: scaleX(1);
+  }
+
+  .finalCta[data-revealed='false']::before {
+    transform: none;
+  }
+
   .primaryButton,
   .secondaryButton { transition: none; }
 
   .primaryButton:hover,
   .secondaryButton:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 60rem) {
+  .mechanics[data-revealed='false'] .timelineRail::before {
+    transform: translateX(-50%) scaleY(1);
+  }
 }

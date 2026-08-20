@@ -46,6 +46,10 @@ esta seção é o que vale agora.
   teclado avança para a próxima pista, a última volta à primeira e não existe
   mais switch no canto. A lista atual tem quatro fotos: duas de Poços de
   Caldas, uma de Capitólio e uma de São Thomé das Letras.
+- “Como funciona” preserva a timeline original e usa movimento somente como
+  acabamento: as linhas se desenham e os mascotes entram uma vez ao alcançar a
+  seção. O CTA verde final sobe em seguida; com movimento reduzido, tudo aparece
+  imediatamente. A Home tem “Jogar agora” apenas no hero e no CTA final.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
@@ -2738,3 +2742,23 @@ não integra o código ativo deste repositório.
   guia. Jornada do Pablo, modos, conteúdo e assets permanecem inalterados.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
   45 arquivos e 245 testes Vitest; E2E da Home aprovado em desktop e mobile.
+
+### 2026-08-19 — Movimento sutil no fechamento da Home
+
+- Decisão: os protótipos de filme, laboratório e projetor foram rejeitados e
+  continuam preservados somente na branch `prototype/home-motion-closing`, no
+  commit `503a986`. Nenhum seletor ou parâmetro de variante foi promovido.
+- Comportamento: a estrutura e a copy originais de “Como funciona” permanecem.
+  Ao entrar no viewport, as três ligações da timeline se desenham e os quatro
+  mascotes sobem discretamente, em sequência. A revelação acontece uma vez por
+  montagem; voltar à seção não reinicia a animação.
+- Fecho: o link pequeno “Pronto? Jogar agora.” foi removido por repetir a ação.
+  A faixa verde final sobe uma vez e apresenta mascote, texto e o CTA principal.
+- Acesso e robustez: `IntersectionObserver` só coordena a entrada visual. Sem
+  suporte ao recurso, ou com `prefers-reduced-motion: reduce`, o conteúdo nasce
+  completamente visível e sem transições. Nenhum texto depende da animação.
+- Arquivos: `Home.tsx`, `Home.module.css`, testes unitários/e2e e este guia.
+  Pilha de fotografias, modos, conteúdo, assets e jornada do Pablo não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 245 testes Vitest; quatro casos E2E da Home aprovados em
+  desktop e mobile, incluindo movimento reduzido e revelação única.

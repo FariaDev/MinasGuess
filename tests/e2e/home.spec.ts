@@ -35,7 +35,20 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(mechanics).not.toContainText('Igreja')
   await expect(mechanics).not.toContainText('Cafezal')
   await expect(page.getByTestId('home-modes-rail')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Jogar agora' })).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Jogar agora' })).toHaveCount(2)
+  await expect(page.getByText('Pronto?', { exact: true })).toHaveCount(0)
+
+  const mechanicsSection = page.locator('#atlas-mechanics')
+  await expect(mechanicsSection).toHaveAttribute('data-revealed', 'false')
+  await mechanicsSection.scrollIntoViewIfNeeded()
+  await expect(mechanicsSection).toHaveAttribute('data-revealed', 'true')
+
+  const finalCta = page.getByTestId('home-final-cta')
+  await expect(finalCta).toHaveAttribute('data-revealed', 'false')
+  await finalCta.scrollIntoViewIfNeeded()
+  await expect(finalCta).toHaveAttribute('data-revealed', 'true')
+  await page.locator('#atlas-inicio').scrollIntoViewIfNeeded()
+  await expect(mechanicsSection).toHaveAttribute('data-revealed', 'true')
 
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href]')].every((target) => {
@@ -57,4 +70,17 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
   await expect(page.getByRole('button', { name: 'Jogar Desafio' })).toBeVisible()
+})
+
+test('shows the Home immediately when reduced motion is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?screen=home')
+
+  const mechanicsSection = page.locator('#atlas-mechanics')
+  const finalCta = page.getByTestId('home-final-cta')
+  await expect(mechanicsSection).toHaveAttribute('data-revealed', 'true')
+  await expect(finalCta).toHaveAttribute('data-revealed', 'true')
+  await expect(finalCta.getByRole('heading', { name: 'Pronto para jogar?' })).toBeVisible()
+  expect(await finalCta.evaluate((element) => getComputedStyle(element, '::before').transitionDuration)).toBe('0s')
+  expect(await mechanicsSection.locator('picture').first().evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s')
 })
