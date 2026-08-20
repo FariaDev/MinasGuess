@@ -56,6 +56,8 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.getByTestId(`answer-option-${firstWrongOption}`).click()
   await expect(page.getByTestId('quiz-feedback')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
+  await expect(page.getByText('Seu palpite', { exact: true })).toBeVisible()
+  await expect(page.getByText('Resposta correta', { exact: true })).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-learn-more')).toHaveCount(0)
   await expect(page.getByTestId('quiz-learn-more')).toBeVisible()
   if (!isMobile) {

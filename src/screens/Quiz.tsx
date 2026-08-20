@@ -289,14 +289,13 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           }
           : undefined}
       >
-        <div className={styles.decisionTopline} data-testid="quiz-round-meta">
-          <strong>{roundPoints} pontos</strong>
-        </div>
-
         <div className={styles.questionBlock} data-revealed={answered ? 'true' : undefined}>
-          <p className={styles.questionLabel}>{answered
-            ? feedbackKind === 'correct' ? 'Você descobriu' : 'A cidade era'
-            : 'Escolha uma cidade'}</p>
+          <div className={styles.questionMeta} data-testid="quiz-round-meta">
+            <p className={styles.questionLabel}>{answered
+              ? feedbackKind === 'correct' ? 'Você descobriu' : 'A cidade era'
+              : 'Escolha uma cidade'}</p>
+            <strong className={styles.scoreBadge}>{roundPoints} pontos</strong>
+          </div>
           <h1 className={styles.question} id="quiz-title" data-testid="quiz-question">
             {answered ? city.name : city.question}
           </h1>

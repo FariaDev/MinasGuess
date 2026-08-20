@@ -51,8 +51,8 @@ esta seção é o que vale agora.
   um único mascote estático e “Jogar agora”. “O jogo” na navbar aponta para ele.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
-  alternativas em cápsulas; depois de responder, o h1 é o nome da cidade e o
-  painel não o repete.
+  alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
+  as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
 - Share do carimbo: só no Caderno de cidade descoberta; nomeia essa cidade.
 - Jornada (~22–27 s): recorte do Pablo. Voltar da Coleção não a reinicia.
@@ -2841,3 +2841,18 @@ não integra o código ativo deste repositório.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
   245 testes Vitest; E2E Classic, Challenge, mobile, acessibilidade e matriz das
   50 cidades; inspeção em 1280×720, 834×1112, 360×740 e 320×568.
+
+### 2026-08-20 — Menos cápsulas e feedback mais direto no Quiz
+
+- Forma: a borda externa da ficha, as alternativas e a folha de dica passam a
+  usar cantos médios. Cápsulas ficam reservadas ao selo de pontos e aos botões,
+  que são os elementos compactos ou acionáveis da composição.
+- Comparação: depois da resposta, as duas alternativas relevantes recebem os
+  rótulos explícitos “Seu palpite” e “Resposta correta” acima dos nomes. O
+  marcador continua mostrando × ou ✓, sem mudar semântica nem ordem.
+- Conclusão: acerto/erro, explicação curta e eventual “Fala da estrada” formam
+  uma faixa com acento lateral; o CTA abaixo encerra a leitura da ficha.
+- Responsivo: não há overflow horizontal em 393 px e o fluxo pode rolar
+  verticalmente. Em 1280×720, ficha e CTA permanecem inteiros no viewport.
+- Escopo: somente composição visual e rótulos de estado. Pontuação, reducer,
+  timer, hints, conteúdo, foto, curiosidade e jornada do Pablo não mudaram.

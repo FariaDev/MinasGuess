@@ -18,7 +18,7 @@ export function ActionButton({ children, className = '', tone = 'gold', ...props
 export function AnswerOption({ index, children, state = 'idle', disabled = false, onClick }: Readonly<{ index: number; children: ReactNode; state?: 'idle' | 'correct' | 'wrong'; disabled?: boolean; onClick?: () => void }>) {
   const marker = state === 'correct' ? '✓' : state === 'wrong' ? '×' : String(index)
   const label = state === 'correct' ? 'Resposta correta' : state === 'wrong' ? 'Resposta marcada incorreta' : `Alternativa ${index}`
-  const stateText = state === 'correct' ? 'Certa' : state === 'wrong' ? 'Incorreta' : `Alternativa ${index}`
+  const stateText = state === 'correct' ? 'Resposta correta' : state === 'wrong' ? 'Seu palpite' : `Alternativa ${index}`
   const stateClass = state === 'correct' ? styles.answercorrect : state === 'wrong' ? styles.answerwrong : ''
   return <button className={`${styles.answerOption} ${stateClass}`} aria-label={`${label}: ${children}`} data-answer-state={state} data-testid={`answer-option-${index}`} disabled={disabled} onClick={onClick}>
     <span className={styles.answerCopy}><strong>{children}</strong><small>{stateText}</small></span>
