@@ -2716,3 +2716,6 @@ não integra o código ativo deste repositório.
 - Arquivos: `Home.tsx`, `src/screens/home-motion-prototype/` e este guia.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
   45 arquivos e 244 testes Vitest aprovados.
+- Correção pós-playtest: a revelação granular agora herda a altura mínima do
+  visualizador. Sem isso, suas duas imagens absolutamente posicionadas não
+  participavam do layout e o grid colapsava, deixando somente a legenda.

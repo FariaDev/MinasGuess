@@ -33,6 +33,10 @@
   filter: saturate(0.88) brightness(0.94);
 }
 
+.revealViewer.revealViewer figure {
+  min-height: inherit;
+}
+
 .revealStage,
 .guidedWindow {
   position: relative;
