@@ -44,8 +44,8 @@ esta seção é o que vale agora.
   Modos da navbar abrem `?screen=modes`.
 - O card fotográfico da Home usa a pilha escolhida no playtest. Clique ou
   teclado avança para a próxima pista, a última volta à primeira e não existe
-  mais switch no canto. A lista aceita automaticamente as 2–4 imagens da
-  cidade destacada.
+  mais switch no canto. A lista atual tem quatro fotos: duas de Poços de
+  Caldas, uma de Capitólio e uma de São Thomé das Letras.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
@@ -354,8 +354,8 @@ responsabilidade muda por tipo de conteúdo:
   Observe/Compare/Escolha/Descubra em quatro colunas no desktop e trilho
   vertical no telefone. A Home não lista os quatro modos: o caminho de
   jogo é **Jogar agora** (e o item Modos da navbar), que abre a seleção;
-  o card fotográfico é uma pilha clicável que percorre todas as imagens da
-  cidade destacada, mostra a posição na legenda e remove movimento com
+  o card fotográfico é uma pilha clicável que percorre quatro imagens curadas,
+  mostra a posição na legenda e remove movimento com
   `prefers-reduced-motion: reduce`;
 - Quiz usa rolagem vertical do documento, cabeçalho sticky e fotografia com
   altura visual mínima de `18rem`;
@@ -2728,9 +2728,9 @@ não integra o código ativo deste repositório.
 - Interação: clicar ou acionar pelo teclado qualquer ponto da fotografia leva
   a foto atual para trás e promove a próxima. Depois da última, volta à
   primeira; não há mais switch no canto superior direito.
-- Escala: a Home deriva as pistas de todos os `imageIds` da cidade destacada.
-  O schema já admite de duas a quatro imagens, sem custo de interface quando o
-  editorial acrescentar uma terceira ou quarta pelo fluxo normal de `source/`.
+- Lista: a Home exibe quatro assets existentes e licenciados — Poços de Caldas
+  1 e 2, Capitólio 1 e São Thomé das Letras 1. A lista é explícita em `App`,
+  enquanto o componente continua aceitando qualquer quantidade de fotos.
 - Desempenho e acesso: só a primeira imagem recebe carga eager/prioridade alta;
   as demais ficam lazy. A área clicável é um botão nativo de 44 px ou mais,
   anuncia a próxima pista e remove entrada/transição com movimento reduzido.

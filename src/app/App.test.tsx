@@ -261,8 +261,8 @@ describe('web application slice', () => {
   it('lets people compare clues and start a mode from Home', async () => {
     render(<App />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 2' }))
-    expect(screen.getByTestId('atlas-clue-viewer')).toHaveTextContent('Pista 2 de 2')
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 4' }))
+    expect(screen.getByTestId('atlas-clue-viewer')).toHaveTextContent('Pista 2 de 4')
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))

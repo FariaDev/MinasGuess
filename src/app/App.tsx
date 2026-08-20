@@ -58,8 +58,13 @@ type CustomUi = null | 'setup'
 type InformationalScreen = 'credits' | 'collection' | null
 
 const content = appContent
-const featureCity = content.cities.find((city) => city.id === 'pocos-de-caldas') ?? content.cities[0]!
-const featureClues = featureCity.imageIds.map((_, imageIndex) => currentClueMedia(content, featureCity.id, imageIndex))
+const featureClueSelection = [
+  ['pocos-de-caldas', 0],
+  ['pocos-de-caldas', 1],
+  ['capitolio', 0],
+  ['sao-thome-das-letras', 0],
+] as const
+const featureClues = featureClueSelection.map(([cityId, imageIndex]) => currentClueMedia(content, cityId, imageIndex))
 
 type FinishOutput = ReturnType<typeof finishMatch>
 
