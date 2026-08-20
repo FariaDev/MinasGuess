@@ -46,10 +46,9 @@ esta seção é o que vale agora.
   teclado avança para a próxima pista, a última volta à primeira e não existe
   mais switch no canto. A lista atual tem quatro fotos: duas de Poços de
   Caldas, uma de Capitólio e uma de São Thomé das Letras.
-- “Como funciona” preserva a timeline original e usa movimento somente como
-  acabamento: as linhas se desenham e os mascotes entram uma vez ao alcançar a
-  seção. O CTA verde final sobe em seguida; com movimento reduzido, tudo aparece
-  imediatamente. A Home tem “Jogar agora” apenas no hero e no CTA final.
+- A Home não tem mais “Como funciona”, timeline ou CTA verde separado. Depois
+  do hero, um manifesto editorial claro fecha com “Toda cidade deixa pistas.”,
+  um único mascote estático e “Jogar agora”. “O jogo” na navbar aponta para ele.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
@@ -2762,3 +2761,21 @@ não integra o código ativo deste repositório.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
   45 arquivos e 245 testes Vitest; quatro casos E2E da Home aprovados em
   desktop e mobile, incluindo movimento reduzido e revelação única.
+
+### 2026-08-19 — Timeline sai; manifesto editorial entra
+
+- Decisão pós-playtest: a timeline e as animações do commit `00b3592` foram
+  rejeitadas. Elas permanecem apenas no histórico; nenhum hook, estado de
+  revelação ou CSS de entrada continua na Home vigente.
+- Comportamento: “Como funciona” e o painel verde “Pronto para jogar?” viraram
+  um único fecho no fundo claro. O título é “Toda cidade deixa pistas.”, seguido
+  por uma frase sobre arquitetura, relevo, vegetação e pequenos detalhes, além
+  do CTA “Jogar agora”.
+- Composição: tipografia editorial grande, bastante espaço em branco e somente
+  o mascote `bussola`, estático e decorativo. A pilha fotográfica continua sendo
+  o único movimento expressivo da Home. “Como jogar” na navbar virou “O jogo”.
+- Arquivos: `Home.tsx` / `Home.module.css`, testes de Home/App/mobile e este
+  guia. Modos, conteúdo, assets e jornada do Pablo não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 245 testes Vitest; Home e contratos mobile aprovados por E2E em
+  desktop e mobile.

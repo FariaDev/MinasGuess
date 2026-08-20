@@ -14,8 +14,8 @@ const preview = (index: number): ClueMedia => ({
 
 afterEach(() => cleanup())
 
-describe('Home mechanics', () => {
-  it('keeps the four-step loop as a timeline, not a mode-style grid', () => {
+describe('Home manifesto', () => {
+  it('closes the photographic landing with one editorial manifesto', () => {
     render(<Home
       clues={[preview(1), preview(2)]}
       onChooseMode={vi.fn()}
@@ -23,20 +23,19 @@ describe('Home mechanics', () => {
       onCredits={vi.fn()}
     />)
 
-    const rail = screen.getByTestId('home-mechanics-rail')
-    expect(rail.tagName).toBe('OL')
-    expect(rail.querySelectorAll('li')).toHaveLength(4)
-    expect(rail).toHaveTextContent('Observe')
-    expect(rail).toHaveTextContent('Compare')
-    expect(rail).toHaveTextContent('Escolha')
-    expect(rail).toHaveTextContent('Descubra')
-    expect(rail).not.toHaveTextContent('Igreja')
-    expect(rail).not.toHaveTextContent('Cafezal')
-    expect(rail).not.toHaveTextContent('UMA FOTOGRAFIA ABRE A RODADA')
+    const manifesto = screen.getByTestId('home-manifesto')
+    expect(manifesto.tagName).toBe('SECTION')
+    expect(manifesto).toHaveAttribute('id', 'atlas-manifesto')
+    expect(manifesto).toHaveTextContent('Toda cidade deixa pistas.')
+    expect(manifesto).toHaveTextContent('Elas estão na arquitetura, no relevo, na vegetação e naquele detalhe que quase passa despercebido.')
+    expect(manifesto.querySelectorAll('picture')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'O jogo' })).toHaveAttribute('href', '#atlas-manifesto')
+    expect(screen.queryByRole('link', { name: 'Como jogar' })).toBeNull()
+    expect(screen.queryByTestId('home-mechanics-rail')).toBeNull()
+    expect(screen.queryByTestId('home-final-cta')).toBeNull()
     expect(screen.queryByTestId('home-modes-rail')).toBeNull()
-    expect(document.querySelector('#atlas-mechanics')).toHaveAttribute('data-revealed', 'true')
-    expect(screen.getByTestId('home-final-cta')).toHaveAttribute('data-revealed', 'true')
-    expect(screen.queryByText('Pronto?')).toBeNull()
+    expect(screen.queryByText('Como funciona')).toBeNull()
+    expect(screen.queryByText('Pronto para jogar?')).toBeNull()
   })
 
   it('sends Jogar agora and Modos to mode selection, not a match', () => {

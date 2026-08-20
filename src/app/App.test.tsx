@@ -41,7 +41,8 @@ describe('web application slice', () => {
   it('keeps Home scrollable and exposes the photographic navigation and game entry point', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
-    expect(screen.getByRole('heading', { name: /como funciona/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /toda cidade deixa pistas/i })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /como funciona/i })).not.toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
     expect(screen.getAllByRole('button', { name: 'Jogar agora' })[0]).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Créditos e fontes das imagens' })).not.toBeInTheDocument()
