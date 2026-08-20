@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
 import type { MascotPose } from '../brand/mascote'
 import type { ClueMedia } from '../content/asset-loader'
 import { contactMailto } from '../util/external-links'
-import { ResponsiveImage } from './ResponsiveImage'
+import { HomeMotionPrototype } from './home-motion-prototype/HomeMotionPrototype'
 import styles from './Home.module.css'
 
 const mechanicsSteps = [
@@ -25,9 +24,6 @@ export function Home({ featureMedia, secondaryMedia, onChooseMode, onCollection,
   onCollection: () => void
   onCredits: () => void
 }>) {
-  const [heroClueIndex, setHeroClueIndex] = useState<0 | 1>(0)
-  const heroClues = [featureMedia, secondaryMedia] as const
-
   return <main className={styles.page} aria-labelledby="atlas-home-title">
     <header className={styles.navbar}>
       <a className={styles.brand} href="#atlas-inicio" aria-label="Voltar ao início"><BrandNavbarMark /></a>
@@ -47,20 +43,7 @@ export function Home({ featureMedia, secondaryMedia, onChooseMode, onCollection,
         </div>
       </div>
 
-      <div className={styles.clueViewer} aria-label="Duas fotografias usadas como pistas no jogo" data-testid="atlas-clue-viewer">
-        <figure>
-          <ResponsiveImage media={heroClues[heroClueIndex]} objectPosition={heroClueIndex === 0 ? '56% 44%' : '50% 50%'} sizes="(max-width: 48rem) 100vw, 54vw" loading="eager" fetchPriority="high" />
-          <figcaption><span>Pista {heroClueIndex + 1} de 2</span><span>Cidade não revelada</span></figcaption>
-        </figure>
-        <div className={styles.clueSwitcher} aria-label="Alternar fotografia da pista">
-          {[0, 1].map((index) => <button
-            aria-label={`Mostrar pista ${index + 1}`}
-            aria-pressed={heroClueIndex === index}
-            key={index}
-            onClick={() => setHeroClueIndex(index as 0 | 1)}
-          >{index + 1}</button>)}
-        </div>
-      </div>
+      <HomeMotionPrototype featureMedia={featureMedia} secondaryMedia={secondaryMedia} />
     </section>
 
     <section className={styles.mechanics} id="atlas-mechanics" aria-labelledby="atlas-mechanics-title">

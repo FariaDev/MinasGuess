@@ -42,6 +42,9 @@ esta seção é o que vale agora.
 
 - Home: landing fotográfica. Sem os quatro modos. “Jogar agora” e o item
   Modos da navbar abrem `?screen=modes`.
+- Nesta branch descartável, o card de duas pistas da Home possui três
+  protótipos de movimento selecionáveis por `?variant=stack`, `reveal` ou
+  `guided`. Isso ainda não define o visual de produção.
 - ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
 - Quiz: depois de responder, o h1 é o nome da cidade; o painel não o repete.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
@@ -321,6 +324,8 @@ Ao avançar de rodada, `score`, `hits`, `history` e `cityOrder` continuam.
 Comece em:
 
 - `src/screens/Home.tsx`
+- `src/screens/home-motion-prototype/` (experimento descartável das três
+  transições do card fotográfico da Home)
 - `src/screens/mode-copy.ts` (copy dos modos + índice/ficha da seleção)
 - `src/screens/ModeSelection.tsx` (Clássico, Desafio, Competição, Personalizado)
 - `src/screens/CompetitionSetup.tsx`, `CustomSetup.tsx`, `CompetitionHandoff.tsx`,
@@ -349,6 +354,9 @@ responsabilidade muda por tipo de conteúdo:
   Observe/Compare/Escolha/Descubra em quatro colunas no desktop e trilho
   vertical no telefone. A Home não lista os quatro modos: o caminho de
   jogo é **Jogar agora** (e o item Modos da navbar), que abre a seleção;
+  na branch de protótipo, o card fotográfico demonstra a troca `1 → 2` uma
+  vez, cancela a automação quando o visitante escolhe uma pista e permanece
+  estático com `prefers-reduced-motion: reduce`;
 - Quiz usa rolagem vertical do documento, cabeçalho sticky e fotografia com
   altura visual mínima de `18rem`;
 - Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
@@ -2693,3 +2701,18 @@ não integra o código ativo deste repositório.
 - CI: o teste de `deltaMs` + `atMs` reutilizava uma variável estreita
   (`ActiveRoundState`) depois do `answer`; o typecheck do `tsc -b` falhava.
   As fases ficam em variáveis próprias (`active` / `answered` / `feedback`).
+
+### 2026-08-19 — Protótipo de movimento do card fotográfico da Home
+
+- Experimento: três direções descartáveis na Home real — pilha de fotografias,
+  revelação granular e prévia guiada — selecionáveis por `?variant=` e por uma
+  barra flutuante disponível somente em desenvolvimento.
+- Comportamento: cada variante começa na pista 1, demonstra `1 → 2` uma vez e
+  para. Escolha manual cancela os timers; movimento reduzido desativa tanto a
+  automação quanto as transições.
+- Limite: nenhuma direção foi promovida a produção. O playtest visual ainda
+  precisa escolher a vencedora; jornada do Pablo, modos, conteúdo e assets não
+  foram alterados.
+- Arquivos: `Home.tsx`, `src/screens/home-motion-prototype/` e este guia.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck e lint;
+  45 arquivos e 244 testes Vitest aprovados.
