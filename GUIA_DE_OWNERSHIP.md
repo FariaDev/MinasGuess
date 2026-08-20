@@ -49,7 +49,8 @@ esta seção é o que vale agora.
 - A Home não tem mais “Como funciona”, timeline ou CTA verde separado. Depois
   do hero, um manifesto editorial claro fecha com “Toda cidade deixa pistas.”,
   um único mascote estático e “Jogar agora”. “O jogo” na navbar aponta para ele.
-- ModeSelection: tabs + uma ficha; Clássico pré-selecionado; setas/Home/End.
+- ModeSelection: disco tátil oficial com quatro tabs permanentes e uma ficha
+  editorial ao lado; Clássico pré-selecionado; setas/Home/End.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
   alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
   as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
@@ -2869,15 +2870,32 @@ não integra o código ativo deste repositório.
 - Quiz: a tela não desliza ao abrir. Depois da resposta, ficha, curiosidade,
   confirmação e CTA aparecem estáticos; a mudança de estado das alternativas é
   o único feedback animado. A folha de dica mantém sua entrada funcional.
-- Resultado: a tela não repete uma entrada depois da jornada. Vitória usa 18
-  partículas de confete, com término total em até 3 s; derrota conserva apenas
+- Resultado: a tela não repete uma entrada depois da jornada. Vitória usa 28
+  partículas de confete, com término total abaixo de 4 s; derrota conserva apenas
   um assentamento curto no placar, sem balançar também o marcador.
-- Limites: a seleção estável não ganha animação nova; no protótipo do disco,
-  somente o ponteiro responde à troca. `PostMatchJourney`, seus tempos, câmera,
-  assets e botão de pular não mudaram.
+- Limites: no disco oficial, somente o ponteiro responde à troca.
+  `PostMatchJourney`, seus tempos, câmera, assets e botão de pular não mudaram.
 - Proteção: `motion-budget.spec.ts` verifica Home, Quiz e Resultado em desktop
   baixo e telefone; os contratos existentes de `prefers-reduced-motion`
   continuam obrigatórios.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
   245 testes Vitest; 15 E2E aprovados e 1 pulado por aplicabilidade entre
   desktop-low/mobile, incluindo fluxo Clássico e movimento reduzido.
+
+### 2026-08-20 — Disco promovido e celebração recalibrada
+
+- Correção de rota: o disco aprovado continuava limitado a
+  `?screen=modes&variant=dial` em desenvolvimento, por isso a URL oficial ainda
+  mostrava a seleção antiga. `?screen=modes` agora renderiza o disco em todos os
+  ambientes; `variant` deixou de controlar essa tela.
+- Limpeza: a antiga ficha lateral saiu do caminho ativo e seu CSS foi removido.
+  O disco promovido vive em `src/screens/mode-selection-dial/`; o histórico Git
+  preserva a direção anterior. Tablist, foco, teclado e CTA continuam iguais.
+- Celebração: o corte de 39 para 18 partículas ficou fraco no playtest. O ponto
+  vigente usa 28 partículas, opacidade de pico 0,95, rotação moderada e duração
+  total máxima de aproximadamente 3,73 s.
+- Movimento: a jornada do Pablo segue intacta e continua sendo a sequência
+  longa. O confete é um reforço curto na tela seguinte, não outra jornada.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  245 testes Vitest; 29 E2E aprovados e 11 pulados por aplicabilidade em
+  desktop-low/mobile, cobrindo layout, alvos, acessibilidade e movimento.

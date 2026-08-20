@@ -30,11 +30,13 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
   await expect.poll(() => result.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
   const confetti = page.getByTestId('result-confetti')
   await expect(confetti).toBeVisible()
-  await expect(confetti.locator('i')).toHaveCount(18)
+  const confettiCount = await confetti.locator('i').count()
+  expect(confettiCount).toBeGreaterThanOrEqual(26)
+  expect(confettiCount).toBeLessThanOrEqual(30)
   const longestConfettiMs = await confetti.locator('i').evaluateAll((particles) => Math.max(...particles.map((particle) => {
     const style = getComputedStyle(particle)
     return (Number.parseFloat(style.animationDelay) + Number.parseFloat(style.animationDuration)) * 1_000
   })))
-  expect(longestConfettiMs).toBeLessThanOrEqual(3_000)
+  expect(longestConfettiMs).toBeGreaterThanOrEqual(3_300)
+  expect(longestConfettiMs).toBeLessThanOrEqual(4_000)
 })
-

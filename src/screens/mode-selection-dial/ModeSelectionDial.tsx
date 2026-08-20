@@ -5,14 +5,13 @@ import {
   type ModeSelectionChoice,
   type SelectionCardCopy,
 } from '../mode-copy'
-import styles from './ModeSelectionDialPrototype.module.css'
+import styles from './ModeSelectionDial.module.css'
 
-// PROTOTYPE: one tactile dial direction for ModeSelection.
-// Available only at ?screen=modes&variant=dial in the development server.
+// Promoted from the tactile prototype to the official ModeSelection on 2026-08-20.
 
 const MODE_IDS = MODE_SELECTION_CARDS.map((mode) => mode.id)
 
-type PrototypeProps = Readonly<{
+type ModeSelectionDialProps = Readonly<{
   selected: SelectionCardCopy
   selectedId: ModeSelectionChoice
   onInspect: (choice: ModeSelectionChoice) => void
@@ -21,14 +20,14 @@ type PrototypeProps = Readonly<{
   registerTab: (id: ModeSelectionChoice, node: HTMLButtonElement | null) => void
 }>
 
-export function ModeSelectionDialPrototype({
+export function ModeSelectionDial({
   selected,
   selectedId,
   onInspect,
   onSelect,
   onBack,
   registerTab,
-}: PrototypeProps) {
+}: ModeSelectionDialProps) {
   const onTabListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const currentIndex = MODE_IDS.indexOf(selectedId)
     const index = currentIndex < 0 ? 0 : currentIndex
@@ -47,7 +46,7 @@ export function ModeSelectionDialPrototype({
     onInspect(nextId)
   }
 
-  return <main className={styles.screen} aria-labelledby="mode-title" data-testid="mode-dial-prototype">
+  return <main className={styles.screen} aria-labelledby="mode-title" data-testid="mode-dial">
     <header className={styles.header}>
       <button className={styles.brand} onClick={onBack} aria-label="Voltar para a Home">
         <BrandNavbarMark />

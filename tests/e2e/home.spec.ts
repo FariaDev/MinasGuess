@@ -59,6 +59,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
 
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await expect(page).toHaveURL(/\?screen=modes$/)
+  await expect(page.getByTestId('mode-dial')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Escolha o modo' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Clássico' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: 'Desafio' })).toBeVisible()
@@ -66,6 +67,14 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page.getByRole('tab', { name: 'Personalizado' })).toBeVisible()
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'classic')
   await expect(page.getByRole('button', { name: 'Jogar Clássico' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  await expect.poll(() => page.getByTestId('mode-dial').evaluate((screen) => [...screen.querySelectorAll<HTMLElement>('button')].every((target) => {
+    const rect = target.getBoundingClientRect()
+    return rect.width >= 44 && rect.height >= 44
+  }))).toBe(true)
+  if (testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile') {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  }
   await page.getByRole('tab', { name: 'Desafio' }).click()
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
