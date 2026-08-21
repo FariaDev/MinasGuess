@@ -52,9 +52,9 @@ esta seção é o que vale agora.
 - ModeSelection: disco tátil oficial com quatro tabs permanentes e uma ficha
   editorial ao lado; Clássico pré-selecionado; setas/Home/End.
 - Setups: Competição e Personalizado oficiais continuam estáveis. Em
-  desenvolvimento, seis previews híbridos podem ser comparados por
-  `?screen=modes&prototype=competition|custom&variant=tabletop|ticket|studio`;
-  nenhum deles entra no bundle de produção antes do playtest escolher um.
+  desenvolvimento, a direção Mesa foi escolhida para a Competição. O
+  Personalizado compara Roteiro, Frase e Disco pelos mesmos valores de
+  `variant`; nenhum preview entra no bundle de produção antes da promoção.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
   alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
   as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
@@ -2925,3 +2925,26 @@ não integra o código ativo deste repositório.
   390 × 844.
 - Riscos ou limites: são protótipos descartáveis, não uma decisão visual. O
   vencedor ainda precisa de playtest antes de promoção e testes E2E permanentes.
+
+### 2026-08-20 — Mesa escolhida e nova rodada do Personalizado
+
+- Decisão: Mesa (`prototype=competition&variant=tabletop`) é a direção escolhida
+  para a Competição e ficou visual e funcionalmente intacta nesta rodada. Ela
+  ainda é um preview dev-only; a promoção para o setup oficial é uma etapa
+  separada.
+- Personalizado: as três skins anteriores foram substituídas por três modelos
+  de interação. Roteiro revela Base, Ritmo e Pistas uma etapa por vez; Frase
+  torna os valores editáveis dentro de uma sentença; Disco mostra um índice
+  compacto e concentra a edição em um controle físico por vez.
+- Filosofia: todos usam fundo claro, verde somente como acento, hierarquia curta
+  e conteúdo progressivo. Não há animação ambiente; seleção, foco e pressão são
+  as únicas microtransições. No telefone, o seletor dev recolhido ocupa 52 px e
+  deixa de cobrir o resumo e o CTA.
+- Escopo: `SetupPrototype.tsx`, seu CSS module e este guia. `CompetitionSetup`,
+  `CustomSetup`, core, conteúdo, áudio, Quiz, Resultado e jornada do Pablo não
+  mudaram. O import continua condicionado a `import.meta.env.DEV`.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 245 testes Vitest. Smoke em Chromium cobriu progressão do
+  Roteiro, edição da Frase, controle do Disco, 1 vs 1, ausência de erros de
+  console e ausência de overflow horizontal em 390 px; Axe WCAG A/AA não
+  encontrou violações nas três direções.

@@ -13,6 +13,10 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
+.screen[data-target="custom"] {
+  --clay: color-mix(in oklch, var(--color-barro) 78%, var(--ink));
+}
+
 .header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -551,6 +555,370 @@
   display: none;
 }
 
+/* Personalizado A: roteiro, uma etapa por vez */
+.routeWorkspace {
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.28fr) minmax(30rem, 1fr);
+  grid-template-areas:
+    "progress stage"
+    "launch launch";
+  column-gap: clamp(1.5rem, 4vw, 4.5rem);
+  border-block-start: 2px solid var(--ink);
+}
+
+.routeProgress {
+  grid-area: progress;
+  display: grid;
+  align-content: start;
+  border-inline-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
+}
+
+.routeProgress button {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 58px;
+  padding: 0.65rem 0.9rem 0.65rem 0;
+  border: 0;
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
+  background: transparent;
+  color: color-mix(in oklch, var(--ink) 74%, var(--paper));
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.routeProgress button span {
+  color: var(--clay);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+}
+
+.routeProgress button[aria-current="step"] {
+  color: var(--ink);
+  box-shadow: inset -4px 0 0 var(--sun);
+}
+
+.routeStage {
+  grid-area: stage;
+  min-height: 24rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem) 0 2rem;
+}
+
+.routeCount,
+.dialControl > p {
+  margin: 0;
+  color: var(--clay);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.routeStage h2,
+.sentenceEditor h2,
+.dialControl h2 {
+  margin: 0.25rem 0 0.4rem;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2.65rem, 5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.routeDescription {
+  max-width: 38rem;
+  margin: 0 0 2rem;
+  color: color-mix(in oklch, var(--ink) 72%, var(--green));
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.routeControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 2rem;
+  max-width: 54rem;
+}
+
+.routeControls .customPlayers {
+  grid-column: 1 / -1;
+}
+
+.routeNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-block-start: 2rem;
+}
+
+.routeNavigation button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-block-end: 2px solid currentColor;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* Personalizado B: a configuração como frase editável */
+.sentenceWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(19rem, 0.7fr);
+  grid-template-areas:
+    "lead editor"
+    "sentence editor"
+    "extras editor"
+    "launch launch";
+  gap: 0.75rem clamp(2rem, 5vw, 5rem);
+  border-block-start: 2px solid var(--ink);
+}
+
+.sentenceLead {
+  grid-area: lead;
+  margin: 1.4rem 0 0;
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+.ruleSentence {
+  grid-area: sentence;
+  align-self: center;
+  margin: 0;
+  color: var(--ink);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1.15;
+}
+
+.ruleSentence button {
+  min-height: 44px;
+  padding: 0 0.08em;
+  border: 0;
+  border-block-end: 0.09em solid var(--sun);
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.ruleSentence button[data-active] {
+  background: color-mix(in oklch, var(--sun) 30%, transparent);
+}
+
+.sentenceUnit {
+  white-space: nowrap;
+}
+
+.sentenceEditor {
+  grid-area: editor;
+  align-self: start;
+  min-height: 23rem;
+  padding: clamp(1.2rem, 2.5vw, 2rem);
+  border-inline-start: 4px solid var(--sun);
+  background: color-mix(in oklch, var(--cream) 64%, transparent);
+}
+
+.sentenceEditor h2 {
+  margin-block-end: 2rem;
+  font-size: clamp(2.35rem, 4vw, 3.5rem);
+}
+
+.sentenceExtras {
+  grid-area: extras;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-self: end;
+  padding-block: 1rem;
+}
+
+.sentenceExtras button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-block-end: 1.5px solid currentColor;
+  background: transparent;
+  color: color-mix(in oklch, var(--ink) 70%, var(--paper));
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sentenceExtras button[data-active] {
+  color: var(--green);
+  border-block-end-color: var(--sun);
+}
+
+/* Personalizado C: uma regra e um controle físico por vez */
+.dialWorkspace {
+  display: grid;
+  grid-template-columns: minmax(13rem, 0.42fr) minmax(28rem, 1fr);
+  grid-template-areas:
+    "index control"
+    "launch launch";
+  gap: 0 clamp(2rem, 5vw, 5rem);
+  border-block-start: 2px solid var(--ink);
+}
+
+.dialIndex {
+  grid-area: index;
+  display: grid;
+  align-content: start;
+  padding-block: 1rem;
+  border-inline-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
+}
+
+.dialIndex button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.8rem;
+  min-height: 48px;
+  padding: 0.55rem 1rem 0.55rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.72rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dialIndex button span {
+  font-weight: 750;
+}
+
+.dialIndex button strong {
+  color: color-mix(in oklch, var(--ink) 76%, var(--paper));
+  font-weight: 700;
+  text-align: end;
+}
+
+.dialIndex button[aria-current] {
+  box-shadow: inset -4px 0 0 var(--sun);
+}
+
+.dialIndex button[aria-current] span,
+.dialIndex button[aria-current] strong {
+  color: var(--green);
+}
+
+.dialControl {
+  grid-area: control;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 29rem;
+  padding: 2rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at center, color-mix(in oklch, var(--sun) 18%, transparent) 0 24%, transparent 24.5%),
+    color-mix(in oklch, var(--cream) 54%, transparent);
+}
+
+.dialControl h2 {
+  font-size: clamp(2.3rem, 4vw, 3.8rem);
+}
+
+.ruleDrum {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(11rem, 1fr) 3.5rem;
+  align-items: center;
+  width: min(34rem, 100%);
+  margin-block-start: 2rem;
+}
+
+.ruleDrum button {
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ruleDrum strong {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.dialDots {
+  display: flex;
+  gap: 0.4rem;
+  margin-block-start: 1.5rem;
+}
+
+.dialDots i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.dialDots i[data-active] {
+  background: var(--sun);
+}
+
+.customLaunch {
+  grid-area: launch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-block: 1.15rem;
+  border-block-start: 1.5px solid var(--ink);
+}
+
+.customLaunch p {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.customLaunch p span {
+  color: var(--clay);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.customLaunch p strong {
+  overflow: hidden;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customLaunch small {
+  grid-column: 1 / -1;
+  color: var(--clay);
+  font-weight: 800;
+}
+
+.customLaunch .primaryAction {
+  min-width: 18rem;
+}
+
 /* Direção 2: bilhete tipográfico */
 .screen[data-variant="ticket"] .competition {
   grid-template-columns: minmax(17rem, 0.72fr) minmax(33rem, 1.28fr);
@@ -564,8 +932,7 @@
   clip-path: polygon(1.1rem 0, calc(100% - 1.1rem) 0, 100% 1.1rem, 100% calc(100% - 1.1rem), calc(100% - 1.1rem) 100%, 1.1rem 100%, 0 calc(100% - 1.1rem), 0 1.1rem);
 }
 
-.screen[data-variant="ticket"] .competitionIntro h1,
-.screen[data-variant="ticket"] .customIntro h1 {
+.screen[data-target="competition"][data-variant="ticket"] .competitionIntro h1 {
   font-size: clamp(3.6rem, 7.6vw, 7.2rem);
 }
 
@@ -597,15 +964,15 @@
   transform: rotate(-4deg);
 }
 
-.screen[data-variant="ticket"] .avatarChoice,
-.screen[data-variant="ticket"] .choice {
+.screen[data-target="competition"][data-variant="ticket"] .avatarChoice,
+.screen[data-target="competition"][data-variant="ticket"] .choice {
   border-style: dashed;
   border-radius: 2px;
   background: transparent;
 }
 
-.screen[data-variant="ticket"] .avatarChoice[data-selected],
-.screen[data-variant="ticket"] .choice[data-active] {
+.screen[data-target="competition"][data-variant="ticket"] .avatarChoice[data-selected],
+.screen[data-target="competition"][data-variant="ticket"] .choice[data-active] {
   border-style: solid;
   background: color-mix(in oklch, var(--sun) 68%, var(--cream));
 }
@@ -642,31 +1009,30 @@
 }
 
 /* Direção 3: estúdio de regras */
-.screen[data-variant="studio"] {
+.screen[data-target="competition"][data-variant="studio"] {
   background: var(--green);
   color: var(--cream);
 }
 
-.screen[data-variant="studio"] .header {
+.screen[data-target="competition"][data-variant="studio"] .header {
   border-color: color-mix(in oklch, var(--cream) 34%, transparent);
 }
 
-.screen[data-variant="studio"] .back {
+.screen[data-target="competition"][data-variant="studio"] .back {
   background: transparent;
   box-shadow: 3px 3px 0 var(--sun);
 }
 
-.screen[data-variant="studio"] .prototypeMeta span,
-.screen[data-variant="studio"] .eyebrow {
+.screen[data-target="competition"][data-variant="studio"] .prototypeMeta span,
+.screen[data-target="competition"][data-variant="studio"] .eyebrow {
   color: var(--sun);
 }
 
-.screen[data-variant="studio"] .competitionIntro > p:last-child,
-.screen[data-variant="studio"] .customIntro > p:last-child {
+.screen[data-target="competition"][data-variant="studio"] .competitionIntro > p:last-child {
   color: color-mix(in oklch, var(--cream) 76%, transparent);
 }
 
-.screen[data-variant="studio"] .competition {
+.screen[data-target="competition"][data-variant="studio"] .competition {
   grid-template-columns: minmax(18rem, 0.55fr) minmax(38rem, 1.45fr);
   grid-template-areas:
     "intro stage"
@@ -675,29 +1041,29 @@
   align-items: start;
 }
 
-.screen[data-variant="studio"] .ruleDeck {
+.screen[data-target="competition"][data-variant="studio"] .ruleDeck {
   align-self: start;
   border-color: var(--sun);
 }
 
-.screen[data-variant="studio"] .choiceGroup legend {
+.screen[data-target="competition"][data-variant="studio"] .choiceGroup legend {
   color: var(--sun);
 }
 
-.screen[data-variant="studio"] .choice {
+.screen[data-target="competition"][data-variant="studio"] .choice {
   border-color: color-mix(in oklch, var(--cream) 50%, transparent);
   border-radius: 4px;
   background: transparent;
   color: var(--cream);
 }
 
-.screen[data-variant="studio"] .choice[data-active] {
+.screen[data-target="competition"][data-variant="studio"] .choice[data-active] {
   border-color: var(--sun);
   background: var(--sun);
   color: var(--ink);
 }
 
-.screen[data-variant="studio"] .versusStage {
+.screen[data-target="competition"][data-variant="studio"] .versusStage {
   min-height: 36rem;
   border: 0;
   border-radius: 4px;
@@ -707,90 +1073,43 @@
   box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--cream) 30%, transparent);
 }
 
-.screen[data-variant="studio"] .playerPortrait p,
-.screen[data-variant="studio"] .competitionAction p span {
+.screen[data-target="competition"][data-variant="studio"] .playerPortrait p,
+.screen[data-target="competition"][data-variant="studio"] .competitionAction p span {
   color: var(--sun);
 }
 
-.screen[data-variant="studio"] .avatarChoice {
+.screen[data-target="competition"][data-variant="studio"] .avatarChoice {
   border-color: color-mix(in oklch, var(--cream) 44%, transparent);
   border-radius: 50%;
   background: transparent;
   color: var(--cream);
 }
 
-.screen[data-variant="studio"] .avatarChoice span {
+.screen[data-target="competition"][data-variant="studio"] .avatarChoice span {
   display: none;
 }
 
-.screen[data-variant="studio"] .avatarChoice[data-selected] {
+.screen[data-target="competition"][data-variant="studio"] .avatarChoice[data-selected] {
   background: var(--sun);
   color: var(--ink);
 }
 
-.screen[data-variant="studio"] .versusMark {
+.screen[data-target="competition"][data-variant="studio"] .versusMark {
   border-color: var(--cream);
   background: transparent;
   box-shadow: 0 0 0 7px color-mix(in oklch, var(--sun) 38%, transparent);
   color: var(--sun);
 }
 
-.screen[data-variant="studio"] .competitionAction {
+.screen[data-target="competition"][data-variant="studio"] .competitionAction {
   grid-template-columns: 1fr;
   align-self: start;
 }
 
-.screen[data-variant="studio"] .competitionAction p strong {
+.screen[data-target="competition"][data-variant="studio"] .competitionAction p strong {
   color: var(--cream);
 }
 
-.screen[data-variant="studio"] .customWorkspace {
-  grid-template-columns: minmax(29rem, 1fr) minmax(20rem, 0.72fr);
-}
-
-.screen[data-variant="studio"] .chapters {
-  padding: 0.65rem 1.3rem;
-  border: 1px solid color-mix(in oklch, var(--cream) 30%, transparent);
-  border-radius: 4px;
-  background: color-mix(in oklch, var(--ink) 48%, var(--green));
-}
-
-.screen[data-variant="studio"] .chapter {
-  border-color: color-mix(in oklch, var(--cream) 24%, transparent);
-}
-
-.screen[data-variant="studio"] .chapterHead {
-  color: var(--cream);
-}
-
-.screen[data-variant="studio"] .chapter[data-expanded] .chapterHead,
-.screen[data-variant="studio"] .chapterNumber,
-.screen[data-variant="studio"] .chapterContinue,
-.screen[data-variant="studio"] .contextNote {
-  color: var(--sun);
-}
-
-.screen[data-variant="studio"] .chapterSummary {
-  color: color-mix(in oklch, var(--cream) 68%, transparent);
-}
-
-.screen[data-variant="studio"] .receipt {
-  border-radius: 4px;
-  background: var(--cream);
-  color: var(--ink);
-  box-shadow: 9px 9px 0 var(--sun);
-}
-
-.screen[data-variant="studio"] .player[data-compact] {
-  border-color: color-mix(in oklch, var(--cream) 35%, transparent);
-  border-radius: 4px;
-  background: color-mix(in oklch, var(--green) 60%, transparent);
-}
-
-.screen[data-variant="studio"] .player[data-compact] .playerPortrait,
-.screen[data-variant="studio"] .player[data-compact] .avatarChoice {
-  color: var(--cream);
-}
 
 /* Seletor dev-only */
 .switcher {
@@ -882,6 +1201,12 @@
 .choice:focus-visible,
 .avatarChoice:focus-visible,
 .primaryAction:focus-visible,
+.routeProgress button:focus-visible,
+.routeNavigation button:focus-visible,
+.ruleSentence button:focus-visible,
+.sentenceExtras button:focus-visible,
+.dialIndex button:focus-visible,
+.ruleDrum button:focus-visible,
 .chapterHead:focus-visible,
 .chapterContinue:focus-visible,
 .switcher summary:focus-visible,
@@ -895,7 +1220,7 @@
 @media (max-width: 61.999rem) {
   .competition,
   .screen[data-variant="ticket"] .competition,
-  .screen[data-variant="studio"] .competition {
+  .screen[data-target="competition"][data-variant="studio"] .competition {
     grid-template-columns: 1fr;
     grid-template-areas:
       "intro"
@@ -908,12 +1233,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .screen[data-variant="studio"] .versusStage {
+  .screen[data-target="competition"][data-variant="studio"] .versusStage {
     min-height: 25rem;
   }
 
-  .customWorkspace,
-  .screen[data-variant="studio"] .customWorkspace {
+  .customWorkspace {
     grid-template-columns: 1fr;
   }
 
@@ -949,8 +1273,7 @@
 
   .competitionIntro h1,
   .customIntro h1,
-  .screen[data-variant="ticket"] .competitionIntro h1,
-  .screen[data-variant="ticket"] .customIntro h1 {
+  .screen[data-target="competition"][data-variant="ticket"] .competitionIntro h1 {
     font-size: clamp(3.15rem, 17vw, 4.7rem);
   }
 
@@ -976,7 +1299,7 @@
   }
 
   .versusStage,
-  .screen[data-variant="studio"] .versusStage {
+  .screen[data-target="competition"][data-variant="studio"] .versusStage {
     min-height: 0;
     padding: 1rem 0.55rem;
   }
@@ -1043,6 +1366,117 @@
     grid-template-columns: 1fr;
   }
 
+  .routeWorkspace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "progress"
+      "stage"
+      "launch";
+  }
+
+  .routeProgress {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-inline-end: 0;
+  }
+
+  .routeProgress button {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    padding-inline-end: 0.45rem;
+    font-size: 0.68rem;
+  }
+
+  .routeProgress button[aria-current="step"] {
+    box-shadow: inset 0 -4px 0 var(--sun);
+  }
+
+  .routeStage {
+    min-height: 0;
+  }
+
+  .routeControls {
+    grid-template-columns: 1fr;
+  }
+
+  .sentenceWorkspace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "lead"
+      "sentence"
+      "extras"
+      "editor"
+      "launch";
+  }
+
+  .ruleSentence {
+    padding-block: 0.65rem 1.1rem;
+    font-size: clamp(2rem, 10vw, 2.7rem);
+  }
+
+  .sentenceEditor {
+    min-height: 0;
+    margin-block: 0.65rem 1.25rem;
+    border-inline-start-width: 3px;
+  }
+
+  .dialWorkspace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "index"
+      "control"
+      "launch";
+  }
+
+  .dialIndex {
+    display: flex;
+    overflow-x: auto;
+    border-inline-end: 0;
+    border-block-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
+    scrollbar-width: none;
+  }
+
+  .dialIndex button {
+    flex: 0 0 8rem;
+    grid-template-columns: 1fr;
+    padding-inline: 0.4rem;
+  }
+
+  .dialIndex button strong {
+    text-align: start;
+  }
+
+  .dialIndex button[aria-current] {
+    box-shadow: inset 0 -4px 0 var(--sun);
+  }
+
+  .dialControl {
+    min-height: 22rem;
+    padding-inline: 0.75rem;
+  }
+
+  .ruleDrum {
+    grid-template-columns: 3rem minmax(8rem, 1fr) 3rem;
+  }
+
+  .ruleDrum button {
+    width: 3rem;
+  }
+
+  .customLaunch {
+    grid-template-columns: 1fr;
+  }
+
+  .customLaunch p strong {
+    overflow: visible;
+    text-overflow: initial;
+    white-space: normal;
+  }
+
+  .customLaunch .primaryAction {
+    width: 100%;
+    min-width: 0;
+  }
+
   .screen[data-variant="ticket"] .customWorkspace {
     border-inline: 0;
   }
@@ -1052,11 +1486,30 @@
   }
 
   .switcher {
-    width: 17rem;
+    inset-inline-start: auto;
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+    width: 3.25rem;
+    border-radius: 50%;
+    transform: none;
   }
 
   .switcher[open] {
+    inset-inline-start: 50%;
+    inset-inline-end: auto;
     width: calc(100% - 1.5rem);
+    border-radius: 18px;
+    transform: translateX(-50%);
+  }
+
+  .switcher:not([open]) summary {
+    grid-template-columns: 1fr;
+    padding: 0.35rem;
+    place-items: center;
+  }
+
+  .switcher:not([open]) summary span,
+  .switcher:not([open]) summary strong {
+    display: none;
   }
 
   .switcherMenu,
