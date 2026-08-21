@@ -53,8 +53,9 @@ esta seção é o que vale agora.
   editorial ao lado; Clássico pré-selecionado; setas/Home/End.
 - Setups: Competição e Personalizado oficiais continuam estáveis. Em
   desenvolvimento, a direção Mesa foi escolhida para a Competição. O
-  Personalizado compara Roteiro, Frase e Disco pelos mesmos valores de
-  `variant`; nenhum preview entra no bundle de produção antes da promoção.
+  Personalizado voltou a uma ficha de formulário única depois da rejeição de
+  Roteiro, Frase e Disco. Nenhum preview entra no bundle de produção antes da
+  promoção.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
   alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
   as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
@@ -2948,3 +2949,27 @@ não integra o código ativo deste repositório.
   Roteiro, edição da Frase, controle do Disco, 1 vs 1, ausência de erros de
   console e ausência de overflow horizontal em 390 px; Axe WCAG A/AA não
   encontrou violações nas três direções.
+
+### 2026-08-20 — Personalizado volta ao formulário
+
+- Decisão: Roteiro, Frase e Disco foram rejeitados porque adicionavam uma
+  mecânica de configuração para o jogador aprender. O novo preview recupera a
+  leitura direta de formulário sem voltar ao aspecto de painel administrativo.
+- Estrutura: uma ficha clara e contínua organiza Base, Ritmo e Pistas em linhas
+  previsíveis. Cada valor permanece visível e editável na mesma tela; o resumo
+  e o CTA encerram a ficha. Disputa, formato e personagens só aparecem em
+  1 vs 1.
+- Visual e movimento: fundo calcário, papel claro, verde apenas como acento e
+  controles segmentados compactos. Não há entrada ou animação ambiente; somente
+  cor, foco e pressão respondem às escolhas. No telefone, os dois jogadores
+  ficam lado a lado para reduzir a rolagem.
+- Limpeza: as implementações e o CSS dos três conceitos rejeitados saíram do
+  protótipo. URLs antigas de Personalizado convergem para Formulário; o seletor
+  dev oferece uma única opção para esse setup. A Mesa da Competição não mudou.
+- Escopo: `SetupPrototype.tsx`, seu CSS module e este guia. Os setups oficiais,
+  game-core, conteúdo, áudio, Quiz, Resultado e jornada do Pablo permanecem
+  intactos; o preview continua condicionado a `import.meta.env.DEV`.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 245 testes Vitest. Chromium confirmou atualização do resumo,
+  CTA real, ausência de erros e de overflow em 320, 390 e 1440 px. Axe WCAG
+  A/AA não encontrou violações no estado 1 vs 1.

@@ -309,8 +309,7 @@
   margin: 0;
 }
 
-.competitionAction p span,
-.receiptHead span {
+.competitionAction p span {
   color: var(--clay);
   font-size: 0.68rem;
   font-weight: 900;
@@ -355,190 +354,152 @@
   font-size: 1.25rem;
 }
 
-/* Personalizado: capítulos progressivos + resumo persistente */
+/* Personalizado: uma ficha contínua e direta */
 .customIntro {
-  max-width: 52rem;
-  margin-block-end: clamp(2rem, 4vw, 3.5rem);
+  max-width: 46rem;
+  margin-block-end: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-.customWorkspace {
+.formSheet {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.formSection {
   display: grid;
-  grid-template-columns: minmax(30rem, 1.35fr) minmax(18rem, 0.65fr);
-  align-items: start;
-  gap: clamp(1.5rem, 3vw, 3.5rem);
+  grid-template-columns: minmax(12rem, 0.32fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3.25rem);
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
 }
 
-.chapters {
-  border-block-start: 2px solid var(--ink);
+.formSection[data-conditional] {
+  background: color-mix(in oklch, var(--sun) 10%, var(--cream));
 }
 
-.chapter {
-  border-block-end: 1.5px solid color-mix(in oklch, var(--ink) 42%, transparent);
-}
-
-.chapterHead {
+.formSection > header {
   display: grid;
-  grid-template-columns: auto minmax(7rem, 0.35fr) minmax(10rem, 1fr) auto;
-  align-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  min-height: 68px;
-  padding: 0.8rem 0.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
+  grid-template-columns: 2rem 1fr;
+  align-content: start;
+  gap: 0.7rem;
 }
 
-.chapterNumber {
+.formSection > header > span {
+  padding-block-start: 0.3rem;
+  border-block-start: 3px solid var(--sun);
   color: var(--clay);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.08em;
 }
 
-.chapterTitle {
+.formSection h2 {
+  margin: 0;
   font-family: "Londrina Solid", sans-serif;
-  font-size: 1.85rem;
-  line-height: 1;
-}
-
-.chapterSummary {
-  color: color-mix(in oklch, var(--ink) 70%, var(--green));
-  font-size: 0.78rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-.chapterHead b {
-  font-size: 1.5rem;
-  font-weight: 500;
-}
-
-.chapter[data-expanded] .chapterHead {
-  color: var(--green);
-}
-
-.chapterBody {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 1.5rem;
-  padding: 0.5rem 0.25rem 1.6rem 3.15rem;
-}
-
-.chapterBody > :only-child,
-.chapterBody > .customPlayers,
-.chapterBody > .contextNote,
-.chapterBody > .chapterContinue {
-  grid-column: 1 / -1;
-}
-
-.contextNote {
-  margin: -0.45rem 0 0;
-  color: var(--clay);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.chapterContinue {
-  justify-self: start;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-block-end: 2px solid currentColor;
-  background: transparent;
-  color: var(--green);
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.receipt {
-  position: sticky;
-  top: 1.25rem;
-  padding: 1.35rem;
-  border: 2px solid var(--ink);
-  border-radius: 14px;
-  background: var(--cream);
-  box-shadow: 7px 7px 0 var(--ink);
-}
-
-.receiptHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block-end: 0.75rem;
-  border-block-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
-}
-
-.receiptHead strong {
-  font-size: 0.7rem;
-}
-
-.receipt h2 {
-  margin: 1.1rem 0;
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
   font-weight: 400;
   line-height: 0.95;
 }
 
-.receipt dl {
-  display: grid;
-  gap: 0;
-  margin: 0 0 1.25rem;
-}
-
-.receipt dl div {
-  display: grid;
-  grid-template-columns: 4rem 1fr;
-  gap: 0.65rem;
-  padding-block: 0.7rem;
-  border-block-start: 1px solid color-mix(in oklch, var(--ink) 18%, transparent);
-}
-
-.receipt dt {
-  color: var(--clay);
-  font-size: 0.68rem;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.receipt dd {
-  margin: 0;
-  font-size: 0.76rem;
-  font-weight: 700;
+.formSection header p {
+  max-width: 18rem;
+  margin: 0.35rem 0 0;
+  color: color-mix(in oklch, var(--ink) 76%, var(--paper));
+  font-size: 0.78rem;
   line-height: 1.4;
 }
 
-.receipt .primaryAction {
-  width: 100%;
+.formFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 1.6rem) clamp(1.25rem, 3vw, 2.25rem);
+  align-items: start;
 }
 
-.validation {
-  margin: 0 0 0.75rem;
-  color: var(--clay);
+.formField {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formField[data-wide],
+.customPlayers {
+  grid-column: 1 / -1;
+}
+
+.formField legend {
+  margin-block-end: 0.35rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.formField > p {
+  min-height: 1.9em;
+  margin: -0.15rem 0 0.5rem;
+  color: color-mix(in oklch, var(--ink) 68%, var(--paper));
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.formOptions {
+  display: grid;
+  grid-template-columns: repeat(var(--form-count, 2), minmax(0, 1fr));
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.formOptions[data-count="3"] {
+  --form-count: 3;
+}
+
+.formOptions[data-count="4"] {
+  --form-count: 4;
+}
+
+.formOptions button {
+  display: grid;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  place-items: center;
+  border: 0;
+  border-inline-start: 1px solid color-mix(in oklch, var(--ink) 34%, transparent);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
   font-size: 0.74rem;
-  font-weight: 800;
+  font-weight: 850;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.formOptions button:first-child {
+  border-inline-start: 0;
+}
+
+.formOptions button[data-active] {
+  background: var(--sun);
 }
 
 .customPlayers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  padding-block-start: 0.35rem;
 }
 
 .player[data-compact] {
-  padding: 0.85rem;
-  border: 1.5px solid color-mix(in oklch, var(--ink) 38%, transparent);
-  border-radius: 10px;
-  background: color-mix(in oklch, var(--cream) 74%, transparent);
+  padding: 1rem;
+  border-inline-start: 3px solid var(--sun);
+  background: color-mix(in oklch, var(--paper) 78%, var(--cream));
 }
 
 .player[data-compact] .playerPortrait img {
@@ -555,345 +516,22 @@
   display: none;
 }
 
-/* Personalizado A: roteiro, uma etapa por vez */
-.routeWorkspace {
+.formFooter {
   display: grid;
-  grid-template-columns: minmax(10rem, 0.28fr) minmax(30rem, 1fr);
-  grid-template-areas:
-    "progress stage"
-    "launch launch";
-  column-gap: clamp(1.5rem, 4vw, 4.5rem);
-  border-block-start: 2px solid var(--ink);
-}
-
-.routeProgress {
-  grid-area: progress;
-  display: grid;
-  align-content: start;
-  border-inline-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
-}
-
-.routeProgress button {
-  display: grid;
-  grid-template-columns: 2.2rem 1fr;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 58px;
-  padding: 0.65rem 0.9rem 0.65rem 0;
-  border: 0;
-  border-block-end: 1px solid color-mix(in oklch, var(--ink) 20%, transparent);
-  background: transparent;
-  color: color-mix(in oklch, var(--ink) 74%, var(--paper));
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-align: start;
-  cursor: pointer;
-}
-
-.routeProgress button span {
-  color: var(--clay);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-}
-
-.routeProgress button[aria-current="step"] {
-  color: var(--ink);
-  box-shadow: inset -4px 0 0 var(--sun);
-}
-
-.routeStage {
-  grid-area: stage;
-  min-height: 24rem;
-  padding: clamp(1.25rem, 3vw, 2.5rem) 0 2rem;
-}
-
-.routeCount,
-.dialControl > p {
-  margin: 0;
-  color: var(--clay);
-  font-size: 0.7rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.routeStage h2,
-.sentenceEditor h2,
-.dialControl h2 {
-  margin: 0.25rem 0 0.4rem;
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(2.65rem, 5vw, 4.5rem);
-  font-weight: 400;
-  line-height: 0.95;
-}
-
-.routeDescription {
-  max-width: 38rem;
-  margin: 0 0 2rem;
-  color: color-mix(in oklch, var(--ink) 72%, var(--green));
-  font-size: 0.88rem;
-  line-height: 1.5;
-}
-
-.routeControls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.4rem 2rem;
-  max-width: 54rem;
-}
-
-.routeControls .customPlayers {
-  grid-column: 1 / -1;
-}
-
-.routeNavigation {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  margin-block-start: 2rem;
-}
-
-.routeNavigation button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-block-end: 2px solid currentColor;
-  background: transparent;
-  color: var(--green);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-/* Personalizado B: a configuração como frase editável */
-.sentenceWorkspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(19rem, 0.7fr);
-  grid-template-areas:
-    "lead editor"
-    "sentence editor"
-    "extras editor"
-    "launch launch";
-  gap: 0.75rem clamp(2rem, 5vw, 5rem);
-  border-block-start: 2px solid var(--ink);
-}
-
-.sentenceLead {
-  grid-area: lead;
-  margin: 1.4rem 0 0;
-  color: var(--clay);
-  font-size: 0.72rem;
-  font-weight: 850;
-}
-
-.ruleSentence {
-  grid-area: sentence;
-  align-self: center;
-  margin: 0;
-  color: var(--ink);
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(2rem, 4vw, 3.8rem);
-  line-height: 1.15;
-}
-
-.ruleSentence button {
-  min-height: 44px;
-  padding: 0 0.08em;
-  border: 0;
-  border-block-end: 0.09em solid var(--sun);
-  background: transparent;
-  color: var(--green);
-  font: inherit;
-  line-height: inherit;
-  cursor: pointer;
-}
-
-.ruleSentence button[data-active] {
-  background: color-mix(in oklch, var(--sun) 30%, transparent);
-}
-
-.sentenceUnit {
-  white-space: nowrap;
-}
-
-.sentenceEditor {
-  grid-area: editor;
-  align-self: start;
-  min-height: 23rem;
-  padding: clamp(1.2rem, 2.5vw, 2rem);
-  border-inline-start: 4px solid var(--sun);
-  background: color-mix(in oklch, var(--cream) 64%, transparent);
-}
-
-.sentenceEditor h2 {
-  margin-block-end: 2rem;
-  font-size: clamp(2.35rem, 4vw, 3.5rem);
-}
-
-.sentenceExtras {
-  grid-area: extras;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-self: end;
-  padding-block: 1rem;
-}
-
-.sentenceExtras button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  border-block-end: 1.5px solid currentColor;
-  background: transparent;
-  color: color-mix(in oklch, var(--ink) 70%, var(--paper));
-  font: inherit;
-  font-size: 0.73rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.sentenceExtras button[data-active] {
-  color: var(--green);
-  border-block-end-color: var(--sun);
-}
-
-/* Personalizado C: uma regra e um controle físico por vez */
-.dialWorkspace {
-  display: grid;
-  grid-template-columns: minmax(13rem, 0.42fr) minmax(28rem, 1fr);
-  grid-template-areas:
-    "index control"
-    "launch launch";
-  gap: 0 clamp(2rem, 5vw, 5rem);
-  border-block-start: 2px solid var(--ink);
-}
-
-.dialIndex {
-  grid-area: index;
-  display: grid;
-  align-content: start;
-  padding-block: 1rem;
-  border-inline-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
-}
-
-.dialIndex button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.8rem;
-  min-height: 48px;
-  padding: 0.55rem 1rem 0.55rem 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.72rem;
-  text-align: start;
-  cursor: pointer;
-}
-
-.dialIndex button span {
-  font-weight: 750;
-}
-
-.dialIndex button strong {
-  color: color-mix(in oklch, var(--ink) 76%, var(--paper));
-  font-weight: 700;
-  text-align: end;
-}
-
-.dialIndex button[aria-current] {
-  box-shadow: inset -4px 0 0 var(--sun);
-}
-
-.dialIndex button[aria-current] span,
-.dialIndex button[aria-current] strong {
-  color: var(--green);
-}
-
-.dialControl {
-  grid-area: control;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  min-height: 29rem;
-  padding: 2rem;
-  text-align: center;
-  background:
-    radial-gradient(circle at center, color-mix(in oklch, var(--sun) 18%, transparent) 0 24%, transparent 24.5%),
-    color-mix(in oklch, var(--cream) 54%, transparent);
-}
-
-.dialControl h2 {
-  font-size: clamp(2.3rem, 4vw, 3.8rem);
-}
-
-.ruleDrum {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(11rem, 1fr) 3.5rem;
-  align-items: center;
-  width: min(34rem, 100%);
-  margin-block-start: 2rem;
-}
-
-.ruleDrum button {
-  width: 3.5rem;
-  aspect-ratio: 1;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--sun);
-  box-shadow: 3px 3px 0 var(--ink);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.3rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.ruleDrum strong {
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(3rem, 7vw, 6rem);
-  font-weight: 400;
-  line-height: 0.95;
-}
-
-.dialDots {
-  display: flex;
-  gap: 0.4rem;
-  margin-block-start: 1.5rem;
-}
-
-.dialDots i {
-  width: 0.55rem;
-  height: 0.55rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-}
-
-.dialDots i[data-active] {
-  background: var(--sun);
-}
-
-.customLaunch {
-  grid-area: launch;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.34fr);
   align-items: center;
   gap: 1rem 2rem;
-  padding-block: 1.15rem;
-  border-block-start: 1.5px solid var(--ink);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  background: color-mix(in oklch, var(--sun) 7%, var(--cream));
 }
 
-.customLaunch p {
+.formFooter p {
   display: grid;
-  gap: 0.2rem;
-  min-width: 0;
+  gap: 0.25rem;
   margin: 0;
 }
 
-.customLaunch p span {
+.formFooter p span {
   color: var(--clay);
   font-size: 0.66rem;
   font-weight: 900;
@@ -901,22 +539,19 @@
   text-transform: uppercase;
 }
 
-.customLaunch p strong {
-  overflow: hidden;
-  font-size: 0.76rem;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.formFooter p strong {
+  font-size: 0.74rem;
+  line-height: 1.5;
 }
 
-.customLaunch small {
+.formFooter small {
   grid-column: 1 / -1;
   color: var(--clay);
   font-weight: 800;
 }
 
-.customLaunch .primaryAction {
-  min-width: 18rem;
+.formFooter .primaryAction {
+  width: 100%;
 }
 
 /* Direção 2: bilhete tipográfico */
@@ -975,37 +610,6 @@
 .screen[data-target="competition"][data-variant="ticket"] .choice[data-active] {
   border-style: solid;
   background: color-mix(in oklch, var(--sun) 68%, var(--cream));
-}
-
-.screen[data-variant="ticket"] .customWorkspace {
-  gap: 0;
-  border: 2px solid var(--ink);
-  background: var(--cream);
-  box-shadow: 0 20px 45px color-mix(in oklch, var(--ink) 12%, transparent);
-}
-
-.screen[data-variant="ticket"] .chapters {
-  padding: 1rem 1.75rem;
-  border: 0;
-}
-
-.screen[data-variant="ticket"] .chapter {
-  border-block-end-style: dashed;
-}
-
-.screen[data-variant="ticket"] .chapterHead {
-  grid-template-columns: auto minmax(7rem, 0.35fr) minmax(10rem, 1fr) auto;
-}
-
-.screen[data-variant="ticket"] .receipt {
-  position: sticky;
-  top: 1rem;
-  margin: 0;
-  border: 0;
-  border-inline-start: 2px dashed var(--ink);
-  border-radius: 0;
-  box-shadow: none;
-  background: color-mix(in oklch, var(--sun) 22%, var(--cream));
 }
 
 /* Direção 3: estúdio de regras */
@@ -1201,14 +805,7 @@
 .choice:focus-visible,
 .avatarChoice:focus-visible,
 .primaryAction:focus-visible,
-.routeProgress button:focus-visible,
-.routeNavigation button:focus-visible,
-.ruleSentence button:focus-visible,
-.sentenceExtras button:focus-visible,
-.dialIndex button:focus-visible,
-.ruleDrum button:focus-visible,
-.chapterHead:focus-visible,
-.chapterContinue:focus-visible,
+.formOptions button:focus-visible,
 .switcher summary:focus-visible,
 .switcher a:focus-visible,
 .back:focus-visible,
@@ -1237,18 +834,8 @@
     min-height: 25rem;
   }
 
-  .customWorkspace {
-    grid-template-columns: 1fr;
-  }
-
-  .receipt,
-  .screen[data-variant="ticket"] .receipt {
-    position: static;
-  }
-
-  .screen[data-variant="ticket"] .receipt {
-    border-block-start: 2px dashed var(--ink);
-    border-inline-start: 0;
+  .formSection {
+    grid-template-columns: minmax(10rem, 0.36fr) minmax(0, 1fr);
   }
 }
 
@@ -1337,152 +924,49 @@
     grid-template-columns: 1fr;
   }
 
-  .chapterHead,
-  .screen[data-variant="ticket"] .chapterHead {
-    grid-template-columns: auto 1fr auto;
-    gap: 0.65rem;
-  }
-
-  .chapterSummary {
-    grid-column: 2 / 3;
-    font-size: 0.72rem;
-  }
-
-  .chapterHead b {
-    grid-column: 3;
-    grid-row: 1 / span 2;
-  }
-
-  .chapterBody {
-    grid-template-columns: 1fr;
-    padding-inline-start: 0.15rem;
-  }
-
-  .chapterBody > * {
-    grid-column: 1 / -1;
-  }
-
-  .customPlayers {
+  .formSection,
+  .formFooter {
     grid-template-columns: 1fr;
   }
 
-  .routeWorkspace {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "progress"
-      "stage"
-      "launch";
+  .formSection {
+    gap: 1.1rem;
+    padding-inline: 1rem;
   }
 
-  .routeProgress {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-inline-end: 0;
-  }
-
-  .routeProgress button {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
-    padding-inline-end: 0.45rem;
-    font-size: 0.68rem;
-  }
-
-  .routeProgress button[aria-current="step"] {
-    box-shadow: inset 0 -4px 0 var(--sun);
-  }
-
-  .routeStage {
-    min-height: 0;
-  }
-
-  .routeControls {
+  .formFields {
     grid-template-columns: 1fr;
   }
 
-  .sentenceWorkspace {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "lead"
-      "sentence"
-      "extras"
-      "editor"
-      "launch";
+  .formField[data-wide] {
+    grid-column: auto;
   }
 
-  .ruleSentence {
-    padding-block: 0.65rem 1.1rem;
-    font-size: clamp(2rem, 10vw, 2.7rem);
+  .player[data-compact] {
+    padding: 0.7rem;
   }
 
-  .sentenceEditor {
-    min-height: 0;
-    margin-block: 0.65rem 1.25rem;
-    border-inline-start-width: 3px;
+  .player[data-compact] .playerPortrait img {
+    width: 4.75rem;
+    height: 4.75rem;
   }
 
-  .dialWorkspace {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "index"
-      "control"
-      "launch";
+  .formOptions[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 14px;
   }
 
-  .dialIndex {
-    display: flex;
-    overflow-x: auto;
-    border-inline-end: 0;
-    border-block-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
-    scrollbar-width: none;
+  .formOptions[data-count="4"] button:nth-child(3) {
+    border-inline-start: 0;
   }
 
-  .dialIndex button {
-    flex: 0 0 8rem;
-    grid-template-columns: 1fr;
-    padding-inline: 0.4rem;
+  .formOptions[data-count="4"] button:nth-child(n + 3) {
+    border-block-start: 1px solid color-mix(in oklch, var(--ink) 34%, transparent);
   }
 
-  .dialIndex button strong {
-    text-align: start;
-  }
-
-  .dialIndex button[aria-current] {
-    box-shadow: inset 0 -4px 0 var(--sun);
-  }
-
-  .dialControl {
-    min-height: 22rem;
-    padding-inline: 0.75rem;
-  }
-
-  .ruleDrum {
-    grid-template-columns: 3rem minmax(8rem, 1fr) 3rem;
-  }
-
-  .ruleDrum button {
-    width: 3rem;
-  }
-
-  .customLaunch {
-    grid-template-columns: 1fr;
-  }
-
-  .customLaunch p strong {
-    overflow: visible;
-    text-overflow: initial;
-    white-space: normal;
-  }
-
-  .customLaunch .primaryAction {
+  .formFooter .primaryAction {
     width: 100%;
     min-width: 0;
-  }
-
-  .screen[data-variant="ticket"] .customWorkspace {
-    border-inline: 0;
-  }
-
-  .screen[data-variant="ticket"] .chapters {
-    padding-inline: 0.75rem;
   }
 
   .switcher {
@@ -1531,6 +1015,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .switcherVariants a:only-child {
+    grid-column: 1 / -1;
+  }
+
   .switcher a {
     min-height: 44px;
     padding: 0.35rem;
@@ -1540,6 +1028,7 @@
 @media (prefers-reduced-motion: reduce) {
   .choice,
   .avatarChoice,
+  .formOptions button,
   .primaryAction,
   .switcher summary b {
     transition: none;
