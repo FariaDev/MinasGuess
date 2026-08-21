@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { currentClueMedia } from '../content/asset-loader'
 import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
@@ -56,6 +56,17 @@ type CompetitionUi =
 type CustomUi = null | 'setup'
 
 type InformationalScreen = 'credits' | 'collection' | null
+
+type SetupPrototypeRoute = Readonly<{
+  target: 'competition' | 'custom'
+  variant: 'tabletop' | 'ticket' | 'studio'
+}>
+
+const LazySetupPrototype = import.meta.env.DEV
+  ? lazy(async () => ({
+    default: (await import('../screens/setup-prototype/SetupPrototype')).SetupPrototype,
+  }))
+  : null
 
 const content = appContent
 const featureClueSelection = [
@@ -130,6 +141,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const [resultBoardShown, setResultBoardShown] = useState(false)
   const noticeSequenceRef = useRef(0)
   const userCue = useUserAudio(runtime.audio)
+  const setupPrototype = setupPrototypeFromSearch(window.location.search)
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
@@ -602,10 +614,25 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     && (competition === null || (competition.kind === 'active' && competition.state.phase === 'playing'))
 
   return <ScreenShell screen={currentScreen} onHome={goHome}>
+    {setupPrototype && LazySetupPrototype ? <DeferredScreen>
+      <LazySetupPrototype
+        target={setupPrototype.target}
+        variant={setupPrototype.variant}
+        onBack={() => window.location.assign('?screen=modes')}
+        onConfirmCompetition={(setup) => {
+          window.history.replaceState({}, '', '?screen=modes')
+          confirmCompetitionSetup(setup)
+        }}
+        onConfirmCustom={(setup) => {
+          window.history.replaceState({}, '', '?screen=modes')
+          confirmCustomSetup(setup)
+        }}
+      />
+    </DeferredScreen> : null}
     {informationalScreen === 'credits' ? <DeferredScreen><LazyCredits onBack={closeInformational} /></DeferredScreen> : null}
     {informationalScreen === 'collection' ? <DeferredScreen><LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} onBack={closeInformational} onPlay={playFromCollection} /></DeferredScreen> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home clues={featureClues} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
-    {!informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
+    {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
     {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={() => setCompetition(null)} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
     {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup onBack={() => setCustomUi(null)} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={startCompetitionTurn} onAbort={goHome} /></DeferredScreen> : null}
@@ -657,4 +684,15 @@ function initialState(runtime: AppRuntime): GameState {
   }
   if (route === 'result') return createReviewResult(runtime.session, runtime.content)
   return runtime.session.getState()
+}
+
+function setupPrototypeFromSearch(search: string): SetupPrototypeRoute | null {
+  if (!import.meta.env.DEV) return null
+  const params = new URLSearchParams(search)
+  if (params.get('screen') !== 'modes') return null
+  const target = params.get('prototype')
+  const variant = params.get('variant')
+  if ((target !== 'competition' && target !== 'custom')
+    || (variant !== 'tabletop' && variant !== 'ticket' && variant !== 'studio')) return null
+  return { target, variant }
 }

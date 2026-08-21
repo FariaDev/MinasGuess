@@ -51,6 +51,10 @@ esta seção é o que vale agora.
   um único mascote estático e “Jogar agora”. “O jogo” na navbar aponta para ele.
 - ModeSelection: disco tátil oficial com quatro tabs permanentes e uma ficha
   editorial ao lado; Clássico pré-selecionado; setas/Home/End.
+- Setups: Competição e Personalizado oficiais continuam estáveis. Em
+  desenvolvimento, seis previews híbridos podem ser comparados por
+  `?screen=modes&prototype=competition|custom&variant=tabletop|ticket|studio`;
+  nenhum deles entra no bundle de produção antes do playtest escolher um.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
   alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
   as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
@@ -2899,3 +2903,25 @@ não integra o código ativo deste repositório.
 - Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
   245 testes Vitest; 29 E2E aprovados e 11 pulados por aplicabilidade em
   desktop-low/mobile, cobrindo layout, alvos, acessibilidade e movimento.
+
+### 2026-08-20 — Protótipos híbridos dos setups
+
+- Experimento: Competição e Personalizado ganharam três direções dev-only para
+  comparação: Mesa, Bilhete e Estúdio. Os seis links diretos usam a própria
+  rota de modos, um seletor flutuante recolhível e controles funcionais.
+- Estrutura: Competição permanece em uma tela de confronto; Personalizado usa
+  capítulos Base, Ritmo e Pistas, com resumo persistente. Não há movimento
+  ambiente; somente transições funcionais de seleção e pressão.
+- Fluxo: os previews mantêm opções, padrões, avatares e tipos vigentes. Seus
+  CTAs removem os parâmetros temporários e entregam o mesmo setup real ao
+  `App`, seguindo para handoff ou Quiz. O build de produção elimina o import
+  condicionado por `import.meta.env.DEV`.
+- Arquivos: `App.tsx`, `src/screens/setup-prototype/` e este guia. Setups
+  oficiais, game-core, conteúdo, áudio, Quiz, Resultado e jornada do Pablo não
+  mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 245 testes Vitest. Smoke em Chromium confirmou seis URLs,
+  troca de links, capítulos, CTAs e ausência de overflow em 1440 × 960 e
+  390 × 844.
+- Riscos ou limites: são protótipos descartáveis, não uma decisão visual. O
+  vencedor ainda precisa de playtest antes de promoção e testes E2E permanentes.
