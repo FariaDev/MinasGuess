@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CityNotebookEntry, CityNotebookImage } from '../content/city-notebook'
+import { cityLearnMoreUrl } from '../util/external-links'
 import { renderCityShareCardFile } from './city-share-card'
 import { buildCitySharePayload, deliverCityShare } from './city-share'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
@@ -14,6 +15,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
   const viewerTriggerRef = useRef<HTMLButtonElement>(null)
   const [viewerImage, setViewerImage] = useState<CityNotebookImage | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'pending' | 'shared' | 'copied' | 'manual'>('idle')
+  const [sourcesOpen, setSourcesOpen] = useState(false)
   const sharePayload = buildCitySharePayload(
     entry,
     new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
@@ -28,6 +30,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
     if (dialog && !dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal()
       else dialog.setAttribute('open', '')
+      dialog.focus()
     }
     return () => {
       if (dialog?.open && typeof dialog.close === 'function') dialog.close()
@@ -72,36 +75,24 @@ export function CityNotebook({ entry, onClose }: Readonly<{
       data-testid="city-notebook"
       onCancel={(event) => { event.preventDefault(); onClose() }}
       ref={dialogRef}
+      tabIndex={-1}
     >
       <div className={styles.sheet}>
         <header className={styles.header}>
-          <div>
-            <p>Caderno da Cidade</p>
-            <h2 id="city-notebook-title">{entry.name}</h2>
-            <span>Carimbo conquistado</span>
-          </div>
-          <div className={styles.headerActions}>
-            <button
-              aria-label={`Compartilhar carimbo de ${entry.name}`}
-              className={styles.shareButton}
-              data-testid="city-notebook-share"
-              disabled={shareState === 'pending'}
-              onClick={() => void shareCity()}
-              type="button"
-            >
-              {shareState === 'pending' ? 'Compartilhando…' : 'Compartilhar carimbo'}
-            </button>
-            <button
-              autoFocus
-              aria-label={`Fechar Caderno da Cidade de ${entry.name}`}
-              className={styles.closeButton}
-              data-testid="city-notebook-close"
-              onClick={onClose}
-            >
-              Fechar
-            </button>
-          </div>
+          <h2 id="city-notebook-title">{entry.name}</h2>
+          <button
+            aria-label={`Fechar Caderno da Cidade de ${entry.name}`}
+            className={styles.closeButton}
+            data-testid="city-notebook-close"
+            onClick={onClose}
+            type="button"
+          >
+            Fechar
+          </button>
         </header>
+
+        <p className={styles.curiosity}>{entry.curiosity}</p>
+
         {shareState === 'shared' || shareState === 'copied' || shareState === 'manual' ? <div className={styles.shareFeedback}>
           <p
             aria-atomic="true"
@@ -126,27 +117,61 @@ export function CityNotebook({ entry, onClose }: Readonly<{
           /> : null}
         </div> : null}
 
-        <section className={styles.curiosity} aria-labelledby="city-notebook-curiosity">
-          <p id="city-notebook-curiosity">Curiosidade</p>
-          <div>{entry.curiosity}</div>
-        </section>
-
         <div className={styles.photos}>
           {entry.images.map((image, index) => <figure
             className={styles.photo}
             data-testid={`city-notebook-photo-${index + 1}`}
             key={image.media.assetId}
           >
-            <div className={styles.photoVisual}>
-              <ResponsiveImage
-                media={image.media}
-                sizes="(max-width: 42rem) 100vw, 28rem"
-                loading={index === 0 ? 'eager' : 'lazy'}
-              />
-            </div>
+            <button
+              className={styles.photoHit}
+              onClick={(event) => openViewer(image, event.currentTarget)}
+              type="button"
+            >
+              <span className={styles.photoHitLabel}>Ampliar fotografia</span>
+              <span className={styles.photoVisual}>
+                <ResponsiveImage
+                  alt=""
+                  media={image.media}
+                  sizes="(max-width: 42rem) 100vw, 34rem"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </span>
+            </button>
             <figcaption>
-              <p>Fotografia {index + 1} de {entry.images.length}</p>
-              <h3>{image.credit.title}</h3>
+              <strong>{notebookPhotoTitle(image.credit.title)}</strong>
+            </figcaption>
+          </figure>)}
+        </div>
+
+        <footer className={styles.footer}>
+          <div className={styles.actions}>
+            <button
+              aria-label={`Compartilhar carimbo de ${entry.name}`}
+              className={styles.shareButton}
+              data-testid="city-notebook-share"
+              disabled={shareState === 'pending'}
+              onClick={() => void shareCity()}
+              type="button"
+            >
+              {shareState === 'pending' ? 'Compartilhando…' : 'Compartilhar'}
+            </button>
+            <a
+              className={styles.secondaryAction}
+              href={cityLearnMoreUrl(entry.name)}
+              rel="noreferrer"
+              target="_blank"
+            >Saiba mais</a>
+            <button
+              aria-expanded={sourcesOpen}
+              className={styles.secondaryAction}
+              onClick={() => setSourcesOpen((open) => !open)}
+              type="button"
+            >Fontes</button>
+          </div>
+          {sourcesOpen ? <div className={styles.sourcesPanel}>
+            {entry.images.map((image, index) => <section key={image.media.assetId}>
+              <p>{notebookPhotoTitle(image.credit.title) || `Fotografia ${index + 1}`}</p>
               <dl>
                 <div><dt>Autor</dt><dd>{image.credit.author}</dd></div>
                 <div><dt>Crédito</dt><dd>{image.credit.credit}</dd></div>
@@ -158,13 +183,10 @@ export function CityNotebook({ entry, onClose }: Readonly<{
                     : image.credit.licenseName}</dd>
                 </div>
               </dl>
-              <div className={styles.photoActions}>
-                <button onClick={(event) => openViewer(image, event.currentTarget)}>Ampliar fotografia</button>
-                <a href={image.credit.sourceUrl} rel="noreferrer" target="_blank">Ver fonte</a>
-              </div>
-            </figcaption>
-          </figure>)}
-        </div>
+              <a href={image.credit.sourceUrl} rel="noreferrer" target="_blank">Ver fonte</a>
+            </section>)}
+          </div> : null}
+        </footer>
       </div>
     </dialog>
 
@@ -179,6 +201,15 @@ export function CityNotebook({ entry, onClose }: Readonly<{
       onClose={closeViewer}
     /> : null}
   </>
+}
+
+function notebookPhotoTitle(raw: string): string {
+  return raw
+    .replace(/^File:/i, '')
+    .replace(/\.(jpe?g|png|webp|gif|tiff?|svg)$/i, '')
+    .replace(/[_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 function viewerCredit(image: CityNotebookImage): ImageCredit {

@@ -1,0 +1,562 @@
+.screen {
+  --ink: var(--color-ink);
+  --paper: var(--color-limestone);
+  --cream: var(--color-papel);
+  --forest: var(--color-mata);
+  --green: var(--color-folha);
+  --gold: var(--color-latao);
+  --clay: var(--color-barro);
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-block-end: clamp(3rem, 8vw, 6rem);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+}
+
+.brand,
+.backButton {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+}
+
+.backButton {
+  padding-inline: 0.75rem;
+  font: inherit;
+  font-weight: 850;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--ink) 35%, transparent);
+  text-underline-offset: 0.3rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--clay);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.25rem 0.5rem;
+}
+
+.hero h1,
+.featureCopy h1,
+.sectionHeading h1,
+.sectionHeading h2,
+.callToAction h2,
+.compactSection h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.hero h1 { font-size: clamp(3.2rem, 8vw, 5.8rem); line-height: 0.92; }
+.hero > p,
+.featureCopy > p:nth-of-type(2) {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--green);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.heroPlay,
+.featureCopy button,
+.callToAction button,
+.stampFilter button,
+.dataActions button,
+.dataConfirm button {
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 850;
+}
+
+.heroPlay,
+.featureCopy button {
+  width: max-content;
+  margin-block-start: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(16rem, 1.08fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: end;
+}
+
+.featureCopy { display: grid; gap: 0.7rem; justify-items: start; }
+.featureCopy h1 { font-size: clamp(3rem, 6vw, 5.2rem); line-height: 0.9; }
+
+.featurePhoto {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  background: var(--forest);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.featurePhoto img,
+.stampPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featurePhoto img { min-height: 18rem; aspect-ratio: 4 / 3; }
+
+.counters,
+.countersQuiet {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counters li,
+.countersQuiet li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--ink) 16%, transparent);
+  border-radius: 14px;
+  background: var(--cream);
+}
+
+.counters strong,
+.countersQuiet strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.counters span,
+.countersQuiet span { color: var(--green); font-size: 0.82rem; font-weight: 750; }
+
+.countersQuiet li { padding: 0.55rem 0.7rem; background: transparent; }
+
+.sectionHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sectionHeading h1,
+.sectionHeading h2 { font-size: clamp(2.4rem, 4.5vw, 4rem); line-height: 0.94; }
+.sectionHeading > strong {
+  color: var(--forest);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.compactPair {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.compactSection,
+.fetimonSection,
+.passportSection,
+.dataSection { display: grid; gap: 1.1rem; }
+
+.markGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markFound,
+.markLocked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  gap: 0.2rem 0.4rem;
+  min-height: 0;
+  padding: 0.6rem 0.65rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+}
+
+.markFound {
+  border-color: color-mix(in oklch, var(--gold) 55%, var(--ink));
+  background:
+    radial-gradient(circle at 86% 12%, color-mix(in oklch, var(--gold) 38%, transparent), transparent 46%),
+    var(--forest);
+  color: var(--cream);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.markFound .stampIndex { color: color-mix(in oklch, var(--gold) 70%, var(--cream)); }
+.markFound .stampName {
+  color: var(--cream);
+  font-size: 1.02rem;
+  -webkit-line-clamp: 2;
+}
+.markFound .stampMeta {
+  color: color-mix(in oklch, var(--cream) 74%, transparent);
+  font-size: 0.7rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.markSeal {
+  width: 2.15rem;
+  font-size: 0.68rem;
+}
+.markFound .markSeal {
+  width: 2.55rem;
+  color: var(--forest);
+  background: var(--gold);
+  border-color: var(--gold);
+  font-size: 0.72rem;
+  transform: rotate(-14deg);
+  box-shadow: 2px 2px 0 color-mix(in oklch, var(--ink) 55%, transparent);
+}
+
+.markLocked { border-style: dashed; }
+.markLocked .stampName { color: var(--green); font-size: 1.02rem; -webkit-line-clamp: 2; }
+.markLocked .stampMeta { font-size: 0.7rem; }
+.markLocked .stampSeal { color: var(--green); }
+
+.fetimonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.fetimonFound,
+.fetimonLocked {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(10rem, 1fr) auto;
+  min-height: 22rem;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 1.1rem 1.15rem 1.2rem;
+  background: var(--cream);
+}
+
+.fetimonFound { box-shadow: 5px 5px 0 var(--ink); }
+
+.fetimonLocked { border-style: dashed; }
+
+.cardIndex { color: var(--clay); font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.fetimonArt { display: grid; place-items: center; min-height: 0; padding: 1rem; }
+.fetimonArt img { display: block; width: min(100%, 15rem); height: auto; }
+.fetimonPlaceholder {
+  display: grid;
+  place-items: center;
+  width: min(100%, 8rem);
+  aspect-ratio: 1;
+  border: 2px dashed color-mix(in oklch, var(--ink) 28%, transparent);
+  border-radius: 999px;
+  color: color-mix(in oklch, var(--ink) 35%, transparent);
+  font-family: var(--font-display);
+  font-size: 3rem;
+}
+
+.fetimonFound h3,
+.fetimonLocked h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.fetimonLocked h3 { color: var(--green); font-size: 1.65rem; }
+.fetimonFound > div:last-child,
+.fetimonLocked > div:last-child { display: grid; gap: 0.15rem; }
+.fetimonFound > div:last-child span,
+.fetimonLocked > div:last-child span {
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fetimonFound > div:last-child span { color: var(--clay); }
+
+.stampFilter { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.stampFilter button {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding-inline: 1.05rem;
+  background: var(--cream);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: box-shadow 160ms ease-out, transform 160ms ease-out, background-color 160ms ease-out;
+}
+.stampFilter button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.stampGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stampGrid li { min-width: 0; }
+
+.stampGrid li > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(2.6rem, 1fr) auto;
+  align-items: start;
+  gap: 0.3rem 0.5rem;
+  width: 100%;
+  min-height: 9.5rem;
+  overflow: hidden;
+  padding: 0.85rem 0.9rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--cream);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  transition: box-shadow 160ms ease-out, transform 160ms ease-out;
+}
+
+.stampIndex {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--clay);
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.stampSeal {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 900;
+  transform: rotate(-7deg);
+}
+
+.stampName {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.stampMeta {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  color: var(--green);
+  font-size: 0.8rem;
+}
+
+.stampPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--forest);
+}
+
+.stampPhoto img { opacity: 0.4; }
+
+.stampPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 30%, var(--forest) 92%);
+}
+
+.stampPhoto + .stampIndex,
+.stampPhoto ~ .stampSeal,
+.stampPhoto ~ .stampName,
+.stampPhoto ~ .stampMeta { position: relative; z-index: 1; }
+
+.stampFound > button {
+  border-color: color-mix(in oklch, var(--gold) 50%, var(--ink));
+  background: var(--forest);
+  color: var(--cream);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.stampFound > button:has(.stampPhoto) {
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--forest) 22%, transparent), var(--forest) 78%),
+    var(--forest);
+}
+
+.stampFound .stampIndex { color: color-mix(in oklch, var(--gold) 70%, var(--cream)); }
+.stampFound .stampName { color: var(--cream); font-size: clamp(1.15rem, 1.5vw, 1.5rem); }
+.stampFound .stampMeta { color: var(--gold); }
+.stampFound .stampSeal {
+  color: var(--forest);
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: rotate(-12deg);
+  box-shadow: 2px 2px 0 color-mix(in oklch, var(--ink) 55%, transparent);
+}
+.stampLocked > button { border-style: dashed; border-width: 2px; cursor: default; }
+.stampLocked .stampName { color: var(--green); }
+.stampLocked .stampSeal { color: var(--green); }
+
+.stampFound > button:hover {
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(2px, 2px);
+}
+.stampFound > button:active { transform: scale(0.96); }
+
+.stampEmpty { margin: 0; color: var(--green); font-weight: 750; }
+
+.callToAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 24px;
+  background: var(--forest);
+  color: var(--cream);
+}
+
+.callToAction h2 { max-width: 48rem; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.94; }
+.callToAction .eyebrow { color: var(--gold); }
+.callToAction button {
+  flex: 0 0 auto;
+  min-width: 13rem;
+  border-width: 3px;
+  border-radius: 16px;
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.dataHint { max-width: 52ch; margin: 0; color: color-mix(in oklch, var(--ink) 76%, transparent); line-height: 1.45; }
+.dataActions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.dataActions button,
+.dataConfirm button {
+  border-radius: 999px;
+  padding-inline: 1.05rem;
+  background: var(--cream);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.dataConfirm {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 36rem;
+  border: 2px dashed var(--ink);
+  border-radius: 18px;
+  padding: 1.1rem 1.25rem;
+  background: color-mix(in oklch, var(--gold) 12%, var(--cream));
+}
+.dataStatusOk { margin: 0; color: var(--forest); font-weight: 800; }
+.dataStatusError { margin: 0; color: var(--clay); font-weight: 800; }
+
+.brand:focus-visible,
+.backButton:focus-visible,
+.heroPlay:focus-visible,
+.featureCopy button:focus-visible,
+.callToAction button:focus-visible,
+.stampFilter button:focus-visible,
+.stampGrid li > button:focus-visible,
+.dataActions button:focus-visible,
+.dataConfirm button:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 4px;
+}
+
+@media (max-width: 68rem) {
+  .stampGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .markGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .feature { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 50rem) {
+  .counters,
+  .countersQuiet,
+  .compactPair { grid-template-columns: 1fr; }
+  .fetimonGrid { grid-template-columns: 1fr; }
+  .callToAction { flex-direction: column; align-items: stretch; }
+  .callToAction button { width: 100%; }
+}
+
+@media (max-width: 42rem) {
+  .screen { gap: 1.6rem; }
+  .stampGrid,
+  .markGrid { grid-template-columns: 1fr 1fr; }
+  .hero h1 { font-size: clamp(3.1rem, 16vw, 4.6rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stampFilter button,
+  .stampGrid li > button { transition: none; }
+  .stampFound > button:hover,
+  .stampFound > button:active { transform: none; }
+}

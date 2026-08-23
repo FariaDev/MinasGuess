@@ -41,7 +41,6 @@
   cursor: pointer;
   font-size: clamp(1.85rem, 3.2vw, 2.45rem);
   line-height: 1;
-  transform: rotate(-2deg);
 }
 
 .back {

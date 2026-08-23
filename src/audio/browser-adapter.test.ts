@@ -8,17 +8,21 @@ describe('browser audio adapter', () => {
     await adapter.playCue('victory', 'cue-1')
     expect(created).toHaveLength(0)
     await adapter.unlock()
+    expect(created.map((audio) => audio.src)).toEqual(['/audio/mg_audio_botao_click.mp3'])
+    expect(created[0]?.volume).toBe(0)
+    expect(created[0]?.play).toHaveBeenCalledOnce()
     await adapter.playCue('victory', 'cue-1')
     await adapter.playCue('victory', 'cue-1')
     await adapter.playCue('transition', 'cue-2')
     expect(created.map((audio) => audio.src)).toEqual([
+      '/audio/mg_audio_botao_click.mp3',
       '/audio/mg_audio_vitoria_curta.mp3',
       '/audio/mg_audio_transicao_tela.mp3',
     ])
-    expect(created[0]?.volume).toBe(0.42)
+    expect(created[1]?.volume).toBe(0.42)
     adapter.dispose()
     await adapter.playCue('defeat', 'cue-after-dispose')
-    expect(created).toHaveLength(2)
+    expect(created).toHaveLength(3)
   })
 
 })

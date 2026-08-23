@@ -113,23 +113,6 @@ export function canApplyFetimonFreeHint(input: Readonly<{
     && input.hintIndex < cap
 }
 
-/** @deprecated Prefer rules.maxHints; kept for call sites that only know GameMode. */
-export function canApplyFetimonFreeHintForMode(input: Readonly<{
-  mode: GameMode
-  phase: GamePhase | string
-  fetimonFreeHintUsed: boolean
-  hintIndex: number
-  hintsLength: number
-}>): boolean {
-  return canApplyFetimonFreeHint({
-    maxHints: rulesForMode(input.mode).maxHints,
-    phase: input.phase,
-    fetimonFreeHintUsed: input.fetimonFreeHintUsed,
-    hintIndex: input.hintIndex,
-    hintsLength: input.hintsLength,
-  })
-}
-
 function clampInt(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min
   return Math.min(max, Math.max(min, Math.floor(value)))

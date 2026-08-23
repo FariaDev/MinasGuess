@@ -8,11 +8,14 @@ type ResultProps = ComponentProps<typeof Result>
 export function ResultExperience({
   cinematic,
   onResultBoardShown,
+  onJourneyContinue,
   ...resultProps
 }: Readonly<ResultProps & {
   /** False for preview and competition; solo modes use the journey. */
   cinematic: boolean
   onResultBoardShown?: () => void
+  /** Fires in the same turn as Pular/auto-end so the result cue can use the click gesture. */
+  onJourneyContinue?: () => void
 }>) {
   const shouldPlayJourney = cinematic && !resultProps.previewMode
   const [stage, setStage] = useState<'journey' | 'standard-result'>(() => (
@@ -20,7 +23,10 @@ export function ResultExperience({
   ))
   const boardNotifiedRef = useRef(false)
   const resultHeadingRef = useRef<HTMLHeadingElement>(null)
-  const showStandardResult = useCallback(() => setStage('standard-result'), [])
+  const showStandardResult = useCallback(() => {
+    onJourneyContinue?.()
+    setStage('standard-result')
+  }, [onJourneyContinue])
 
   useEffect(() => {
     if (!shouldPlayJourney || stage !== 'standard-result' || boardNotifiedRef.current) return

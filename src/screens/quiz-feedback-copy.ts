@@ -2,7 +2,8 @@ export type FeedbackOutcome = 'correct' | 'wrong' | 'timeout'
 
 export type FeedbackCopy = Readonly<{
   title: string
-  body: string
+  /** Timeout only. Hits and misses are title-only. */
+  body: string | null
 }>
 
 const TITLES: Readonly<Record<FeedbackOutcome, readonly string[]>> = {
@@ -24,17 +25,9 @@ export function pickFeedbackCopy(input: Readonly<{
   outcome: FeedbackOutcome
   cityId: string
   roundIndex: number
-  cityName: string
-  points: number
 }>): FeedbackCopy {
   const titles = TITLES[input.outcome]
   const title = titles[stableIndex(`${input.cityId}:${input.roundIndex}:${input.outcome}`, titles.length)]!
-  if (input.outcome === 'correct') {
-    return {
-      title,
-      body: `${Math.max(0, input.points)} pontos nesta olhada.`,
-    }
-  }
   if (input.outcome === 'timeout') {
     return {
       title,
@@ -43,6 +36,6 @@ export function pickFeedbackCopy(input: Readonly<{
   }
   return {
     title,
-    body: 'A foto era de outro lugar.',
+    body: null,
   }
 }

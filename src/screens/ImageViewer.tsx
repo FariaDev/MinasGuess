@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
-import type { FetimonId, FetimonPlacement } from '../collectibles/catalog'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
+import type { FetimonPlacement } from '../collectibles/catalog'
+import type { DiscoverFetimon, FetimonDiscoveryFeedback } from '../collectibles/fetimon-feedback'
 import type { ClueMedia } from '../content/asset-loader'
 import { FetimonOverlay } from './FetimonOverlay'
+import { FetimonFeedback } from './FetimonFeedback'
 import styles from './ImageViewer.module.css'
 
 export type ImageCredit = Readonly<{
@@ -26,7 +28,7 @@ export function ImageViewer({ media, credit, revealSource, placement, onDiscover
   credit: ImageCredit
   revealSource: boolean
   placement: FetimonPlacement | null
-  onDiscoverFetimon: (id: FetimonId) => void
+  onDiscoverFetimon: DiscoverFetimon
   onClose: () => void
   interactionLocked?: boolean
   title?: string
@@ -39,7 +41,9 @@ export function ImageViewer({ media, credit, revealSource, placement, onDiscover
   const [scale, setScale] = useState(MIN_SCALE)
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
+  const [feedback, setFeedback] = useState<FetimonDiscoveryFeedback | null>(null)
   const imageSource = largestImageSource(media)
+  const clearFeedback = useCallback(() => setFeedback(null), [])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -196,11 +200,23 @@ export function ImageViewer({ media, credit, revealSource, placement, onDiscover
         <img alt={media.alt} draggable="false" src={imageSource} />
         <FetimonOverlay
           placement={placement}
-          onDiscoverFetimon={onDiscoverFetimon}
+          onDiscoverFetimon={(id) => {
+            const result = onDiscoverFetimon(id)
+            setFeedback(result && !result.freeHint ? result : null)
+            return result
+          }}
           onAfterKeyboardDiscover={() => viewportRef.current?.focus()}
           interactionLocked={interactionLocked}
         />
       </div>
+      {feedback && placement ? <div className={styles.feedbackLayer}>
+        <FetimonFeedback
+          feedback={feedback}
+          placement={placement}
+          surface="viewer"
+          onDone={clearFeedback}
+        />
+      </div> : null}
     </div>
 
     <footer className={styles.credit} data-testid="image-viewer-credit">

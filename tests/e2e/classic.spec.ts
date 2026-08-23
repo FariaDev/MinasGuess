@@ -30,14 +30,17 @@ test('completes deterministic Classic at every responsive target and returns thr
   }
 
   await page.getByRole('button', { name: 'Usar dica' }).click()
+  const hintDialog = page.getByRole('dialog')
   const closeHint = page.getByRole('button', { name: 'Fechar dica' })
-  if (await closeHint.isVisible()) {
-    await page.getByRole('button', { name: 'Usar próxima · −25' }).click()
-    await expect(page.getByRole('dialog').getByText(/Dica 2 · −50 pontos/i)).toBeVisible()
-    await closeHint.click()
-  } else {
-    await page.getByRole('button', { name: 'Usar próxima dica' }).click()
-  }
+  await expect(hintDialog).toBeVisible()
+  await expect(closeHint).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(hintDialog).toHaveCount(0)
+  await expect(page.getByTestId('quiz-hint-button')).toBeFocused()
+  await page.getByRole('button', { name: /Dica 1 · −25 pontos/i }).click()
+  await page.getByRole('button', { name: 'Usar próxima · −25' }).click()
+  await expect(hintDialog.getByText(/Dica 2 · −50 pontos/i)).toBeVisible()
+  await closeHint.click()
   await expect.poll(() => page.getByText(/−50 pontos/).evaluateAll((elements) => elements.some((element) => {
     const rect = element.getBoundingClientRect()
     return rect.width > 0 && rect.height > 0
@@ -53,6 +56,10 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.getByTestId(`answer-option-${firstWrongOption}`).click()
   await expect(page.getByTestId('quiz-feedback')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
+  await expect(page.getByText('Seu palpite', { exact: true })).toBeVisible()
+  await expect(page.getByText('Resposta correta', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('quiz-feedback-learn-more')).toHaveCount(0)
+  await expect(page.getByTestId('quiz-learn-more')).toBeVisible()
   if (!isMobile) {
     await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card, expectedHeight) => Math.abs(card.getBoundingClientRect().height - expectedHeight), decisionHeightBeforeAnswer)).toBeLessThanOrEqual(8)
   }

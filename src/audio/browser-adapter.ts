@@ -31,8 +31,17 @@ export function createBrowserAudioAdapter(dependencies: Readonly<{
 
   return {
     async unlock() {
-      if (disposed) return
+      if (disposed || unlocked) return
       unlocked = true
+      // A real play() inside the user gesture unlocks later cues (result fanfare
+      // fires ~22s after the last tap, well outside the click).
+      const primer = dependencies.createAudio(AUDIO_ASSETS.botao_click)
+      primer.loop = false
+      primer.volume = 0
+      try {
+        await primer.play()
+        primer.pause()
+      } catch { /* autoplay/device failure is non-fatal */ }
     },
     async playCue(cue, cueId) {
       if (!unlocked || disposed) return

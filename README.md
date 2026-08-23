@@ -44,6 +44,8 @@ Não há tela de Instruções. A Home não lista os quatro modos.
   estrada.
 - **Caderno da Cidade** nas paradas descobertas (curiosidade, duas fotos,
   créditos e **Compartilhar carimbo** com o nome dessa cidade).
+- **Seus dados** na Coleção: exportar/importar um `.json` com todo o progresso
+  local (backup manual, sem contas).
 - Títulos de desempenho no resultado. Share da **partida** é um cartão PNG +
   texto, **sem** nomes de cidade; o arquivo não leva `url` separado.
 - Créditos públicos no rodapé da Home e na rota técnica `?screen=credits`.
@@ -90,6 +92,7 @@ npx playwright install chromium firefox webkit
 | Build de produção local | `npm run build` |
 | Build de release (canonical/OG absolutos) | `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release` |
 | TypeScript estrito | `npm run typecheck` |
+| Budget de bundle | `npm run budget` |
 | Lint | `npm run lint` |
 | Testes unitários | `npm run test:run` |
 | E2E completo | `npm run test:e2e` |
@@ -156,7 +159,6 @@ cache e playtest com 5–8 pessoas).
 | Documento | Uso |
 | --- | --- |
 | [`AGENTS.md`](AGENTS.md) | Regras para agentes de IA, estado vigente e o que não reabrir |
-| [`GUIA_DE_OWNERSHIP.md`](GUIA_DE_OWNERSHIP.md) | Ownership técnico + registro contínuo |
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Checklist de publicação e dispositivos |
 | [`public/brand/README.md`](public/brand/README.md) | Sistema de marca |
 | [`public/result-journey/README.md`](public/result-journey/README.md) | Jornada pós-partida (recorte do Pablo) |

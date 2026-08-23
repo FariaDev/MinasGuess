@@ -8,13 +8,13 @@ export const SHARE_CARD_HEIGHT = 1350
 export const SHARE_CARD_FILE_NAME = 'minasguess-resultado.png'
 
 const CARD_COLORS = {
-  forest: 'oklch(0.360 0.073 161)',
-  cream: 'oklch(0.972 0.016 88)',
-  brass: 'oklch(0.760 0.145 83)',
-  ink: 'oklch(0.315 0.030 165)',
+  forest: '#24382f',
+  cream: 'oklch(0.986 0.004 96)',
+  brass: '#dda729',
+  ink: '#24382f',
   hit: 'oklch(0.475 0.078 158)',
   miss: 'oklch(0.555 0.115 39)',
-  empty: 'oklch(0.88 0.025 88)',
+  empty: 'oklch(0.88 0.010 96)',
 } as const
 
 export type ShareRouteMark = 'hit' | 'miss' | 'empty'

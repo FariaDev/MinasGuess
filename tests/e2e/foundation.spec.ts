@@ -56,9 +56,9 @@ test('honors reduced motion without hiding Quiz feedback', async ({ page }, test
   await page.goto('/?screen=quiz')
 
   await page.getByRole('button', { name: /Alternativa 1: Santa Rita do Sapucaí/i }).click()
-  const feedback = page.locator('[class*="feedbackPanel"]')
+  const feedback = page.getByTestId('quiz-feedback')
   await expect(feedback).toBeVisible()
-  // Curiosity lives in the photo bubble (not inside the decision FeedbackPanel).
+  // Curiosity lives in the photo bubble (not inside the decision recado).
   const photoNote = page.getByTestId('quiz-photo-note')
   await expect(photoNote).toBeVisible()
   await expect(photoNote.getByText('Curiosidade')).toBeVisible()
@@ -71,7 +71,7 @@ test('honors reduced motion without hiding Quiz feedback', async ({ page }, test
   })
   const motion = await page.evaluate(() => {
     const quiz = document.querySelector('section[aria-labelledby="quiz-title"]')
-    const panel = document.querySelector('[class*="feedbackPanel"]')
+    const panel = document.querySelector('[data-testid="quiz-feedback"]')
     if (!quiz || !panel) return null
     const quizStyle = getComputedStyle(quiz)
     const panelStyle = getComputedStyle(panel)

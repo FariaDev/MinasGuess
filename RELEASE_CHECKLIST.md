@@ -10,8 +10,21 @@ npm run qa:local
 VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release
 ```
 
-Confirme no `dist/client/index.html` que canonical, `og:url` e as imagens
-sociais usam a origem do deploy (workers.dev ou domínio final).
+Confirme no `dist/client/index.html` que canonical, `og:url`, as imagens
+sociais e a tag `data-cf-beacon` (placeholder do analytics) estão presentes.
+
+## Service worker
+
+- [ ] Se o deploy trocou imagens/áudio/fontes (assets **sem** hash), bumpar
+      `VERSION` em `public/sw.js` antes do build.
+- [ ] Após o deploy, conferir no Chrome (DevTools › Application): SW ativo,
+      segunda visita funciona offline com o shell servido do cache.
+
+## Analytics (opcional)
+
+- [ ] Para ligar o Cloudflare Web Analytics: habilitar no dashboard e definir a
+      variável `CF_ANALYTICS_TOKEN` no Worker (`wrangler secret put` ou painel).
+      Sem a variável, o beacon não vai ao ar — nada quebra.
 
 ## Navegadores
 
@@ -53,7 +66,10 @@ Checklist:
 - [x] fallback de SPA serve `index.html` para deep-links (`?screen=…`)
 - [x] tipos MIME de AVIF, WebP, MP3, JS, PNG e HTML razoáveis no preview
 - [x] `index.html` com cache curto / revalidate (`max-age=0, must-revalidate`)
+- [x] headers de cache por prefixo servidos pelo `worker/index.ts`
 - [ ] preview social conferido em uma ferramenta de Open Graph
+- [ ] `robots.txt` / `sitemap.xml` / JSON-LD revisados se houver troca de
+      domínio (três arquivos citam a origem workers.dev)
 - [ ] beta observada com 5–8 pessoas antes de mudanças visuais
 - [ ] autoria/licença dos assets em `public/result-journey/` confirmada e
       registrada conforme o README desse diretório

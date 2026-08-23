@@ -14,12 +14,13 @@ formalmente principalmente C++. A aplicação foi construída com forte
 assistência de IA. Implementações autorizadas devem seguir:
 
 ```text
-implementar -> validar -> atualizar GUIA_DE_OWNERSHIP.md -> explicar
+implementar -> validar -> explicar
 ```
 
-Antes de alterar comportamento, arquitetura, conteúdo ou interface, leia
-`GUIA_DE_OWNERSHIP.md`. Depois da implementação, atualize as seções afetadas e
-adicione uma entrada curta no registro contínuo.
+Antes de alterar comportamento, arquitetura, conteúdo ou interface, confirme o
+contexto nas seções "Estado vigente" e "Já rejeitado" deste arquivo. Depois de
+validar, explique a mudança (comportamento, arquivos, fluxo, testes, riscos)
+para transferir ownership.
 
 ## Architecture
 
@@ -73,18 +74,59 @@ Preserve worktrees sujas e mudanças não relacionadas.
 ## Estado vigente (lê isto antes de desenhar)
 
 - Home é landing fotográfica. **Não lista** os quatro modos. “Jogar agora”
-  (hero, fecho de Como funciona, navbar Modos) abre `?screen=modes`.
-- ModeSelection = índice `tablist` + **uma** ficha. Clássico pré-selecionado.
-  O nome só inspeciona; o CTA da ficha começa ou abre o setup.
-- Depois de responder, o h1 do Quiz vira o nome da cidade. A curiosidade fica
-  na foto. O painel só confirma. “Saiba mais” não repete o nome.
+  (hero, fecho do manifesto, navbar Modos) abre `?screen=modes`. A pilha do
+  hero tem quatro fotos do catálogo (duas de Poços, Capitólio, São Thomé);
+  clique ou teclado avança e a última volta à primeira.
+- ModeSelection = disco tátil com quatro tabs permanentes + **uma** ficha.
+  Clássico pré-selecionado. O nome só inspeciona; o CTA da ficha começa ou
+  abre o setup.
+- Quiz: ficha tátil de palpite. Depois de responder, o h1 vira o nome da
+  cidade. A curiosidade fica na foto. O painel só confirma. “Saiba mais” não
+  repete o nome.
+- Feedback de Fetimon/segredo é contextual, sem fila global: comprovante na
+  foto para descoberta nova, microconfirmação para repetido, presente dentro
+  da folha de dica. `CollectionNotice` saiu.
+- Setups oficiais de Competição e Personalizado continuam. Em DEV,
+  `?screen=modes&prototype=competition|custom&variant=…` abre o
+  `setup-prototype` (não entra no bundle de produção).
+- Resultado em DEV: `?screen=result&prototype=board` compara Folha / Carimbo
+  / Rota. Não substitui a jornada do Pablo nem o board oficial. Fanfarra do
+  board dispara no Continuar da jornada (gesto), com o adapter primado no
+  primeiro toque.
+- Créditos oficiais permanecem. As prévias de Créditos foram descartadas.
+- Coleção oficial não muda. Em DEV,
+  `?screen=collection&prototype=page&variant=album|destaque|ritmos` compara
+  direções (álbum = cards com foto, sem hero de métrica). Estado:
+  `state=em-rota|vazio|avancado|real` (prévia sem gravar storage, salvo
+  `real`).
 - Share da **partida**: PNG + texto, sem nome de cidade. O arquivo **não** leva
   `url` separado (WhatsApp puxava a imagem OG).
 - Share do **carimbo** (Caderno, cidade descoberta): nomeia **essa** cidade.
   Bloqueada continua sem nome e sem Caderno.
 - Jornada pós-partida (~22–27 s) é do **Pablo**. Outro agente não enxuga, não
   redesenha e não troca os assets em `public/result-journey/`.
-- Logo / favicon / wordmark: a designer entrega um kit. Não inventar marca.
+- Movimento: uma ação, no máximo um gesto expressivo. A pilha só se move na
+  troca de foto; seleção e Quiz usam transições funcionais. Voltar da Coleção
+  **não** pode reiniciar a jornada. Competição e preview `?screen=result`
+  sem `prototype` não usam a jornada.
+- Logo / favicon / wordmark: navbar é o lockup em imagem (wordmark + queijim).
+  Cores: `#DDA729`, `#24382F`, Folha na mesma família. Ícone MG único (GOAT):
+  pino no app/Créditos, sem pino no favicon. OG permanece. Não inventar o resto.
+- Offline/PWA: `public/sw.js` registra cache runtime **só em produção**.
+  Bumpar `VERSION` no topo do arquivo quando um deploy trocar assets sem hash
+  (imagens, áudio, fontes). Navegação é network-first com fallback ao shell.
+- Coleção: filtro de carimbos Todas/Descobertas/Bloqueadas e seção “Seus dados”
+  (export/import `.json` via `src/persistence/backup.ts`, UI em
+  `Collection.tsx`, comando em `src/app/commands/progress-backup.ts`).
+- Headers de cache e o beacon do Cloudflare Web Analytics vivem em
+  `worker/index.ts`. O token vem da env `CF_ANALYTICS_TOKEN` do Worker; sem
+  token, a tag placeholder sai do HTML servido. O placeholder entra no HTML só
+  em build com `VITE_SITE_URL`.
+- CI: `validate.yml` roda o qa completo incluindo o budget de bundle
+  (`npm run budget`); `lighthouse.yml` é informativo (não bloqueia merge).
+- SEO estático: `public/robots.txt`, `public/sitemap.xml` e JSON-LD no
+  `index.html` apontam para a origem workers.dev atual; trocar nos três pontos
+  em caso de domínio próprio.
 
 ### Já rejeitado — não reabrir
 
@@ -97,4 +139,4 @@ igrejas e praças.
 
 Arquivos: `src/screens/PostMatchJourney*.tsx`, `post-match-journey-*.ts`,
 `public/result-journey/`. Voltar da Coleção **não** pode reiniciar a jornada.
-Competição e preview `?screen=result` não usam a jornada.
+Competição e preview `?screen=result` sem `prototype` não usam a jornada.

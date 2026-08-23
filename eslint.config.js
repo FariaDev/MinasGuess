@@ -21,6 +21,10 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: ['research/_playtest/**/*.mjs'],
     // Playtest drivers run in Node, while callbacks passed to page.evaluate
     // are executed in the browser.

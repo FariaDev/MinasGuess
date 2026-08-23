@@ -1,13 +1,9 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { currentClueMedia } from '../content/asset-loader'
 import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
+import type { FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
 import { shouldGrantFetimonFreeHint } from '../collectibles/fetimon-reward'
-import { CollectionNotice } from '../design-system/CollectionNotice'
-import {
-  batchProgressNotice,
-  type CollectionNoticeMessage,
-} from '../design-system/collection-notice-message'
 import {
   advanceFromLegSummary,
   advanceFromMatchSummary,
@@ -20,8 +16,8 @@ import {
 import { canApplyFetimonFreeHint, currentCity } from '../game-core'
 import type { GameEvent, GameMode, GameState } from '../game-core'
 import { finishMatch } from './commands/finish-match'
+import { createProgressBackupCommands } from './commands/progress-backup'
 import { customRankingStorageKey } from '../persistence/ranking'
-import { SECRET_CATALOG } from '../persistence/secrets'
 import { createReviewResult } from './session'
 import type { CustomSetupValue } from '../screens/CustomSetup'
 import { Home } from '../screens/Home'
@@ -57,10 +53,47 @@ type CustomUi = null | 'setup'
 
 type InformationalScreen = 'credits' | 'collection' | null
 
+type SetupPrototypeRoute = Readonly<{
+  target: 'competition' | 'custom'
+  variant: 'tabletop' | 'ticket' | 'studio'
+}>
+
+export type ResultPrototypeRoute = Readonly<{
+  variant: 'folha' | 'carimbo' | 'rota'
+  state: 'perfect' | 'mixed' | 'timeout' | 'challenge'
+}>
+
+export type CollectionPrototypeRoute = Readonly<{
+  variant: 'album' | 'destaque' | 'ritmos'
+  state: 'vazio' | 'em-rota' | 'avancado' | 'real'
+}>
+
+const LazySetupPrototype = import.meta.env.DEV
+  ? lazy(async () => ({
+    default: (await import('../screens/setup-prototype/SetupPrototype')).SetupPrototype,
+  }))
+  : null
+
+const LazyResultPrototype = import.meta.env.DEV
+  ? lazy(async () => ({
+    default: (await import('../screens/result-prototype/ResultPrototype')).ResultPrototype,
+  }))
+  : null
+
+const LazyCollectionPrototype = import.meta.env.DEV
+  ? lazy(async () => ({
+    default: (await import('../screens/collection-prototype/CollectionPrototype')).CollectionPrototype,
+  }))
+  : null
+
 const content = appContent
-const featureCity = content.cities.find((city) => city.id === 'pocos-de-caldas') ?? content.cities[0]!
-const featureMedia = currentClueMedia(content, featureCity.id)
-const secondaryFeatureMedia = currentClueMedia(content, featureCity.id, 1)
+const featureClueSelection = [
+  ['pocos-de-caldas', 0],
+  ['pocos-de-caldas', 1],
+  ['capitolio', 0],
+  ['sao-thome-das-letras', 0],
+] as const
+const featureClues = featureClueSelection.map(([cityId, imageIndex]) => currentClueMedia(content, cityId, imageIndex))
 
 type FinishOutput = ReturnType<typeof finishMatch>
 
@@ -106,7 +139,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }[]>([])
   /** Bumps only when a free hint is actually applied — opens the hint sheet in Quiz. */
   const [hintGiftToken, setHintGiftToken] = useState(0)
-  const [notices, setNotices] = useState<readonly CollectionNoticeMessage[]>([])
   const [competition, setCompetition] = useState<CompetitionUi>(null)
   const [customUi, setCustomUi] = useState<CustomUi>(null)
   const resultIdRef = useRef<string | null>(null)
@@ -124,8 +156,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }> | null>(null)
   const resultBoardShownRef = useRef(false)
   const [resultBoardShown, setResultBoardShown] = useState(false)
-  const noticeSequenceRef = useRef(0)
   const userCue = useUserAudio(runtime.audio)
+  const [backupCommands] = useState(() => createProgressBackupCommands(runtime.storage))
+  const setupPrototype = setupPrototypeFromSearch(window.location.search)
+  const resultPrototype = resultPrototypeFromSearch(window.location.search)
+  const collectionPrototype = collectionPrototypeFromSearch(window.location.search)
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
@@ -145,19 +180,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   useEffect(() => {
     if (shouldPreloadResult) preloadResultExperience()
   }, [shouldPreloadResult])
-
-  const enqueueNotice = useCallback((notice: Omit<CollectionNoticeMessage, 'id'>) => {
-    noticeSequenceRef.current += 1
-    setNotices((current) => [...current, { ...notice, id: `collection-notice-${noticeSequenceRef.current}` }])
-  }, [])
-
-  const dismissNotice = useCallback(() => {
-    setNotices((current) => current.slice(1))
-  }, [])
-
-  const clearNotices = useCallback(() => {
-    setNotices([])
-  }, [])
 
   const enablePersistence = useCallback(() => {
     setSuppressPersistence(false)
@@ -199,7 +221,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     cinematicResult?: boolean
     rankingStorageKey?: string
   }>) => {
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
@@ -212,7 +233,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
-  }, [clearNotices, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
+  }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
 
   const goHome = useCallback(() => {
     setInformationalScreen(null)
@@ -220,17 +241,15 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setCustomUi(null)
     skipRankingRef.current = false
     rankingStorageKeyRef.current = null
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
     const next = runtime.session.home()
     setGameState(next)
     updateUrlFor(next)
-  }, [clearNotices, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor])
+  }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor])
 
   const replay = useCallback(() => {
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
@@ -239,16 +258,20 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
-  }, [clearNotices, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
+  }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
 
-  const playDeferredResultCue = useCallback(() => {
-    resultBoardShownRef.current = true
-    setResultBoardShown(true)
+  const consumePendingResultCue = useCallback(() => {
     const pending = pendingResultCueRef.current
     if (!pending) return
     pendingResultCueRef.current = null
     void runtime.audio.playCue(pending.cue, pending.cueId)
   }, [runtime])
+
+  const playDeferredResultCue = useCallback(() => {
+    resultBoardShownRef.current = true
+    setResultBoardShown(true)
+    consumePendingResultCue()
+  }, [consumePendingResultCue])
 
   useEffect(() => {
     competitionRef.current = competition
@@ -327,6 +350,16 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setSecretsProgress(synced.progress)
   }, [runtime])
 
+  const handleBackupRestore = useCallback(async (file: File) => {
+    const result = await backupCommands.restoreFromFile(file)
+    if (result.ok) refreshCollectionState()
+    return result
+  }, [backupCommands, refreshCollectionState])
+
+  const collectionBackup = backupCommands.available
+    ? { onExport: backupCommands.downloadBackup, onRestoreFile: handleBackupRestore }
+    : undefined
+
   const currentScreen = informationalScreen ?? (
     competition?.kind === 'setup'
       || customUi === 'setup'
@@ -335,7 +368,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       : screenForGameState(gameState)
   )
   const openModeSelection = () => {
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     setCompetition(null)
@@ -347,7 +379,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   const handleModeSelect = (choice: ModeSelectionChoice) => {
     if (choice === 'competition') {
-      clearNotices()
       enablePersistence()
       setCustomUi(null)
       userCue('click', 'navigation:competition-setup')
@@ -355,7 +386,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       return
     }
     if (choice === 'custom') {
-      clearNotices()
       enablePersistence()
       setCompetition(null)
       userCue('click', 'navigation:custom-setup')
@@ -365,7 +395,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     startMode(choice)
   }
   const confirmCompetitionSetup = (setup: CompetitionSetupValue) => {
-    clearNotices()
     enablePersistence()
     setCustomUi(null)
     skipRankingRef.current = true
@@ -375,7 +404,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setCompetition({ kind: 'active', state: createCompetition(setup) })
   }
   const confirmCustomSetup = (setup: CustomSetupValue) => {
-    clearNotices()
     enablePersistence()
     if (setup.playMode === 'solo') {
       setCustomUi(null)
@@ -390,7 +418,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const startCompetitionTurn = () => {
     const active = competitionRef.current
     if (active?.kind !== 'active' || active.state.phase !== 'handoff') return
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
@@ -428,7 +455,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const replayCompetition = () => {
     const active = competitionRef.current
     if (active?.kind !== 'active') return
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
@@ -439,7 +465,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   const openInformational = (screen: Exclude<InformationalScreen, null>) => {
     if (screen === 'collection') refreshCollectionState()
-    clearNotices()
     setInformationalScreen(screen)
     window.history.replaceState({}, '', `?screen=${screen}`)
   }
@@ -449,7 +474,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   const playFromCollection = () => {
     setInformationalScreen(null)
-    clearNotices()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
@@ -462,10 +486,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const recordMatchFetimon = (id: FetimonId, isNew: boolean, freeHint: boolean) => {
     setMatchFetimonFinds((current) => [...current, { id, isNew, freeHint }])
   }
-  const discoverFetimon = (id: FetimonId) => {
+  const discoverFetimon = (id: FetimonId): FetimonDiscoveryFeedback => {
     const fetimon = fetimonById(id)
     let isNew = false
     let foundCount = runtime.fetimons.read().foundIds.length
+    let unlockedSecrets: readonly UnlockedSecretFeedback[] = []
 
     if (!suppressPersistence) {
       const discovery = runtime.fetimons.discover(id)
@@ -478,26 +503,24 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
           fetimonCount: discovery.progress.foundIds.length,
         })
         setSecretsProgress(secretsResult.progress)
-        appendMatchSecrets(secretsResult.newlyUnlocked.map((item) => ({ id: item.id, title: item.title })))
-        const secretBatch = batchProgressNotice({
-          kind: 'segredos',
-          titles: secretsResult.newlyUnlocked.map((item) => item.title),
-          unlockedCount: secretsResult.progress.unlockedIds.length,
-          total: SECRET_CATALOG.length,
-        })
-        if (secretBatch) enqueueNotice(secretBatch)
+        unlockedSecrets = secretsResult.newlyUnlocked.map((item) => ({ id: item.id, title: item.title }))
+        appendMatchSecrets(unlockedSecrets)
       }
     }
 
+    const feedback = (freeHint: boolean): FetimonDiscoveryFeedback => ({
+      fetimonId: id,
+      fetimonName: fetimon.name,
+      discovery: isNew ? 'new' : 'repeat',
+      freeHint,
+      foundCount,
+      totalCount: FETIMONS.length,
+      unlockedSecrets,
+    })
+
     if (!isRoundState(gameState) || gameState.mode !== 'classic') {
-      if (isNew) {
-        userCue('selectVictory', `fetimon:${id}`)
-        enqueueNotice({
-          title: `${fetimon.name} encontrado!`,
-          message: `Adicionado à Coleção FETIN · ${foundCount}/${FETIMONS.length} encontrados.`,
-        })
-      }
-      return
+      if (isNew) userCue('selectVictory', `fetimon:${id}`)
+      return feedback(false)
     }
 
     const city = currentCity(gameState, content)
@@ -529,52 +552,24 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
         recordMatchFetimon(id, isNew, true)
         userCue('selectVictory', `fetimon-free-hint:${gameState.roundIndex}`)
         setHintGiftToken((token) => token + 1)
-        if (isNew) {
-          enqueueNotice({
-            title: `${fetimon.name} encontrado!`,
-            message: `Coleção FETIN ${foundCount}/${FETIMONS.length} · e liberou uma dica grátis.`,
-          })
-        } else {
-          enqueueNotice({
-            title: `${fetimon.name} te deu uma dica!`,
-            message: 'Uma dica desta rodada foi liberada de graça.',
-          })
-        }
-        return
+        return feedback(true)
       }
     }
 
     recordMatchFetimon(id, isNew, false)
 
-    if (isNew) {
-      userCue('selectVictory', `fetimon:${id}`)
-      enqueueNotice({
-        title: `${fetimon.name} encontrado!`,
-        message: `Adicionado à Coleção FETIN · ${foundCount}/${FETIMONS.length} encontrados.`,
-      })
-      return
-    }
-
     userCue('selectVictory', `fetimon:${id}`)
-    enqueueNotice({
-      title: `${fetimon.name} passou por aqui!`,
-      message: 'Continue de olho — ele pode voltar a dar dicas.',
-    })
+    return feedback(false)
   }
-  const hearRareLine = useCallback((cityId: string) => {
-    if (suppressPersistence) return
-    if (runtime.secrets.read().rareLineCityIds.includes(cityId)) return
+  const hearRareLine = useCallback((cityId: string): readonly UnlockedSecretFeedback[] => {
+    if (suppressPersistence) return []
+    if (runtime.secrets.read().rareLineCityIds.includes(cityId)) return []
     const secretsResult = runtime.secrets.recordRareLine(cityId)
     setSecretsProgress(secretsResult.progress)
-    appendMatchSecrets(secretsResult.newlyUnlocked.map((item) => ({ id: item.id, title: item.title })))
-    const secretBatch = batchProgressNotice({
-      kind: 'segredos',
-      titles: secretsResult.newlyUnlocked.map((item) => item.title),
-      unlockedCount: secretsResult.progress.unlockedIds.length,
-      total: SECRET_CATALOG.length,
-    })
-    if (secretBatch) enqueueNotice(secretBatch)
-  }, [appendMatchSecrets, enqueueNotice, runtime, suppressPersistence])
+    const unlocked = secretsResult.newlyUnlocked.map((item) => ({ id: item.id, title: item.title }))
+    appendMatchSecrets(unlocked)
+    return unlocked
+  }, [appendMatchSecrets, runtime, suppressPersistence])
   const continueRound = () => {
     if (!isRoundState(gameState)) return
     const atMs = gameState.phase === 'answered-feedback'
@@ -598,42 +593,99 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     && (competition === null || (competition.kind === 'active' && competition.state.phase === 'playing'))
 
   return <ScreenShell screen={currentScreen} onHome={goHome}>
+    {setupPrototype && LazySetupPrototype ? <DeferredScreen>
+      <LazySetupPrototype
+        target={setupPrototype.target}
+        variant={setupPrototype.variant}
+        onBack={() => window.location.assign('?screen=modes')}
+        onConfirmCompetition={(setup) => {
+          window.history.replaceState({}, '', '?screen=modes')
+          confirmCompetitionSetup(setup)
+        }}
+        onConfirmCustom={(setup) => {
+          window.history.replaceState({}, '', '?screen=modes')
+          confirmCustomSetup(setup)
+        }}
+      />
+    </DeferredScreen> : null}
     {informationalScreen === 'credits' ? <DeferredScreen><LazyCredits onBack={closeInformational} /></DeferredScreen> : null}
-    {informationalScreen === 'collection' ? <DeferredScreen><LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} onBack={closeInformational} onPlay={playFromCollection} /></DeferredScreen> : null}
-    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
-    {!informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
+    {informationalScreen === 'collection' ? <DeferredScreen>
+      {collectionPrototype && LazyCollectionPrototype
+        ? <LazyCollectionPrototype
+          prototype={collectionPrototype}
+          content={content}
+          fetimons={fetimonProgress}
+          travel={travelProgress}
+          achievements={achievementProgress}
+          secrets={secretsProgress}
+          backup={collectionBackup}
+          onBack={closeInformational}
+          onPlay={playFromCollection}
+        />
+        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} />}
+    </DeferredScreen> : null}
+    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home clues={featureClues} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
+    {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
     {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={() => setCompetition(null)} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
     {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup onBack={() => setCustomUi(null)} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={startCompetitionTurn} onAbort={goHome} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={continueCompetition} onHome={goHome} onPlayAgain={replayCompetition} /></DeferredScreen> : null}
     {showQuiz ? <Quiz content={content} state={gameState} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
-    {showSoloResult ? <DeferredScreen><LazyResultExperience
-      content={content}
-      state={gameState}
-      currentAttemptId={currentAttemptId}
-      ranking={finishOutput?.ranking ?? null}
-      travelStamp={finishOutput?.travelStamp ?? null}
-      matchFetimons={matchFetimonFinds.map((find) => ({
-        id: find.id,
-        name: fetimonById(find.id).name,
-        isNew: find.isNew,
-        freeHint: find.freeHint,
-      }))}
-      newlyUnlockedAchievements={finishOutput?.newlyUnlockedAchievements.map((item) => ({
-        id: item.id,
-        title: item.title,
-      })) ?? []}
-      newlyUnlockedSecrets={matchUnlockedSecrets}
-      achievementsPending={!suppressPersistence && finishOutput === null}
-      secretsPending={!suppressPersistence && finishOutput === null}
-      previewMode={suppressPersistence}
-      cinematic={cinematicResult && !resultBoardShown}
-      onResultBoardShown={playDeferredResultCue}
-      onReplay={replay}
-      onCollection={() => openInformational('collection')}
-      onHome={goHome}
-    /></DeferredScreen> : null}
-    {notices[0] ? <CollectionNotice key={notices[0].id} notice={notices[0]} onDone={dismissNotice} /> : null}
+    {showSoloResult ? <DeferredScreen>
+      {resultPrototype && LazyResultPrototype
+        ? <LazyResultPrototype
+          content={content}
+          state={gameState}
+          currentAttemptId={currentAttemptId}
+          ranking={finishOutput?.ranking ?? null}
+          travelStamp={finishOutput?.travelStamp ?? null}
+          matchFetimons={matchFetimonFinds.map((find) => ({
+            id: find.id,
+            name: fetimonById(find.id).name,
+            isNew: find.isNew,
+            freeHint: find.freeHint,
+          }))}
+          newlyUnlockedAchievements={finishOutput?.newlyUnlockedAchievements.map((item) => ({
+            id: item.id,
+            title: item.title,
+          })) ?? []}
+          newlyUnlockedSecrets={matchUnlockedSecrets}
+          achievementsPending={!suppressPersistence && finishOutput === null}
+          secretsPending={!suppressPersistence && finishOutput === null}
+          previewMode={suppressPersistence}
+          prototype={resultPrototype}
+          onReplay={replay}
+          onCollection={() => openInformational('collection')}
+          onHome={goHome}
+        />
+        : <LazyResultExperience
+          content={content}
+          state={gameState}
+          currentAttemptId={currentAttemptId}
+          ranking={finishOutput?.ranking ?? null}
+          travelStamp={finishOutput?.travelStamp ?? null}
+          matchFetimons={matchFetimonFinds.map((find) => ({
+            id: find.id,
+            name: fetimonById(find.id).name,
+            isNew: find.isNew,
+            freeHint: find.freeHint,
+          }))}
+          newlyUnlockedAchievements={finishOutput?.newlyUnlockedAchievements.map((item) => ({
+            id: item.id,
+            title: item.title,
+          })) ?? []}
+          newlyUnlockedSecrets={matchUnlockedSecrets}
+          achievementsPending={!suppressPersistence && finishOutput === null}
+          secretsPending={!suppressPersistence && finishOutput === null}
+          previewMode={suppressPersistence}
+          cinematic={cinematicResult && !resultBoardShown}
+          onJourneyContinue={consumePendingResultCue}
+          onResultBoardShown={playDeferredResultCue}
+          onReplay={replay}
+          onCollection={() => openInformational('collection')}
+          onHome={goHome}
+        />}
+    </DeferredScreen> : null}
   </ScreenShell>
 }
 
@@ -654,3 +706,46 @@ function initialState(runtime: AppRuntime): GameState {
   if (route === 'result') return createReviewResult(runtime.session, runtime.content)
   return runtime.session.getState()
 }
+
+function setupPrototypeFromSearch(search: string): SetupPrototypeRoute | null {
+  if (!import.meta.env.DEV) return null
+  const params = new URLSearchParams(search)
+  if (params.get('screen') !== 'modes') return null
+  const target = params.get('prototype')
+  const variant = params.get('variant')
+  if ((target !== 'competition' && target !== 'custom')
+    || (variant !== 'tabletop' && variant !== 'ticket' && variant !== 'studio')) return null
+  return { target, variant }
+}
+
+function resultPrototypeFromSearch(search: string): ResultPrototypeRoute | null {
+  if (!import.meta.env.DEV) return null
+  const params = new URLSearchParams(search)
+  if (params.get('screen') !== 'result' || params.get('prototype') !== 'board') return null
+  const rawVariant = params.get('variant')
+  const variant = rawVariant === 'carimbo' || rawVariant === 'passaporte'
+    ? 'carimbo'
+    : rawVariant === 'rota' || rawVariant === 'caderno'
+      ? 'rota'
+      : 'folha'
+  const rawState = params.get('state')
+  const state = rawState === 'mixed' || rawState === 'timeout' || rawState === 'challenge'
+    ? rawState
+    : 'perfect'
+  return { variant, state }
+}
+
+function collectionPrototypeFromSearch(search: string): CollectionPrototypeRoute | null {
+  if (!import.meta.env.DEV) return null
+  const params = new URLSearchParams(search)
+  if (params.get('screen') !== 'collection' || params.get('prototype') !== 'page') return null
+  const rawVariant = params.get('variant')
+  const variant = rawVariant === 'destaque' || rawVariant === 'ritmos' ? rawVariant : 'album'
+  const rawState = params.get('state')
+  const state = rawState === 'vazio' || rawState === 'avancado' || rawState === 'real'
+    ? rawState
+    : 'em-rota'
+  return { variant, state }
+}
+
+

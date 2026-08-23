@@ -6,30 +6,49 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page.getByRole('heading', { name: 'Reconhece Minas só de olhar?' })).toBeVisible()
   const previewNavigation = page.getByRole('navigation', { name: 'Navegação principal' })
   if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') await expect(previewNavigation).toHaveCount(0)
-  else await expect(previewNavigation).toBeVisible()
+  else {
+    await expect(previewNavigation).toBeVisible()
+    await expect(page.getByRole('link', { name: 'O jogo' })).toHaveAttribute('href', '#atlas-manifesto')
+  }
   await expect(page.locator('svg')).toHaveCount(0)
-  const heroImage = page.getByTestId('atlas-clue-viewer').locator('img')
+  const heroImages = page.getByTestId('atlas-clue-viewer').locator('img')
+  await expect(heroImages).toHaveCount(4)
+  const heroImage = page.getByTestId('atlas-clue-viewer').locator('figure:not([aria-hidden]) img')
   await expect(heroImage).toHaveCount(1)
   await expect(heroImage).toHaveAttribute('loading', 'eager')
   await expect(heroImage).toHaveAttribute('fetchpriority', 'high')
   await heroImage.scrollIntoViewIfNeeded()
   await expect.poll(() => heroImage.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true)
 
-  await page.getByRole('button', { name: 'Mostrar pista 2' }).click()
-  await expect(page.getByTestId('atlas-clue-viewer')).toContainText('Pista 2 de 2')
+  await page.getByRole('button', { name: 'Mostrar próxima pista 2 de 4' }).click()
+  await expect(page.getByTestId('atlas-clue-viewer')).toContainText('Pista 2 de 4')
+  await page.getByRole('button', { name: 'Mostrar próxima pista 3 de 4' }).click()
+  await page.getByRole('button', { name: 'Mostrar próxima pista 4 de 4' }).click()
+  await page.getByRole('button', { name: 'Mostrar próxima pista 1 de 4' }).click()
+  await expect(page.getByTestId('atlas-clue-viewer')).toContainText('Pista 1 de 4')
   await expect(page.getByTestId('home-cities-rail')).toHaveCount(0)
   await expect(page.getByTestId('home-demo-photo-note')).toHaveCount(0)
 
-  const mechanics = page.getByTestId('home-mechanics-rail')
-  await expect(mechanics).toContainText('Observe')
-  await expect(mechanics).toContainText('Compare')
-  await expect(mechanics).toContainText('Escolha')
-  await expect(mechanics).toContainText('Descubra')
-  await expect(mechanics.locator('li')).toHaveCount(4)
-  await expect(mechanics).not.toContainText('Igreja')
-  await expect(mechanics).not.toContainText('Cafezal')
+  const manifesto = page.getByTestId('home-manifesto')
+  await manifesto.scrollIntoViewIfNeeded()
+  await expect(manifesto.getByRole('heading', { name: 'Toda cidade deixa pistas.' })).toBeVisible()
+  await expect(manifesto).toContainText('Elas estão na arquitetura, no relevo, na vegetação e naquele detalhe que quase passa despercebido.')
+  await expect(manifesto.locator('picture')).toHaveCount(1)
+  if (testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile') {
+    await expect.poll(() => manifesto.evaluate((section) => {
+      const copy = section.querySelector('div')?.getBoundingClientRect()
+      const mascot = section.querySelector('picture')?.getBoundingClientRect()
+      if (!copy || !mascot) return Number.POSITIVE_INFINITY
+      return Math.abs((copy.top + copy.height / 2) - (mascot.top + mascot.height / 2))
+    })).toBeLessThanOrEqual(2)
+  }
+  await expect(page.locator('#atlas-mechanics')).toHaveCount(0)
+  await expect(page.getByTestId('home-mechanics-rail')).toHaveCount(0)
+  await expect(page.getByTestId('home-final-cta')).toHaveCount(0)
   await expect(page.getByTestId('home-modes-rail')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Jogar agora' })).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Jogar agora' })).toHaveCount(2)
+  await expect(page.getByText('Como funciona', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Pronto para jogar?', { exact: true })).toHaveCount(0)
 
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button, a[href]')].every((target) => {
@@ -40,6 +59,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
 
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await expect(page).toHaveURL(/\?screen=modes$/)
+  await expect(page.getByTestId('mode-dial')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Escolha o modo' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Clássico' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: 'Desafio' })).toBeVisible()
@@ -47,6 +67,14 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page.getByRole('tab', { name: 'Personalizado' })).toBeVisible()
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'classic')
   await expect(page.getByRole('button', { name: 'Jogar Clássico' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  await expect.poll(() => page.getByTestId('mode-dial').evaluate((screen) => [...screen.querySelectorAll<HTMLElement>('button')].every((target) => {
+    const rect = target.getBoundingClientRect()
+    return rect.width >= 44 && rect.height >= 44
+  }))).toBe(true)
+  if (testInfo.project.name !== 'tablet' && testInfo.project.name !== 'mobile') {
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
+  }
   await page.getByRole('tab', { name: 'Desafio' }).click()
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')

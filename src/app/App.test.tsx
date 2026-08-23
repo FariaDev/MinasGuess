@@ -1,9 +1,10 @@
 import { StrictMode } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { FetimonPlacement } from '../collectibles/catalog'
 import * as fetimonReward from '../collectibles/fetimon-reward'
 import * as fetimonSpawn from '../collectibles/fetimon-spawn'
+import * as quizRareLine from '../screens/quiz-rare-line'
 import { App, type AppDependencies } from './App'
 import type { BrowserAudioAdapter } from '../audio'
 import type { StorageLike } from '../persistence/storage'
@@ -41,7 +42,8 @@ describe('web application slice', () => {
   it('keeps Home scrollable and exposes the photographic navigation and game entry point', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
-    expect(screen.getByRole('heading', { name: /como funciona/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /toda cidade deixa pistas/i })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /como funciona/i })).not.toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
     expect(screen.getAllByRole('button', { name: 'Jogar agora' })[0]).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Créditos e fontes das imagens' })).not.toBeInTheDocument()
@@ -126,14 +128,15 @@ describe('web application slice', () => {
     expect(screen.getByTestId('quiz-feedback')).toBeVisible()
     expect(screen.getByTestId('quiz-feedback-title')).toBeVisible()
     expect(screen.getByTestId('quiz-question')).toHaveTextContent(/Santa Rita do Sapucaí|Itajubá/)
-    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/pontos nesta olhada|outro lugar|tempo fechou/)
+    expect(screen.queryByTestId('quiz-feedback-body')).not.toBeInTheDocument()
     expect(screen.getByTestId('curiosity-speech')).toBeVisible()
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Curiosidade/)
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Santuário de Santa Rita de Cássia.*Inatel/i)
     const learnMore = screen.getByTestId('quiz-learn-more')
     expect(learnMore).toBeVisible()
     expect(learnMore.getAttribute('href') ?? '').toMatch(/wikipedia\.org/)
-    expect(screen.getByTestId('quiz-feedback-learn-more')).toBeVisible()
+    expect(screen.queryByTestId('quiz-feedback-learn-more')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Saiba mais' })).toHaveLength(1)
     expect(screen.queryByTestId('quiz-neutral-status')).not.toBeInTheDocument()
     expect(screen.getByTestId('quiz-continue')).toBeDisabled()
     await act(async () => { await Promise.resolve() })
@@ -261,9 +264,8 @@ describe('web application slice', () => {
   it('lets people compare clues and start a mode from Home', async () => {
     render(<App />)
 
-    const secondClue = screen.getByRole('button', { name: 'Mostrar pista 2' })
-    fireEvent.click(secondClue)
-    expect(secondClue).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 4' }))
+    expect(screen.getByTestId('atlas-clue-viewer')).toHaveTextContent('Pista 2 de 4')
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
@@ -292,7 +294,10 @@ describe('web application slice', () => {
     act(() => { vi.advanceTimersByTime(160) })
 
     expect(screen.queryByRole('button', { name: 'Fetimon escondido: Lobino' })).not.toBeInTheDocument()
-    expect(screen.getByTestId('collection-notice')).toHaveTextContent('Lobino encontrado!')
+    const receipt = screen.getByTestId('fetimon-discovery-receipt')
+    expect(receipt).toHaveTextContent('Novo na coleção')
+    expect(receipt).toHaveTextContent('Lobino')
+    expect(receipt).toHaveTextContent('1/3')
     await act(async () => { await Promise.resolve() })
     expect(audio.playCue).toHaveBeenCalledWith('selectVictory', interactionCue('fetimon:lobino'))
 
@@ -302,6 +307,7 @@ describe('web application slice', () => {
     expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
+    expect(screen.getByTestId('collection-fetimon-rail').querySelectorAll('[data-fetimon-card]')).toHaveLength(3)
     grantSpy.mockRestore()
     spawnSpy.mockRestore()
   })
@@ -316,7 +322,7 @@ describe('web application slice', () => {
     expect(screen.queryByRole('button', { name: /Fetimon escondido/i })).not.toBeInTheDocument()
   })
 
-  it('re-meets an already collected Fetimon and reports that it passed by', async () => {
+  it('re-meets an already collected Fetimon with only local microfeedback', async () => {
     vi.useFakeTimers()
     const spawnSpy = mockLobinoSpawn()
     const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(false)
@@ -333,20 +339,20 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
     expect(storage.getItem('minasguess_fetimon_collection_v1')).toContain('lobino')
-    expect(screen.getByTestId('collection-notice')).toHaveTextContent('Lobino passou por aqui!')
+    expect(screen.getByTestId('fetimon-repeat-feedback')).toHaveTextContent('Lobino já estava na coleção.')
+    expect(screen.queryByTestId('fetimon-discovery-receipt')).not.toBeInTheDocument()
     await act(async () => { await Promise.resolve() })
     expect(audio.playCue).toHaveBeenCalledWith('selectVictory', interactionCue('fetimon:lobino'))
-    expect(screen.getByText(/Continue de olho — ele pode voltar a dar dicas/)).toBeVisible()
     grantSpy.mockRestore()
     spawnSpy.mockRestore()
   })
 
-  it('shows a Fetimon free-hint notice when the round is eligible and the seed grants it', async () => {
+  it('keeps Fetimon free-hint feedback inside the hint sheet', async () => {
     vi.useFakeTimers()
     const spawnSpy = mockLobinoSpawn()
     const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(true)
     const storage = memory()
-    // Already collected so the free-hint toast is first in the queue (no "encontrado!" notice).
+    // Already collected: the hint sheet identifies the reunion without another overlay.
     preloadFetimon(storage, ['lobino'])
     const audio = fakeAudio()
     render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
@@ -357,13 +363,74 @@ describe('web application slice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
     fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
 
-    expect(screen.getByTestId('collection-notice')).toHaveTextContent('Lobino te deu uma dica!')
-    expect(screen.getByText(/Uma dica desta rodada foi liberada de graça/)).toBeVisible()
+    expect(screen.getByTestId('fetimon-gift-context')).toHaveTextContent('Reencontro na coleção')
+    expect(screen.getByTestId('fetimon-gift-context')).toHaveTextContent('A dica foi liberada sem custo.')
+    expect(screen.queryByTestId('fetimon-repeat-feedback')).not.toBeInTheDocument()
     expect(screen.getAllByText(/Dica do Fetimon · grátis|inclui dica grátis do Fetimon/).length).toBeGreaterThan(0)
     await act(async () => { await Promise.resolve() })
     expect(audio.playCue).toHaveBeenCalledWith('selectVictory', interactionCue('fetimon-free-hint:0'))
     grantSpy.mockRestore()
     spawnSpy.mockRestore()
+  })
+
+  it('folds a new Fetimon and its free hint into one hint-sheet message', () => {
+    vi.useFakeTimers()
+    const spawnSpy = mockLobinoSpawn()
+    const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(true)
+    const storage = memory()
+    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fetimon escondido: Lobino' }))
+
+    const context = screen.getByTestId('fetimon-gift-context')
+    expect(context).toHaveTextContent('Novo na coleção')
+    expect(context).toHaveTextContent('Coleção FETIN · 1/3')
+    expect(screen.queryByTestId('fetimon-discovery-receipt')).not.toBeInTheDocument()
+    grantSpy.mockRestore()
+    spawnSpy.mockRestore()
+  })
+
+  it('closes the enlarged photo before presenting a gifted hint', () => {
+    vi.useFakeTimers()
+    const spawnSpy = mockLobinoSpawn()
+    const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(true)
+    const storage = memory()
+    preloadFetimon(storage, ['lobino'])
+    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar pista 2' }))
+    fireEvent.click(screen.getByTestId('quiz-expand-image'))
+    const viewer = screen.getByTestId('image-viewer')
+    fireEvent.click(within(viewer).getByRole('button', { name: 'Fetimon escondido: Lobino' }))
+
+    expect(screen.queryByTestId('image-viewer')).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Dica da rodada' })).toBeVisible()
+    expect(screen.getByTestId('fetimon-gift-context')).toHaveTextContent('Reencontro na coleção')
+    grantSpy.mockRestore()
+    spawnSpy.mockRestore()
+  })
+
+  it('announces a newly unlocked rare-line secret inside the round feedback', () => {
+    vi.useFakeTimers()
+    const rareLineSpy = vi.spyOn(quizRareLine, 'pickRareLineReveal').mockReturnValue('Uma fala rara da estrada.')
+    const storage = memory()
+    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+    fireEvent.click(screen.getByTestId('answer-option-1'))
+    act(() => { vi.advanceTimersByTime(160) })
+
+    expect(screen.getByTestId('quiz-rare-line')).toHaveTextContent('Uma fala rara da estrada.')
+    expect(screen.getByTestId('quiz-secret-unlock')).toHaveTextContent('Segredo')
+    expect(screen.getByTestId('quiz-secret-unlock')).toHaveTextContent('Primeira fala da estrada')
+    expect(screen.queryByTestId('fetimon-discovery-receipt')).not.toBeInTheDocument()
+    rareLineSpy.mockRestore()
   })
 
   it('keeps a Fetimon discovery when its scene unmounts during the exit animation', () => {
@@ -418,6 +485,17 @@ describe('web application slice', () => {
     expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeTruthy()
     expect(storage.getItem('minasguess_achievements_v1')).toBeTruthy()
+  })
+
+  it('mounts the throwaway result board only when its dev prototype query is present', async () => {
+    window.history.replaceState({}, '', '/?screen=result&prototype=board&variant=folha&state=mixed')
+    render(<App dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
+
+    await settleDynamicImports()
+    expect(screen.getByTestId('result-prototype')).toHaveAttribute('data-prototype-variant', 'folha')
+    expect(screen.getByTestId('result-prototype')).toHaveAttribute('data-prototype-state', 'mixed')
+    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()
   })
 
   it('plays repeated round cues again after Jogar novamente', async () => {

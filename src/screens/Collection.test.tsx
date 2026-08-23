@@ -162,6 +162,9 @@ describe('collection screen', () => {
     expect(notebook).toHaveTextContent(city.curiosity)
     expect(screen.getByTestId('city-notebook-photo-1')).toBeVisible()
     expect(screen.getByTestId('city-notebook-photo-2')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /^File:/i })).not.toBeInTheDocument()
+    expect(notebook.textContent ?? '').not.toMatch(/File:/i)
+    expect(screen.getByRole('link', { name: 'Saiba mais' })).toBeVisible()
     expect(notebook).not.toHaveTextContent(city.question)
     city.hints.forEach((hint) => expect(notebook).not.toHaveTextContent(hint))
     city.options
@@ -233,5 +236,114 @@ describe('collection screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fechar imagem em tela cheia' }))
     await waitFor(() => expect(expand).toHaveFocus())
     expect(screen.getByTestId('city-notebook')).toBeVisible()
+  })
+
+  it('filters passport stamps by discovery state', () => {
+    const shared = {
+      achievements: emptyAchievements,
+      secrets: emptySecrets,
+      onBack: vi.fn(),
+      onPlay: vi.fn(),
+    }
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{
+        version: 1,
+        partidasJogadas: 1,
+        discoveredCities: { varginha: 'Varginha' },
+        processedResultIds: ['result-1'],
+      }}
+      {...shared}
+    />)
+
+    const rail = () => screen.getByTestId('collection-passport-rail')
+    expect(rail().querySelectorAll('[data-city-card]')).toHaveLength(50)
+
+    fireEvent.click(screen.getByTestId('stamp-filter-descobertas'))
+    expect(rail().querySelectorAll('[data-city-card]')).toHaveLength(1)
+    expect(rail().querySelector('[data-city-card="varginha"]')).not.toBeNull()
+    expect(screen.queryByTestId('stamp-filter-bloqueadas')).toBeVisible()
+
+    fireEvent.click(screen.getByTestId('stamp-filter-bloqueadas'))
+    expect(rail().querySelectorAll('[data-city-card]')).toHaveLength(49)
+    expect(rail().querySelector('[data-city-card="varginha"]')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('stamp-filter-todas'))
+    expect(rail().querySelectorAll('[data-city-card]')).toHaveLength(50)
+  })
+
+  it('shows an explanatory message when a filter has no stamps', () => {
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 0, discoveredCities: {}, processedResultIds: [] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    fireEvent.click(screen.getByTestId('stamp-filter-descobertas'))
+    expect(screen.getByTestId('collection-stamp-empty')).toHaveTextContent('Nenhum carimbo conquistado ainda')
+    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(0)
+  })
+
+  it('exports and restores progress when a backup port is provided', async () => {
+    const onExport = vi.fn()
+    let restored = 0
+    const onRestoreFile = vi.fn(async (file: File) => {
+      void file
+      restored += 1
+      return { ok: true, restoredKeys: 6, error: null }
+    })
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: ['lobino'] }}
+      travel={{ version: 1, partidasJogadas: 3, discoveredCities: { varginha: 'Varginha' }, processedResultIds: ['r'] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      backup={{ onExport, onRestoreFile }}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    expect(screen.queryByRole('heading', { name: 'Seus dados' })).toBeVisible()
+    fireEvent.click(screen.getByTestId('collection-backup-export'))
+    expect(onExport).toHaveBeenCalledOnce()
+
+    const file = new File(['{"app":"minasguess"}'], 'copia.json', { type: 'application/json' })
+    fireEvent.change(screen.getByTestId('collection-backup-restore').parentElement!.querySelector('input[type="file"]')!, { target: { files: [file] } })
+    expect(screen.getByTestId('collection-backup-confirm')).toBeVisible()
+
+    fireEvent.click(screen.getByTestId('collection-backup-confirm'))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Cópia aplicada · 6 entradas de progresso restauradas.'))
+    expect(onRestoreFile).toHaveBeenCalledWith(file)
+    expect(restored).toBe(1)
+    expect(screen.queryByText(/O progresso atual deste navegador será substituído/)).not.toBeInTheDocument()
+  })
+
+  it('surfaces restore errors without losing the current data section', async () => {
+    const onRestoreFile = vi.fn(async (file: File) => {
+      void file
+      return { ok: false, restoredKeys: 0, error: 'Este arquivo não foi gerado pelo MinasGuess.' }
+    })
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 0, discoveredCities: {}, processedResultIds: [] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      backup={{ onExport: vi.fn(), onRestoreFile }}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    const file = new File(['{}'], 'outro.json', { type: 'application/json' })
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } })
+    fireEvent.click(screen.getByTestId('collection-backup-confirm'))
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Este arquivo não foi gerado pelo MinasGuess.'))
+    expect(screen.getByRole('heading', { name: 'Seus dados' })).toBeVisible()
   })
 })

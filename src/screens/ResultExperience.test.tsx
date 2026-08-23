@@ -19,15 +19,18 @@ describe('ResultExperience', () => {
   it('shows the cinematic journey before the complete board and notifies after the transition', async () => {
     setReducedMotion(false)
     const onResultBoardShown = vi.fn()
-    render(<ResultExperience {...resultProps()} cinematic onResultBoardShown={onResultBoardShown} />)
+    const onJourneyContinue = vi.fn()
+    render(<ResultExperience {...resultProps()} cinematic onResultBoardShown={onResultBoardShown} onJourneyContinue={onJourneyContinue} />)
 
     expect(screen.getByTestId('post-match-journey')).toBeInTheDocument()
     expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
     expect(onResultBoardShown).not.toHaveBeenCalled()
+    expect(onJourneyContinue).not.toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'O caminho continua' })).toHaveFocus()
 
     fireEvent.click(screen.getByTestId('journey-skip'))
 
+    expect(onJourneyContinue).toHaveBeenCalledOnce()
     await waitFor(() => expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board'))
     expect(screen.queryByTestId('result-reveal')).not.toBeInTheDocument()
     expect(onResultBoardShown).toHaveBeenCalledOnce()

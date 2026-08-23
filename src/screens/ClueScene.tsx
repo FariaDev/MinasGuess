@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes } from 'react'
-import type { FetimonId, FetimonPlacement } from '../collectibles/catalog'
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type ImgHTMLAttributes } from 'react'
+import type { FetimonPlacement } from '../collectibles/catalog'
+import type { DiscoverFetimon, FetimonDiscoveryFeedback } from '../collectibles/fetimon-feedback'
 import type { ClueMedia } from '../content/asset-loader'
 import { FetimonOverlay } from './FetimonOverlay'
+import { FetimonFeedback } from './FetimonFeedback'
 import { ResponsiveImage } from './ResponsiveImage'
 import { calculateCoverPlane, type PhotoPlane } from './photo-geometry'
 import styles from './ClueScene.module.css'
@@ -13,12 +15,18 @@ export function ClueScene({ media, objectPosition, sizes, loading, fetchPriority
   loading?: ImgHTMLAttributes<HTMLImageElement>['loading']
   fetchPriority?: ImgHTMLAttributes<HTMLImageElement>['fetchPriority']
   placement: FetimonPlacement | null
-  onDiscoverFetimon: (id: FetimonId) => void
+  onDiscoverFetimon: DiscoverFetimon
   onAfterKeyboardDiscover?: () => void
   interactionLocked?: boolean
 }>) {
   const sceneRef = useRef<HTMLDivElement>(null)
   const [photoPlane, setPhotoPlane] = useState<PhotoPlane | null>(null)
+  const [feedbackState, setFeedbackState] = useState<Readonly<{
+    assetId: string
+    feedback: FetimonDiscoveryFeedback
+  }> | null>(null)
+  const feedback = feedbackState?.assetId === media.assetId ? feedbackState.feedback : null
+  const clearFeedback = useCallback(() => setFeedbackState(null), [])
 
   useLayoutEffect(() => {
     const scene = sceneRef.current
@@ -62,10 +70,20 @@ export function ClueScene({ media, objectPosition, sizes, loading, fetchPriority
     >
       <FetimonOverlay
         placement={placement}
-        onDiscoverFetimon={onDiscoverFetimon}
+        onDiscoverFetimon={(id) => {
+          const result = onDiscoverFetimon(id)
+          setFeedbackState(result && !result.freeHint ? { assetId: media.assetId, feedback: result } : null)
+          return result
+        }}
         onAfterKeyboardDiscover={onAfterKeyboardDiscover}
         interactionLocked={interactionLocked}
       />
+      {feedback ? <FetimonFeedback
+        feedback={feedback}
+        placement={placement}
+        surface="clue"
+        onDone={clearFeedback}
+      /> : null}
     </div> : null}
   </div>
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { FetimonId, FetimonPlacement } from '../collectibles/catalog'
+import type { DiscoverFetimon } from '../collectibles/fetimon-feedback'
 import { FetimonSpot } from './FetimonSpot'
 
 export function FetimonOverlay({ placement, onDiscoverFetimon, onAfterKeyboardDiscover, interactionLocked = false }: Readonly<{
   placement: FetimonPlacement | null
-  onDiscoverFetimon: (id: FetimonId) => void
+  onDiscoverFetimon: DiscoverFetimon
   onAfterKeyboardDiscover?: () => void
   interactionLocked?: boolean
 }>) {
@@ -17,7 +18,7 @@ export function FetimonOverlay({ placement, onDiscoverFetimon, onAfterKeyboardDi
     placement={placement}
     onDiscover={(id) => {
       setDepartingId(id)
-      onDiscoverFetimon(id)
+      return onDiscoverFetimon(id)
     }}
     onExitComplete={() => setDepartingId(null)}
     onAfterKeyboardDiscover={onAfterKeyboardDiscover}
