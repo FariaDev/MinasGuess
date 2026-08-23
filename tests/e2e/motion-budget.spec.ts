@@ -39,4 +39,27 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
   })))
   expect(longestConfettiMs).toBeGreaterThanOrEqual(3_300)
   expect(longestConfettiMs).toBeLessThanOrEqual(4_000)
+
+  await page.goto('/?screen=collection')
+  const collection = page.getByTestId('collection-screen')
+  await expect(collection).toBeVisible()
+  await expect.poll(() => collection.evaluate((element) => getComputedStyle(element).animationName)).toContain('collection-enter')
+  await expect(page.locator('[data-city-card]')).toHaveCount(50)
+  await expect.poll(() => page.getByTestId('collection-passport-rail').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+
+  await page.goto('/?screen=credits')
+  const credits = page.locator('section[aria-labelledby="credits-title"]')
+  await expect(credits).toBeVisible()
+  await expect.poll(() => credits.evaluate((element) => getComputedStyle(element).animationName)).toContain('credits-enter')
+  await expect.poll(() => credits.getByText('Maria Clara').evaluate((element) => getComputedStyle(element.closest('div')!).animationName)).toBe('none')
+})
+
+test('removes Collection and Credits motion when reduced motion is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+
+  await page.goto('/?screen=collection')
+  await expect.poll(() => page.getByTestId('collection-screen').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+
+  await page.goto('/?screen=credits')
+  await expect.poll(() => page.locator('section[aria-labelledby="credits-title"]').evaluate((element) => getComputedStyle(element).animationName)).toContain('credits-fade')
 })

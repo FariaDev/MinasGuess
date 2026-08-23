@@ -35,7 +35,7 @@ Uma forma precisa de explicar isso ao orientador é:
 > manualmente todas as linhas, mas consigo explicar o fluxo principal, as regras
 > e como o projeto é verificado.
 
-## Estado vigente (2026-08-20)
+## Estado vigente (2026-08-21)
 
 Leia isto antes do registro contínuo. O registro guarda tentativas revertidas;
 esta seção é o que vale agora.
@@ -59,9 +59,31 @@ esta seção é o que vale agora.
 - Quiz: fotografia continua protagonista. A decisão usa uma ficha tátil com
   alternativas de cantos médios; depois de responder, o h1 é o nome da cidade,
   as respostas marcada/correta ficam rotuladas e o painel não repete o nome.
+- Feedback de coleção é contextual, não uma fila global. Fetimon novo mostra
+  um comprovante breve sobre a foto; repetido recebe só uma confirmação local;
+  presente explica a descoberta dentro da própria folha de dica. Segredo vindo
+  da fala rara aparece junto dela. Nenhum desses avisos rouba foco ou exige
+  fechar uma notificação.
+- Coleção está restaurada ao estado do Worker publicado: Segredos → Conquistas
+  → Fetimons → Cidades, em quatro seções separadas com contadores e catálogos
+  completos. Itens bloqueados preservam os cartões anônimos; cidades descobertas
+  abrem o Caderno e as bloqueadas continuam sem ação.
+- Créditos estão restaurados ao colofão editorial do Worker: cabeçalho global,
+  equipe e ferramentas à esquerda, autoria/licenças à direita, 100 registros no
+  disclosure técnico e contato no rodapé. Não há mascote nessa tela.
 - Movimento: uma ação tem no máximo um gesto expressivo. A pilha se move apenas
   quando a foto troca; seleção e Quiz usam transições funcionais; o Resultado
-  tem celebração curta. A jornada do Pablo permanece o único trecho longo.
+  tem celebração curta. Coleção e Créditos preservam as entradas breves do
+  Worker, com tratamento reduzido próprio. A jornada do Pablo permanece o único
+  trecho longo.
+- Resultado em protótipo: somente em desenvolvimento,
+  `?screen=result&prototype=board` oferece Placar de estrada, Caderno de viagem
+  e Passaporte final para comparar hierarquias. Caderno é a direção em
+  iteração: uma abertura editorial divide veredito, pontuação e ações à esquerda
+  da rota; métricas, carimbo e ranking formam o rodapé compacto. Vitórias usam
+  uma única queda de confete distribuída pelo viewport. O board oficial e a
+  jornada do Pablo não mudaram; o seletor e os três layouts não entram no
+  bundle publicado.
 - Share da partida: PNG sem nome de cidade, sem `url` no arquivo.
 - Share do carimbo: só no Caderno de cidade descoberta; nomeia essa cidade.
 - Jornada (~22–27 s): recorte do Pablo. Voltar da Coleção não a reinicia.
@@ -347,6 +369,8 @@ Comece em:
 - `src/game-core/rules.ts` (`MatchRules`, presets Clássico/Desafio, personalizado)
 - `src/screens/Quiz.tsx`
 - `src/screens/Result.tsx`
+- `src/screens/result-prototype/ResultPrototype.tsx` (comparação descartável,
+  somente em desenvolvimento; não substitui o Resultado oficial)
 - `src/screens/Collection.tsx`
 - `src/screens/ClueScene.tsx`, `src/screens/FetimonOverlay.tsx` e
   `src/screens/FetimonSpot.tsx`
@@ -363,8 +387,12 @@ O desktop preserva a composição editorial a partir de `62rem`. Entre `42rem` e
 `61.999rem`, as telas usam a composição intermediária. Até `42rem`, a
 responsabilidade muda por tipo de conteúdo:
 
-- Home e Coleção usam faixas horizontais com CSS nativo para reduzir a altura
-  sem remover itens. Na Home, “Como funciona” é o loop
+- Na Coleção, os capítulos seguem Segredos → Conquistas → Fetimons → Cidades
+  descobertas. O Índice da rota mostra as 50 posições com a mesma anatomia de
+  cartão: número, selo, nome e rodapé. Descobertas ficam em mata e abrem o
+  Caderno; bloqueadas continuam anônimas, creme e sem ação. Somente Fetimons
+  encontrados entram na faixa do telefone. Na Home, “Como
+  funciona” é o loop
   Observe/Compare/Escolha/Descubra em quatro colunas no desktop e trilho
   vertical no telefone. A Home não lista os quatro modos: o caminho de
   jogo é **Jogar agora** (e o item Modos da navbar), que abre a seleção;
@@ -376,6 +404,11 @@ responsabilidade muda por tipo de conteúdo:
 - Resultado mantém ações, resumo e Passaporte abertos, mas recolhe percurso e
   ranking somente por CSS no telefone; os conteúdos continuam no DOM e abertos
   no desktop;
+- O protótipo de Resultado inverte essa prioridade para estudo: veredito,
+  pontuação, ações e percurso aparecem antes da dobra. No Caderno, veredito e
+  rota dividem a abertura, enquanto resumo, carimbo e ranking ficam no rodapé
+  compacto. As três direções usam a mesma rota real e os mesmos callbacks, com
+  estados visuais `perfect`, `mixed`, `timeout` e `challenge`;
 - ModeSelection é um índice dos quatro nomes + uma ficha persistente
   (Clássico pré-selecionado). O nome só inspeciona; o CTA da ficha começa
   ou abre o setup. As tabs respondem a setas, Home e End. Em telas baixas
@@ -419,15 +452,17 @@ que abriu a camada correspondente. Em telefones, o Caderno ocupa quase toda a
 tela, rola internamente e remove temporariamente a largura mínima do documento
 para continuar legível com texto ampliado.
 
-Nos carimbos do Passaporte MG, o nome da cidade descoberta é o texto
-protagonista do cartão. O índice numérico e o selo ficam no topo como
-metadados; o subtítulo distingue “Carimbo conquistado” de “Continue explorando”.
-Cidades bloqueadas continuam sem revelar o nome e mantêm o selo genérico `MG`.
+Nos carimbos conquistados do Passaporte MG, o nome da cidade descoberta é o
+texto protagonista. O índice numérico, o selo e a ação curta “Abrir caderno”
+formam os metadados compactos da vitrine. Cidades bloqueadas repetem essa mesma
+estrutura, usando `MG`, “Cidade não descoberta” e “Continue explorando”, sem
+revelar o lugar nem abrir o Caderno.
 Cidades descobertas usam um selo com as iniciais da cidade (partículas como
 “do/da/de” omitidas via `passport-seal.ts`). Cor, rotação e borda são iguais
-para todas; só as letras mudam, para nenhuma cidade parecer “mais especial”. A grade CSS usa áreas explícitas
-(`stampIndex`, `stampSeal`, `stampName`, `stampMeta`) em todos os breakpoints
-para o nome não sumir no desktop de seis colunas.
+para todas; só as letras mudam, para nenhuma cidade parecer “mais especial”. A
+vitrine preserva `stampIndex`, `stampSeal`, `stampName` e `stampMeta` em todos
+os breakpoints. O progresso é reto e estático; a Coleção não usa animação de
+entrada nem cascata de cartões.
 
 ### Regras do jogo
 
@@ -471,6 +506,12 @@ de cada imagem. A tela de Créditos e o Caderno da Cidade mostram essas
 alterações junto de autoria, título, fonte e licença, inclusive quando houve
 recorte, redimensionamento ou conversão de formato.
 
+Créditos é uma página de agradecimento, não um painel: equipe ocupa uma cena
+ocre com o mascote, ferramentas seguem como lista tipográfica e as fotografias
+fecham a página em uma única faixa mata. Somente o disclosure aberto dos 100
+registros usa divisórias técnicas. A tela tem apenas o fade curto de entrada e
+a revelação funcional da lista.
+
 Não edite os derivados manualmente. Altere a fonte correta e regenere.
 
 ### Persistência
@@ -502,8 +543,9 @@ em memória, o manifesto e o pacote de atribuições para a cidade escolhida. O
 objeto resultante contém somente `id`, nome, curiosidade, de duas a quatro
 mídias ordenadas e créditos; o catálogo atual ainda possui duas por cidade.
 Perguntas, alternativas e dicas não atravessam essa fronteira.
-Carimbos bloqueados continuam no DOM e focalizáveis com `aria-disabled`, mas
-não executam abertura nem recebem o conteúdo editorial de outra cidade.
+Carimbos bloqueados continuam no DOM apenas como posições não interativas do
+índice de rota. Somente a vitrine de cidades descobertas cria botões e recebe o
+conteúdo editorial que abre o Caderno.
 
 ### Compartilhamento do Resultado
 
@@ -686,8 +728,8 @@ Mapa atual:
   falhas de storage;
 - `persistence/fetimon-collection.test.ts`: normalização, deduplicação,
   indisponibilidade de storage e persistência entre instâncias;
-- `design-system/CollectionNotice.test.tsx`: mensagens de carimbo e pausa do
-  aviso durante interação;
+- `screens/FetimonFeedback.test.tsx`: comprovante novo, confirmação repetida,
+  segredo incorporado e tempos de leitura do feedback contextual;
 - `audio/browser-adapter.test.ts`: desbloqueio, mapeamento e deduplicação;
 - `screens/Credits.test.tsx`: crédito da equipe;
 - `screens/result-share.test.ts`: texto de Clássico e Desafio, timeout, URL,
@@ -2973,3 +3015,294 @@ não integra o código ativo deste repositório.
   45 arquivos / 245 testes Vitest. Chromium confirmou atualização do resumo,
   CTA real, ausência de erros e de overflow em 320, 390 e 1440 px. Axe WCAG
   A/AA não encontrou violações no estado 1 vs 1.
+
+### 2026-08-20 — Feedback contextual de Fetimons e segredos
+
+- Mecânica: a fila global de notificações e seu botão de fechar foram
+  removidos. Uma descoberta nova gera um comprovante sobre a fotografia por
+  4 s; repetição recebe uma confirmação discreta por 1,6 s no ponto da coleta.
+- Contexto: quando o Fetimon oferece uma dica, nome, progresso e eventual
+  segredo entram na própria folha de dica. Segredos liberados pela fala rara
+  aparecem abaixo da fala. O jogador recebe uma resposta por ação, no lugar de
+  avisos concorrentes empilhados sobre a partida.
+- Movimento e acesso: entrada funcional de 180 ms e 6 px, sem escala, salto ou
+  confete. `prefers-reduced-motion` remove o deslocamento sem encurtar o tempo
+  de leitura. Os avisos usam `role=status`, não recebem foco e nunca interceptam
+  o clique ou teclado da fotografia.
+- Responsivo: o visualizador ampliado reserva uma camada própria para o
+  comprovante, independente da transformação da imagem. Playwright confirmou o
+  feedback inteiro dentro do viewport em desktop baixo e telefone.
+- Escopo: `App`, `Quiz`, `ClueScene`, `ImageViewer`, `FetimonOverlay`, o novo
+  `FetimonFeedback`, tipos de descoberta e testes. Core, conteúdo, pontuação,
+  coleção persistida, Resultado e jornada do Pablo não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 245 testes Vitest; 6 E2E de Coleção aprovados e 24 pulados por
+  aplicabilidade entre os projetos, cobrindo desktop baixo e mobile.
+
+### 2026-08-21 — Coleção-passaporte e Créditos editoriais
+
+- Coleção: o Passaporte MG passa a ser o primeiro e principal capítulo. Um
+  resumo curto abre a tela; só cidades descobertas aparecem como carimbos na
+  vitrine. As 50 cidades formam abaixo uma trilha 10 × 5 sem spoiler e sem
+  controles bloqueados. Fetimons e o arquivo conjunto de conquistas e segredos
+  vêm depois. O estado vazio mantém um único CTA perto do hero.
+- Créditos: equipe e ferramentas são blocos tipográficos alternados, guiados
+  por espaço e fundos tonais em vez de uma grade de linhas. Autoria e licenças
+  ocupam uma seção editorial contínua; divisórias ficam restritas aos registros
+  técnicos depois que o disclosure é aberto. O cabeçalho combina monograma,
+  wordmark e Voltar, sem shell duplicado.
+- Movimento: o progresso do Passaporte é reto e estático; a Coleção não tem
+  animação de entrada. Créditos usam apenas fade de 160 ms e revelação funcional
+  de 140 ms na lista de fontes. `prefers-reduced-motion` remove ambas.
+- Responsivo e acesso: a trilha mantém 10 posições por linha inclusive em 320
+  px; a vitrine usa 4/3/2 colunas e somente Fetimons mantêm faixa horizontal no
+  telefone. Não existem 49 alvos bloqueados no teclado. O piso global de 320 px,
+  o Caderno, compartilhamento, restauração de foco e os 100 registros de licença
+  preservam os contratos; texto a 200% não cria overflow horizontal.
+- Arquivos: `Collection*`, `Credits*`, `ScreenShell.tsx`, `App.module.css`,
+  `global.css`, testes unitários/E2E e este guia. Core, conteúdo, áudio,
+  persistência, Resultado e jornada do Pablo não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 246 testes Vitest. Playwright confirmou 320/360 px, texto a
+  200%, acessibilidade WCAG A/AA, marca, orçamento de movimento e redução de
+  movimento em desktop baixo e telefone.
+
+### 2026-08-21 — Coleção recupera presença e Créditos vira agradecimento
+
+- Coleção: a composição recupera a linguagem anterior de peças com presença:
+  corte firme no hero, CTA mata e cartões grandes somente para Fetimons já
+  encontrados. Quando nenhum foi encontrado, uma única mensagem substitui a
+  antiga grade de três cartões vazios. O Passaporte continua primeiro e o
+  Índice da rota permanece reto, estático e não interativo; somente posições
+  descobertas são desenhadas.
+- Créditos: os fundos tonais abstratos deram lugar a três momentos legíveis.
+  A equipe aparece numa cena ocre com o mascote, ferramentas ficam numa lista
+  aberta e as fotografias encerram a página numa faixa mata. A lista de fontes
+  continua recolhida e preserva integralmente os 100 registros quando aberta.
+- Movimento: nenhuma animação nova foi adicionada. Coleção continua estática;
+  Créditos mantêm somente fade de 160 ms e disclosure de 140 ms, ambos
+  desativados por `prefers-reduced-motion`.
+- Responsivo e acesso: o Índice não reserva espaço para cidades bloqueadas; Fetimons
+  encontrados usam uma faixa horizontal no telefone, enquanto o estado `0/3`
+  ocupa a largura disponível sem rolagem. O mascote decorativo não entra na
+  árvore acessível. Caderno, foco, contato e atribuições preservam os contratos.
+
+### 2026-08-21 — Coleção sem cartões-fantasma
+
+- Problema reproduzido: a URL `?screen=collection` ainda mostrava três cartões
+  de Fetimons desconhecidos mesmo com `0/3`; o Vite em `5173` também havia
+  mantido a transformação antiga do componente até ser reiniciado.
+- Correção: a vitrine agora deriva apenas os Fetimons presentes em `foundIds`.
+  Em `0/3`, ela mostra uma única mensagem editorial e não cria placeholders,
+  nomes ocultos ou cartões focáveis. O Índice da rota também omite cidades
+  ainda desconhecidas.
+- Regressão e acesso: testes unitários cobrem coleção vazia e parcialmente
+  descoberta; E2E passa a exigir zero cartões bloqueados. Em 360 px não há
+  overflow e o índice vazio ocupa somente uma linha editorial.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 246 testes Vitest. Nos E2E direcionados, 10 casos aplicáveis
+  passaram e 20 foram pulados pela matriz de projetos. A verificação direta em
+  `5173` confirmou zero placeholders de Fetimon depois do reinício do Vite.
+
+### 2026-08-21 — Coleção retoma a linguagem da árvore principal
+
+- Referência correta: “versão antiga” significa a Coleção existente na árvore
+  principal `/Users/would/Documents/MinasGuess`, não uma revisão anterior desta
+  worktree. A adaptação foi visual e localizada; mudanças não relacionadas da
+  árvore principal não foram copiadas.
+- Composição: voltam o hero simples e a sequência editorial Segredos →
+  Conquistas → Fetimons → Cidades descobertas. Cada família recupera título,
+  contador e escala compacta próprios. O CTA vazio volta a encerrar a página.
+- Limites preservados: a antiga parede de 50 carimbos bloqueados não retorna.
+  Cidades conquistadas formam a vitrine e o Índice da rota continua reto,
+  estático, não interativo e com dez colunas. Fetimons desconhecidos também não
+  viram cartões; `0/3` usa uma única peça vazia na linguagem tracejada antiga.
+- Movimento e acesso: não foi recuperada a animação de entrada da referência.
+  Ordem visual e ordem do DOM coincidem; detalhes ocultos continuam recolhidos,
+  o Caderno mantém restauração de foco e 320/360 px não criam overflow.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 246 testes Vitest. Playwright aprovou 31 casos de Coleção,
+  mobile e WCAG A/AA; 26 casos foram pulados apenas por aplicabilidade entre os
+  três projetos. A inspeção direta confirmou a ordem dos quatro capítulos,
+  zero cartões bloqueados de Fetimon e o Índice com dez colunas.
+
+### 2026-08-21 — Índice da rota mostra somente descobertas
+
+- Correção de linguagem: cidades ainda desconhecidas não geram círculos,
+  números, itens acessíveis nem espaços reservados no Índice da rota. O índice
+  contém exclusivamente as marcas douradas das cidades descobertas.
+- Estado vazio: sem cidades descobertas, os 50 lugares deixam de ser sugeridos
+  visualmente; uma única frase curta explica quando a primeira marca aparecerá.
+- Contratos preservados: a vitrine de carimbos continua abrindo o Caderno e o
+  número de cada marca descoberta continua sendo sua posição real no catálogo.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 246 testes Vitest. Playwright aprovou 10 regressões de Coleção
+  e movimento, 3 verificações WCAG A/AA e o cenário mobile vazio; a inspeção
+  direta confirmou um marcador para uma descoberta, zero marcadores
+  desconhecidos e zero overflow horizontal.
+
+### 2026-08-21 — Índice da rota recupera os cartões bloqueados
+
+- Correção de entendimento: a intenção não era remover as cidades desconhecidas,
+  mas evitar que elas virassem círculos menores que as descobertas. O índice
+  volta a conter as 50 posições como cartões de uma única anatomia visual. Esta
+  decisão substitui a entrada imediatamente anterior.
+- Estados: cartões descobertos usam mata, selo da cidade, nome e “Abrir
+  caderno”. Cartões bloqueados mantêm as mesmas dimensões e regiões, mas usam
+  creme tracejado, selo `MG`, nome anônimo e “Continue explorando”.
+- Responsivo: desktop usa seis colunas; a composição intermediária usa três; no
+  telefone, os cartões formam uma faixa horizontal de três linhas. O progresso
+  continua reto, estático e sem animação de entrada.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 246 testes Vitest. Playwright aprovou 10 regressões de Coleção
+  e movimento, 3 verificações WCAG A/AA e o cenário mobile com 50 cartões em
+  três linhas, rolagem interna e zero overflow da página.
+
+### 2026-08-21 — Coleção hierárquica e Créditos em caderno de produção
+
+- Coleção: Segredos e Conquistas passam a formar uma única folha editorial em
+  duas colunas no desktop e uma coluna no telefone. Seus contadores ficam
+  subordinados aos títulos; Fetimons e Passaporte preservam a escala principal.
+  Cantos e sombras foram moderados sem alterar a anatomia dos 50 cartões.
+- Créditos: a antiga combinação de cena tonal, lista solta e faixa mata foi
+  substituída por um único caderno de produção. Equipe, mascote estático do
+  café e notas de bastidor formam a abertura; as fotografias ficam em um
+  apêndice na mesma peça, com os 100 registros técnicos recolhidos.
+- Movimento e acesso: Coleção continua sem entrada animada. Créditos mantêm
+  somente fade de 160 ms e revelação funcional de 140 ms; movimento reduzido
+  remove ambos. A ordem do DOM acompanha a leitura, o mascote é decorativo e
+  320/360 px com texto a 200% não produzem overflow horizontal.
+- Escopo: somente `Collection*`, `Credits*`, regressões mobile e este guia.
+  Persistência, conteúdo, áudio, Caderno, Resultado e jornada do Pablo não
+  mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 247 testes Vitest. Playwright aprovou 27 casos aplicáveis de
+  Coleção, Créditos, mobile, acessibilidade e movimento; 17 foram pulados pela
+  matriz de projetos. Houve inspeção visual em desktop e telefone.
+
+### 2026-08-21 — Coleção e Créditos restaurados do Worker
+
+- Decisão: as iterações visuais recentes de Coleção e Créditos foram rejeitadas.
+  A fonte de verdade voltou a ser a versão publicada em
+  `minasguess-web.lucasfaria947.workers.dev`, correspondente ao snapshot de
+  `origin/main` para esses componentes.
+- Coleção: retornam as quatro seções independentes, os cartões de todos os
+  Segredos, Conquistas e Fetimons e a grade completa de 50 carimbos. Estados
+  bloqueados continuam anônimos e preservam a mesma anatomia do catálogo
+  publicado; somente uma cidade descoberta abre o Caderno.
+- Créditos: retorna o colofão em duas colunas, sem mascote e sem caderno de
+  produção. O cabeçalho global com monograma/wordmark também foi recuperado,
+  seguido de equipe, ferramentas, resumo das imagens, disclosure das 100 fontes
+  e contato.
+- Escopo: `Collection*`, `Credits*`, o cabeçalho condicional de
+  `ScreenShell`/`App.module.css`, a passagem de `onHome` em `App` e regressões
+  diretamente ligadas às duas telas. Feedback contextual, Home, Modos, Quiz,
+  Resultado, persistência e jornada do Pablo não mudaram.
+- Manutenção do gate: `cross-browser.spec.ts` passou a verificar somente a foto
+  ativa da pilha da Home. O teste ainda assumia uma única imagem no DOM e falhava
+  por strict mode desde que a pilha passou a manter quatro; não houve mudança de
+  comportamento da Home.
+- Esta entrada substitui, no estado vigente, as propostas de Coleção/Créditos
+  registradas anteriormente em 2026-08-21; elas permanecem no histórico apenas
+  como tentativas revertidas.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  45 arquivos / 245 testes Vitest. A matriz Playwright completa aprovou 203
+  casos e pulou 84 apenas por aplicabilidade entre projetos. Capturas locais de
+  Coleção e Créditos em 1440 × 1000 ficaram pixel a pixel idênticas às capturas
+  do Worker publicado.
+
+### 2026-08-21 — Três boards de Resultado para comparação
+
+- Objetivo: estudar uma hierarquia mais calma depois da jornada, deixando
+  veredito, pontuação, ações e percurso antes de resumo, carimbo e ranking. Os
+  protótipos são acessados por
+  `?screen=result&prototype=board&variant=placar|caderno|passaporte` e o seletor
+  preserva a variante e o estado na URL.
+- Direções: Placar de estrada usa hero e trilho horizontal; Caderno de viagem
+  divide veredito e percurso em uma abertura de duas páginas; Passaporte final
+  transforma a pontuação em selo e o percurso em registro de duas colunas.
+  Todas usam os dados, links, replay, Coleção e compartilhamento spoiler-free
+  reais, sem persistir a prévia.
+- Movimento: vitória recebe um único estouro local de 16 peças, encerrado em
+  até 1,7 s; derrota/timeout recebem somente uma acomodação breve da pontuação.
+  Não há cascata ou movimento ambiente, e `prefers-reduced-motion` remove o
+  gesto expressivo.
+- Limite explícito: `PostMatchJourney*`, `post-match-journey-*` e
+  `public/result-journey/` não foram tocados. A jornada do Pablo e o Resultado
+  oficial permanecem iguais; `import.meta.env.DEV` elimina protótipos e seletor
+  do build de produção.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  46 arquivos / 251 testes Vitest. Os 25 cenários novos de Playwright passaram
+  em desktop, desktop baixo, ultrawide, tablet e telefone. Na matriz completa,
+  227 casos passaram e 84 foram pulados por aplicabilidade; o único flake foi o
+  duplo toque preexistente do ImageViewer em tablet, que passou imediatamente
+  quando repetido isoladamente.
+
+### 2026-08-21 — Caderno de viagem mais editorial
+
+- Direção: Caderno permanece como protótipo dev-only, mas deixa de imitar uma
+  folha elevada. Veredito e percurso formam uma abertura única sobre o fundo da
+  tela; uma dobra discreta é a única divisão estrutural no desktop.
+- Hierarquia: pontuação, CTA principal e ações secundárias ficam subordinados
+  ao veredito. A rota perde caixas preenchidas e destaca a rodada ativa apenas
+  no nome e no marcador. O detalhe abre dentro da própria linha, sem repetir a
+  cidade num bloco separado. Métricas, carimbo e ranking formam um rodapé
+  compacto depois do percurso.
+- Responsivo: no telefone a leitura segue resultado → ações → rota → resumo →
+  ranking. O seletor técnico nasce recolhido como “Comparar” ao lado do logo e
+  só ocupa a faixa inferior quando aberto; não encobre mais o percurso. A página
+  não cria overflow horizontal nos cinco viewports cobertos pelo Playwright.
+- Movimento e limite: Caderno reduz o estouro existente de 16 para 10 peças e o
+  concentra junto da pontuação; nenhuma nova animação foi adicionada.
+  `prefers-reduced-motion` remove o gesto. `PostMatchJourney*`,
+  `post-match-journey-*`, `public/result-journey/` e o Resultado oficial não
+  foram tocados.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  46 arquivos / 252 testes Vitest. Os 25 cenários de Resultado passaram em
+  desktop, desktop baixo, ultrawide, tablet e telefone. O build de produção
+  continua sem código do protótipo.
+
+### 2026-08-21 — Caderno com hero, rota e detalhes recolhidos
+
+- Hierarquia: o Caderno dev-only deixa de dividir veredito e rota na mesma
+  abertura. O hero concentra veredito, mascote, placar e somente “Jogar
+  novamente”; a rota vem imediatamente depois, em duas colunas no desktop e
+  uma no telefone. O detalhe da cidade selecionada permanece na própria linha.
+- Redução de ruído: métricas, carimbo e ranking passam para um único disclosure
+  “Detalhes da partida”, fechado inicialmente e sem disclosures internos.
+  Compartilhar, Coleção e Início viram ações secundárias no rodapé.
+- Movimento: hero e rota entram como duas unidades breves. Vitórias do Caderno
+  recebem uma única explosão de 48 peças ancorada ao placar; delays e durações
+  terminam em no máximo 1,8 s. Derrota e timeout não recebem confete, não há
+  cascata das cidades ou movimento ambiente e `prefers-reduced-motion` remove
+  as entradas e partículas.
+- Limites: Placar, Passaporte, Resultado oficial, `PostMatchJourney*`,
+  `post-match-journey-*` e `public/result-journey/` não mudaram. A animação e os
+  assets do Pablo permanecem intactos. O build de produção continua sem o
+  protótipo.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  46 arquivos / 254 testes Vitest. A matriz dedicada de Resultado aprovou 35
+  cenários em desktop, desktop baixo, ultrawide, tablet e telefone. Vitória,
+  resultado misto, timeout, detalhes abertos e o frame da explosão foram
+  inspecionados visualmente.
+
+### 2026-08-21 — Caderno restaurado e confete de tela inteira
+
+- Decisão: a organização em hero, rota separada e disclosure de detalhes foi
+  rejeitada. O Caderno dev-only volta à abertura editorial anterior, com
+  veredito, pontuação e todas as ações à esquerda; percurso interativo à direita;
+  métricas, carimbo e ranking no rodapé compacto. No telefone, a ordem continua
+  resultado → ações → rota → resumo → ranking.
+- Movimento: a explosão ancorada ao placar foi substituída por uma única queda
+  de 48 partículas distribuídas por mais de 80% da largura do viewport. O ciclo
+  termina em até 2,3 s, não se repete e preserva o conteúdo legível. Derrota e
+  timeout continuam sem confete; `prefers-reduced-motion` remove a celebração.
+- Limites: Placar, Passaporte, Resultado oficial, `PostMatchJourney*`,
+  `post-match-journey-*` e `public/result-journey/` não mudaram. A animação e os
+  assets do Pablo permanecem intactos; o build de produção continua sem o
+  protótipo.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; build/typecheck, lint e
+  46 arquivos / 254 testes Vitest. A matriz dedicada aprovou 35 cenários em
+  desktop, desktop baixo, ultrawide, tablet e telefone. A abertura restaurada e
+  um frame intermediário do confete foram inspecionados visualmente em desktop
+  e telefone.

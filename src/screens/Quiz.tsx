@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import type { FetimonId } from '../collectibles/catalog'
+import type { DiscoverFetimon, FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
 import { resolveFetimonSpawn } from '../collectibles/fetimon-spawn'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentCity, type ContentManifest } from '../content/schema'
@@ -26,8 +27,8 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   interactionLocked?: boolean
   /** Increments when a Fetimon gifts a free hint; opens the hint sheet. */
   hintGiftToken?: number
-  onDiscoverFetimon: (id: FetimonId) => void
-  onRareLineHeard?: (cityId: string) => void
+  onDiscoverFetimon: DiscoverFetimon
+  onRareLineHeard?: (cityId: string) => readonly UnlockedSecretFeedback[]
   onAnswer: (optionIndex: number) => void
   onHint: () => void
   onNavigateImage: (direction: -1 | 1) => void
@@ -92,6 +93,16 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   const isFinalRound = state.roundIndex === state.cityOrder.length - 1
   const [hintSheetOpen, setHintSheetOpen] = useState(false)
   const [imageViewerOpen, setImageViewerOpen] = useState(false)
+  const [fetimonGiftState, setFetimonGiftState] = useState<Readonly<{
+    roundIndex: number
+    feedback: FetimonDiscoveryFeedback
+  }> | null>(null)
+  const [rareLineSecretState, setRareLineSecretState] = useState<Readonly<{
+    roundIndex: number
+    secrets: readonly UnlockedSecretFeedback[]
+  }> | null>(null)
+  const fetimonGiftFeedback = fetimonGiftState?.roundIndex === state.roundIndex ? fetimonGiftState.feedback : null
+  const rareLineSecrets = rareLineSecretState?.roundIndex === state.roundIndex ? rareLineSecretState.secrets : []
   const [decisionHeight, setDecisionHeight] = useState<number | null>(null)
   const [answerSettling, setAnswerSettling] = useState(false)
   const decisionCardRef = useRef<HTMLElement>(null)
@@ -134,6 +145,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
       return
     }
     previousHintGiftTokenRef.current = hintGiftToken
+    setImageViewerOpen(false)
     setHintSheetOpen(true)
   }, [hintGiftToken])
 
@@ -143,7 +155,10 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
     const key = `${city.id}:${state.roundIndex}:${feedbackKind}`
     if (rareLineReportKeyRef.current === key) return
     rareLineReportKeyRef.current = key
-    onRareLineHeard?.(city.id)
+    setRareLineSecretState({
+      roundIndex: state.roundIndex,
+      secrets: onRareLineHeard?.(city.id) ?? [],
+    })
   }, [answerSettling, answered, city.id, feedbackKind, onRareLineHeard, rareLine, state.roundIndex])
 
   useEffect(() => {
@@ -191,6 +206,12 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   const closeImageViewer = () => {
     setImageViewerOpen(false)
     window.requestAnimationFrame(() => imageViewerTriggerRef.current?.focus())
+  }
+
+  const discoverFetimon = (id: FetimonId) => {
+    const feedback = onDiscoverFetimon(id)
+    if (feedback?.freeHint) setFetimonGiftState({ roundIndex: state.roundIndex, feedback })
+    return feedback
   }
 
   return <section
@@ -254,7 +275,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           fetchPriority="high"
           placement={fetimonPlacement}
           interactionLocked={interactionLocked}
-          onDiscoverFetimon={onDiscoverFetimon}
+          onDiscoverFetimon={discoverFetimon}
           onAfterKeyboardDiscover={() => imageViewerTriggerRef.current?.focus()}
         />
         {/* Expand first in paint order; curiosity sits bottom-right and must not cover the control. */}
@@ -319,9 +340,18 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           <div className={styles.hintScrim} aria-hidden="true" />
           <aside className={styles.hintSheet} role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title">
             <div className={styles.hintSheetHandle} aria-hidden="true" />
-            <span>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : freeHintFromFetimon ? `Dica ${state.hintIndex} · inclui grátis · −${state.roundPenalty}` : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</span>
+            <span>{fetimonGiftFeedback
+              ? `Presente de ${fetimonGiftFeedback.fetimonName} · dica grátis`
+              : freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : freeHintFromFetimon ? `Dica ${state.hintIndex} · inclui grátis · −${state.roundPenalty}` : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</span>
             <h2 id="hint-sheet-title">Dica da rodada</h2>
             <p>{visibleHint}</p>
+            {fetimonGiftFeedback ? <div className={styles.hintGiftMeta} data-testid="fetimon-gift-context">
+              <strong>{fetimonGiftFeedback.discovery === 'new' ? 'Novo na coleção' : 'Reencontro na coleção'}</strong>
+              <span>{fetimonGiftFeedback.discovery === 'new'
+                ? `Coleção FETIN · ${fetimonGiftFeedback.foundCount}/${fetimonGiftFeedback.totalCount}`
+                : 'A dica foi liberada sem custo.'}</span>
+              {fetimonGiftFeedback.unlockedSecrets.map((secret) => <span key={secret.id}>Segredo descoberto · {secret.title}</span>)}
+            </div> : null}
             <div><button ref={hintCloseRef} type="button" onClick={closeHintSheet}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
           </aside>
         </> : null}
@@ -339,6 +369,10 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
             <strong data-testid="quiz-feedback-title"><span aria-hidden="true">{feedbackIcon}</span> {feedbackTitle}</strong>
             <p data-testid="quiz-feedback-body">{feedbackBody}</p>
             {rareLine ? <p className={primitiveStyles.feedbackCuriosity} data-testid="quiz-rare-line"><strong>Fala da estrada</strong> {rareLine}</p> : null}
+            {rareLineSecrets.length > 0 ? <p className={styles.secretUnlock} data-testid="quiz-secret-unlock" role="status">
+              <strong>{rareLineSecrets.length === 1 ? 'Segredo descoberto' : `${rareLineSecrets.length} segredos descobertos`}</strong>
+              <span>{rareLineSecrets.map((secret) => secret.title).join(' · ')}</span>
+            </p> : null}
           </FeedbackPanel>
         </div> : null}
 
@@ -357,7 +391,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
       revealSource={answered}
       placement={fetimonPlacement}
       interactionLocked={interactionLocked}
-      onDiscoverFetimon={onDiscoverFetimon}
+      onDiscoverFetimon={discoverFetimon}
       onClose={closeImageViewer}
     /> : null}
   </section>

@@ -34,16 +34,28 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
     await expect(enlargedSpot).toHaveAttribute('data-fetimon-id', fetimonId!)
     await enlargedSpot.click()
 
-    const notice = page.getByTestId('collection-notice')
-    await expect(notice).toContainText('encontrado!')
-    await expect(notice).toContainText('1/3')
+    const receipt = viewer.getByTestId('fetimon-discovery-receipt')
+    await expect(receipt).toContainText('Novo na coleção')
+    await expect(receipt).toContainText('1/3')
+    const receiptGeometry = await receipt.evaluate((element) => {
+      const receiptBounds = element.getBoundingClientRect()
+      const viewportBounds = element.parentElement!.getBoundingClientRect()
+      return {
+        left: receiptBounds.left - viewportBounds.left,
+        top: receiptBounds.top - viewportBounds.top,
+        right: viewportBounds.right - receiptBounds.right,
+        bottom: viewportBounds.bottom - receiptBounds.bottom,
+      }
+    })
+    expect(receiptGeometry.left).toBeGreaterThanOrEqual(0)
+    expect(receiptGeometry.top).toBeGreaterThanOrEqual(0)
+    expect(receiptGeometry.right).toBeGreaterThanOrEqual(0)
+    expect(receiptGeometry.bottom).toBeGreaterThanOrEqual(0)
     await expect(enlargedSpot).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => window.localStorage.getItem('minasguess_fetimon_collection_v1'))).toContain(fetimonId!)
 
-    await page.getByTestId('collection-notice-close').click()
-    await expect(notice).toHaveCount(0)
-
     await viewer.getByRole('button', { name: 'Fechar imagem em tela cheia' }).click()
+    await expect(receipt).toHaveCount(0)
     await expect(inlineSpot).toHaveCount(0)
     await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
     await page.getByRole('button', { name: 'Coleção' }).first().click()
@@ -132,11 +144,15 @@ test('opens a discovered City Notebook by pointer and keyboard with nested photo
   await page.getByTestId('city-notebook-close').click()
   await expect(trigger).toBeFocused()
 
-  const locked = page.getByRole('button', { name: /não descoberta, caderno bloqueado/i }).first()
-  await expect(locked).toHaveAttribute('aria-disabled', 'true')
-  await locked.click({ force: true })
+  const passportIndex = page.getByTestId('collection-passport-rail')
+  await expect(passportIndex.locator('button')).toHaveCount(50)
+  await expect(passportIndex.locator('[data-found="false"]')).toHaveCount(49)
   await expect(page.getByTestId('city-notebook')).toHaveCount(0)
   await expect(page.locator('[data-city-card]')).toHaveCount(50)
+  await expect(page.locator('[data-city-card="varginha"]')).toHaveAttribute('data-found', 'true')
+  const locked = page.getByRole('button', { name: /não descoberta, caderno bloqueado/i }).first()
+  await locked.click({ force: true })
+  await expect(page.getByTestId('city-notebook')).toHaveCount(0)
 })
 
 test('keeps the City Notebook within narrow, landscape, and 200% text viewports', async ({ page }, testInfo) => {

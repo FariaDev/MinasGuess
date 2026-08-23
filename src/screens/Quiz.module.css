@@ -709,6 +709,23 @@
   line-height: 1.3;
 }
 
+.secretUnlock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem 0.55rem;
+  margin: 0.25rem 0 0;
+  padding-block-start: 0.45rem;
+  border-block-start: 1px solid color-mix(in oklch, var(--quiz-ink) 18%, transparent);
+  color: var(--quiz-green);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.secretUnlock strong {
+  color: var(--quiz-clay);
+  font-weight: 900;
+}
+
 .neutralStatus,
 .continueStatus {
   display: flex;
@@ -798,6 +815,21 @@
 .hintSheet h2 { margin: 0; font-family: "Londrina Solid", sans-serif; font-size: 2.25rem; font-weight: 400; }
 .hintSheet p { margin: 0.2rem 0 0.6rem; line-height: 1.45; }
 .hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.hintGiftMeta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 0.65rem;
+  margin-block: 0.15rem 0.35rem;
+  padding: 0.55rem 0;
+  border-block: 1px solid color-mix(in oklch, var(--quiz-ink) 18%, transparent);
+  color: var(--quiz-green);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.hintGiftMeta strong { color: var(--quiz-clay); }
+.hintGiftMeta span:last-child:nth-child(n + 3) { grid-column: 1 / -1; }
 
 .hintSheet button {
   min-height: 44px;

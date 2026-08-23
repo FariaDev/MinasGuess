@@ -81,7 +81,8 @@ html {
 }
 
 body {
-  min-width: 20rem;
+  /* Keep the 320px support floor stable when the user increases only text size. */
+  min-width: 320px;
   min-height: 100dvh;
   margin: 0;
   overflow-x: hidden;
