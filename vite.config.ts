@@ -34,8 +34,9 @@ export default defineConfig(async ({ mode, command }) => {
         name: 'minasguess-production-metadata',
         transformIndexHtml(html: string) {
           if (!siteUrl) return html
+          const analyticsTag = `    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "@@CF_ANALYTICS_TOKEN@@"}'></script>`
           return html
-            .replace('    <title>', `    <link rel="canonical" href="${siteUrl}/" />\n    <meta property="og:url" content="${siteUrl}/" />\n    <title>`)
+            .replace('    <title>', `${analyticsTag}\n    <link rel="canonical" href="${siteUrl}/" />\n    <meta property="og:url" content="${siteUrl}/" />\n    <title>`)
             .replaceAll('content="/brand/minasguess-og.png"', `content="${siteUrl}/brand/minasguess-og.png"`)
         },
       },

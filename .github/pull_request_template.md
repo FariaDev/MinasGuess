@@ -11,7 +11,7 @@
 
 ## Ownership
 
-- [ ] Atualizei as seções afetadas e o registro em `GUIA_DE_OWNERSHIP.md` (se mudança de comportamento)
+- [ ] Expliquei a mudança ao Lucas (comportamento, arquivos, fluxo, testes) — se mudança de comportamento
 
 ## Escopo
 

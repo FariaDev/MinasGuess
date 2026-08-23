@@ -42,7 +42,6 @@
   font-size: clamp(2rem, 3vw, 3rem);
   line-height: 1;
   text-decoration: none;
-  transform: rotate(-2deg);
 }
 
 .navbar nav {

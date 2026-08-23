@@ -44,7 +44,6 @@
   padding: 0;
   font-family: var(--font-display);
   font-size: 2.5rem;
-  transform: rotate(-2deg);
 }
 
 .backButton {
@@ -533,4 +532,92 @@
   .stampGrid li > button { transition: none; }
   .stampGrid li > button:hover,
   .stampGrid li > button:active { transform: none; }
+}
+
+.stampFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stampFilter button,
+.dataActions button,
+.dataConfirm button {
+  min-height: 44px;
+  border: 2px solid var(--collection-ink);
+  border-radius: 999px;
+  padding-inline: 1.05rem;
+  background: var(--collection-cream);
+  color: var(--collection-ink);
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.stampFilter button[aria-pressed='true'] {
+  border-color: var(--collection-forest);
+  background: var(--collection-forest);
+  color: var(--collection-cream);
+}
+
+.stampFilter button:focus-visible,
+.dataActions button:focus-visible,
+.dataConfirm button:focus-visible {
+  outline: 3px solid var(--collection-clay);
+  outline-offset: 4px;
+}
+
+.stampEmpty {
+  margin: 0;
+  color: var(--collection-green);
+  font-weight: 750;
+}
+
+.dataSection .sectionHeading h2 {
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+}
+
+.dataHint {
+  max-width: 52ch;
+  margin: 0;
+  color: color-mix(in oklch, var(--collection-ink) 76%, transparent);
+  line-height: 1.45;
+}
+
+.dataActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.dataActions button,
+.dataConfirm button {
+  box-shadow: 4px 4px 0 var(--collection-ink);
+}
+
+.dataConfirm {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  max-width: 36rem;
+  border: 2px dashed var(--collection-ink);
+  border-radius: 18px;
+  padding: 1.1rem 1.25rem;
+  background: color-mix(in oklch, var(--collection-gold) 12%, var(--collection-cream));
+}
+
+.dataConfirm p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dataStatusOk {
+  margin: 0;
+  color: var(--collection-forest);
+  font-weight: 800;
+}
+
+.dataStatusError {
+  margin: 0;
+  color: var(--collection-clay);
+  font-weight: 800;
 }

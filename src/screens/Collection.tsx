@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
 import { cityNotebookEntry } from '../content/city-notebook'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentManifest } from '../content/schema'
+import type { BackupImportResult } from '../persistence/backup'
 import {
   ACHIEVEMENT_CATALOG,
   type AchievementProgress,
@@ -20,17 +21,35 @@ import { passportSealLabel } from './passport-seal'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
-export function Collection({ content, fetimons, travel, achievements, secrets, onBack, onPlay }: Readonly<{
+export type CollectionBackupPort = Readonly<{
+  onExport: () => void
+  onRestoreFile: (file: File) => Promise<BackupImportResult>
+}>
+
+type StampFilter = 'todas' | 'descobertas' | 'bloqueadas'
+
+const STAMP_FILTERS: readonly { id: StampFilter; label: string }[] = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'descobertas', label: 'Descobertas' },
+  { id: 'bloqueadas', label: 'Bloqueadas' },
+]
+
+export function Collection({ content, fetimons, travel, achievements, secrets, backup, onBack, onPlay }: Readonly<{
   content: ContentManifest
   fetimons: FetimonCollectionProgress
   travel: TravelProgress
   achievements: AchievementProgress
   secrets: SecretsProgress
+  backup?: CollectionBackupPort
   onBack: () => void
   onPlay: () => void
 }>) {
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
+  const [stampFilter, setStampFilter] = useState<StampFilter>('todas')
+  const [pendingRestoreFile, setPendingRestoreFile] = useState<File | null>(null)
+  const [backupStatus, setBackupStatus] = useState<Readonly<{ ok: boolean; message: string }> | null>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
+  const restoreInputRef = useRef<HTMLInputElement>(null)
   const foundCount = fetimons.foundIds.length
   const discoveredCount = Object.keys(travel.discoveredCities).length
   const achievementCount = achievements.unlockedIds.length
@@ -43,6 +62,27 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
   const closeNotebook = () => {
     setSelectedCityId(null)
     window.requestAnimationFrame(() => notebookTriggerRef.current?.focus())
+  }
+
+  const handleRestoreFileChosen = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0] ?? null
+    event.currentTarget.value = ''
+    setBackupStatus(null)
+    setPendingRestoreFile(file)
+  }
+
+  const applyRestoreCopy = async () => {
+    if (!backup || !pendingRestoreFile) return
+    const result = await backup.onRestoreFile(pendingRestoreFile)
+    setPendingRestoreFile(null)
+    setBackupStatus(result.ok
+      ? { ok: true, message: `Cópia aplicada · ${result.restoredKeys} entradas de progresso restauradas.` }
+      : { ok: false, message: result.error ?? 'Não foi possível aplicar a cópia.' })
+  }
+
+  const cancelRestoreCopy = () => {
+    setPendingRestoreFile(null)
+    setBackupStatus(null)
   }
 
   return <section className={styles.screen} aria-labelledby="collection-title" data-testid="collection-screen">
@@ -172,6 +212,17 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
         </div>
         <strong aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}>{discoveredCount}/{content.cities.length}</strong>
       </div>
+      <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
+        {STAMP_FILTERS.map((filter) => (
+          <button
+            aria-pressed={stampFilter === filter.id}
+            data-testid={`stamp-filter-${filter.id}`}
+            key={filter.id}
+            onClick={() => setStampFilter(filter.id)}
+            type="button"
+          >{filter.label}</button>
+        ))}
+      </div>
       <ol
         aria-label="Carimbos do Passaporte MG"
         className={styles.stampGrid}
@@ -181,6 +232,8 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
         {content.cities.map((city, index) => {
           const discoveredName = travel.discoveredCities[city.id]
           const found = Boolean(discoveredName)
+          if (stampFilter === 'descobertas' && !found) return null
+          if (stampFilter === 'bloqueadas' && found) return null
           const displayName = found ? (discoveredName ?? city.name) : 'Cidade não descoberta'
           const sealLabel = found ? passportSealLabel(city.id, city.name) : 'MG'
           return <li className={found ? styles.stampFound : styles.stampLocked} data-city-card={city.id} data-found={found ? 'true' : 'false'} key={city.id}>
@@ -206,7 +259,44 @@ export function Collection({ content, fetimons, travel, achievements, secrets, o
           </li>
         })}
       </ol>
+      {stampFilter !== 'todas' && discoveredCount === 0 ? (
+        <p className={styles.stampEmpty} data-testid="collection-stamp-empty">
+          {stampFilter === 'descobertas' ? 'Nenhum carimbo conquistado ainda — jogue para descobrir.' : 'Nada bloqueado: você já conhece todas as cidades.'}
+        </p>
+      ) : null}
     </section>
+
+    {backup ? <section className={styles.dataSection} aria-labelledby="collection-data-title">
+      <div className={styles.sectionHeading}>
+        <div>
+          <p className={styles.eyebrow}>Cópia de segurança</p>
+          <h2 id="collection-data-title">Seus dados</h2>
+        </div>
+      </div>
+      <p className={styles.dataHint}>
+        O progresso vive só neste navegador. Baixe uma cópia para guardar ou levar
+        para outro aparelho; restaurar substitui o progresso atual.
+      </p>
+      <div className={styles.dataActions}>
+        <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
+        <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
+        <input
+          accept="application/json,.json"
+          aria-hidden="true"
+          hidden
+          onChange={handleRestoreFileChosen}
+          ref={restoreInputRef}
+          tabIndex={-1}
+          type="file"
+        />
+      </div>
+      {pendingRestoreFile ? <div className={styles.dataConfirm}>
+        <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
+        <button data-testid="collection-backup-confirm" onClick={applyRestoreCopy} type="button">Aplicar cópia</button>
+        <button onClick={cancelRestoreCopy} type="button">Cancelar</button>
+      </div> : null}
+      {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
+    </section> : null}
 
     {noProgress ? <footer className={styles.callToAction}>
       <div>

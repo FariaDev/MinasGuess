@@ -50,7 +50,6 @@
   font-family: "Londrina Solid", sans-serif;
   font-size: clamp(2rem, 3.2vw, 2.7rem);
   line-height: 1;
-  transform: rotate(-2deg);
 }
 
 .back {

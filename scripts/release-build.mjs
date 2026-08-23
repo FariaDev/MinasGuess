@@ -12,7 +12,7 @@ const origin = parsed.toString().replace(/\/$/, '')
 
 await run('npm', ['run', 'build'], root)
 const html = await readFile(resolve(root, 'dist', 'client', 'index.html'), 'utf8')
-for (const expected of [`rel="canonical" href="${origin}/"`, `property="og:url" content="${origin}/"`, `content="${origin}/brand/minasguess-og.png"`]) {
+for (const expected of [`rel="canonical" href="${origin}/"`, `property="og:url" content="${origin}/"`, `content="${origin}/brand/minasguess-og.png"`, 'data-cf-beacon']) {
   if (!html.includes(expected)) throw new Error(`release metadata missing: ${expected}`)
 }
 console.log(`RELEASE_BUILD_OK url=${origin}`)

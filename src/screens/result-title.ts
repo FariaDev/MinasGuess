@@ -1,4 +1,5 @@
 import type { GameResult } from '../game-core'
+import { isVictoryResult } from './result-victory'
 
 export type ResultTitle = Readonly<{
   id: string
@@ -23,7 +24,7 @@ export function selectResultTitle(result: GameResult): ResultTitle {
   if (total > 0 && hits === total - 1) {
     return { id: 'lenda-sul-minas', label: 'Lenda do Sul de Minas', perfect: false }
   }
-  if (hits >= Math.ceil(total / 2)) {
+  if (total > 0 && isVictoryResult(result)) {
     return { id: 'conhecedor-pracas', label: 'Conhecedor das Praças', perfect: false }
   }
   if (hits >= 1) {

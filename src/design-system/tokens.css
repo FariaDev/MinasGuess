@@ -6,15 +6,16 @@
   --font-heading: var(--font-display);
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Mata e calcário: a paleta aprovada, com a Tinta elevada para não pesar as superfícies. */
-  --color-chalk: oklch(0.972 0.016 88);
-  --color-limestone: oklch(0.925 0.030 88);
-  --color-warm-charcoal: oklch(0.315 0.030 165);
-  --color-identity-green: oklch(0.360 0.073 161);
-  --color-brass: oklch(0.760 0.145 83);
-  --color-ink: oklch(0.315 0.030 165);
+  /* Mata e calcário: a paleta aprovada, com a Tinta elevada para não pesar as superfícies.
+     limestone vigente: oliva (sopro palha, sem baunilha). chalk sobe um degrau. */
+  --color-chalk: oklch(0.986 0.004 96);
+  --color-limestone: oklch(0.958 0.014 102);
+  --color-warm-charcoal: #24382f;
+  --color-identity-green: #24382f;
+  --color-brass: #dda729;
+  --color-ink: #24382f;
   --color-mata: var(--color-identity-green);
-  --color-folha: oklch(0.475 0.078 158);
+  --color-folha: oklch(0.455 0.038 165);
   --color-papel: var(--color-chalk);
   --color-latao: var(--color-brass);
   --color-barro: oklch(0.555 0.115 39);
@@ -31,12 +32,12 @@
   /* Papéis semânticos para novas superfícies sem quebrar os nomes históricos. */
   --color-paper: var(--color-papel);
   --color-paper-deep: var(--color-limestone);
-  --color-paper-edge: oklch(0.360 0.073 161 / 0.22);
+  --color-paper-edge: color-mix(in oklch, var(--color-ink) 22%, transparent);
   --color-forest: var(--color-mata);
   --color-forest-deep: var(--color-noite);
   --color-forest-mid: var(--color-folha);
   --color-route: var(--color-latao);
-  --color-route-strong: oklch(0.500 0.115 83);
+  --color-route-strong: color-mix(in oklch, var(--color-latao) 72%, var(--color-ink));
   --color-clay: var(--color-barro);
   --color-surface-page: var(--color-limestone);
   --color-surface-paper: var(--color-chalk);
@@ -45,17 +46,17 @@
   --color-content-secondary: var(--color-folha);
   --color-content-on-dark: var(--color-chalk);
   --color-focus-ring: var(--color-latao);
-  --color-focus-halo: oklch(0.760 0.145 83 / 0.22);
+  --color-focus-halo: color-mix(in oklch, var(--color-latao) 22%, transparent);
 
-  --color-text-muted: oklch(0.858 0.026 89.229);
+  --color-text-muted: oklch(0.858 0.012 96);
   --color-text-on-light: var(--color-folha);
-  --color-mode-copy: oklch(0.886 0.025 89.224);
-  --color-quiet-border: oklch(0.360 0.073 161 / 0.18);
-  --color-light-border: oklch(0.972 0.016 88 / 0.22);
-  --color-light-border-strong: oklch(0.972 0.016 88 / 0.58);
-  --color-chalk-soft: oklch(0.972 0.016 88 / 0.14);
-  --color-chalk-faint: oklch(0.972 0.016 88 / 0.08);
-  --color-brass-halo: oklch(0.760 0.145 83 / 0.22);
+  --color-mode-copy: oklch(0.886 0.010 96);
+  --color-quiet-border: color-mix(in oklch, var(--color-ink) 18%, transparent);
+  --color-light-border: color-mix(in oklch, var(--color-chalk) 22%, transparent);
+  --color-light-border-strong: color-mix(in oklch, var(--color-chalk) 58%, transparent);
+  --color-chalk-soft: color-mix(in oklch, var(--color-chalk) 14%, transparent);
+  --color-chalk-faint: color-mix(in oklch, var(--color-chalk) 8%, transparent);
+  --color-brass-halo: color-mix(in oklch, var(--color-latao) 22%, transparent);
   --color-shadow-ink: oklch(0.315 0.030 165 / 0.08);
   --color-success-surface: color-mix(in oklch, var(--color-folha) 12%, var(--color-papel));
   --color-note-surface: color-mix(in oklch, var(--color-latao) 13%, var(--color-papel));

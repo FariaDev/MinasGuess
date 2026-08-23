@@ -48,8 +48,8 @@ export class AppErrorBoundary extends Component<Props, State> {
             padding: '0.6rem 1.25rem',
             border: '0',
             borderRadius: '999px',
-            background: '#0d4930',
-            color: '#f4efe4',
+            background: '#24382f',
+            color: '#f6f3ec',
             fontWeight: 600,
             cursor: 'pointer',
           }}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://minasguess-web.lucasfaria947.workers.dev/sitemap.xml

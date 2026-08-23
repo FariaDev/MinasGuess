@@ -36,7 +36,7 @@
 .actionButton:focus-visible, .answerOption:focus-visible { outline: 0.1875rem solid var(--color-latao); outline-offset: 0.25rem; box-shadow: 0 0 0 0.375rem var(--color-brass-halo); }
 .tonegold { background: var(--color-latao); color: var(--color-noite); }
 .tonepaper { background: var(--color-papel); color: var(--color-ink); }
-.tonequiet { background: transparent; border-color: oklch(0.980 0.022 87.149 / 0.64); color: var(--color-papel); }
+.tonequiet { background: transparent; border-color: color-mix(in oklch, var(--color-papel) 64%, transparent); color: var(--color-papel); }
 
 .answerOption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 3.5rem; border: 0.125rem solid color-mix(in oklch, var(--color-papel) 25%, transparent); border-radius: var(--radius-paper); background: var(--color-chalk-faint); color: var(--color-papel); cursor: pointer; padding: var(--space-3) var(--space-4); text-align: start; }
 
@@ -52,7 +52,7 @@
 .answerCopy { display: grid; gap: 0.2rem; min-inline-size: 0; }
 .answerCopy strong { overflow-wrap: break-word; font-size: var(--font-size-body); line-height: 1.25; }
 .answerCopy small { color: var(--color-text-muted); font-size: var(--font-size-1); font-weight: 700; }
-.answerMarker { display: grid; place-items: center; inline-size: 2rem; aspect-ratio: 1; border: 0.125rem solid oklch(0.980 0.022 87.149 / 0.48); border-radius: 50%; color: var(--color-papel); font-family: var(--font-display); font-size: 1rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.answerMarker { display: grid; place-items: center; inline-size: 2rem; aspect-ratio: 1; border: 0.125rem solid color-mix(in oklch, var(--color-papel) 48%, transparent); border-radius: 50%; color: var(--color-papel); font-family: var(--font-display); font-size: 1rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .answercorrect { border-color: var(--color-folha); background: color-mix(in oklch, var(--color-folha) 38%, transparent); }
 .answercorrect .answerMarker { border-radius: 0.35rem; background: var(--color-folha); }
 .answerwrong { border-color: var(--color-barro); background: color-mix(in oklch, var(--color-barro) 28%, transparent); }

@@ -22,7 +22,7 @@ describe('web architecture foundation', () => {
     expect(tokens).toContain('--color-gold-strong')
     expect(globalStyles).toContain('format("woff2")')
     expect(globalStyles).not.toContain('.ttf')
-    expect(publishedFonts.filter((file) => file.endsWith('.woff2'))).toHaveLength(7)
+    expect(publishedFonts.filter((file) => file.endsWith('.woff2'))).toHaveLength(8)
     expect(publishedFonts.some((file) => file.endsWith('.ttf'))).toBe(false)
   })
 

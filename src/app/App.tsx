@@ -20,6 +20,7 @@ import {
 import { canApplyFetimonFreeHint, currentCity } from '../game-core'
 import type { GameEvent, GameMode, GameState } from '../game-core'
 import { finishMatch } from './commands/finish-match'
+import { createProgressBackupCommands } from './commands/progress-backup'
 import { customRankingStorageKey } from '../persistence/ranking'
 import { SECRET_CATALOG } from '../persistence/secrets'
 import { createReviewResult } from './session'
@@ -126,6 +127,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const [resultBoardShown, setResultBoardShown] = useState(false)
   const noticeSequenceRef = useRef(0)
   const userCue = useUserAudio(runtime.audio)
+  const [backupCommands] = useState(() => createProgressBackupCommands(runtime.storage))
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
@@ -326,6 +328,16 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setTravelProgress(travel)
     setSecretsProgress(synced.progress)
   }, [runtime])
+
+  const handleBackupRestore = useCallback(async (file: File) => {
+    const result = await backupCommands.restoreFromFile(file)
+    if (result.ok) refreshCollectionState()
+    return result
+  }, [backupCommands, refreshCollectionState])
+
+  const collectionBackup = backupCommands.available
+    ? { onExport: backupCommands.downloadBackup, onRestoreFile: handleBackupRestore }
+    : undefined
 
   const currentScreen = informationalScreen ?? (
     competition?.kind === 'setup'
@@ -599,7 +611,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
 
   return <ScreenShell screen={currentScreen} onHome={goHome}>
     {informationalScreen === 'credits' ? <DeferredScreen><LazyCredits onBack={closeInformational} /></DeferredScreen> : null}
-    {informationalScreen === 'collection' ? <DeferredScreen><LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} onBack={closeInformational} onPlay={playFromCollection} /></DeferredScreen> : null}
+    {informationalScreen === 'collection' ? <DeferredScreen><LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} /></DeferredScreen> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home featureMedia={featureMedia} secondaryMedia={secondaryFeatureMedia} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
     {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={() => setCompetition(null)} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}

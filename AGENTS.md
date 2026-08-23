@@ -14,12 +14,13 @@ formalmente principalmente C++. A aplicação foi construída com forte
 assistência de IA. Implementações autorizadas devem seguir:
 
 ```text
-implementar -> validar -> atualizar GUIA_DE_OWNERSHIP.md -> explicar
+implementar -> validar -> explicar
 ```
 
-Antes de alterar comportamento, arquitetura, conteúdo ou interface, leia
-`GUIA_DE_OWNERSHIP.md`. Depois da implementação, atualize as seções afetadas e
-adicione uma entrada curta no registro contínuo.
+Antes de alterar comportamento, arquitetura, conteúdo ou interface, confirme o
+contexto nas seções "Estado vigente" e "Já rejeitado" deste arquivo. Depois de
+validar, explique a mudança (comportamento, arquivos, fluxo, testes, riscos)
+para transferir ownership.
 
 ## Architecture
 
@@ -84,7 +85,24 @@ Preserve worktrees sujas e mudanças não relacionadas.
   Bloqueada continua sem nome e sem Caderno.
 - Jornada pós-partida (~22–27 s) é do **Pablo**. Outro agente não enxuga, não
   redesenha e não troca os assets em `public/result-journey/`.
-- Logo / favicon / wordmark: a designer entrega um kit. Não inventar marca.
+- Logo / favicon / wordmark: navbar é o lockup em imagem (wordmark + queijim).
+  Cores: `#DDA729`, `#24382F`, Folha na mesma família. Ícone MG único (GOAT):
+  pino no app/Créditos, sem pino no favicon. OG permanece. Não inventar o resto.
+- Offline/PWA: `public/sw.js` registra cache runtime **só em produção**.
+  Bumpar `VERSION` no topo do arquivo quando um deploy trocar assets sem hash
+  (imagens, áudio, fontes). Navegação é network-first com fallback ao shell.
+- Coleção: filtro de carimbos Todas/Descobertas/Bloqueadas e seção “Seus dados”
+  (export/import `.json` via `src/persistence/backup.ts`, UI em
+  `Collection.tsx`, comando em `src/app/commands/progress-backup.ts`).
+- Headers de cache e o beacon do Cloudflare Web Analytics vivem em
+  `worker/index.ts`. O token vem da env `CF_ANALYTICS_TOKEN` do Worker; sem
+  token, a tag placeholder sai do HTML servido. O placeholder entra no HTML só
+  em build com `VITE_SITE_URL`.
+- CI: `validate.yml` roda o qa completo incluindo o budget de bundle
+  (`npm run budget`); `lighthouse.yml` é informativo (não bloqueia merge).
+- SEO estático: `public/robots.txt`, `public/sitemap.xml` e JSON-LD no
+  `index.html` apontam para a origem workers.dev atual; trocar nos três pontos
+  em caso de domínio próprio.
 
 ### Já rejeitado — não reabrir
 
