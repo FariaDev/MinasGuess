@@ -26,8 +26,7 @@ test('keeps the MinasGuess navbar lockup stable and serves brand metadata', asyn
   }
 
   await page.goto('/?screen=credits')
-  await expect(page.locator('img[src="/brand/minasguess-monogram.svg"]:visible')).toHaveCount(1)
-  const creditsWordmark = page.getByTestId('brand-wordmark')
-  await expect(creditsWordmark).toHaveText('MinasGuess')
-  await expect.poll(() => page.evaluate(() => document.fonts.check('24px "Londrina Solid"'))).toBe(true)
+  const creditsMark = page.locator('[data-testid="brand-navbar-mark"]:visible').first()
+  await expect(creditsMark).toBeVisible()
+  await expect(creditsMark.getByTestId('brand-wordmark')).toHaveAttribute('src', '/brand/minasguess-navbar.png')
 })

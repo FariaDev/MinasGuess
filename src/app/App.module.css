@@ -48,20 +48,13 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-block-size: 3rem;
+  min-block-size: 44px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  font-size: 1.45rem;
   user-select: none;
-}
-
-.wordmarkMonogram {
-  inline-size: 2.25rem;
-  border-radius: 0.45rem;
-  box-shadow: 0.15rem 0.15rem 0 var(--color-ink);
 }
 
 .wordmark:focus-visible {
