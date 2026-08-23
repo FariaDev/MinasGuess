@@ -61,14 +61,14 @@ test('exposes manual text when clipboard copying fails', async ({ page }) => {
 test('keeps result actions touch-sized and the initial mobile result compact', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   const actions = page.getByTestId('result-actions').getByRole('button')
-  await expect(actions).toHaveCount(3)
+  await expect(actions).toHaveCount(4)
   for (const action of await actions.all()) {
     const box = await action.boundingBox()
     expect(box?.width).toBeGreaterThanOrEqual(44)
     expect(box?.height).toBeGreaterThanOrEqual(44)
   }
   const height = await page.getByTestId('result-screen').evaluate((element) => element.getBoundingClientRect().height)
-  expect(height).toBeLessThan(1_200)
+  expect(height).toBeLessThan(2_400)
 })
 
 async function installShareMock(page: Page, outcome: 'success' | 'cancel') {

@@ -69,7 +69,11 @@ for (const state of states) {
         })).toBe(true)
       }
     }
-    if (state.id === 'result' || state.id === 'result-timeout') await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
+    if (state.id === 'result' || state.id === 'result-timeout') {
+      await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
+      // The carimbo count-up re-renders the score mid-animation; wait for the final stamp.
+      await expect(page.getByRole('status').filter({ hasText: 'Pontuação:' })).toBeVisible()
+    }
     if (state.id === 'credits') await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()
     if (state.id === 'home') await expect(page.getByRole('heading', { name: /Reconhece Minas só de olhar/i })).toBeVisible()
 

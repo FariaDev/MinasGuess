@@ -9,6 +9,7 @@ import { Mascot } from '../../brand/Mascot'
 import { ActionButton } from '../../design-system/Primitives'
 import { cityLearnMoreUrl } from '../../util/external-links'
 import { PrototypeCompare } from '../dev-prototype/PrototypeCompare'
+import { CarimboLayout } from '../ResultCarimbo'
 import { Result } from '../Result'
 import { ResponsiveImage } from '../ResponsiveImage'
 import { renderResultShareCardFile } from '../result-share-card'
@@ -20,13 +21,10 @@ import {
   RESULT_VARIANTS,
   buildModel,
   cueAssetForTone,
-  formatMatchDuration,
-  formatSeconds,
   resultPrototypeHref,
   stateForPreview,
   type DiscoveryTicket,
   type PrototypeModel,
-  type ResultPrototypeVariant,
   type RouteStop,
 } from './result-prototype-model'
 import styles from './ResultPrototype.module.css'
@@ -34,12 +32,6 @@ import styles from './ResultPrototype.module.css'
 type PrototypeProps = ComponentProps<typeof Result> & Readonly<{
   prototype: ResultPrototypeRoute
 }>
-
-const BURST_COUNT: Readonly<Record<ResultPrototypeVariant, number>> = {
-  folha: 24,
-  carimbo: 14,
-  rota: 0,
-}
 
 export function ResultPrototype({
   prototype,
@@ -213,66 +205,16 @@ function FolhaVariant(props: SharedVariantProps) {
 }
 
 function CarimboVariant(props: SharedVariantProps) {
-  const celebrate = props.model.victory
-  const score = props.model.result.score
-  const { shown, stamped } = useCountUp(score, celebrate)
-  return <div className={`${styles.variant} ${styles.carimbo}`}>
-    <article className={styles.stage} data-tone={props.model.tone} data-testid="result-prototype-stage">
-      <h1 id="result-prototype-title" className={styles.runTitle}>{props.model.performanceLabel}</h1>
-      <div className={styles.sealStage}>
-        <div className={styles.sealColumn} data-testid="result-prototype-seal-column">
-          {celebrate ? <Celebration variant="carimbo" embedded /> : null}
-          <div
-            className={styles.seal}
-            data-testid="result-prototype-seal"
-            aria-label={`Pontuação: ${score} pontos`}
-          >
-            <span>MINAS GERAIS</span>
-            <strong
-              key={shown}
-              aria-hidden="true"
-              data-testid="result-prototype-score"
-              data-score={score}
-            >{shown}</strong>
-            <em>MG</em>
-          </div>
-        </div>
-        <div className={styles.stageMascot} data-testid="result-prototype-mascot" data-pose={props.model.mascot}>
-          <Mascot pose={props.model.mascot} loading="eager" />
-        </div>
-      </div>
-      {stamped || !celebrate
-        ? <p className={styles.srOnly} role="status">{`Pontuação: ${score} pontos`}</p>
-        : null}
-      <p className={styles.scoreNote}>
-        {props.model.result.hits} de {props.model.result.cityOrder.length} cidades
-        {' · '}
-        {formatMatchDuration(props.model.result.elapsedMs / 1_000)}
-        {props.model.result.speedBonus > 0 ? ` · +${props.model.result.speedBonus} de bônus` : ''}
-      </p>
-      <FindStrip tickets={props.model.discoveries} revealed={stamped || !celebrate} />
-    </article>
-    <section className={styles.routeBand} aria-labelledby="carimbo-route-title">
-      <p id="carimbo-route-title" className={styles.bandLabel}>Rota desta partida</p>
-      <ol className={styles.houses} aria-label="Histórico das rodadas" data-testid="result-prototype-route">
-        {props.model.route.map((stop) => (
-          <li key={stop.cityId} data-route-state={stop.state} style={{ '--deal': stop.index } as CSSProperties}>
-            <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
-            <div
-              className={styles.house}
-              aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
-            >
-              {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
-              <b aria-hidden="true">{stop.outcome === true ? '✓' : stop.outcome === false ? '×' : '—'}</b>
-              <strong>{stop.cityName}</strong>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-    <Actions {...props} close />
-    <RankingBoard model={props.model} />
-  </div>
+  return <CarimboLayout
+    model={props.model}
+    titleId="result-prototype-title"
+    testPrefix="result-prototype"
+    previewMode
+    shareLabel="Compartilhar"
+    onReplay={props.onReplay}
+    onCollection={props.onCollection}
+    onHome={props.onHome}
+  />
 }
 
 function RotaVariant(props: SharedVariantProps) {
@@ -387,40 +329,6 @@ function Caption({ stop }: Readonly<{ stop: RouteStop }>) {
   </div>
 }
 
-function FindStrip({
-  tickets,
-  revealed,
-}: Readonly<{ tickets: readonly DiscoveryTicket[]; revealed: boolean }>) {
-  if (tickets.length === 0) return null
-  return <ul
-    className={styles.findStrip}
-    aria-label="Descobertas desta partida"
-    data-revealed={revealed ? 'true' : 'false'}
-    data-testid="result-prototype-finds"
-  >
-    {tickets.map((ticket, index) => (
-      <li
-        key={`${ticket.kind}-${ticket.title}`}
-        data-kind={ticket.kind}
-        style={{ '--deal': index } as CSSProperties}
-      >
-        {ticket.kind === 'fetimon' && ticket.assetSrc
-          ? <figure className={styles.findFigure}>
-            <img alt="" src={ticket.assetSrc} />
-            <figcaption>
-              <strong>{ticket.title}</strong>
-              <small>{ticket.detail}</small>
-            </figcaption>
-          </figure>
-          : <p className={styles.inkMark}>
-            <b>{ticket.kind === 'secret' ? 'FALA' : 'OK'}</b>
-            <strong>{ticket.title}</strong>
-          </p>}
-      </li>
-    ))}
-  </ul>
-}
-
 function StopMarks({ marks }: Readonly<{ marks: readonly DiscoveryTicket[] }>) {
   if (marks.length === 0) return null
   return <span className={styles.stopMarks}>
@@ -478,135 +386,39 @@ function RankingBlock({ model }: Readonly<{ model: PrototypeModel }>) {
   </details>
 }
 
-function RankingBoard({ model }: Readonly<{ model: PrototypeModel }>) {
-  const rows = model.ranking?.displayEntries ?? []
-  return <section className={styles.rankBoard} aria-labelledby="carimbo-rank-title">
-    <header>
-      <p className={styles.bandLabel}>Neste navegador · {model.modeLabel}</p>
-      <h2 id="carimbo-rank-title">Ranking local</h2>
-    </header>
-    {rows.length > 0 ? <ol>
-      {rows.map((attempt, index) => (
-        <li key={attempt.id} data-current={index === 0 ? 'true' : undefined}>
-          <span className={styles.rankPos}>{index + 1}º</span>
-          <span className={styles.rankCopy}>
-            <strong>{index === 0 ? 'Tentativa atual' : `Registro ${index + 1}`}</strong>
-            <small>{attempt.hits}/{attempt.total} acertos · {formatSeconds(attempt.elapsed)}</small>
-          </span>
-          <b>{attempt.score}<small>pts</small></b>
-        </li>
-      ))}
-    </ol> : null}
-    <p>Prévia visual — nenhum dado é gravado nesta rota.</p>
-  </section>
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-const SCORE_STEPS = [0, 0.18, 0.42, 0.78, 1] as const
-
-function stepValues(target: number): readonly number[] {
-  return [...new Set(SCORE_STEPS.map((ratio, index) => {
-    if (index === 0) return 0
-    if (index === SCORE_STEPS.length - 1) return target
-    return Math.round(target * ratio / 10) * 10
-  }))]
-}
-
-function animateSteps(target: number, setShown: (value: number) => void, onDone: () => void): () => void {
-  if (typeof requestAnimationFrame !== 'function') {
-    setShown(target)
-    onDone()
-    return () => undefined
-  }
-  const values = stepValues(target)
-  const delay = 380
-  const gap = 150
-  const start = performance.now()
-  let frame = 0
-  let step = -1
-  const tick = (now: number) => {
-    const elapsed = now - start - delay
-    if (elapsed < 0) {
-      frame = requestAnimationFrame(tick)
-      return
-    }
-    const next = Math.min(values.length - 1, Math.floor(elapsed / gap))
-    if (next !== step) {
-      step = next
-      setShown(values[step]!)
-    }
-    if (step < values.length - 1) {
-      frame = requestAnimationFrame(tick)
-      return
-    }
-    onDone()
-  }
-  frame = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(frame)
-}
-
-function useCountUp(target: number, celebrate: boolean): Readonly<{
-  shown: number
-  stamped: boolean
-}> {
-  const reduced = prefersReducedMotion()
-  const [shown, setShown] = useState(celebrate && !reduced ? 0 : target)
-  const [stamped, setStamped] = useState(!celebrate || reduced)
-  useEffect(() => {
-    if (!celebrate || prefersReducedMotion()) return
-    return animateSteps(target, setShown, () => setStamped(true))
-  }, [celebrate, target])
-  return { shown, stamped }
-}
-
-function Celebration({ variant, embedded = false }: Readonly<{ variant: ResultPrototypeVariant; embedded?: boolean }>) {
-  const count = BURST_COUNT[variant]
-  if (count === 0) return null
-  return <div
-    className={styles.celebration}
-    aria-hidden="true"
-    data-testid="result-prototype-celebration"
-    data-variant={variant}
-    data-embedded={embedded ? 'true' : undefined}
-  >
-    {Array.from({ length: count }, (_, index) => <i
-      key={index}
-      className={styles[`tone${index % 4}`]}
-      style={pieceStyle(variant, index)}
-    />)}
-  </div>
-}
-
-function pieceStyle(variant: ResultPrototypeVariant, index: number): CSSProperties {
-  const count = BURST_COUNT[variant] || 1
-  if (variant === 'carimbo') {
-    return {
-      '--burst-top': '50%',
-      '--burst-left': '50%',
-      '--burst-angle': `${index * (360 / count) - 90}deg`,
-      '--burst-distance': `${5.4 + (index % 4) * 0.9}rem`,
-      '--burst-delay': `${180 + (index % 5) * 24}ms`,
-      '--burst-duration': `${1_050 + (index % 4) * 80}ms`,
-    } as CSSProperties
-  }
-  return {
-    '--burst-top': '26%',
-    '--burst-left': '28%',
-    '--burst-angle': `${index * (360 / count)}deg`,
-    '--burst-distance': `${7 + (index % 5) * 1.8}rem`,
-    '--burst-delay': `${(index % 6) * 22}ms`,
-    '--burst-duration': `${1_200 + (index % 4) * 80}ms`,
-  } as CSSProperties
-}
-
 function playFanfare(tone: PrototypeModel['tone']): void {
   if (typeof Audio !== 'function') return
   const audio = new Audio(cueAssetForTone(tone))
   audio.volume = 0.42
   void audio.play().catch(() => undefined)
+}
+
+/** Folha keeps its own full-screen burst (24 pieces); the carimbo burst lives in ResultCarimbo. */
+const FOLHA_BURST_COUNT = 24
+
+function Celebration({ variant }: Readonly<{ variant: 'folha' }>) {
+  return <div
+    className={styles.celebration}
+    aria-hidden="true"
+    data-testid="result-prototype-celebration"
+    data-variant={variant}
+  >
+    {Array.from({ length: FOLHA_BURST_COUNT }, (_, index) => <i
+      key={index}
+      className={styles[`tone${index % 4}`]}
+      style={pieceStyle(index)}
+    />)}
+  </div>
+}
+
+function pieceStyle(index: number): CSSProperties {
+  return {
+    '--burst-top': '26%',
+    '--burst-left': '28%',
+    '--burst-angle': `${index * (360 / FOLHA_BURST_COUNT)}deg`,
+    '--burst-distance': `${7 + (index % 5) * 1.8}rem`,
+    '--burst-delay': `${(index % 6) * 22}ms`,
+    '--burst-duration': `${1_200 + (index % 4) * 80}ms`,
+  } as CSSProperties
 }
 

@@ -22,10 +22,10 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   }
 
   await dismissResultReveal(page)
-  await expect(page.getByRole('heading', { name: /Rota perfeita\./i })).toBeVisible()
-  await expect(page.getByText(/^\+\d+$/)).toBeVisible()
-  await expect(page.getByText('6/6', { exact: true })).toBeVisible()
-  await expect(page.getByTestId('result-ranking')).toContainText('Top 5 · Desafio')
+  await expect(page.getByRole('heading', { name: 'Queijim Supremo' })).toBeVisible()
+  await expect(page.getByText(/de bônus/)).toBeVisible()
+  await expect(page.getByText('6 de 6 cidades', { exact: false })).toBeVisible()
+  await expect(page.getByTestId('result-ranking')).toContainText('Neste navegador · Desafio')
 
   const keys = await page.evaluate(() => ({
     classic: JSON.parse(localStorage.getItem('minasguess_ranking_classic_6r') ?? 'null'),
@@ -60,12 +60,9 @@ test('ends Challenge on the 90-second total timeout without a speed bonus', asyn
 
   await page.clock.fastForward(90_000)
   await dismissResultReveal(page)
-  await expect(page.getByRole('heading', { name: 'Partida encerrada.' })).toBeVisible()
-  await expect(page.getByTestId('result-intro')).toContainText(/tempo/i)
-  await expect(page.getByTestId('result-performance-title')).toContainText(/Tempo esgotado/i)
-  await expect(page.getByTestId('result-route-stop-1')).toHaveAttribute('data-route-state', 'timeout')
-  await expect(page.getByText('+0', { exact: true })).toBeVisible()
-  await expect(page.getByText(/sem bônus de velocidade/i)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tempo esgotado no caminho' })).toBeVisible()
+  await expect(page.getByTestId('result-route').locator('li[data-route-state="timeout"]')).toHaveCount(6)
+  await expect(page.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 0 pontos')
   await page.getByRole('button', { name: 'Jogar novamente' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()

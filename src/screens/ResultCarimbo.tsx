@@ -1,0 +1,422 @@
+/**
+ * Carimbo — official result board (promoted from the carimbo prototype variant).
+ *
+ * Shared CarimboLayout keeps the DEV prototype (?screen=result&prototype=board&variant=carimbo)
+ * pixel-identical: the same board renders with a testid prefix so both surfaces stay green.
+ */
+import { useEffect, useMemo, useState, type CSSProperties, type Ref } from 'react'
+import { BrandNavbarMark } from '../brand/Brand'
+import { Mascot } from '../brand/Mascot'
+import { ActionButton } from '../design-system/Primitives'
+import { ResponsiveImage } from './ResponsiveImage'
+import { renderResultShareCardFile } from './result-share-card'
+import { buildResultSharePayload, deliverResultShare } from './result-share'
+import { buildOfficialModel, type DiscoveryTicket, type PrototypeModel, type ResultPrototypeVariant } from './result-prototype/result-prototype-model'
+import type { ResultMatchAchievement, ResultMatchFetimon, ResultMatchSecret } from './Result'
+import type { ResultState } from './types'
+import type { ContentManifest } from '../content/schema'
+import type { RankingProjection } from '../persistence/ranking'
+import type { TravelStampSummary } from '../persistence/travel-stamp'
+import styles from './ResultCarimbo.module.css'
+
+const BURST_COUNT: Readonly<Record<ResultPrototypeVariant, number>> = {
+  folha: 24,
+  carimbo: 14,
+  rota: 0,
+}
+
+type ShareState = 'idle' | 'pending' | 'shared' | 'copied' | 'manual'
+
+type CarimboLayoutProps = Readonly<{
+  model: PrototypeModel
+  /** id for the board heading (a11y anchor for focus after the journey). */
+  titleId: string
+  headingRef?: Ref<HTMLHeadingElement>
+  /** testid prefix — "result" in production, "result-prototype" in the DEV prototype. */
+  testPrefix: string
+  previewMode: boolean
+  shareLabel: string
+  onReplay: () => void
+  onCollection: () => void
+  onHome: () => void
+}>
+
+export function CarimboLayout({
+  model,
+  titleId,
+  headingRef,
+  testPrefix,
+  previewMode,
+  shareLabel,
+  onReplay,
+  onCollection,
+  onHome,
+}: CarimboLayoutProps) {
+  const celebrate = model.victory
+  const score = model.result.score
+  const { shown, stamped } = useCountUp(score, celebrate)
+  const [shareState, setShareState] = useState<ShareState>('idle')
+  const sharePayload = useMemo(() => buildResultSharePayload(
+    model.result,
+    new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
+  ), [model.result])
+
+  useEffect(() => {
+    if (shareState !== 'shared' && shareState !== 'copied') return
+    const timerId = window.setTimeout(() => setShareState('idle'), 3_000)
+    return () => window.clearTimeout(timerId)
+  }, [shareState])
+
+  const shareResult = async () => {
+    setShareState('pending')
+    const cardFile = await renderResultShareCardFile(model.result)
+    const outcome = await deliverResultShare(sharePayload, {
+      share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : undefined,
+      canShare: typeof navigator.canShare === 'function' ? (data) => navigator.canShare(data) : undefined,
+      copy: typeof navigator.clipboard?.writeText === 'function'
+        ? (text) => navigator.clipboard.writeText(text)
+        : undefined,
+    }, cardFile)
+    setShareState(outcome === 'cancelled' ? 'idle' : outcome)
+  }
+
+  return <div className={`${styles.variant} ${styles.carimbo}`} data-tone={model.tone}>
+    <article className={styles.stage} data-tone={model.tone} data-testid={`${testPrefix}-stage`}>
+      <h1 id={titleId} ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={styles.runTitle}>
+        {model.performanceLabel}
+      </h1>
+      <div className={styles.sealStage}>
+        <div className={styles.sealColumn} data-testid={`${testPrefix}-seal-column`}>
+          {celebrate ? <Celebration variant="carimbo" embedded testPrefix={testPrefix} /> : null}
+          <div
+            className={styles.seal}
+            data-testid={`${testPrefix}-seal`}
+            role="img"
+            aria-label={`Pontuação: ${score} pontos`}
+          >
+            <span>MINAS GERAIS</span>
+            <strong
+              key={shown}
+              aria-hidden="true"
+              data-testid={`${testPrefix}-score`}
+              data-score={score}
+            >{shown}</strong>
+            <em>MG</em>
+          </div>
+        </div>
+        <div className={styles.stageMascot} data-testid={`${testPrefix}-mascot`} data-pose={model.mascot}>
+          <Mascot pose={model.mascot} loading="eager" />
+        </div>
+      </div>
+      {stamped || !celebrate
+        ? <p className={styles.srOnly} role="status">{`Pontuação: ${score} pontos`}</p>
+        : null}
+      <p className={styles.scoreNote}>
+        {model.result.hits} de {model.result.cityOrder.length} cidades
+        {' · '}
+        {formatMatchDuration(model.result.elapsedMs / 1_000)}
+        {model.result.speedBonus > 0 ? ` · +${model.result.speedBonus} de bônus` : ''}
+      </p>
+      <FindStrip tickets={model.discoveries} revealed={stamped || !celebrate} testPrefix={testPrefix} />
+    </article>
+    <section className={styles.routeBand} aria-labelledby={`${testPrefix}-route-title`}>
+      <p id={`${testPrefix}-route-title`} className={styles.bandLabel}>Rota desta partida</p>
+      <ol className={styles.houses} aria-label="Histórico das rodadas" data-testid={`${testPrefix}-route`}>
+        {model.route.map((stop) => (
+          <li key={stop.cityId} data-route-state={stop.state} style={{ '--deal': stop.index } as CSSProperties}>
+            <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
+            <div
+              className={styles.house}
+              aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
+            >
+              {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
+              <b aria-hidden="true">{stop.outcome === true ? '✓' : stop.outcome === false ? '×' : '—'}</b>
+              <strong>{stop.cityName}</strong>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <div className={styles.actionArea}>
+      <div className={styles.actions} data-close="true" data-testid={`${testPrefix}-actions`}>
+        <ActionButton className={styles.replay} onClick={onReplay}>Jogar novamente</ActionButton>
+        <div className={styles.closeLinks}>
+          <button
+            className={styles.share}
+            data-testid={`${testPrefix}-share`}
+            disabled={shareState === 'pending'}
+            onClick={() => void shareResult()}
+            type="button"
+          >{shareState === 'pending' ? 'Compartilhando…' : shareLabel}</button>
+          <button className={styles.homeAction} onClick={onHome} type="button">Voltar ao começo</button>
+          <button className={styles.homeAction} onClick={onCollection} type="button">Ver coleção</button>
+        </div>
+      </div>
+      {shareState === 'idle' || shareState === 'pending' ? null : <p className={styles.shareStatus} role="status" aria-live="polite" data-testid={`${testPrefix}-share-status`}>
+        {shareState === 'shared'
+          ? 'Resultado compartilhado.'
+          : shareState === 'copied'
+            ? 'Resultado copiado.'
+            : 'Não foi possível compartilhar automaticamente.'}
+      </p>}
+      {shareState === 'manual' ? <textarea
+        aria-label="Texto do resultado para copiar manualmente"
+        className={styles.shareManual}
+        data-testid={`${testPrefix}-share-manual`}
+        onFocus={(event) => event.currentTarget.select()}
+        readOnly
+        rows={6}
+        value={sharePayload.clipboardText}
+      /> : null}
+    </div>
+    <RankingBoard model={model} previewMode={previewMode} testPrefix={testPrefix} />
+  </div>
+}
+
+/** Official board — same props surface as the legacy Result, renders the carimbo board. */
+export function ResultCarimbo({
+  content,
+  state,
+  ranking,
+  travelStamp,
+  matchFetimons = [],
+  newlyUnlockedAchievements = [],
+  newlyUnlockedSecrets = [],
+  previewMode = false,
+  headingRef,
+  onReplay,
+  onCollection,
+  onHome,
+}: Readonly<{
+  content: ContentManifest
+  state: ResultState
+  ranking: RankingProjection | null
+  travelStamp: TravelStampSummary | null
+  matchFetimons?: readonly ResultMatchFetimon[]
+  newlyUnlockedAchievements?: readonly ResultMatchAchievement[]
+  newlyUnlockedSecrets?: readonly ResultMatchSecret[]
+  previewMode?: boolean
+  headingRef?: Ref<HTMLHeadingElement>
+  onReplay: () => void
+  onCollection: () => void
+  onHome: () => void
+}>) {
+  const model = useMemo(
+    () => buildOfficialModel({
+      content,
+      result: state.result,
+      travelStamp,
+      ranking,
+      matchFetimons,
+      newlyUnlockedAchievements,
+      newlyUnlockedSecrets,
+    }),
+    [content, state.result, travelStamp, ranking, matchFetimons, newlyUnlockedAchievements, newlyUnlockedSecrets],
+  )
+  const isChallenge = state.result.mode === 'challenge'
+  const modeLabel = isChallenge ? 'Desafio' : 'Clássico'
+
+  return <section
+    className={styles.screen}
+    aria-labelledby="result-title"
+    data-testid="result-screen"
+    data-result-status={state.result.status}
+    data-result-mode={state.result.mode}
+    data-result-tone={model.tone}
+    data-result-perfect={model.perfect ? 'true' : 'false'}
+    data-result-phase="board"
+  >
+    <nav className={styles.topbar} aria-label="Navegação do resultado">
+      <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
+      <span>Resultado · {modeLabel}</span>
+    </nav>
+    <CarimboLayout
+      model={model}
+      titleId="result-title"
+      headingRef={headingRef}
+      testPrefix="result"
+      previewMode={previewMode}
+      shareLabel="Compartilhar resultado"
+      onReplay={onReplay}
+      onCollection={onCollection}
+      onHome={onHome}
+    />
+  </section>
+}
+
+function FindStrip({
+  tickets,
+  revealed,
+  testPrefix,
+}: Readonly<{ tickets: readonly DiscoveryTicket[]; revealed: boolean; testPrefix: string }>) {
+  if (tickets.length === 0) return null
+  return <ul
+    className={styles.findStrip}
+    aria-label="Descobertas desta partida"
+    data-revealed={revealed ? 'true' : 'false'}
+    data-testid={`${testPrefix}-finds`}
+  >
+    {tickets.map((ticket, index) => (
+      <li
+        key={`${ticket.kind}-${ticket.title}`}
+        data-kind={ticket.kind}
+        style={{ '--deal': index } as CSSProperties}
+      >
+        {ticket.kind === 'fetimon' && ticket.assetSrc
+          ? <figure className={styles.findFigure}>
+            <img alt="" src={ticket.assetSrc} />
+            <figcaption>
+              <strong>{ticket.title}</strong>
+              <small>{ticket.detail}</small>
+            </figcaption>
+          </figure>
+          : <p className={styles.inkMark}>
+            <b>{ticket.kind === 'secret' ? 'FALA' : 'OK'}</b>
+            <strong>{ticket.title}</strong>
+          </p>}
+      </li>
+    ))}
+  </ul>
+}
+
+function RankingBoard({ model, previewMode, testPrefix }: Readonly<{
+  model: PrototypeModel
+  previewMode: boolean
+  testPrefix: string
+}>) {
+  const rows = model.ranking?.displayEntries ?? []
+  return <section className={styles.rankBoard} aria-labelledby={`${testPrefix}-rank-title`} data-testid={`${testPrefix}-ranking`}>
+    <header>
+      <p className={styles.bandLabel}>Neste navegador · {model.modeLabel}</p>
+      <h2 id={`${testPrefix}-rank-title`}>Ranking local</h2>
+    </header>
+    {rows.length > 0 ? <ol>
+      {rows.map((attempt, index) => (
+        <li key={attempt.id} data-current={index === 0 ? 'true' : undefined}>
+          <span className={styles.rankPos}>{index + 1}º</span>
+          <span className={styles.rankCopy}>
+            <strong>{index === 0 ? 'Tentativa atual' : `Registro ${index + 1}`}</strong>
+            <small>{attempt.hits}/{attempt.total} acertos · {formatSeconds(attempt.elapsed)}</small>
+          </span>
+          <b>{attempt.score}<small>pts</small></b>
+        </li>
+      ))}
+    </ol> : <p role="status">{previewMode ? 'Prévia visual — nenhum dado é gravado nesta rota.' : 'Registrando tentativa local…'}</p>}
+  </section>
+}
+
+function Celebration({ variant, embedded = false, testPrefix }: Readonly<{ variant: ResultPrototypeVariant; embedded?: boolean; testPrefix: string }>) {
+  const count = BURST_COUNT[variant]
+  if (count === 0) return null
+  return <div
+    className={styles.celebration}
+    aria-hidden="true"
+    data-testid={`${testPrefix}-celebration`}
+    data-variant={variant}
+    data-embedded={embedded ? 'true' : undefined}
+  >
+    {Array.from({ length: count }, (_, index) => <i
+      key={index}
+      className={styles[`tone${index % 4}`]}
+      style={pieceStyle(variant, index)}
+    />)}
+  </div>
+}
+
+function pieceStyle(variant: ResultPrototypeVariant, index: number): CSSProperties {
+  const count = BURST_COUNT[variant] || 1
+  if (variant === 'carimbo') {
+    return {
+      '--burst-top': '50%',
+      '--burst-left': '50%',
+      '--burst-angle': `${index * (360 / count) - 90}deg`,
+      '--burst-distance': `${8 + (index % 4) * 1.4}rem`,
+      '--burst-delay': `${180 + (index % 5) * 24}ms`,
+      '--burst-duration': `${1_050 + (index % 4) * 80}ms`,
+    } as CSSProperties
+  }
+  return {
+    '--burst-top': '26%',
+    '--burst-left': '28%',
+    '--burst-angle': `${index * (360 / count)}deg`,
+    '--burst-distance': `${7 + (index % 5) * 1.8}rem`,
+    '--burst-delay': `${(index % 6) * 22}ms`,
+    '--burst-duration': `${1_200 + (index % 4) * 80}ms`,
+  } as CSSProperties
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+const SCORE_STEPS = [0, 0.18, 0.42, 0.78, 1] as const
+
+function stepValues(target: number): readonly number[] {
+  return [...new Set(SCORE_STEPS.map((ratio, index) => {
+    if (index === 0) return 0
+    if (index === SCORE_STEPS.length - 1) return target
+    return Math.round(target * ratio / 10) * 10
+  }))]
+}
+
+function animateSteps(target: number, setShown: (value: number) => void, onDone: () => void): () => void {
+  if (typeof requestAnimationFrame !== 'function') {
+    setShown(target)
+    onDone()
+    return () => undefined
+  }
+  const values = stepValues(target)
+  // Wait for the stamp-slam impact before counting, so the number settles into the seal.
+  const delay = 560
+  const gap = 150
+  const start = performance.now()
+  let frame = 0
+  let step = -1
+  const tick = (now: number) => {
+    const elapsed = now - start - delay
+    if (elapsed < 0) {
+      frame = requestAnimationFrame(tick)
+      return
+    }
+    const next = Math.min(values.length - 1, Math.floor(elapsed / gap))
+    if (next !== step) {
+      step = next
+      setShown(values[step]!)
+    }
+    if (step < values.length - 1) {
+      frame = requestAnimationFrame(tick)
+      return
+    }
+    onDone()
+  }
+  frame = requestAnimationFrame(tick)
+  return () => cancelAnimationFrame(frame)
+}
+
+function useCountUp(target: number, celebrate: boolean): Readonly<{
+  shown: number
+  stamped: boolean
+}> {
+  const reduced = prefersReducedMotion()
+  const [shown, setShown] = useState(celebrate && !reduced ? 0 : target)
+  const [stamped, setStamped] = useState(!celebrate || reduced)
+  useEffect(() => {
+    if (!celebrate || prefersReducedMotion()) return
+    return animateSteps(target, setShown, () => setStamped(true))
+  }, [celebrate, target])
+  return { shown, stamped }
+}
+
+function formatSeconds(seconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(safeSeconds / 60).toString().padStart(2, '0')}:${(safeSeconds % 60).toString().padStart(2, '0')}`
+}
+
+function formatMatchDuration(seconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(seconds))
+  const minutes = Math.floor(safeSeconds / 60)
+  const rest = safeSeconds % 60
+  if (minutes === 0) return `${rest} s`
+  return `${minutes} min ${rest.toString().padStart(2, '0')} s`
+}

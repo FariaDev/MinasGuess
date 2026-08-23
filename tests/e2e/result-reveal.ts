@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
-/** Board result titles after the post-match journey (perfect / normal / timeout). */
-export const RESULT_BOARD_HEADING = /Rota perfeita\.|Partida concluída\.|Partida encerrada\./i
+/** Board result headings after the post-match journey (performance labels, not verdict lines). */
+export const RESULT_BOARD_HEADING = /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i
 
 /** Skip the cinematic journey when present so e2e can assert the full Result board. */
 export async function dismissResultReveal(page: Page): Promise<void> {

@@ -1,0 +1,214 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import manifestJson from '../content/generated/content-manifest.json'
+import { contentManifestSchema } from '../content/schema'
+import { rulesForMode } from '../game-core/rules'
+import type { ResultState } from './types'
+import { ResultCarimbo } from './ResultCarimbo'
+
+const content = contentManifestSchema.parse(manifestJson)
+const originalMatchMedia = window.matchMedia
+
+afterEach(() => {
+  cleanup()
+  window.matchMedia = originalMatchMedia
+  vi.restoreAllMocks()
+  restoreNavigator('share')
+  restoreNavigator('canShare')
+  restoreNavigator('clipboard')
+})
+
+describe('ResultCarimbo', () => {
+  it('renders the stamp board with tone, score seal and route for a completed result', () => {
+    setReducedMotion(false)
+    renderBoard(fixtureResult('completed', 3))
+
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'victory')
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-perfect', 'false')
+    expect(screen.getByRole('heading', { name: 'Conhecedor das Praças' })).toBeVisible()
+    expect(screen.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 300 pontos')
+    expect(screen.getByTestId('result-seal')).toHaveTextContent('MG')
+    expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'corrida')
+    const route = screen.getByTestId('result-route')
+    expect(route.querySelectorAll('li')).toHaveLength(6)
+    expect(route.querySelector('li[data-route-state="correct"]')).not.toBeNull()
+  })
+
+  it('celebrates a perfect completed route with the slam count-up reaching the final score', async () => {
+    setReducedMotion(false)
+    renderBoard(fixtureResult('completed', 6))
+
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-perfect', 'true')
+    expect(screen.getByRole('heading', { name: 'Queijim Supremo' })).toBeVisible()
+    const celebration = screen.getByTestId('result-celebration')
+    expect(celebration.querySelectorAll('i')).toHaveLength(14)
+    await waitFor(() => expect(screen.getByTestId('result-score')).toHaveTextContent('600'), { timeout: 3_000 })
+    expect(screen.getByTestId('result-seal')).toHaveTextContent('MINAS GERAIS')
+  })
+
+  it('snaps the score and skips celebration when reduced motion is on', () => {
+    setReducedMotion(true)
+    renderBoard(fixtureResult('completed', 6))
+
+    expect(screen.getByTestId('result-score')).toHaveTextContent('600')
+    expect(screen.getByTestId('result-celebration')).toBeInTheDocument()
+  })
+
+  it('keeps timeout separate from victory and defeat completion effects', () => {
+    setReducedMotion(false)
+    renderBoard(fixtureResult('timeout', 0))
+
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'timeout')
+    expect(screen.queryByTestId('result-celebration')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Tempo esgotado no caminho' })).toBeVisible()
+    expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'triste')
+    const route = screen.getByTestId('result-route')
+    expect(route.querySelector('li[data-route-state="timeout"]')).not.toBeNull()
+  })
+
+  it('shows match discoveries on the find strip', () => {
+    setReducedMotion(true)
+    renderBoard(fixtureResult('completed', 6), {
+      matchFetimons: [{ id: 'lobino', name: 'Lobino', isNew: true, freeHint: false }],
+      newlyUnlockedAchievements: [{ id: 'first-route', title: 'Primeira rota' }],
+      newlyUnlockedSecrets: [{ id: 'first-fala', title: 'Primeira fala' }],
+    })
+
+    const finds = screen.getByTestId('result-finds')
+    expect(finds).toHaveTextContent('Lobino')
+    expect(finds).toHaveTextContent('Primeira rota')
+    expect(finds).toHaveTextContent('Primeira fala')
+  })
+
+  it('shows the ranking board with the current attempt highlighted', () => {
+    setReducedMotion(true)
+    const state = fixtureResult('completed', 6)
+    renderBoard(state, {
+      ranking: {
+        label: 'Rank local',
+        entries: [
+          { id: 'current', mode: 'classic', score: 600, hits: 6, total: 6, elapsed: 64, remaining: 0, bonus: 0, status: 'completed', history: [true], cityOrder: [], date: '2026-08-23' },
+          { id: 'prior', mode: 'classic', score: 400, hits: 4, total: 6, elapsed: 90, remaining: 0, bonus: 0, status: 'completed', history: [true], cityOrder: [], date: '2026-08-22' },
+        ],
+        position: 1,
+        displayEntries: [
+          { id: 'current', mode: 'classic', score: 600, hits: 6, total: 6, elapsed: 64, remaining: 0, bonus: 0, status: 'completed', history: [true], cityOrder: [], date: '2026-08-23' },
+          { id: 'prior', mode: 'classic', score: 400, hits: 4, total: 6, elapsed: 90, remaining: 0, bonus: 0, status: 'completed', history: [true], cityOrder: [], date: '2026-08-22' },
+        ],
+      },
+    })
+
+    const ranking = screen.getByTestId('result-ranking')
+    expect(ranking.querySelector('h2')).toHaveTextContent('Ranking local')
+    expect(ranking).toHaveTextContent('Neste navegador · Clássico')
+    expect(ranking.querySelector('li[data-current="true"]')).toHaveTextContent('Tentativa atual')
+    expect(ranking).toHaveTextContent('6/6 acertos')
+  })
+
+  it('shows the preview footer when no ranking exists and the board is a preview', () => {
+    setReducedMotion(true)
+    renderBoard(fixtureResult('completed', 3), {}, true)
+
+    expect(screen.getByTestId('result-ranking')).toHaveTextContent('Prévia visual — nenhum dado é gravado nesta rota.')
+  })
+
+  it('shows the saving footer when no ranking exists and the board is a real match', () => {
+    setReducedMotion(true)
+    renderBoard(fixtureResult('completed', 3))
+
+    expect(screen.getByTestId('result-ranking')).toHaveTextContent('Registrando tentativa local…')
+  })
+
+  it('falls back to the manual share textarea when clipboard copying fails', async () => {
+    setReducedMotion(true)
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      share: undefined,
+      canShare: undefined,
+      clipboard: {
+        writeText: vi.fn().mockRejectedValue(new Error('blocked')),
+      },
+    })
+    renderBoard(fixtureResult('completed', 6))
+
+    fireEvent.click(screen.getByTestId('result-share'))
+
+    await waitFor(() => expect(screen.getByTestId('result-share-manual')).toBeVisible())
+    expect((screen.getByTestId('result-share-manual') as HTMLTextAreaElement).value).toContain('MinasGuess — Clássico')
+  })
+})
+
+function renderBoard(state: ResultState, extra: Partial<Parameters<typeof ResultCarimbo>[0]> = {}, previewMode = false) {
+  return render(<ResultCarimbo
+    content={content}
+    state={state}
+    ranking={extra.ranking ?? null}
+    travelStamp={extra.travelStamp ?? null}
+    matchFetimons={extra.matchFetimons ?? []}
+    newlyUnlockedAchievements={extra.newlyUnlockedAchievements ?? []}
+    newlyUnlockedSecrets={extra.newlyUnlockedSecrets ?? []}
+    previewMode={previewMode}
+    onReplay={vi.fn()}
+    onCollection={vi.fn()}
+    onHome={vi.fn()}
+  />)
+}
+
+function fixtureResult(kind: 'completed' | 'timeout', hits: number): ResultState {
+  const cityOrder = content.cities.slice(0, 6).map((city) => city.id)
+  const history = Array.from({ length: 6 }, (_, index) => index < hits)
+  if (kind === 'timeout') {
+    return {
+      phase: 'result-timeout',
+      result: {
+        mode: 'challenge',
+        rules: { ...rulesForMode('challenge'), cityCount: 6 },
+        status: 'timeout',
+        cityOrder,
+        score: hits * 100,
+        hits,
+        elapsedMs: 90_000,
+        remainingMs: 0,
+        speedBonus: 0,
+        history: history.map((value, index) => (index < Math.min(hits, 2) ? value : null)),
+        roundsSeen: Math.min(3, 6),
+      },
+    }
+  }
+  return {
+    phase: 'result-completed',
+    result: {
+      mode: 'classic',
+      rules: { ...rulesForMode('classic'), cityCount: 6 },
+      status: 'completed',
+      cityOrder,
+      score: hits * 100,
+      hits,
+      elapsedMs: 64_000,
+      remainingMs: null,
+      speedBonus: 0,
+      history,
+    },
+  }
+}
+
+function setReducedMotion(matches: boolean) {
+  window.matchMedia = vi.fn().mockImplementation(() => ({
+    matches,
+    media: '(prefers-reduced-motion: reduce)',
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as typeof window.matchMedia
+}
+
+function restoreNavigator(key: 'share' | 'canShare' | 'clipboard') {
+  const descriptor = navigatorDescriptors[key]
+  if (descriptor) Object.defineProperty(navigator, key, descriptor)
+  else delete (navigator as unknown as Record<string, unknown>)[key]
+}
+
+const navigatorDescriptors = {
+  share: Object.getOwnPropertyDescriptor(navigator, 'share'),
+  canShare: Object.getOwnPropertyDescriptor(navigator, 'canShare'),
+  clipboard: Object.getOwnPropertyDescriptor(navigator, 'clipboard'),
+}

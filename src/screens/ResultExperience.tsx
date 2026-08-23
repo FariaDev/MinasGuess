@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
-import { Result } from './Result'
+import { ResultCarimbo } from './ResultCarimbo'
 import { PostMatchJourney } from './PostMatchJourney'
 import { buildPostMatchJourney } from './post-match-journey-data'
 
-type ResultProps = ComponentProps<typeof Result>
+type ResultProps = ComponentProps<typeof ResultCarimbo>
 
 export function ResultExperience({
   cinematic,
   onResultBoardShown,
   onJourneyContinue,
+  currentAttemptId,
   ...resultProps
 }: Readonly<ResultProps & {
   /** False for preview and competition; solo modes use the journey. */
@@ -16,6 +17,8 @@ export function ResultExperience({
   onResultBoardShown?: () => void
   /** Fires in the same turn as Pular/auto-end so the result cue can use the click gesture. */
   onJourneyContinue?: () => void
+  /** Journey ranking highlight; the carimbo board itself does not need it. */
+  currentAttemptId?: string | null
 }>) {
   const shouldPlayJourney = cinematic && !resultProps.previewMode
   const [stage, setStage] = useState<'journey' | 'standard-result'>(() => (
@@ -41,11 +44,11 @@ export function ResultExperience({
         result: resultProps.state.result,
         ranking: resultProps.ranking,
         content: resultProps.content,
-        currentAttemptId: resultProps.currentAttemptId,
+        currentAttemptId: currentAttemptId ?? null,
       })}
       onContinue={showStandardResult}
     />
   }
 
-  return <Result {...resultProps} headingRef={shouldPlayJourney ? resultHeadingRef : undefined} />
+  return <ResultCarimbo {...resultProps} headingRef={shouldPlayJourney ? resultHeadingRef : undefined} />
 }

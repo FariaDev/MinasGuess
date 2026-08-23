@@ -527,7 +527,7 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByTestId('journey-skip'))
     await settleDynamicImports()
-    expect(screen.getByRole('heading', { name: /Partida concluída\.|Rota perfeita\./ })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Queijim Supremo' })).toBeVisible()
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
     fireEvent.click(screen.getByTestId('answer-option-1'))

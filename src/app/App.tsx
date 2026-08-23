@@ -675,8 +675,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
             title: item.title,
           })) ?? []}
           newlyUnlockedSecrets={matchUnlockedSecrets}
-          achievementsPending={!suppressPersistence && finishOutput === null}
-          secretsPending={!suppressPersistence && finishOutput === null}
           previewMode={suppressPersistence}
           cinematic={cinematicResult && !resultBoardShown}
           onJourneyContinue={consumePendingResultCue}

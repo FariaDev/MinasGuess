@@ -5,14 +5,18 @@ import { expect, test } from '@playwright/test'
 const screens = [
   { id: 'home', heading: /Reconhece Minas só de olhar/i },
   { id: 'quiz', heading: /Onde é esse lugar/i },
-  { id: 'result', heading: /Rota perfeita|Partida concluída|Partida encerrada/i },
+  { id: 'result', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },
 ] as const
 
 for (const screen of screens) {
   test(`captures the ${screen.id} prototype`, async ({ page }, testInfo) => {
     await page.goto(`/?screen=${screen.id}`)
     await expect(page.getByRole('heading', { name: screen.heading })).toBeVisible()
-    if (screen.id === 'result') await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
+    if (screen.id === 'result') {
+      await expect(page.getByRole('heading', { name: 'Ranking local' })).toBeVisible()
+      // The carimbo count-up re-renders the score mid-animation; wait for the final stamp.
+      await expect(page.getByRole('status').filter({ hasText: 'Pontuação:' })).toBeVisible()
+    }
     if (screen.id === 'quiz') await expect(page.getByRole('button', { name: 'Usar dica' })).toBeVisible()
     const images = page.locator('img')
     const imageCount = await images.count()

@@ -20,10 +20,14 @@ for (const screen of screens) {
         await dismissResultReveal(page)
       }
       await expect(page.getByRole('heading', { name: screen === 'challenge-quiz' ? /onde é esse lugar/i : RESULT_BOARD_HEADING })).toBeVisible()
+      if (screen === 'challenge-result') {
+        // The carimbo count-up re-renders the score mid-animation; wait for the final stamp.
+        await expect(page.getByRole('status').filter({ hasText: 'Pontuação:' })).toBeVisible()
+      }
     }
 
     const contentImages = page.locator('img:not([src^="/brand/"])')
-    await expect(contentImages).toHaveCount(screen === 'challenge-quiz' ? 1 : 0)
+    await expect(contentImages).toHaveCount(screen === 'challenge-quiz' ? 1 : screen === 'challenge-result' ? 6 : 0)
     if (screen === 'challenge-quiz') await expect.poll(() => contentImages.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true)
     await page.evaluate(async () => {
       await Promise.all(document.getAnimations().map((animation) => animation.finished))

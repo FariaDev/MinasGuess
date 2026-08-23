@@ -108,7 +108,7 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
   await page.getByRole('button', { name: 'Ver coleção' }).click()
   await expect(page.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
   await page.getByRole('button').filter({ hasText: /^Voltar$/ }).click()
-  await expect(page.getByRole('heading', { name: /Rota perfeita|Partida concluída|Partida encerrada|Tempo encerrado/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i })).toBeVisible()
   await expect(page).toHaveURL(/\?screen=result$/)
 })
 

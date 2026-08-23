@@ -34,7 +34,7 @@ describe('ResultExperience', () => {
     await waitFor(() => expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board'))
     expect(screen.queryByTestId('result-reveal')).not.toBeInTheDocument()
     expect(onResultBoardShown).toHaveBeenCalledOnce()
-    expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Conhecedor das Praças' })).toHaveFocus()
   })
 
   it('opens the complete board directly when the cinematic experience is explicitly disabled', () => {
@@ -52,7 +52,7 @@ describe('ResultExperience', () => {
     render(<ResultExperience {...resultProps()} cinematic onResultBoardShown={onResultBoardShown} />)
 
     await waitFor(() => expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board'))
-    expect(screen.getByRole('heading', { name: 'Partida concluída.' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Conhecedor das Praças' })).toHaveFocus()
     expect(onResultBoardShown).toHaveBeenCalledOnce()
   })
 })

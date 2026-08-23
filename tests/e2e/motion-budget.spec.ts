@@ -28,17 +28,16 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
   const result = page.getByTestId('result-screen')
   await expect(result).toBeVisible()
   await expect.poll(() => result.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
-  const confetti = page.getByTestId('result-confetti')
-  await expect(confetti).toBeVisible()
-  const confettiCount = await confetti.locator('i').count()
-  expect(confettiCount).toBeGreaterThanOrEqual(26)
-  expect(confettiCount).toBeLessThanOrEqual(30)
-  const longestConfettiMs = await confetti.locator('i').evaluateAll((particles) => Math.max(...particles.map((particle) => {
+  const celebration = page.getByTestId('result-celebration')
+  await expect(celebration).toBeVisible()
+  const burstCount = await celebration.locator('i').count()
+  expect(burstCount).toBe(14)
+  const longestBurstMs = await celebration.locator('i').evaluateAll((particles) => Math.max(...particles.map((particle) => {
     const style = getComputedStyle(particle)
     return (Number.parseFloat(style.animationDelay) + Number.parseFloat(style.animationDuration)) * 1_000
   })))
-  expect(longestConfettiMs).toBeGreaterThanOrEqual(3_300)
-  expect(longestConfettiMs).toBeLessThanOrEqual(4_000)
+  expect(longestBurstMs).toBeGreaterThanOrEqual(1_200)
+  expect(longestBurstMs).toBeLessThanOrEqual(1_700)
 
   await page.goto('/?screen=collection')
   const collection = page.getByTestId('collection-screen')

@@ -69,6 +69,7 @@ export type PrototypeModel = Readonly<{
     sealLabel: string
   }>
   ranking: RankingProjection | null
+  preview: boolean
 }>
 
 export function resultPrototypeHref(
@@ -159,7 +160,7 @@ export function buildModel(input: Readonly<{
   matchFetimons: readonly ResultMatchFetimon[]
   newlyUnlockedAchievements: readonly ResultMatchAchievement[]
   newlyUnlockedSecrets: readonly ResultMatchSecret[]
-  previewState: ResultPrototypeState
+  previewState?: ResultPrototypeState
 }>): PrototypeModel {
   const { result, content } = input
   const performance = selectResultTitle(result)
@@ -192,7 +193,9 @@ export function buildModel(input: Readonly<{
     : {
       title: firstCorrect ? 'Carimbo desta rota' : 'Passaporte MG',
       city: firstCorrect?.cityName ?? 'Acerte uma cidade para carimbar',
-      progress: 'Prévia visual · progresso não salvo',
+      progress: input.previewState
+        ? 'Prévia visual · progresso não salvo'
+        : 'Registrando progresso local…',
       sealLabel: firstCorrect ? passportSealLabel(firstCorrect.cityId, firstCorrect.cityName) : 'MG',
     }
 
@@ -211,8 +214,22 @@ export function buildModel(input: Readonly<{
     route,
     discoveries,
     stamp,
-    ranking: input.ranking ?? previewRanking(result),
+    ranking: input.ranking ?? (input.previewState ? previewRanking(result) : null),
+    preview: input.previewState !== undefined,
   }
+}
+
+/** Official board builder — never fabricates preview discoveries or a preview ranking. */
+export function buildOfficialModel(input: Readonly<{
+  content: ContentManifest
+  result: GameResult
+  travelStamp: TravelStampSummary | null
+  ranking: RankingProjection | null
+  matchFetimons: readonly ResultMatchFetimon[]
+  newlyUnlockedAchievements: readonly ResultMatchAchievement[]
+  newlyUnlockedSecrets: readonly ResultMatchSecret[]
+}>): PrototypeModel {
+  return buildModel({ ...input, previewState: undefined })
 }
 
 export function cueAssetForTone(tone: PrototypeModel['tone']): string {
@@ -244,7 +261,7 @@ function seedDiscoveries(input: Readonly<{
   matchFetimons: readonly ResultMatchFetimon[]
   newlyUnlockedAchievements: readonly ResultMatchAchievement[]
   newlyUnlockedSecrets: readonly ResultMatchSecret[]
-  previewState: ResultPrototypeState
+  previewState?: ResultPrototypeState
 }>): readonly DiscoveryTicket[] {
   const fromMatch = [
     ...input.matchFetimons.flatMap((find): DiscoveryTicket[] => (
@@ -272,6 +289,8 @@ function seedDiscoveries(input: Readonly<{
     })),
   ]
   if (fromMatch.length > 0) return fromMatch
+  // A real match with no discoveries gets an empty strip — only preview states fabricate seeds.
+  if (input.previewState === undefined) return []
   if (input.previewState === 'timeout') return []
   if (input.previewState === 'challenge') {
     return [{ kind: 'achievement', title: 'Desafio no relógio', detail: 'Conquista', mark: 'OK' }]

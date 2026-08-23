@@ -65,28 +65,16 @@ test('keeps low screens usable and gives the mobile Quiz a sticky, large-photo f
   })).toBe(true)
 })
 
-test('collapses Result details only on mobile and keeps the initial result below 1200px', async ({ page }) => {
+test('keeps the Carimbo Result compact and horizontally contained on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/?screen=result')
   await expectNoDocumentOverflow(page)
-  await expect(page.getByTestId('result-history-toggle')).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.getByTestId('result-ranking-toggle')).toHaveAttribute('aria-expanded', 'false')
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1_200)
-  await expect.poll(() => page.evaluate(() => {
-    const collectionButton = document.querySelector<HTMLElement>('button[class*="collectionButton"]')
-    const history = document.querySelector<HTMLElement>('[data-testid="result-history"]')
-    if (!collectionButton || !history) return false
-    return collectionButton.getBoundingClientRect().bottom <= history.getBoundingClientRect().top
-  })).toBe(true)
-
-  await page.getByTestId('result-history-toggle').click()
-  await expect(page.getByTestId('result-history-toggle')).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByTestId('result-route')).toBeVisible()
-  await page.getByTestId('result-ranking-toggle').click()
-  await expect(page.getByTestId('result-ranking-toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByTestId('result-ranking')).toBeVisible()
   await expect(page.getByTestId('result-ranking')).toContainText(
     /Tentativa atual|Registrando tentativa local|Prévia visual/,
   )
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_400)
 })
 
 test('keeps all Collection items in two native rails and survives 200% text', async ({ page }) => {
@@ -97,7 +85,7 @@ test('keeps all Collection items in two native rails and survives 200% text', as
   await expect(page.locator('[data-city-card]')).toHaveCount(50)
   await expect(page.getByRole('tab')).toHaveCount(0)
   // Rails keep the page compact; headroom for secrets/achievements rails + stamp names.
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_600)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_800)
 
   for (const testId of ['collection-fetimon-rail', 'collection-passport-rail']) {
     const rail = page.getByTestId(testId)

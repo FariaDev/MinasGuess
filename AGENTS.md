@@ -89,8 +89,11 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - Setups oficiais de Competição e Personalizado continuam. Em DEV,
   `?screen=modes&prototype=competition|custom&variant=…` abre o
   `setup-prototype` (não entra no bundle de produção).
-- Resultado em DEV: `?screen=result&prototype=board` compara Folha / Carimbo
-  / Rota. Não substitui a jornada do Pablo nem o board oficial. Fanfarra do
+- Resultado: o board oficial é o **Carimbo** (palco com selo e count-up, rota
+  em casas, placar local). Ele roda depois da jornada do Pablo nas partidas
+  solo; competição e preview `?screen=result` sem `prototype` não usam a
+  jornada. Em DEV, `?screen=result&prototype=board` ainda compara Folha /
+  Carimbo / Rota (protótipo não entra no bundle de produção). Fanfarra do
   board dispara no Continuar da jornada (gesto), com o adapter primado no
   primeiro toque.
 - Créditos oficiais permanecem. As prévias de Créditos foram descartadas.
