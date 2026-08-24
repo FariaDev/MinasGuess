@@ -155,8 +155,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
               className={styles.photoInteractionCue}
               data-testid="home-photo-interaction-cue"
             >
-              <span className={styles.photoInteractionMark} />
-              Clique ou toque na foto
+              <span className={styles.photoInteractionCore} />
             </span> : null}
           </button>
           <figcaption aria-live={isActive ? 'polite' : undefined}>

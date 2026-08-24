@@ -88,45 +88,80 @@
 .photoInteractionCue {
   position: absolute;
   z-index: 2;
-  right: 1rem;
-  bottom: 1rem;
-  display: inline-flex;
-  align-items: center;
-  max-width: calc(100% - 2rem);
-  gap: 0.55rem;
-  padding: 0.58rem 0.78rem;
-  border: 1px solid color-mix(in oklch, var(--cream) 62%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--cream) 70%, transparent);
-  box-shadow: 0 0.45rem 1.25rem color-mix(in oklch, var(--ink) 18%, transparent);
-  color: var(--ink);
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1;
-  pointer-events: none;
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-  animation: home-photo-interaction-cue 2.15s var(--ease-out) 550ms both;
-}
-
-.photoInteractionMark {
-  width: 0.68rem;
-  height: 0.68rem;
-  flex: 0 0 auto;
-  border: 2px solid currentColor;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 3.625rem;
+  height: 3.625rem;
+  border: 1px solid color-mix(in oklch, var(--cream) 58%, transparent);
   border-radius: 50%;
-  box-shadow: 0 0 0 0.24rem color-mix(in oklch, var(--cream) 50%, transparent);
+  background: color-mix(in oklch, var(--cream) 28%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--ink) 14%, transparent),
+    0 0.4rem 1.25rem color-mix(in oklch, var(--ink) 18%, transparent);
+  color: var(--cream);
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: home-photo-touch-cue 2.7s var(--ease-out) both;
 }
 
-@keyframes home-photo-interaction-cue {
+.photoInteractionCue::after,
+.photoInteractionCore {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.photoInteractionCue::after {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid color-mix(in oklch, var(--cream) 82%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--ink) 24%, transparent);
+  content: '';
+  animation: home-photo-touch-ripple 900ms var(--ease-out) 550ms 2 both;
+}
+
+.photoInteractionCore {
+  z-index: 1;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid color-mix(in oklch, var(--cream) 88%, transparent);
+  background: color-mix(in oklch, var(--forest) 72%, transparent);
+  box-shadow: 0 0.12rem 0.45rem color-mix(in oklch, var(--ink) 36%, transparent);
+  animation: home-photo-touch-core 900ms var(--ease-out) 550ms 2 both;
+}
+
+@keyframes home-photo-touch-cue {
   0%, 100% {
     opacity: 0;
-    transform: translateY(0.35rem) scale(0.98);
+    transform: scale(0.92);
   }
 
-  18%, 78% {
-    opacity: 0.82;
-    transform: translateY(0) scale(1);
+  16%, 88% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+@keyframes home-photo-touch-core {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  28% { transform: translate(-50%, -50%) scale(0.72); }
+  48% { transform: translate(-50%, -50%) scale(0.9); }
+}
+
+@keyframes home-photo-touch-ripple {
+  0%, 24% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.42);
+  }
+
+  36% { opacity: 0.82; }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.65);
   }
 }
 
@@ -165,11 +200,10 @@
   .card figcaption { padding: 0.65rem 0.3rem 0.15rem; }
 
   .photoInteractionCue {
-    right: 0.65rem;
-    bottom: 0.65rem;
-    max-width: calc(100% - 1.3rem);
-    padding: 0.52rem 0.68rem;
-    font-size: 0.68rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: 3.125rem;
+    height: 3.125rem;
   }
 }
 

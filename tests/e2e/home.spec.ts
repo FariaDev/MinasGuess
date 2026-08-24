@@ -7,19 +7,55 @@ test('auto-advances the Home photo stack with the existing transition and keeps 
   const viewer = page.getByTestId('atlas-clue-viewer')
   await expect(viewer).toHaveAttribute('data-auto-rotation', 'running')
   await expect(viewer).toHaveAttribute('data-auto-rotation-delay', '4000')
-  const interactionCue = page.getByTestId('home-photo-interaction-cue')
-  await expect(interactionCue).toContainText('Clique ou toque na foto')
-  await expect.poll(() => interactionCue.evaluate((cue) => getComputedStyle(cue).animationName)).toContain('home-photo-interaction-cue')
   await expect.poll(() => viewer.locator('figure[data-active="true"] figcaption').textContent(), { timeout: 5_500 }).toContain('Pista 2 de 4')
   await expect.poll(() => viewer.locator('figure[data-active="true"]').evaluate((card) => getComputedStyle(card).transitionDuration)).toContain('0.52s')
 
   await page.getByRole('button', { name: 'Mostrar próxima pista 3 de 4' }).click()
   await expect(viewer).toContainText('Pista 3 de 4')
-  await expect(page.getByTestId('home-photo-interaction-cue')).toHaveCount(0)
+})
+
+test('shows a ghost touch inside the Home photo until the first manual interaction', async ({ page }, testInfo) => {
+  test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'The touch cue is inspected at its desktop and mobile sizes')
+  await page.goto('/?screen=home')
+
+  const interactionCue = page.getByTestId('home-photo-interaction-cue')
+  await expect(interactionCue).toHaveCount(1)
+  await expect(interactionCue).toHaveText('')
+  const presentation = await interactionCue.evaluate((cue) => {
+    const cueStyle = getComputedStyle(cue)
+    const rippleStyle = getComputedStyle(cue, '::after')
+    const cueBounds = cue.getBoundingClientRect()
+    const photoBounds = cue.parentElement!.getBoundingClientRect()
+    return {
+      animationName: cueStyle.animationName,
+      bottomInset: Number.parseFloat(cueStyle.bottom),
+      height: cueBounds.height,
+      pointerEvents: cueStyle.pointerEvents,
+      renderedBottomInset: photoBounds.bottom - cueBounds.bottom,
+      renderedRightInset: photoBounds.right - cueBounds.right,
+      rightInset: Number.parseFloat(cueStyle.right),
+      rippleAnimationName: rippleStyle.animationName,
+      width: cueBounds.width,
+    }
+  })
+  const expectedSize = testInfo.project.name === 'mobile' ? 50 : 58
+  const expectedInset = testInfo.project.name === 'mobile' ? 16 : 24
+  expect(presentation.animationName).toContain('home-photo-touch-cue')
+  expect(presentation.rippleAnimationName).toContain('home-photo-touch-ripple')
+  expect(presentation.pointerEvents).toBe('none')
+  expect(presentation.width).toBeCloseTo(expectedSize, 0)
+  expect(presentation.height).toBeCloseTo(expectedSize, 0)
+  expect(presentation.rightInset).toBeCloseTo(expectedInset, 0)
+  expect(presentation.bottomInset).toBeCloseTo(expectedInset, 0)
+  expect(presentation.renderedRightInset).toBeGreaterThanOrEqual(expectedInset)
+  expect(presentation.renderedBottomInset).toBeGreaterThanOrEqual(expectedInset)
+
+  await page.getByTestId('atlas-clue-viewer').locator('figure[data-active="true"] button').click()
+  await expect(interactionCue).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => localStorage.getItem('minasguess:home-photo-stack-learned'))).toBe('true')
 
   await page.reload()
-  await expect(page.getByTestId('home-photo-interaction-cue')).toHaveCount(0)
+  await expect(interactionCue).toHaveCount(0)
 })
 
 test('keeps the photographic Home functional and responsive', async ({ page }, testInfo) => {
