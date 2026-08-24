@@ -281,7 +281,7 @@ export function ResultCarimbo({
       onReplay={onReplay}
       onCollection={onCollection}
       onHome={onHome}
-      onOpenCity={previewMode ? undefined : openCityNotebook}
+      onOpenCity={openCityNotebook}
     />
     {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeCityNotebook} /> : null}
   </section>

@@ -159,12 +159,14 @@ describe('ResultCarimbo', () => {
     expect(ranking.querySelectorAll('li[data-current="true"]')).toHaveLength(1)
   })
 
-  it('shows the preview footer when no ranking exists and the board is a preview', () => {
+  it('keeps route notebooks interactive in preview without recording ranking data', () => {
     setReducedMotion(true)
     renderBoard(fixtureResult('completed', 3), {}, true)
 
     expect(screen.getByTestId('result-ranking')).toHaveTextContent('Prévia visual — nenhum dado é gravado nesta rota.')
-    expect(screen.queryByRole('button', { name: /Abrir caderno de/i })).not.toBeInTheDocument()
+    const trigger = screen.getAllByRole('button', { name: /Abrir caderno de/i })[0]!
+    fireEvent.click(trigger)
+    expect(screen.getByTestId('city-notebook')).toBeVisible()
   })
 
   it('shows the saving footer when no ranking exists and the board is a real match', () => {

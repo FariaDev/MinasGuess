@@ -89,6 +89,13 @@ test('keeps the Carimbo Result compact and horizontally contained on mobile', as
     return Math.abs(cards[0]!.getBoundingClientRect().top - cards[1]!.getBoundingClientRect().top) <= 1
       && cards[2]!.getBoundingClientRect().top > cards[0]!.getBoundingClientRect().top
   })).toBe(true)
+  const notebookTrigger = page.getByTestId('result-route')
+    .getByRole('button', { name: /Abrir caderno de/i })
+    .first()
+  await notebookTrigger.click()
+  await expect(page.getByTestId('city-notebook')).toBeVisible()
+  await page.getByTestId('city-notebook-close').click()
+  await expect(notebookTrigger).toBeFocused()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_400)
 })
 
