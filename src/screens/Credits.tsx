@@ -43,10 +43,7 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
 
   return <section className={styles.credits} aria-labelledby="credits-title">
     <header className={styles.masthead}>
-      <div>
-        <p className={styles.eyebrow}>MinasGuess</p>
-        <h1 id="credits-title">Créditos</h1>
-      </div>
+      <h1 id="credits-title">Créditos</h1>
       <p className={styles.standfirst}>Jogo sobre cidades do Sul de Minas, feito no contexto FETIN/INATEL — para olhar de novo para lugares que já estavam no caminho.</p>
     </header>
 

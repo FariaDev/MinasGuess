@@ -30,4 +30,5 @@ test('keeps the MinasGuess navbar lockup stable and serves brand metadata', asyn
   const creditsLockup = creditsHeader.getByTestId('brand-navbar-mark').getByTestId('brand-wordmark')
   await expect(creditsLockup).toHaveAttribute('src', '/brand/minasguess-navbar-512.png')
   await expect(creditsHeader.locator('img')).toHaveCount(1)
+  await expect(page.locator('main').getByText('MinasGuess', { exact: true })).toHaveCount(0)
 })
