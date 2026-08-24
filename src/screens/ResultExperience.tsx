@@ -17,7 +17,7 @@ export function ResultExperience({
   onResultBoardShown?: () => void
   /** Fires in the same turn as Pular/auto-end so the result cue can use the click gesture. */
   onJourneyContinue?: () => void
-  /** Journey ranking highlight; the carimbo board itself does not need it. */
+  /** Identifies the current attempt in the journey and in the Carimbo ranking. */
   currentAttemptId?: string | null
 }>) {
   const shouldPlayJourney = cinematic && !resultProps.previewMode
@@ -50,5 +50,9 @@ export function ResultExperience({
     />
   }
 
-  return <ResultCarimbo {...resultProps} headingRef={shouldPlayJourney ? resultHeadingRef : undefined} />
+  return <ResultCarimbo
+    {...resultProps}
+    currentAttemptId={currentAttemptId ?? null}
+    headingRef={shouldPlayJourney ? resultHeadingRef : undefined}
+  />
 }

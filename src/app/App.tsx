@@ -745,5 +745,3 @@ function collectionPrototypeFromSearch(search: string): CollectionPrototypeRoute
     : 'em-rota'
   return { variant, state }
 }
-
-

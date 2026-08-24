@@ -6,7 +6,7 @@ test('keeps the MinasGuess navbar lockup stable and serves brand metadata', asyn
   const navbarMark = page.locator('[data-testid="brand-navbar-mark"]:visible').first()
   const lockup = navbarMark.getByTestId('brand-wordmark')
   await expect(lockup).toBeVisible()
-  await expect(lockup).toHaveAttribute('src', '/brand/minasguess-navbar.png')
+  await expect(lockup).toHaveAttribute('src', '/brand/minasguess-navbar-512.png')
   await expect(navbarMark.locator('img')).toHaveCount(1)
 
   const boxBefore = await navbarMark.boundingBox()
@@ -20,13 +20,13 @@ test('keeps the MinasGuess navbar lockup stable and serves brand metadata', asyn
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest')
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', '/brand/minasguess-og.png')
 
-  for (const asset of ['/brand/favicon.svg', '/brand/favicon-16.png', '/brand/favicon-32.png', '/brand/safari-pinned-tab.svg', '/brand/apple-touch-icon.png', '/brand/icon-192.png', '/brand/icon-512.png', '/brand/minasguess-og.png', '/brand/minasguess-navbar.png', '/brand/minasguess-navbar.webp', '/brand/minasguess-monogram.svg', '/brand/minasguess-monogram.png', '/site.webmanifest']) {
+  for (const asset of ['/brand/favicon.svg', '/brand/favicon-16.png', '/brand/favicon-32.png', '/brand/safari-pinned-tab.svg', '/brand/apple-touch-icon.png', '/brand/icon-192.png', '/brand/icon-512.png', '/brand/minasguess-og.png', '/brand/minasguess-navbar-512.png', '/brand/minasguess-navbar-512.webp', '/brand/minasguess-monogram.svg', '/brand/minasguess-monogram.png', '/site.webmanifest']) {
     const response = await request.get(asset)
     expect(response.ok(), asset).toBe(true)
   }
 
   await page.goto('/?screen=credits')
-  const creditsMark = page.locator('[data-testid="brand-navbar-mark"]:visible').first()
-  await expect(creditsMark).toBeVisible()
-  await expect(creditsMark.getByTestId('brand-wordmark')).toHaveAttribute('src', '/brand/minasguess-navbar.png')
+  const creditsHeader = page.locator('header').filter({ has: page.getByRole('button', { name: 'Ir para Home do MinasGuess' }) })
+  await expect(creditsHeader.getByTestId('brand-monogram')).toHaveAttribute('src', '/brand/minasguess-monogram.svg')
+  await expect(creditsHeader.getByTestId('brand-wordmark')).toHaveText('MinasGuess')
 })

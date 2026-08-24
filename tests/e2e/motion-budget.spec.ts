@@ -32,6 +32,8 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
   await expect(celebration).toBeVisible()
   const burstCount = await celebration.locator('i').count()
   expect(burstCount).toBe(14)
+  await expect.poll(() => page.getByTestId('result-stage').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  await expect.poll(() => page.getByTestId('result-route').locator('li').first().evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
   const longestBurstMs = await celebration.locator('i').evaluateAll((particles) => Math.max(...particles.map((particle) => {
     const style = getComputedStyle(particle)
     return (Number.parseFloat(style.animationDelay) + Number.parseFloat(style.animationDuration)) * 1_000

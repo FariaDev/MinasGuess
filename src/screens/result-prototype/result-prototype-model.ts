@@ -218,7 +218,6 @@ export function buildModel(input: Readonly<{
     preview: input.previewState !== undefined,
   }
 }
-
 /** Official board builder — never fabricates preview discoveries or a preview ranking. */
 export function buildOfficialModel(input: Readonly<{
   content: ContentManifest
@@ -345,4 +344,3 @@ function previewRanking(result: GameResult): RankingProjection {
     displayEntries: entries,
   }
 }
-

@@ -289,6 +289,41 @@ describe('collection screen', () => {
     expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(0)
   })
 
+  it('does not show a false empty message when every city is still blocked', () => {
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 0, discoveredCities: {}, processedResultIds: [] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    fireEvent.click(screen.getByTestId('stamp-filter-bloqueadas'))
+
+    expect(screen.queryByTestId('collection-stamp-empty')).not.toBeInTheDocument()
+    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(content.cities.length)
+  })
+
+  it('explains when every city has already been discovered', () => {
+    const discoveredCities = Object.fromEntries(content.cities.map((city) => [city.id, city.name]))
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 1, discoveredCities, processedResultIds: ['complete-atlas'] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    fireEvent.click(screen.getByTestId('stamp-filter-bloqueadas'))
+
+    expect(screen.getByTestId('collection-stamp-empty')).toHaveTextContent('Nada bloqueado: você já conhece todas as cidades.')
+    expect(screen.getByTestId('collection-passport-rail').querySelectorAll('[data-city-card]')).toHaveLength(0)
+  })
+
   it('exports and restores progress when a backup port is provided', async () => {
     const onExport = vi.fn()
     let restored = 0

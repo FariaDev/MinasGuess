@@ -57,10 +57,26 @@
 
 .photoButton:disabled { cursor: default; }
 
+.photoPlaceholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--forest);
+}
+
 .photoButton picture,
 .photoButton img {
   width: 100%;
   height: 100%;
+}
+
+.photoButton picture {
+  display: block;
+  opacity: 1;
+}
+
+.card:not([data-active="true"]):not([data-departing="true"]) .photoButton picture {
+  opacity: 0;
 }
 
 .photoButton img {
@@ -78,10 +94,6 @@
   color: var(--ink);
   font-size: 0.76rem;
   font-weight: 750;
-}
-
-.card[data-active="true"]:hover {
-  transform: translate3d(var(--stack-x), calc(var(--stack-y) - 0.22rem), 0) rotate(var(--stack-rotation)) scale(1.006);
 }
 
 .photoButton:focus-visible {
@@ -113,7 +125,4 @@
     transition: none;
   }
 
-  .card[data-active="true"]:hover {
-    transform: translate3d(var(--stack-x), var(--stack-y), 0) rotate(var(--stack-rotation)) scale(var(--stack-scale));
-  }
 }

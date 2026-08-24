@@ -84,6 +84,7 @@ describe('ResultCarimbo', () => {
     setReducedMotion(true)
     const state = fixtureResult('completed', 6)
     renderBoard(state, {
+      currentAttemptId: 'current',
       ranking: {
         label: 'Rank local',
         entries: [
@@ -103,6 +104,40 @@ describe('ResultCarimbo', () => {
     expect(ranking).toHaveTextContent('Neste navegador · Clássico')
     expect(ranking.querySelector('li[data-current="true"]')).toHaveTextContent('Tentativa atual')
     expect(ranking).toHaveTextContent('6/6 acertos')
+  })
+
+  it('highlights the current attempt by id and preserves its real position outside the Top 5', () => {
+    setReducedMotion(true)
+    const attempts = Array.from({ length: 7 }, (_, index) => ({
+      id: index === 6 ? 'current' : `prior-${index + 1}`,
+      mode: 'classic' as const,
+      score: 700 - index * 50,
+      hits: 6 - Math.floor(index / 2),
+      total: 6,
+      elapsed: 60 + index * 4,
+      remaining: 0,
+      bonus: 0,
+      status: 'completed' as const,
+      history: [true],
+      cityOrder: [],
+      date: `2026-08-${String(23 - index).padStart(2, '0')}`,
+    }))
+    renderBoard(fixtureResult('completed', 3), {
+      currentAttemptId: 'current',
+      ranking: {
+        label: 'Rank local',
+        entries: attempts,
+        position: 7,
+        displayEntries: [...attempts.slice(0, 4), attempts[6]!],
+      },
+    })
+
+    const ranking = screen.getByTestId('result-ranking')
+    const current = ranking.querySelector('li[data-current="true"]')
+    expect(current).toHaveTextContent('7º')
+    expect(current).toHaveTextContent('Tentativa atual')
+    expect(current).toHaveTextContent('fora do Top 5')
+    expect(ranking.querySelectorAll('li[data-current="true"]')).toHaveLength(1)
   })
 
   it('shows the preview footer when no ranking exists and the board is a preview', () => {
@@ -148,6 +183,7 @@ function renderBoard(state: ResultState, extra: Partial<Parameters<typeof Result
     newlyUnlockedAchievements={extra.newlyUnlockedAchievements ?? []}
     newlyUnlockedSecrets={extra.newlyUnlockedSecrets ?? []}
     previewMode={previewMode}
+    currentAttemptId={extra.currentAttemptId ?? null}
     onReplay={vi.fn()}
     onCollection={vi.fn()}
     onHome={vi.fn()}

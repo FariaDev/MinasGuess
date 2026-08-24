@@ -1,4 +1,4 @@
-const VERSION = 'minasguess-v1'
+const VERSION = 'minasguess-v2'
 const SHELL_CACHE = `${VERSION}-shell`
 const ASSET_CACHE = `${VERSION}-assets`
 const IMMUTABLE_PREFIXES = [

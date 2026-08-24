@@ -7,14 +7,14 @@ export function BrandWordmark({ className }: Readonly<{ className?: string }>) {
 }
 
 export function BrandMonogram({ className }: Readonly<{ className?: string }>) {
-  return <img aria-hidden="true" alt="" className={`${styles.monogram} ${className ?? ''}`} src="/brand/minasguess-monogram.svg" />
+  return <img aria-hidden="true" alt="" className={`${styles.monogram} ${className ?? ''}`} data-testid="brand-monogram" src="/brand/minasguess-monogram.svg" />
 }
 
 const NAVBAR_LOCKUP = {
-  png: '/brand/minasguess-navbar.png',
-  webp: '/brand/minasguess-navbar.webp',
-  width: 1599,
-  height: 482,
+  png: '/brand/minasguess-navbar-512.png',
+  webp: '/brand/minasguess-navbar-512.webp',
+  width: 512,
+  height: 154,
 } as const
 
 export function BrandNavbarMark() {

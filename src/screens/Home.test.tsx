@@ -65,6 +65,7 @@ describe('Home manifesto', () => {
 
     const viewer = screen.getByTestId('atlas-clue-viewer')
     expect(viewer).toHaveTextContent('Pista 1 de 3')
+    expect(viewer.querySelectorAll('picture')).toHaveLength(1)
     expect(screen.queryByLabelText('Alternar fotografia da pista')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 3' }))

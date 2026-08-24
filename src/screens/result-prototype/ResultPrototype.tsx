@@ -210,6 +210,7 @@ function CarimboVariant(props: SharedVariantProps) {
     titleId="result-prototype-title"
     testPrefix="result-prototype"
     previewMode
+    currentAttemptId={props.model.ranking?.displayEntries[0]?.id ?? null}
     shareLabel="Compartilhar"
     onReplay={props.onReplay}
     onCollection={props.onCollection}
@@ -421,4 +422,3 @@ function pieceStyle(index: number): CSSProperties {
     '--burst-duration': `${1_200 + (index % 4) * 80}ms`,
   } as CSSProperties
 }
-

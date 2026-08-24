@@ -74,6 +74,21 @@ test('keeps the Carimbo Result compact and horizontally contained on mobile', as
   await expect(page.getByTestId('result-ranking')).toContainText(
     /Tentativa atual|Registrando tentativa local|Prévia visual/,
   )
+  await expect(page.getByTestId('result-score')).toHaveText('600')
+  const resultOrder = await Promise.all([
+    page.getByRole('heading', { level: 1 }),
+    page.getByTestId('result-seal'),
+    page.getByTestId('result-actions'),
+    page.getByTestId('result-route'),
+    page.getByTestId('result-ranking'),
+  ].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().top)))
+  expect(resultOrder).toEqual([...resultOrder].sort((left, right) => left - right))
+  await expect.poll(() => page.getByTestId('result-route').evaluate((route) => {
+    const cards = [...route.querySelectorAll('li')]
+    if (cards.length < 3) return false
+    return Math.abs(cards[0]!.getBoundingClientRect().top - cards[1]!.getBoundingClientRect().top) <= 1
+      && cards[2]!.getBoundingClientRect().top > cards[0]!.getBoundingClientRect().top
+  })).toBe(true)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_400)
 })
 

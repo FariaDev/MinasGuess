@@ -35,6 +35,7 @@ type CarimboLayoutProps = Readonly<{
   /** testid prefix — "result" in production, "result-prototype" in the DEV prototype. */
   testPrefix: string
   previewMode: boolean
+  currentAttemptId?: string | null
   shareLabel: string
   onReplay: () => void
   onCollection: () => void
@@ -47,6 +48,7 @@ export function CarimboLayout({
   headingRef,
   testPrefix,
   previewMode,
+  currentAttemptId = null,
   shareLabel,
   onReplay,
   onCollection,
@@ -118,26 +120,7 @@ export function CarimboLayout({
         {model.result.speedBonus > 0 ? ` · +${model.result.speedBonus} de bônus` : ''}
       </p>
       <FindStrip tickets={model.discoveries} revealed={stamped || !celebrate} testPrefix={testPrefix} />
-    </article>
-    <section className={styles.routeBand} aria-labelledby={`${testPrefix}-route-title`}>
-      <p id={`${testPrefix}-route-title`} className={styles.bandLabel}>Rota desta partida</p>
-      <ol className={styles.houses} aria-label="Histórico das rodadas" data-testid={`${testPrefix}-route`}>
-        {model.route.map((stop) => (
-          <li key={stop.cityId} data-route-state={stop.state} style={{ '--deal': stop.index } as CSSProperties}>
-            <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
-            <div
-              className={styles.house}
-              aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
-            >
-              {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
-              <b aria-hidden="true">{stop.outcome === true ? '✓' : stop.outcome === false ? '×' : '—'}</b>
-              <strong>{stop.cityName}</strong>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-    <div className={styles.actionArea}>
+      <div className={styles.actionArea}>
       <div className={styles.actions} data-close="true" data-testid={`${testPrefix}-actions`}>
         <ActionButton className={styles.replay} onClick={onReplay}>Jogar novamente</ActionButton>
         <div className={styles.closeLinks}>
@@ -148,8 +131,8 @@ export function CarimboLayout({
             onClick={() => void shareResult()}
             type="button"
           >{shareState === 'pending' ? 'Compartilhando…' : shareLabel}</button>
+          <button className={styles.collectionAction} onClick={onCollection} type="button">Ver coleção</button>
           <button className={styles.homeAction} onClick={onHome} type="button">Voltar ao começo</button>
-          <button className={styles.homeAction} onClick={onCollection} type="button">Ver coleção</button>
         </div>
       </div>
       {shareState === 'idle' || shareState === 'pending' ? null : <p className={styles.shareStatus} role="status" aria-live="polite" data-testid={`${testPrefix}-share-status`}>
@@ -168,8 +151,29 @@ export function CarimboLayout({
         rows={6}
         value={sharePayload.clipboardText}
       /> : null}
+      </div>
+    </article>
+    <div className={styles.boardGrid}>
+      <section className={styles.routeBand} aria-labelledby={`${testPrefix}-route-title`}>
+        <p id={`${testPrefix}-route-title`} className={styles.bandLabel}>Rota desta partida</p>
+        <ol className={styles.houses} aria-label="Histórico das rodadas" data-testid={`${testPrefix}-route`}>
+          {model.route.map((stop) => (
+            <li key={stop.cityId} data-route-state={stop.state}>
+              <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
+              <div
+                className={styles.house}
+                aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
+              >
+                {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
+                <b aria-hidden="true">{stop.outcome === true ? '✓' : stop.outcome === false ? '×' : '—'}</b>
+                <strong>{stop.cityName}</strong>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <RankingBoard currentAttemptId={currentAttemptId} model={model} previewMode={previewMode} testPrefix={testPrefix} />
     </div>
-    <RankingBoard model={model} previewMode={previewMode} testPrefix={testPrefix} />
   </div>
 }
 
@@ -183,6 +187,7 @@ export function ResultCarimbo({
   newlyUnlockedAchievements = [],
   newlyUnlockedSecrets = [],
   previewMode = false,
+  currentAttemptId = null,
   headingRef,
   onReplay,
   onCollection,
@@ -196,6 +201,7 @@ export function ResultCarimbo({
   newlyUnlockedAchievements?: readonly ResultMatchAchievement[]
   newlyUnlockedSecrets?: readonly ResultMatchSecret[]
   previewMode?: boolean
+  currentAttemptId?: string | null
   headingRef?: Ref<HTMLHeadingElement>
   onReplay: () => void
   onCollection: () => void
@@ -236,6 +242,7 @@ export function ResultCarimbo({
       headingRef={headingRef}
       testPrefix="result"
       previewMode={previewMode}
+      currentAttemptId={currentAttemptId}
       shareLabel="Compartilhar resultado"
       onReplay={onReplay}
       onCollection={onCollection}
@@ -279,7 +286,8 @@ function FindStrip({
   </ul>
 }
 
-function RankingBoard({ model, previewMode, testPrefix }: Readonly<{
+function RankingBoard({ currentAttemptId, model, previewMode, testPrefix }: Readonly<{
+  currentAttemptId: string | null
   model: PrototypeModel
   previewMode: boolean
   testPrefix: string
@@ -290,17 +298,25 @@ function RankingBoard({ model, previewMode, testPrefix }: Readonly<{
       <p className={styles.bandLabel}>Neste navegador · {model.modeLabel}</p>
       <h2 id={`${testPrefix}-rank-title`}>Ranking local</h2>
     </header>
-    {rows.length > 0 ? <ol>
-      {rows.map((attempt, index) => (
-        <li key={attempt.id} data-current={index === 0 ? 'true' : undefined}>
-          <span className={styles.rankPos}>{index + 1}º</span>
+    {rows.length > 0 ? <ol aria-label="Ranking local e tentativa atual">
+      {rows.map((attempt, index) => {
+        const isCurrent = attempt.id === currentAttemptId
+        const storedIndex = model.ranking?.entries.findIndex((entry) => entry.id === attempt.id) ?? -1
+        const position = storedIndex >= 0
+          ? storedIndex + 1
+          : isCurrent
+            ? (model.ranking?.position ?? index + 1)
+            : index + 1
+        const isOutOfTopFive = position > 5
+        return <li key={attempt.id} data-current={isCurrent ? 'true' : undefined}>
+          <span className={styles.rankPos}>{position}º</span>
           <span className={styles.rankCopy}>
-            <strong>{index === 0 ? 'Tentativa atual' : `Registro ${index + 1}`}</strong>
-            <small>{attempt.hits}/{attempt.total} acertos · {formatSeconds(attempt.elapsed)}</small>
+            <strong>{isCurrent ? 'Tentativa atual' : `Registro local ${position}`}</strong>
+            <small>{attempt.hits}/{attempt.total} acertos · {formatSeconds(attempt.elapsed)}{isCurrent && isOutOfTopFive ? ' · fora do Top 5' : ''}</small>
           </span>
           <b>{attempt.score}<small>pts</small></b>
         </li>
-      ))}
+      })}
     </ol> : <p role="status">{previewMode ? 'Prévia visual — nenhum dado é gravado nesta rota.' : 'Registrando tentativa local…'}</p>}
   </section>
 }

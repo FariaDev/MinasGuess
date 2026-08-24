@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 const variants = ['folha', 'carimbo', 'rota'] as const
 
 for (const variant of variants) {
-  test(`keeps the ${variant} result prototype responsive and route-first`, async ({ page }, testInfo) => {
+  test(`keeps the ${variant} result prototype responsive and intentionally ordered`, async ({ page }, testInfo) => {
     await page.goto(`/?screen=result&prototype=board&variant=${variant}&state=perfect`)
 
     const prototype = page.getByTestId('result-prototype')
@@ -14,10 +14,19 @@ for (const variant of variants) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 
     if (testInfo.project.name === 'mobile') {
-      await expect.poll(() => page.getByTestId('result-prototype-route').evaluate((element) => {
-        const rect = element.getBoundingClientRect()
-        return rect.top < window.innerHeight
-      })).toBe(true)
+      if (variant === 'carimbo') {
+        await expect.poll(() => page.getByTestId('result-prototype-actions').evaluate((actions) => {
+          const route = document.querySelector<HTMLElement>('[data-testid="result-prototype-route"]')
+          return actions.getBoundingClientRect().top < window.innerHeight
+            && route !== null
+            && actions.getBoundingClientRect().top < route.getBoundingClientRect().top
+        })).toBe(true)
+      } else {
+        await expect.poll(() => page.getByTestId('result-prototype-route').evaluate((element) => {
+          const rect = element.getBoundingClientRect()
+          return rect.top < window.innerHeight
+        })).toBe(true)
+      }
     }
   })
 }

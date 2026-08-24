@@ -35,7 +35,6 @@
   cursor: pointer;
   font-size: clamp(1.8rem, 3vw, 2.35rem);
   line-height: 1;
-  transform: rotate(-2deg);
 }
 
 .prototypeMeta {

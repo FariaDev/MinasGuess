@@ -69,11 +69,13 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     <div className={styles.stackCards} data-cycling={cycling !== null}>
       {clues.map((clue, index) => {
         const isActive = safeActiveIndex === index
+        const isDeparting = cycling?.from === index
+        const shouldRenderPhoto = isActive || isDeparting
         return <figure
           aria-hidden={isActive ? undefined : true}
           className={styles.card}
           data-active={isActive}
-          data-departing={cycling?.from === index}
+          data-departing={isDeparting}
           key={clue.assetId}
           style={cardStyle(index, safeActiveIndex, clues.length)}
         >
@@ -85,14 +87,14 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
             tabIndex={isActive ? 0 : -1}
             type="button"
           >
-            <ResponsiveImage
+            {shouldRenderPhoto ? <ResponsiveImage
               alt={isActive ? clue.alt : ''}
               fetchPriority={index === 0 ? 'high' : 'auto'}
-              loading={index === 0 ? 'eager' : 'lazy'}
+              loading={isActive ? 'eager' : 'lazy'}
               media={clue}
               objectPosition={index === 0 ? '56% 44%' : '50% 50%'}
               sizes="(max-width: 48rem) 100vw, 54vw"
-            />
+            /> : <span aria-hidden="true" className={styles.photoPlaceholder} />}
           </button>
           <figcaption aria-live={isActive ? 'polite' : undefined}>
             <span>Pista {index + 1} de {clues.length}</span>

@@ -12,7 +12,9 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   }
   await expect(page.locator('svg')).toHaveCount(0)
   const heroImages = page.getByTestId('atlas-clue-viewer').locator('img')
-  await expect(heroImages).toHaveCount(4)
+  await expect(heroImages).toHaveCount(1)
+  const photoCards = page.getByTestId('atlas-clue-viewer').locator('figure')
+  await expect(photoCards.locator('picture')).toHaveCount(1)
   const heroImage = page.getByTestId('atlas-clue-viewer').locator('figure:not([aria-hidden]) img')
   await expect(heroImage).toHaveCount(1)
   await expect(heroImage).toHaveAttribute('loading', 'eager')
@@ -20,8 +22,15 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await heroImage.scrollIntoViewIfNeeded()
   await expect.poll(() => heroImage.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true)
 
+  const activePhotoCard = page.getByTestId('atlas-clue-viewer').locator('figure[data-active="true"]')
+  const transformBeforeHover = await activePhotoCard.evaluate((card) => getComputedStyle(card).transform)
+  await heroImage.hover()
+  await expect.poll(() => activePhotoCard.evaluate((card) => getComputedStyle(card).transform)).toBe(transformBeforeHover)
+
   await page.getByRole('button', { name: 'Mostrar próxima pista 2 de 4' }).click()
   await expect(page.getByTestId('atlas-clue-viewer')).toContainText('Pista 2 de 4')
+  await expect.poll(() => photoCards.locator('picture').count()).toBe(1)
+  await expect(page.getByTestId('atlas-clue-viewer').locator('figure[data-active="true"] picture')).toHaveCount(1)
   await page.getByRole('button', { name: 'Mostrar próxima pista 3 de 4' }).click()
   await page.getByRole('button', { name: 'Mostrar próxima pista 4 de 4' }).click()
   await page.getByRole('button', { name: 'Mostrar próxima pista 1 de 4' }).click()

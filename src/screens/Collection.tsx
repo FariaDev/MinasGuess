@@ -259,7 +259,8 @@ export function Collection({ content, fetimons, travel, achievements, secrets, b
           </li>
         })}
       </ol>
-      {stampFilter !== 'todas' && discoveredCount === 0 ? (
+      {(stampFilter === 'descobertas' && discoveredCount === 0)
+        || (stampFilter === 'bloqueadas' && discoveredCount === content.cities.length) ? (
         <p className={styles.stampEmpty} data-testid="collection-stamp-empty">
           {stampFilter === 'descobertas' ? 'Nenhum carimbo conquistado ainda — jogue para descobrir.' : 'Nada bloqueado: você já conhece todas as cidades.'}
         </p>
