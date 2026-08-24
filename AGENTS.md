@@ -102,7 +102,10 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - Coleção oficial segue a direção **Álbum**: os cinquenta carimbos vêm
   primeiro, cidades descobertas ganham fotografia e abrem o Caderno; depois
   vêm Fetimons, Segredos e Conquistas. Ela usa o progresso real, os filtros e
-  “Seus dados”. O Caderno editorial compacto é o mesmo da rota do Resultado:
+  “Seus dados”. Progresso e filtros permanecem visíveis durante o índice; no
+  estado vazio, o CTA vem antes dos cinquenta carimbos. Cartões descobertos
+  anunciam “Abrir caderno”, Fetimons são compactos e “Seus dados” começa
+  recolhido. O Caderno editorial compacto é o mesmo da rota do Resultado:
   modal contido no desktop e folha em uma coluna no mobile. Legendas públicas
   usam o `landmark` editorial; títulos originais das fontes ficam em “Fontes”.
   Em DEV,

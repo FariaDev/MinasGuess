@@ -57,7 +57,7 @@ describe('collection screen', () => {
     const varginhaCard = screen.getByTestId('collection-passport-rail').querySelector('[data-city-card="varginha"]')
     expect(varginhaCard).toHaveAttribute('data-found', 'true')
     expect(varginhaCard).toHaveTextContent('Varginha')
-    expect(varginhaCard).toHaveTextContent('Carimbo conquistado')
+    expect(varginhaCard).toHaveTextContent('Abrir caderno')
     expect(screen.getByText('Varginha')).toBeVisible()
     expect(screen.getAllByText('Cidade não descoberta')).toHaveLength(49)
     expect(screen.getByTestId('collection-fetimon-rail').querySelectorAll('[data-fetimon-card]')).toHaveLength(3)
@@ -97,12 +97,12 @@ describe('collection screen', () => {
     expect(discovered?.querySelector('strong')).toHaveTextContent(longNameCity.name)
     expect(screen.getByRole('button', { name: `Abrir caderno de ${longNameCity.name}` })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Abrir caderno de Varginha' })).toBeVisible()
-    expect(screen.getAllByText('Carimbo conquistado')).toHaveLength(2)
+    expect(screen.getAllByText('Abrir caderno')).toHaveLength(2)
 
     const varginhaButton = screen.getByRole('button', { name: 'Abrir caderno de Varginha' })
     expect(varginhaButton).toBeVisible()
     expect(varginhaButton.querySelector('strong')).toHaveTextContent('Varginha')
-    expect(varginhaButton.querySelector('small')).toHaveTextContent('Carimbo conquistado')
+    expect(varginhaButton.querySelector('small')).toHaveTextContent('Abrir caderno')
 
     const varginhaSeal = varginhaButton.querySelector('[data-seal-label]')
     expect(varginhaSeal).toHaveAttribute('data-seal-label', 'VA')
@@ -126,6 +126,10 @@ describe('collection screen', () => {
       onBack={onBack}
       onPlay={onPlay}
     />)
+
+    const emptyCta = screen.getByTestId('collection-empty-cta')
+    const passport = screen.getByTestId('collection-passport-rail')
+    expect(emptyCta.compareDocumentPosition(passport) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Voltar' })[1]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar para descobrir' }))
@@ -371,7 +375,14 @@ describe('collection screen', () => {
       onPlay={vi.fn()}
     />)
 
+    const backupPanel = screen.getByTestId('collection-backup-panel')
     expect(screen.queryByRole('heading', { name: 'Seus dados' })).toBeVisible()
+    expect(backupPanel).not.toHaveAttribute('open')
+    expect(screen.getByTestId('collection-backup-export')).not.toBeVisible()
+
+    fireEvent.click(screen.getByTestId('collection-backup-toggle'))
+    expect(backupPanel).toHaveAttribute('open')
+    expect(screen.getByTestId('collection-backup-export')).toBeVisible()
     fireEvent.click(screen.getByTestId('collection-backup-export'))
     expect(onExport).toHaveBeenCalledOnce()
 
@@ -402,6 +413,7 @@ describe('collection screen', () => {
       onPlay={vi.fn()}
     />)
 
+    fireEvent.click(screen.getByTestId('collection-backup-toggle'))
     const file = new File(['{}'], 'outro.json', { type: 'application/json' })
     fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } })
     fireEvent.click(screen.getByTestId('collection-backup-confirm'))

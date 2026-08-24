@@ -13,6 +13,7 @@ import type { FetimonCollectionProgress } from '../../persistence/fetimon-collec
 import { SECRET_CATALOG, type SecretsProgress } from '../../persistence/secrets'
 import type { TravelProgress } from '../../persistence/travel-stamp'
 import {
+  BackupChapter,
   CollectionCallToAction,
   CollectionNavbar,
   type CollectionBackupPort,
@@ -174,6 +175,7 @@ export function CollectionPrototype({
         content={content}
         discoveredCount={discoveredCount}
         filter={stampFilter}
+        onEmptyPlay={prototype.variant === 'album' && discoveredCount === 0 ? onPlay : undefined}
         pageTitle={prototype.variant === 'album'}
         pageTitleId={pageTitleId}
         showPhotos
@@ -199,7 +201,9 @@ export function CollectionPrototype({
       onChooseFile={handleRestoreFileChosen}
     /> : null}
 
-    {discoveredCount === 0 ? <CollectionCallToAction onPlay={onPlay} /> : null}
+    {discoveredCount === 0 && prototype.variant !== 'album'
+      ? <CollectionCallToAction onPlay={onPlay} />
+      : null}
 
     {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
   </section>
@@ -387,6 +391,7 @@ function StampChapter({
   showPhotos,
   pageTitle = false,
   pageTitleId,
+  onEmptyPlay,
   onFilter,
   onOpen,
 }: Readonly<{
@@ -397,6 +402,7 @@ function StampChapter({
   showPhotos: boolean
   pageTitle?: boolean
   pageTitleId: string
+  onEmptyPlay?: () => void
   onFilter: (filter: StampFilter) => void
   onOpen: (cityId: string, trigger: HTMLButtonElement) => void
 }>) {
@@ -416,19 +422,23 @@ function StampChapter({
           ? <h1 id={headingId}>Cidades descobertas</h1>
           : <h2 id={headingId}>Cidades descobertas</h2>}
       </div>
-      <strong>{discoveredCount}/{content.cities.length}</strong>
     </div>
-    <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
-      {STAMP_FILTERS.map((item) => (
-        <button
-          aria-pressed={filter === item.id}
-          data-testid={`stamp-filter-${item.id}`}
-          key={item.id}
-          onClick={() => onFilter(item.id)}
-          type="button"
-        >{item.label}</button>
-      ))}
+    <div className={styles.passportTools} data-testid="collection-passport-tools">
+      <span className={styles.passportToolsLabel}>Carimbos</span>
+      <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
+        {STAMP_FILTERS.map((item) => (
+          <button
+            aria-pressed={filter === item.id}
+            data-testid={`stamp-filter-${item.id}`}
+            key={item.id}
+            onClick={() => onFilter(item.id)}
+            type="button"
+          >{item.label}</button>
+        ))}
+      </div>
+      <strong className={styles.passportCount}>{discoveredCount}/{content.cities.length}</strong>
     </div>
+    {onEmptyPlay ? <CollectionCallToAction onPlay={onEmptyPlay} /> : null}
     <ol
       aria-label="Carimbos do Passaporte MG"
       className={styles.stampGrid}
@@ -465,7 +475,7 @@ function StampChapter({
             <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
             <span aria-hidden="true" className={styles.stampSeal} data-seal-label={sealLabel}>{sealLabel}</span>
             <strong className={styles.stampName}>{displayName}</strong>
-            <small className={styles.stampMeta}>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
+            <small className={styles.stampMeta}>{found ? 'Abrir caderno' : 'Continue explorando'}</small>
           </button>
         </li>
       })}
@@ -477,53 +487,6 @@ function StampChapter({
           : 'Nada bloqueado: você já conhece todas as cidades.'}
       </p>
     ) : null}
-  </section>
-}
-
-function BackupChapter({
-  backup,
-  backupStatus,
-  pendingRestoreFile,
-  restoreInputRef,
-  onChooseFile,
-  onApply,
-  onCancel,
-}: Readonly<{
-  backup: CollectionBackupPort
-  backupStatus: Readonly<{ ok: boolean; message: string }> | null
-  pendingRestoreFile: File | null
-  restoreInputRef: { current: HTMLInputElement | null }
-  onChooseFile: (event: ChangeEvent<HTMLInputElement>) => void
-  onApply: () => void
-  onCancel: () => void
-}>) {
-  return <section className={styles.dataSection} aria-labelledby="collection-data-title">
-    <div className={styles.sectionHeading}>
-      <h2 id="collection-data-title">Seus dados</h2>
-    </div>
-    <p className={styles.dataHint}>
-      O progresso vive só neste navegador. Baixe uma cópia para guardar ou levar
-      para outro aparelho; restaurar substitui o progresso atual.
-    </p>
-    <div className={styles.dataActions}>
-      <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
-      <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
-      <input
-        accept="application/json,.json"
-        aria-hidden="true"
-        hidden
-        onChange={onChooseFile}
-        ref={restoreInputRef}
-        tabIndex={-1}
-        type="file"
-      />
-    </div>
-    {pendingRestoreFile ? <div className={styles.dataConfirm}>
-      <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
-      <button data-testid="collection-backup-confirm" onClick={onApply} type="button">Aplicar cópia</button>
-      <button onClick={onCancel} type="button">Cancelar</button>
-    </div> : null}
-    {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
   </section>
 }
 

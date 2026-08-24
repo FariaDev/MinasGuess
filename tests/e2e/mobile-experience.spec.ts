@@ -105,10 +105,21 @@ test('keeps the Collection Album grid contained and survives 200% text', async (
   await page.goto('/?screen=collection')
   await expectNoDocumentOverflow(page)
   await expect(page.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
+  const passportTools = page.getByTestId('collection-passport-tools')
+  await expect(passportTools).toHaveCSS('position', 'sticky')
+  await expect(passportTools).toContainText('0/50')
   await expect(page.locator('[data-fetimon-card]')).toHaveCount(3)
   await expect(page.locator('[data-city-card]')).toHaveCount(50)
   await expect(page.getByRole('tab')).toHaveCount(0)
   const passport = page.getByTestId('collection-passport-rail')
+  const emptyCta = page.getByTestId('collection-empty-cta')
+  await expect.poll(async () => {
+    const [ctaTop, passportTop] = await Promise.all([
+      emptyCta.evaluate((element) => element.getBoundingClientRect().top),
+      passport.evaluate((element) => element.getBoundingClientRect().top),
+    ])
+    return ctaTop < passportTop
+  }).toBe(true)
   await expect.poll(() => passport.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
   await expect.poll(() => passport.locator('[data-city-card]').evaluateAll((cards) => {
     const first = cards[0]?.getBoundingClientRect()
@@ -122,6 +133,9 @@ test('keeps the Collection Album grid contained and survives 200% text', async (
     const bounds = button.getBoundingClientRect()
     return bounds.width >= 44 && bounds.height >= 44
   }))).toBe(true)
+
+  await page.locator('[data-fetimon-card]').first().scrollIntoViewIfNeeded()
+  await expect.poll(async () => (await page.locator('[data-fetimon-card]').first().boundingBox())?.height ?? 999).toBeLessThan(300)
 
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   await page.getByRole('button', { name: 'Jogar para descobrir' }).scrollIntoViewIfNeeded()

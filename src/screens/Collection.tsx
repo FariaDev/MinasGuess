@@ -97,6 +97,7 @@ export function Collection({
     <StampChapter
       content={content}
       filter={stampFilter}
+      onEmptyPlay={discoveredCount === 0 ? onPlay : undefined}
       pageTitle
       pageTitleId="collection-title"
       showPhotos
@@ -115,7 +116,6 @@ export function Collection({
       onCancel={() => { setPendingRestoreFile(null); setBackupStatus(null) }}
       onChooseFile={handleRestoreFileChosen}
     /> : null}
-    {discoveredCount === 0 ? <CollectionCallToAction onPlay={onPlay} /> : null}
     {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
   </section>
 }
@@ -258,6 +258,7 @@ export function StampChapter({
   showPhotos,
   pageTitle = false,
   pageTitleId,
+  onEmptyPlay,
   onFilter,
   onOpen,
 }: Readonly<{
@@ -267,6 +268,7 @@ export function StampChapter({
   showPhotos: boolean
   pageTitle?: boolean
   pageTitleId: string
+  onEmptyPlay?: () => void
   onFilter: (filter: StampFilter) => void
   onOpen: (cityId: string, trigger: HTMLButtonElement) => void
 }>) {
@@ -287,21 +289,26 @@ export function StampChapter({
           ? <h1 id={headingId}>Cidades descobertas</h1>
           : <h2 id={headingId}>Cidades descobertas</h2>}
       </div>
-      <strong aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}>
-        {discoveredCount}/{content.cities.length}
-      </strong>
     </div>
-    <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
-      {STAMP_FILTERS.map((item) => (
-        <button
-          aria-pressed={filter === item.id}
-          data-testid={`stamp-filter-${item.id}`}
-          key={item.id}
-          onClick={() => onFilter(item.id)}
-          type="button"
-        >{item.label}</button>
-      ))}
+    <div className={styles.passportTools} data-testid="collection-passport-tools">
+      <span className={styles.passportToolsLabel}>Carimbos</span>
+      <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
+        {STAMP_FILTERS.map((item) => (
+          <button
+            aria-pressed={filter === item.id}
+            data-testid={`stamp-filter-${item.id}`}
+            key={item.id}
+            onClick={() => onFilter(item.id)}
+            type="button"
+          >{item.label}</button>
+        ))}
+      </div>
+      <strong
+        aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}
+        className={styles.passportCount}
+      >{discoveredCount}/{content.cities.length}</strong>
     </div>
+    {onEmptyPlay ? <CollectionCallToAction onPlay={onEmptyPlay} /> : null}
     <ol
       aria-label="Carimbos do Passaporte MG"
       className={styles.stampGrid}
@@ -338,7 +345,7 @@ export function StampChapter({
             <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
             <span aria-hidden="true" className={styles.stampSeal} data-seal-label={sealLabel}>{sealLabel}</span>
             <strong className={styles.stampName}>{displayName}</strong>
-            <small className={styles.stampMeta}>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
+            <small className={styles.stampMeta}>{found ? 'Abrir caderno' : 'Continue explorando'}</small>
           </button>
         </li>
       })}
@@ -370,42 +377,45 @@ export function BackupChapter({
   onApply: () => void
   onCancel: () => void
 }>) {
-  return <section className={styles.dataSection} aria-labelledby="collection-data-title">
-    <div className={styles.sectionHeading}>
+  return <details className={styles.dataSection} data-testid="collection-backup-panel">
+    <summary data-testid="collection-backup-toggle">
       <h2 id="collection-data-title">Seus dados</h2>
+      <span aria-hidden="true" className={styles.dataSummaryAction}>Gerenciar <span>⌄</span></span>
+    </summary>
+    <div className={styles.dataBody}>
+      <p className={styles.dataHint}>
+        O progresso vive só neste navegador. Baixe uma cópia para guardar ou levar
+        para outro aparelho; restaurar substitui o progresso atual.
+      </p>
+      <div className={styles.dataActions}>
+        <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
+        <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
+        <input
+          accept="application/json,.json"
+          aria-hidden="true"
+          hidden
+          onChange={onChooseFile}
+          ref={restoreInputRef}
+          tabIndex={-1}
+          type="file"
+        />
+      </div>
+      {pendingRestoreFile ? <div className={styles.dataConfirm}>
+        <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
+        <button data-testid="collection-backup-confirm" onClick={onApply} type="button">Aplicar cópia</button>
+        <button onClick={onCancel} type="button">Cancelar</button>
+      </div> : null}
+      {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
     </div>
-    <p className={styles.dataHint}>
-      O progresso vive só neste navegador. Baixe uma cópia para guardar ou levar
-      para outro aparelho; restaurar substitui o progresso atual.
-    </p>
-    <div className={styles.dataActions}>
-      <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
-      <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
-      <input
-        accept="application/json,.json"
-        aria-hidden="true"
-        hidden
-        onChange={onChooseFile}
-        ref={restoreInputRef}
-        tabIndex={-1}
-        type="file"
-      />
-    </div>
-    {pendingRestoreFile ? <div className={styles.dataConfirm}>
-      <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
-      <button data-testid="collection-backup-confirm" onClick={onApply} type="button">Aplicar cópia</button>
-      <button onClick={onCancel} type="button">Cancelar</button>
-    </div> : null}
-    {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
-  </section>
+  </details>
 }
 
 export function CollectionCallToAction({ onPlay }: Readonly<{ onPlay: () => void }>) {
-  return <footer className={styles.callToAction}>
+  return <aside className={styles.callToAction} data-testid="collection-empty-cta">
     <div>
       <p className={styles.eyebrow}>Primeira descoberta</p>
       <h2>Sua coleção começa em uma fotografia.</h2>
     </div>
     <button onClick={onPlay} type="button">Jogar para descobrir</button>
-  </footer>
+  </aside>
 }

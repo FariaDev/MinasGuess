@@ -193,8 +193,43 @@
 
 .compactSection,
 .fetimonSection,
-.passportSection,
-.dataSection { display: grid; gap: 1.1rem; }
+.passportSection { display: grid; gap: 1.1rem; }
+
+.passportTools {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid color-mix(in oklch, var(--ink) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--paper) 92%, transparent);
+  box-shadow: 0 0.35rem 1rem color-mix(in oklch, var(--ink) 12%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.passportToolsLabel {
+  padding-inline-start: 0.35rem;
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.passportCount {
+  padding-inline: 0.4rem;
+  color: var(--forest);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
 
 .markGrid {
   display: grid;
@@ -271,8 +306,8 @@
 .fetimonLocked {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(10rem, 1fr) auto;
-  min-height: 22rem;
+  grid-template-rows: auto minmax(8rem, 1fr) auto;
+  min-height: 18rem;
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 18px;
@@ -285,8 +320,8 @@
 .fetimonLocked { border-style: dashed; }
 
 .cardIndex { color: var(--clay); font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-.fetimonArt { display: grid; place-items: center; min-height: 0; padding: 1rem; }
-.fetimonArt img { display: block; width: min(100%, 15rem); height: auto; }
+.fetimonArt { display: grid; place-items: center; min-height: 0; padding: 0.65rem; }
+.fetimonArt img { display: block; width: min(100%, 12.5rem); height: auto; }
 .fetimonPlaceholder {
   display: grid;
   place-items: center;
@@ -480,13 +515,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border-radius: 24px;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border-radius: 20px;
   background: var(--forest);
   color: var(--cream);
 }
 
-.callToAction h2 { max-width: 48rem; font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 0.94; }
+.callToAction h2 { max-width: 48rem; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 0.96; }
 .callToAction .eyebrow { color: var(--gold); }
 .callToAction button {
   flex: 0 0 auto;
@@ -496,6 +531,58 @@
   background: var(--gold);
   color: var(--ink);
   box-shadow: 5px 5px 0 var(--ink);
+}
+
+.dataSection { display: block; }
+
+.dataSection > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--cream);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.dataSection > summary::-webkit-details-marker { display: none; }
+
+.dataSection > summary h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.dataSummaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dataSummaryAction > span {
+  display: inline-block;
+  font-size: 1.2rem;
+  transition: transform 160ms ease-out;
+}
+
+.dataSection[open] .dataSummaryAction > span { transform: rotate(180deg); }
+
+.dataBody {
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem 1rem 0.25rem;
 }
 
 .dataHint { max-width: 52ch; margin: 0; color: color-mix(in oklch, var(--ink) 76%, transparent); line-height: 1.45; }
@@ -526,6 +613,7 @@
 .callToAction button:focus-visible,
 .stampFilter button:focus-visible,
 .stampGrid li > button:focus-visible,
+.dataSection > summary:focus-visible,
 .dataActions button:focus-visible,
 .dataConfirm button:focus-visible {
   outline: 3px solid var(--clay);
@@ -543,20 +631,44 @@
   .countersQuiet,
   .compactPair { grid-template-columns: 1fr; }
   .fetimonGrid { grid-template-columns: 1fr; }
+  .fetimonFound,
+  .fetimonLocked { min-height: 16rem; }
   .callToAction { flex-direction: column; align-items: stretch; }
   .callToAction button { width: 100%; }
 }
 
 @media (max-width: 42rem) {
   .screen { gap: 1.6rem; }
+  .passportTools {
+    top: 0.25rem;
+    grid-template-columns: 1fr auto;
+    gap: 0.45rem 0.75rem;
+    border-radius: 18px;
+    padding: 0.55rem;
+  }
+  .passportToolsLabel { padding-inline-start: 0.35rem; }
+  .passportCount { padding-inline-end: 0.35rem; }
+  .passportTools .stampFilter {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .passportTools .stampFilter button {
+    min-width: 0;
+    padding-inline: 0.45rem;
+    font-size: 0.78rem;
+  }
   .stampGrid,
   .markGrid { grid-template-columns: 1fr 1fr; }
   .hero h1 { font-size: clamp(3.1rem, 16vw, 4.6rem); }
+  .dataSection > summary { min-height: 52px; padding-inline: 0.8rem; }
+  .dataSummaryAction { font-size: 0.7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stampFilter button,
-  .stampGrid li > button { transition: none; }
+  .stampGrid li > button,
+  .dataSummaryAction > span { transition: none; }
   .stampFound > button:hover,
   .stampFound > button:active { transform: none; }
 }
