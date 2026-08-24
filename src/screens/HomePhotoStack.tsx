@@ -6,6 +6,8 @@ import styles from './HomePhotoStack.module.css'
 
 const CYCLE_MS = 520
 const AUTO_ADVANCE_MS = 4_000
+const INTERACTION_CUE_MS = 2_700
+const PHOTO_STACK_LEARNED_KEY = 'minasguess:home-photo-stack-learned'
 
 const placements = [
   { x: '0rem', y: '0rem', rotation: '0.2deg', scale: '1' },
@@ -28,7 +30,8 @@ type CardStyle = CSSProperties & Readonly<{
 export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[] }>) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [cycling, setCycling] = useState<CyclingState>(null)
-  const [hasAdvanced, setHasAdvanced] = useState(false)
+  const [hasLearnedInteraction, setHasLearnedInteraction] = useState(readLearnedInteraction)
+  const [hasPlayedInteractionCue, setHasPlayedInteractionCue] = useState(false)
   const [interactionPaused, setInteractionPaused] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
@@ -56,11 +59,16 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
+  useEffect(() => {
+    if (reduceMotion || hasLearnedInteraction || hasPlayedInteractionCue) return
+    const cueTimer = window.setTimeout(() => setHasPlayedInteractionCue(true), INTERACTION_CUE_MS)
+    return () => window.clearTimeout(cueTimer)
+  }, [hasLearnedInteraction, hasPlayedInteractionCue, reduceMotion])
+
   const advance = useCallback(() => {
     if (clues.length < 2) return
     const nextIndex = (activeIndex + 1) % clues.length
     clearCycleTimer()
-    setHasAdvanced(true)
 
     if (reduceMotion) {
       setActiveIndex(nextIndex)
@@ -75,6 +83,12 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
       cycleTimer.current = undefined
     }, CYCLE_MS)
   }, [activeIndex, clearCycleTimer, clues.length, reduceMotion])
+
+  const advanceManually = useCallback(() => {
+    setHasLearnedInteraction(true)
+    rememberLearnedInteraction()
+    advance()
+  }, [advance])
 
   useEffect(() => {
     clearAutoTimer()
@@ -92,6 +106,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
 
   const safeActiveIndex = activeIndex % clues.length
   const nextIndex = (safeActiveIndex + 1) % clues.length
+  const showInteractionCue = !reduceMotion && !hasLearnedInteraction && !hasPlayedInteractionCue
 
   return <div
     aria-label="Pilha de fotografias usadas como pistas no jogo"
@@ -115,7 +130,6 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
           aria-hidden={isActive ? undefined : true}
           className={styles.card}
           data-active={isActive}
-          data-cue={isActive && !hasAdvanced}
           data-departing={isDeparting}
           key={clue.assetId}
           style={cardStyle(index, safeActiveIndex, clues.length)}
@@ -124,7 +138,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
             aria-label={`Mostrar próxima pista ${nextIndex + 1} de ${clues.length}`}
             className={styles.photoButton}
             disabled={!isActive || clues.length < 2}
-            onClick={advance}
+            onClick={advanceManually}
             tabIndex={isActive ? 0 : -1}
             type="button"
           >
@@ -136,15 +150,39 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
               objectPosition={index === 0 ? '56% 44%' : '50% 50%'}
               sizes="(max-width: 48rem) 100vw, 54vw"
             /> : <span aria-hidden="true" className={styles.photoPlaceholder} />}
+            {isActive && showInteractionCue ? <span
+              aria-hidden="true"
+              className={styles.photoInteractionCue}
+              data-testid="home-photo-interaction-cue"
+            >
+              <span className={styles.photoInteractionMark} />
+              Clique ou toque na foto
+            </span> : null}
           </button>
           <figcaption aria-live={isActive ? 'polite' : undefined}>
             <span>Pista {index + 1} de {clues.length}</span>
-            <span>Próxima foto <span aria-hidden="true" className={styles.nextHintArrow}>→</span></span>
+            <span>Próxima foto <span aria-hidden="true">→</span></span>
           </figcaption>
         </figure>
       })}
     </div>
   </div>
+}
+
+function readLearnedInteraction() {
+  try {
+    return window.localStorage.getItem(PHOTO_STACK_LEARNED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function rememberLearnedInteraction() {
+  try {
+    window.localStorage.setItem(PHOTO_STACK_LEARNED_KEY, 'true')
+  } catch {
+    // The cue still stays dismissed for this visit when storage is unavailable.
+  }
 }
 
 function cardStyle(index: number, activeIndex: number, total: number): CardStyle {

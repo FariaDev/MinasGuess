@@ -7,12 +7,19 @@ test('auto-advances the Home photo stack with the existing transition and keeps 
   const viewer = page.getByTestId('atlas-clue-viewer')
   await expect(viewer).toHaveAttribute('data-auto-rotation', 'running')
   await expect(viewer).toHaveAttribute('data-auto-rotation-delay', '4000')
-  await expect.poll(() => viewer.locator('[data-cue="true"]').getByText('→').evaluate((arrow) => getComputedStyle(arrow).animationName)).toContain('home-next-hint')
+  const interactionCue = page.getByTestId('home-photo-interaction-cue')
+  await expect(interactionCue).toContainText('Clique ou toque na foto')
+  await expect.poll(() => interactionCue.evaluate((cue) => getComputedStyle(cue).animationName)).toContain('home-photo-interaction-cue')
   await expect.poll(() => viewer.locator('figure[data-active="true"] figcaption').textContent(), { timeout: 5_500 }).toContain('Pista 2 de 4')
   await expect.poll(() => viewer.locator('figure[data-active="true"]').evaluate((card) => getComputedStyle(card).transitionDuration)).toContain('0.52s')
 
   await page.getByRole('button', { name: 'Mostrar próxima pista 3 de 4' }).click()
   await expect(viewer).toContainText('Pista 3 de 4')
+  await expect(page.getByTestId('home-photo-interaction-cue')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('minasguess:home-photo-stack-learned'))).toBe('true')
+
+  await page.reload()
+  await expect(page.getByTestId('home-photo-interaction-cue')).toHaveCount(0)
 })
 
 test('keeps the photographic Home functional and responsive', async ({ page }, testInfo) => {

@@ -76,10 +76,10 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - Home é landing fotográfica. **Não lista** os quatro modos. “Jogar agora”
   (hero, fecho do manifesto, navbar Modos) abre `?screen=modes`. A pilha do
   hero tem quatro fotos do catálogo (duas de Poços, Capitólio, São Thomé);
-  sinaliza a interação uma vez pela seta e troca automaticamente a cada 4 s
-  usando o mesmo gesto da troca manual; pausa em hover, foco, aba oculta e
-  movimento reduzido; clique ou teclado avança, reinicia o intervalo e a
-  última volta à primeira.
+  sinaliza a interação sobre a própria foto até o primeiro acionamento manual
+  e troca automaticamente a cada 4 s usando o mesmo gesto da troca manual;
+  pausa em hover, foco, aba oculta e movimento reduzido; clique ou teclado
+  avança, reinicia o intervalo e a última volta à primeira.
 - ModeSelection = disco tátil com quatro tabs permanentes + **uma** ficha.
   Clássico pré-selecionado. O nome só inspeciona; o CTA da ficha começa ou
   abre o setup.

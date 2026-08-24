@@ -85,6 +85,51 @@
   object-position: var(--object-position, 50% 50%);
 }
 
+.photoInteractionCue {
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 2rem);
+  gap: 0.55rem;
+  padding: 0.58rem 0.78rem;
+  border: 1px solid color-mix(in oklch, var(--cream) 62%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--cream) 70%, transparent);
+  box-shadow: 0 0.45rem 1.25rem color-mix(in oklch, var(--ink) 18%, transparent);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: home-photo-interaction-cue 2.15s var(--ease-out) 550ms both;
+}
+
+.photoInteractionMark {
+  width: 0.68rem;
+  height: 0.68rem;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.24rem color-mix(in oklch, var(--cream) 50%, transparent);
+}
+
+@keyframes home-photo-interaction-cue {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(0.35rem) scale(0.98);
+  }
+
+  18%, 78% {
+    opacity: 0.82;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .card figcaption {
   display: flex;
   justify-content: space-between;
@@ -94,19 +139,6 @@
   color: var(--ink);
   font-size: 0.76rem;
   font-weight: 750;
-}
-
-.nextHintArrow {
-  display: inline-block;
-}
-
-.card[data-cue="true"] .nextHintArrow {
-  animation: home-next-hint 820ms var(--ease-out) 700ms both;
-}
-
-@keyframes home-next-hint {
-  0%, 100% { opacity: 0.62; transform: translateX(0); }
-  48% { opacity: 1; transform: translateX(0.28rem); }
 }
 
 .photoButton:focus-visible {
@@ -131,6 +163,14 @@
   }
 
   .card figcaption { padding: 0.65rem 0.3rem 0.15rem; }
+
+  .photoInteractionCue {
+    right: 0.65rem;
+    bottom: 0.65rem;
+    max-width: calc(100% - 1.3rem);
+    padding: 0.52rem 0.68rem;
+    font-size: 0.68rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -138,5 +178,5 @@
     transition: none;
   }
 
-  .card[data-cue="true"] .nextHintArrow { animation: none; }
+  .photoInteractionCue { display: none; }
 }
