@@ -25,6 +25,10 @@ const BURST_COUNT: Readonly<Record<ResultPrototypeVariant, number>> = {
   rota: 0,
 }
 
+const SCORE_COUNTUP_DELAY_MS = 560
+const SCORE_STEP_GAP_MS = 150
+const SCORE_FIRST_CHANGE_MS = SCORE_COUNTUP_DELAY_MS + SCORE_STEP_GAP_MS
+
 type ShareState = 'idle' | 'pending' | 'shared' | 'copied' | 'manual'
 
 type CarimboLayoutProps = Readonly<{
@@ -346,8 +350,8 @@ function pieceStyle(variant: ResultPrototypeVariant, index: number): CSSProperti
       '--burst-left': '50%',
       '--burst-angle': `${index * (360 / count) - 90}deg`,
       '--burst-distance': `${8 + (index % 4) * 1.4}rem`,
-      '--burst-delay': `${180 + (index % 5) * 24}ms`,
-      '--burst-duration': `${1_050 + (index % 4) * 80}ms`,
+      '--burst-delay': `${SCORE_FIRST_CHANGE_MS + (index % 5) * 24}ms`,
+      '--burst-duration': `${700 + (index % 4) * 55}ms`,
     } as CSSProperties
   }
   return {
@@ -383,8 +387,8 @@ function animateSteps(target: number, setShown: (value: number) => void, onDone:
   }
   const values = stepValues(target)
   // Wait for the stamp-slam impact before counting, so the number settles into the seal.
-  const delay = 560
-  const gap = 150
+  const delay = SCORE_COUNTUP_DELAY_MS
+  const gap = SCORE_STEP_GAP_MS
   const start = performance.now()
   let frame = 0
   let step = -1

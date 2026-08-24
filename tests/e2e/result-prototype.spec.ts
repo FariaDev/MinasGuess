@@ -81,6 +81,53 @@ test('keeps Folha motion to one brief result beat', async ({ page }) => {
   await expect.poll(() => celebration.evaluate((element) => getComputedStyle(element).display)).toBe('none')
 })
 
+test('starts the Carimbo burst together with the score count-up', async ({ page }) => {
+  await page.addInitScript(() => {
+    type ResultMotionTiming = {
+      firstBurstStart: number | null
+      firstScoreChange: number | null
+    }
+    const timing: ResultMotionTiming = {
+      firstBurstStart: null,
+      firstScoreChange: null,
+    }
+    Reflect.set(window, '__resultMotionTiming', timing)
+
+    document.addEventListener('animationstart', (event) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      if (target.closest('[data-testid="result-prototype-celebration"]') && timing.firstBurstStart === null) {
+        timing.firstBurstStart = performance.now()
+      }
+    })
+
+    let initialScore: number | null = null
+    const sampleScore = () => {
+      const score = document.querySelector('[data-testid="result-prototype-score"]')
+      if (score) {
+        const value = Number(score.textContent)
+        if (initialScore === null) initialScore = value
+        if (value > initialScore && timing.firstScoreChange === null) {
+          timing.firstScoreChange = performance.now()
+        }
+      }
+      requestAnimationFrame(sampleScore)
+    }
+    requestAnimationFrame(sampleScore)
+  })
+
+  await page.goto('/?screen=result&prototype=board&variant=carimbo&state=perfect')
+  await expect(page.getByTestId('result-prototype-score')).toHaveText('600')
+  const timing = await page.evaluate(() => Reflect.get(window, '__resultMotionTiming') as {
+    firstBurstStart: number | null
+    firstScoreChange: number | null
+  })
+
+  expect(timing.firstBurstStart).not.toBeNull()
+  expect(timing.firstScoreChange).not.toBeNull()
+  expect(Math.abs(timing.firstBurstStart! - timing.firstScoreChange!)).toBeLessThanOrEqual(150)
+})
+
 test('closes Carimbo as a match result with MG seal and no city inspect', async ({ page }) => {
   await page.goto('/?screen=result&prototype=board&variant=carimbo&state=perfect')
 
