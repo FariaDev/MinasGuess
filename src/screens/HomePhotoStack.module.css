@@ -96,6 +96,19 @@
   font-weight: 750;
 }
 
+.nextHintArrow {
+  display: inline-block;
+}
+
+.card[data-cue="true"] .nextHintArrow {
+  animation: home-next-hint 820ms var(--ease-out) 700ms both;
+}
+
+@keyframes home-next-hint {
+  0%, 100% { opacity: 0.62; transform: translateX(0); }
+  48% { opacity: 1; transform: translateX(0.28rem); }
+}
+
 .photoButton:focus-visible {
   outline: 4px solid var(--clay);
   outline-offset: -5px;
@@ -125,4 +138,5 @@
     transition: none;
   }
 
+  .card[data-cue="true"] .nextHintArrow { animation: none; }
 }

@@ -5,7 +5,7 @@ import { ResponsiveImage } from './ResponsiveImage'
 import styles from './HomePhotoStack.module.css'
 
 const CYCLE_MS = 520
-const AUTO_ADVANCE_MS = 5_500
+const AUTO_ADVANCE_MS = 4_000
 
 const placements = [
   { x: '0rem', y: '0rem', rotation: '0.2deg', scale: '1' },
@@ -28,6 +28,7 @@ type CardStyle = CSSProperties & Readonly<{
 export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[] }>) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [cycling, setCycling] = useState<CyclingState>(null)
+  const [hasAdvanced, setHasAdvanced] = useState(false)
   const [interactionPaused, setInteractionPaused] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
@@ -59,6 +60,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     if (clues.length < 2) return
     const nextIndex = (activeIndex + 1) % clues.length
     clearCycleTimer()
+    setHasAdvanced(true)
 
     if (reduceMotion) {
       setActiveIndex(nextIndex)
@@ -113,6 +115,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
           aria-hidden={isActive ? undefined : true}
           className={styles.card}
           data-active={isActive}
+          data-cue={isActive && !hasAdvanced}
           data-departing={isDeparting}
           key={clue.assetId}
           style={cardStyle(index, safeActiveIndex, clues.length)}
@@ -136,7 +139,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
           </button>
           <figcaption aria-live={isActive ? 'polite' : undefined}>
             <span>Pista {index + 1} de {clues.length}</span>
-            <span>Próxima foto <span aria-hidden="true">→</span></span>
+            <span>Próxima foto <span aria-hidden="true" className={styles.nextHintArrow}>→</span></span>
           </figcaption>
         </figure>
       })}

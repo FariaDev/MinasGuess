@@ -6,8 +6,9 @@ test('auto-advances the Home photo stack with the existing transition and keeps 
 
   const viewer = page.getByTestId('atlas-clue-viewer')
   await expect(viewer).toHaveAttribute('data-auto-rotation', 'running')
-  await expect(viewer).toHaveAttribute('data-auto-rotation-delay', '5500')
-  await expect.poll(() => viewer.locator('figure[data-active="true"] figcaption').textContent(), { timeout: 7_000 }).toContain('Pista 2 de 4')
+  await expect(viewer).toHaveAttribute('data-auto-rotation-delay', '4000')
+  await expect.poll(() => viewer.locator('[data-cue="true"]').getByText('→').evaluate((arrow) => getComputedStyle(arrow).animationName)).toContain('home-next-hint')
+  await expect.poll(() => viewer.locator('figure[data-active="true"] figcaption').textContent(), { timeout: 5_500 }).toContain('Pista 2 de 4')
   await expect.poll(() => viewer.locator('figure[data-active="true"]').evaluate((card) => getComputedStyle(card).transitionDuration)).toContain('0.52s')
 
   await page.getByRole('button', { name: 'Mostrar próxima pista 3 de 4' }).click()
