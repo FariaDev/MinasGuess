@@ -20,7 +20,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 3296x2472 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3296x2472 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Frame 0 substituído para fortalecer Caxambu no Challenge."
   },
   {
@@ -44,7 +44,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 2592x1936 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2592x1936 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Frame 1 substituído por apoio visual do Parque das Águas."
   },
   {
@@ -69,7 +69,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Substitui o frame 0 por Matriz com licença pública verificável; orientação EXIF corrigida antes do crop."
   },
   {
@@ -90,7 +90,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from Wikimedia Commons and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-22.",
+    "processing": "Baixado do Wikimedia Commons, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-22.",
     "notes": "Plan 019 public-release replacement for the previous team-submission Divino monument frame; keeps a religious/local landmark as the support clue.",
     "spriteFile": "images/img_eloi_mendes-animation 1-001.png",
     "width": 1290,
@@ -118,7 +118,7 @@
     "usageTerms": "Creative Commons Attribution 2.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded the original 4000x3000 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4000x3000 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Substituição pós-auditoria: a fonte original oferece mais definição e não depende de thumbnail ampliada."
   },
   {
@@ -143,7 +143,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Boa cidade nova; cachoeira/parque dão pista natural forte."
   },
   {
@@ -168,7 +168,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 4.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source, manually cropped to remove visible timestamp, and exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado manualmente para remover o carimbo de data visível e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Substitui o frame 0 por versão de fonte pública clara, mantendo a UNIFEI como pista principal; crop final removeu timestamp da foto original."
   },
   {
@@ -189,7 +189,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded the original Commons 2592×1728 JPEG on 2026-08-16; crop x=0 y=280 w=1856 h=1448 and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Vista da Pedra Aguda.jpg because the live crop was a generic valley without the peak.",
+    "processing": "Baixado o JPEG original 2592×1728 do Commons em 2026-08-16; recorte x=0 y=280 w=1856 h=1448 e redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Vista da Pedra Aguda.jpg porque o recorte usado no jogo mostrava um vale genérico sem o pico.",
     "notes": "Substituição 2026-08-16: cidade + silhueta da Pedra Aguda, não panorama de morro.",
     "spriteFile": "images/img_itajuba-animation 1-001.png",
     "width": 1290,
@@ -214,7 +214,7 @@
     "usageTerms": "Creative Commons Attribution 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from Wikimedia Commons and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-22; promoted from frame 1 to frame 0 in Plan 025 so Challenge starts with a clearer Itamonte clue.",
+    "processing": "Baixado do Wikimedia Commons, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-22; promovido do quadro 1 para o quadro 0 no Plano 025 para que o Desafio comece com uma pista mais clara de Itamonte.",
     "notes": "Plan 025 visual-curation reorder: church is now the primary Itamonte frame because it is more specific than the generic mountain-road view.",
     "spriteFile": "images/img_itamonte-animation 1-000.png",
     "width": 1290,
@@ -239,7 +239,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded the original Commons 3296×2472 JPEG on 2026-08-16; crop x=360 y=0 w=2436 h=1900 (cuts the 06/01/2012 date) and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces the generic BR-354 Mantiqueira panorama.",
+    "processing": "Baixado o JPEG original 3296×2472 do Commons em 2026-08-16; recorte x=360 y=0 w=2436 h=1900, removendo a data 06/01/2012, e redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui o panorama genérico da BR-354 na Mantiqueira.",
     "notes": "Substituição 2026-08-16: marco rochoso nomeável. O original é um pouco mole.",
     "spriteFile": "images/img_itamonte-animation 1-001.png",
     "width": 1290,
@@ -268,7 +268,7 @@
     "usageTerms": "Creative Commons Attribution 2.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Excelente complemento urbano/histórico para Lavras; prioridade de merge."
   },
   {
@@ -293,7 +293,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Boa pista universitária e resolve parte do problema atual de Lavras; testar corte final."
   },
   {
@@ -318,7 +318,7 @@
     "usageTerms": "Original autorizado pela equipe para uso no MinasGuess.",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Restored the 1290x1006 team-submission PNG as Machado frame 0 on 2026-08-13, replacing the Brazlândia sanctuary misattribution. No upscale.",
+    "processing": "Restaurado o PNG 1290x1006 enviado pela equipe como quadro 0 de Machado em 2026-08-13, substituindo a atribuição incorreta ao santuário de Brazlândia. Sem ampliação.",
     "notes": "Aerial of the 1981 artificial lake. Restored by owner request after Commons had no Machado substitute."
   },
   {
@@ -339,7 +339,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from Wikimedia Commons and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-22.",
+    "processing": "Baixado do Wikimedia Commons, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-22.",
     "notes": "Unchanged Commons secondary frame. Primary clue is the restored Prainha aerial.",
     "spriteFile": "images/img_machado-animation 1-001.png",
     "width": 1290,
@@ -368,7 +368,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 4.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Excelente para gameplay; corte preserva parque/fonte com boa leitura."
   },
   {
@@ -393,7 +393,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 4.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Boa imagem arquitetônica; corte central funciona, apesar de árvore/faixa inferior."
   },
   {
@@ -418,7 +418,7 @@
     "usageTerms": "Creative Commons Attribution 4.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Theatro passou para frame 0 para ser a pista principal no Challenge."
   },
   {
@@ -439,7 +439,7 @@
     "usageTerms": "Public domain",
     "attributionRequired": false,
     "copyrightRisk": "low",
-    "processing": "Downloaded from Wikimedia Commons and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-22.",
+    "processing": "Baixado do Wikimedia Commons, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-22.",
     "notes": "Plan 019 public-release replacement for the previous team-submission Praça Senador José Bento/Catedral frame; keeps the central cathedral clue.",
     "spriteFile": "images/img_pouso_alegre-animation 1-001.png",
     "width": 1290,
@@ -468,7 +468,7 @@
     "usageTerms": "Creative Commons Attribution 2.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Baixado o original Commons 4464×2976; center crop e redução para 1290×1006 PNG 8-bit sRGB em 2026-08-02, sem ampliação.",
+    "processing": "Baixado o arquivo original 4464×2976 do Commons; recortado ao centro e reduzido para PNG 1290×1006 sRGB de 8 bits em 2026-08-02, sem ampliação.",
     "notes": "Gate B 2026-08-02: pista urbana principal com fachada e marca do Inatel; substitui a vista panorâmica fraca. AssetId e ordem preservados."
   },
   {
@@ -494,7 +494,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 5184×3456 Flickr file, center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-10; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5184×3456 do Flickr, recortado ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-10, sem ampliação artificial.",
     "notes": "Replaces the generic Rio Sapucaí frame after a deeper open-license search. The sanctuary is a city-specific landmark and complements Inatel with identifiable religious architecture."
   },
   {
@@ -519,7 +519,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 4.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Pista forte e compatível com a identidade atual do jogo; testar corte."
   },
   {
@@ -544,7 +544,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Boa, mas vertical; aprovar só se o corte preservar a pirâmide."
   },
   {
@@ -569,7 +569,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded the original Commons 3648×2736 JPEG on 2026-08-16; crop x=570 y=780 w=2508 h=1956 and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Serra de Três Pontas - panoramio.jpg because the live crop hid the three peaks behind a soybean field.",
+    "processing": "Baixado o JPEG original 3648×2736 do Commons em 2026-08-16; recorte x=570 y=780 w=2508 h=1956 e redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Serra de Três Pontas - panoramio.jpg porque o recorte usado no jogo ocultava os três picos atrás de uma plantação de soja.",
     "notes": "Substituição 2026-08-16: as três pontas da serra ficam legíveis, com cafezal."
   },
   {
@@ -594,7 +594,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from candidate source and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-15.",
+    "processing": "Baixado da fonte candidata, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-15.",
     "notes": "Boa segunda pista cultural/religiosa para equilibrar a Serra de Três Pontas."
   },
   {
@@ -615,7 +615,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Downloaded from Wikimedia Commons and center-cropped/exported to 1290x1006 PNG for MinasGuess on 2026-06-22.",
+    "processing": "Baixado do Wikimedia Commons, recortado ao centro e exportado como PNG 1290x1006 para o MinasGuess em 2026-06-22.",
     "notes": "Plan 019 public-release replacement for the previous team-submission station frame; preserves the original Estação Ferroviária clue.",
     "spriteFile": "images/img_varginha-animation 1-000.png",
     "width": 1290,
@@ -640,7 +640,7 @@
     "usageTerms": "Creative Commons Attribution-Share Alike 3.0",
     "attributionRequired": true,
     "copyrightRisk": "low",
-    "processing": "Baixado do original Commons 3648x2736; recorte manual 2736x2131 centralizado na nave e exportação 1290x1006 PNG 8-bit sRGB em 2026-08-01, sem ampliação.",
+    "processing": "Baixado o arquivo original 3648x2736 do Commons; recorte manual 2736x2131 centralizado na nave e exportação em PNG 1290x1006 sRGB de 8 bits em 2026-08-01, sem ampliação.",
     "notes": "Substitui o arquivo corrompido em mosaico; mantém o assetId varginha-2 e a posição secundária, com leitura noturna limpa do monumento e sem texto embutido.",
     "spriteFile": "images/img_varginha-animation 1-001.png",
     "width": 1290,
@@ -668,7 +668,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2336x1560 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2336x1560 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: pista natural de cachoeira."
   },
   {
@@ -692,7 +692,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 4656x2218 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4656x2218 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: apoio de paisagem serrana."
   },
   {
@@ -716,7 +716,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original Commons 3888×2592 JPEG on 2026-08-16; center-weighted crop (x=202, full height, width 3324) and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Apitando (3497743043).jpg because the live crop showed the PASSA QUATRO station sign.",
+    "processing": "Baixado o JPEG original 3888×2592 do Commons em 2026-08-16; recorte com peso central, x=202, altura total e largura 3324, seguido de redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Apitando (3497743043).jpg porque o recorte usado no jogo mostrava a placa da estação PASSA QUATRO.",
     "notes": "Substituição 2026-08-16: mesma locomotiva 332, sem letreiro da cidade."
   },
   {
@@ -740,7 +740,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded a 1920px Commons derivative of the original 2048x1536 file, cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixada uma derivação de 1920 px do Commons a partir do arquivo original 2048x1536, recortada na proporção do projeto e reduzida para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Substituição pós-auditoria: Grande Túnel/Garganta do Embaú em fonte aberta revisada no Commons."
   },
   {
@@ -764,7 +764,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 1632x1224 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 1632x1224 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: marco religioso forte."
   },
   {
@@ -788,7 +788,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 2592x1936 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2592x1936 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: apoio natural."
   },
   {
@@ -812,7 +812,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 1944x2592 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 1944x2592 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Substituição pós-auditoria: fotografia pública da Igreja Nossa Senhora de Lourdes, sem frame de vídeo ampliado."
   },
   {
@@ -836,7 +836,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 2592x1944 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2592x1944 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Substituição pós-auditoria: vista urbana pública da rua da Igreja Matriz, sem ampliar o antigo frame panorâmico."
   },
   {
@@ -861,7 +861,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original Commons 3648×2736 JPEG on 2026-08-16; crop x=240 y=620 w=2716 h=2116 and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Vista do Pico do Gavião.jpg (generic valley from the ridge).",
+    "processing": "Baixado o JPEG original 3648×2736 do Commons em 2026-08-16; recorte x=240 y=620 w=2716 h=2116 e redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Vista do Pico do Gavião.jpg, que mostrava um vale genérico visto da crista.",
     "notes": "Substituição 2026-08-16: núcleo urbano e serra, não vale vazio."
   },
   {
@@ -885,7 +885,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original Commons 2576×1932 JPEG on 2026-08-16; crop x=40 y=120 w=2320 h=1810 and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Andradas - Vôo Livre - Pico do Gavião - panoramio.jpg (paragliders over eucalyptus, no ramp).",
+    "processing": "Baixado o JPEG original 2576×1932 do Commons em 2026-08-16; recorte x=40 y=120 w=2320 h=1810 e redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Andradas - Vôo Livre - Pico do Gavião - panoramio.jpg, que mostrava parapentes sobre eucaliptos, sem a rampa.",
     "notes": "Substituição 2026-08-16: asa-delta e decolagem no pico, não só lavoura."
   },
   {
@@ -909,7 +909,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: referência urbana e religiosa."
   },
   {
@@ -933,7 +933,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: paisagem urbana e entorno do Lago de Furnas."
   },
   {
@@ -957,7 +957,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: marco natural decisivo."
   },
   {
@@ -981,7 +981,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: apoio com cachoeira."
   },
   {
@@ -1005,7 +1005,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: pista de cachoeira."
   },
   {
@@ -1029,7 +1029,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: apoio arquitetônico."
   },
   {
@@ -1053,7 +1053,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: Monte Verde e a serra."
   },
   {
@@ -1077,7 +1077,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original Commons 3648×5472 JPEG on 2026-08-16; crop y=180 height=2845 (full width) over the chalet facade and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Camanducaia (Minas Gerais) - Panorama.jpg, a generic valley view.",
+    "processing": "Baixado o JPEG original 3648×5472 do Commons em 2026-08-16; recorte y=180, altura=2845 e largura total sobre a fachada do chalé, seguido de redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Camanducaia (Minas Gerais) - Panorama.jpg, uma vista genérica do vale.",
     "notes": "Substituição 2026-08-16: chalé de Monte Verde, sem letreiro."
   },
   {
@@ -1101,7 +1101,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4608x3456 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG on 2026-08-02; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4608x3456 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 em 2026-08-02, sem ampliação artificial.",
     "notes": "Substituição pós-revisão: detalhe frontal da Catedral sem painel de carro ou interface visível; mantém o mesmo assetId e a mesma ordem."
   },
   {
@@ -1125,7 +1125,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: praça e conjunto histórico."
   },
   {
@@ -1149,7 +1149,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original Commons 2472×3296 JPEG on 2026-08-16; crop y=120 height=1928 (full width) to keep the bandstand roof and exclude the embedded date 05/01/2012, then reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces the cafezal frame after player complaints that it was too generic.",
+    "processing": "Baixado o JPEG original 2472×3296 do Commons em 2026-08-16; recorte y=120, altura=1928 e largura total para manter o telhado do coreto e excluir a data embutida 05/01/2012, seguido de redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui o quadro do cafezal após relatos de jogadores de que ele era genérico demais.",
     "notes": "Substituição 2026-08-16: coreto da praça, sem data embutida."
   },
   {
@@ -1173,7 +1173,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3296x2472 Commons file, top-cropped to 2630x2051 to remove the embedded yellow camera timestamp, then reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3296x2472 do Commons, recortado pelo topo para 2630x2051 a fim de remover o carimbo amarelo de data da câmera e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: Matriz e centro urbano."
   },
   {
@@ -1197,7 +1197,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: igreja central identificável."
   },
   {
@@ -1221,7 +1221,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: Mantiqueira e paisagem rural."
   },
   {
@@ -1245,7 +1245,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: Casino do Lago e estância."
   },
   {
@@ -1269,7 +1269,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: mata protegida e Nova Baden."
   },
   {
@@ -1293,7 +1293,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original Commons 4624×3468 JPEG on 2026-08-16; slight side crop (x=88, width 4447, full height) and reduction to 1290×1006 PNG 8-bit sRGB, no upscale. Replaces File:Monte Sião - Cerâmica 01.jpg because the live frame showed a city-name sticker on a lid.",
+    "processing": "Baixado o JPEG original 4624×3468 do Commons em 2026-08-16; pequeno recorte lateral, x=88, largura 4447 e altura total, seguido de redução para PNG 1290×1006 sRGB de 8 bits, sem ampliação. Substitui File:Monte Sião - Cerâmica 01.jpg porque o quadro usado no jogo mostrava um adesivo com o nome da cidade em uma tampa.",
     "notes": "Substituição 2026-08-16: tigelas azul e branca sem etiqueta."
   },
   {
@@ -1317,7 +1317,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: apoio com paisagem urbana."
   },
   {
@@ -1341,7 +1341,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2848x2134 Commons file, left-anchored-cropped to 2670x2082 to keep the monument and city view without the peripheral pole, then reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2848x2134 do Commons, recortado com âncora à esquerda para 2670x2082 a fim de manter o monumento e a vista da cidade sem o poste periférico, e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: Menino da Porteira como pista cultural."
   },
   {
@@ -1365,7 +1365,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 1841x1080 Commons file, center-cropped to 1384x1080 and reduced to 1290x1006 PNG for MinasGuess on 2026-08-01; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 1841x1080 do Commons, recortado ao centro para 1384x1080 e reduzido para PNG 1290x1006 para o MinasGuess em 2026-08-01, sem ampliação artificial.",
     "notes": "Nova cidade: apoio com panorama local."
   },
   {
@@ -1389,7 +1389,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: Parque das Águas."
   },
   {
@@ -1413,7 +1413,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: Trem das Águas e ferrovia turística."
   },
   {
@@ -1437,7 +1437,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4160x3120 Commons file, center-cropped to the project aspect ratio and reduced to 1290x1006 PNG on 2026-08-02; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4160x3120 do Commons, recortado ao centro na proporção do projeto e reduzido para PNG 1290x1006 em 2026-08-02, sem ampliação artificial.",
     "notes": "Substituição pós-revisão: praça e estátua completas no enquadramento, sem cortar a cabeça ou o troféu; mantém o mesmo assetId e a mesma ordem."
   },
   {
@@ -1461,7 +1461,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded/cropped to 1290x1006 for MinasGuess on 2026-08-01; source image and original URL are preserved for attribution.",
+    "processing": "Baixado e recortado para 1290x1006 para o MinasGuess em 2026-08-01; a imagem-fonte e a URL original foram preservadas para atribuição.",
     "notes": "Nova cidade: Museu Terra do Rei e memória esportiva."
   },
   {
@@ -1485,7 +1485,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2560×1920 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2560×1920 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Telescópio de 1,6 m do Observatório do Pico dos Dias; paired with a complementary primary view to avoid a single-theme portrait of Brazópolis."
   },
   {
@@ -1509,7 +1509,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 4728×2520 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4728×2520 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Vista urbana de Brazópolis e Igreja Matriz; paired with a complementary cultural/urban view to avoid a single-theme portrait of Brazópolis."
   },
   {
@@ -1533,7 +1533,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4608×3456 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4608×3456 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Igreja Matriz do Divino Espírito Santo; paired with a complementary primary view to avoid a single-theme portrait of Cristina."
   },
   {
@@ -1557,7 +1557,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 5184×3456 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5184×3456 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Cristina entre as montanhas da Mantiqueira; paired with a complementary cultural/urban view to avoid a single-theme portrait of Cristina."
   },
   {
@@ -1581,7 +1581,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 3456×4608 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3456×4608 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Festa do Maior Pé de Moleque; paired with a complementary primary view to avoid a single-theme portrait of Piranguinho."
   },
   {
@@ -1605,7 +1605,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 2000×3008 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2000×3008 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Igreja Matriz Santa Isabel e São Benedito; paired with a complementary cultural/urban view to avoid a single-theme portrait of Piranguinho."
   },
   {
@@ -1629,7 +1629,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4128×2322 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4128×2322 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Catedral de Nossa Senhora das Dores; paired with a complementary primary view to avoid a single-theme portrait of Guaxupé."
   },
   {
@@ -1653,7 +1653,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3456×2304 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3456×2304 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Praça e fonte de Guaxupé; paired with a complementary cultural/urban view to avoid a single-theme portrait of Guaxupé."
   },
   {
@@ -1677,7 +1677,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2806×1925 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2806×1925 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Antiga Guapé antes da inundação; paired with a complementary primary view to avoid a single-theme portrait of Guapé."
   },
   {
@@ -1701,7 +1701,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3648×2736 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3648×2736 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Parque Ecológico do Paredão; paired with a complementary cultural/urban view to avoid a single-theme portrait of Guapé."
   },
   {
@@ -1725,7 +1725,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 3296×2472 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3296×2472 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Theatro Municipal de Cambuquira; paired with a complementary primary view to avoid a single-theme portrait of Cambuquira."
   },
   {
@@ -1749,7 +1749,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3296×2472 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3296×2472 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Fonte Roxo Rodrigues no Parque das Águas; paired with a complementary cultural/urban view to avoid a single-theme portrait of Cambuquira."
   },
   {
@@ -1773,7 +1773,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4912×2760 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4912×2760 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Complexo da Zilda; paired with a complementary primary view to avoid a single-theme portrait of Carrancas."
   },
   {
@@ -1797,7 +1797,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 2400×1800 Wikimedia Commons file, manually center-cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-09; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2400×1800 do Wikimedia Commons, recortado manualmente ao centro para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-09, sem ampliação artificial.",
     "notes": "Editorial expansion: Igreja Matriz Nossa Senhora da Conceição; paired with a complementary cultural/urban view to avoid a single-theme portrait of Carrancas."
   },
   {
@@ -1821,7 +1821,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2048×1536 Wikimedia Commons file, left-biased cropped toward the cinema facade (tree dominates the original center) to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2048×1536 do Wikimedia Commons, recortado com viés à esquerda em direção à fachada do cinema, pois a árvore domina o centro do original, para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Cine Vitória on the main square; paired with Fazenda Traituba. Queijaria Cruzília rejected as a quiz spoiler."
   },
   {
@@ -1845,7 +1845,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 5184×3888 Wikimedia Commons file, manually cropped around the casarão to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5184×3888 do Wikimedia Commons, recortado manualmente ao redor do casarão para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Fazenda Traituba; complementary rural heritage to Cine Vitória."
   },
   {
@@ -1869,7 +1869,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 7564×5000 Wikimedia Commons file, cropped toward the waterfall and water-level canyon to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 7564×5000 do Wikimedia Commons, recortado em direção à cachoeira e ao cânion no nível da água para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: water-level canyon of Furnas; paired with the high mirante view to avoid two identical cliff walls."
   },
   {
@@ -1893,7 +1893,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 4272×2848 Wikimedia Commons file, cropped to the river bend from the mirante to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4272×2848 do Wikimedia Commons, recortado para the river bend from the mirante to 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Mirante do Lago de Furnas; complementary high viewpoint to the water-level canyon."
   },
   {
@@ -1917,7 +1917,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4160×3120 Wikimedia Commons file, manually cropped to the civic facade to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4160×3120 do Wikimedia Commons, recortado manualmente para a fachada cívica em 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Antigo Fórum; FORUM lettering does not name the city. Avenida da Moda was rejected as too generic."
   },
   {
@@ -1941,7 +1941,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 5520×3680 Wikimedia Commons file, cropped around Praça do Rosário and Casa da Cultura to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5520×3680 do Wikimedia Commons, recortado ao redor da Praça do Rosário e da Casa da Cultura para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: aerial of Praça do Rosário and Casa da Cultura; pairs civic heritage with the urban scale of the southwest polo."
   },
   {
@@ -1965,7 +1965,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 1632×1224 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 1632×1224 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Avião Monumento as the distinctive municipal symbol; paired with the Matriz."
   },
   {
@@ -1989,7 +1989,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3264×2448 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3264×2448 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Matriz as confirmation; the airplane remains the primary clue."
   },
   {
@@ -2013,7 +2013,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 3216×4288 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3216×4288 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Cruzeiro overlook of the seat and range; paired with the polvilho frame."
   },
   {
@@ -2037,7 +2037,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 1440×1440 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 1440×1440 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: historic polvilho Caribé drying; complementary economic identity to the Cruzeiro view."
   },
   {
@@ -2061,7 +2061,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4608×3456 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4608×3456 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Matriz as the urban clue; paired with the named dam."
   },
   {
@@ -2085,7 +2085,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 4230×1440 Wikimedia Commons file, cropped to keep spillway and powerhouse at 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4230×1440 do Wikimedia Commons, recortado para keep spillway and powerhouse at 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: named Rio Grande dam, not a generic waterfall."
   },
   {
@@ -2109,7 +2109,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 5472×3648 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5472×3648 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: hillside sanctuary statue; the mirante with the city name was rejected as a spoiler."
   },
   {
@@ -2133,7 +2133,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 5472×3648 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5472×3648 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: parish church as the second urban/religious frame."
   },
   {
@@ -2157,7 +2157,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2592×1944 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2592×1944 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: named red rock that gives the town its identity."
   },
   {
@@ -2181,7 +2181,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 2560×1440 Wikimedia Commons file, recropped at x=0 so walkway, gates and channel remain the subject at 1290×1006, then converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2560×1440 do Wikimedia Commons, recortado novamente em x=0 para manter passarela, comportas e canal como assunto em 1290×1006, e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: UHE São Bernardo recropped so the plant still reads on mobile."
   },
   {
@@ -2205,7 +2205,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4608×3456 Wikimedia Commons file, recropped PV-B (x=3008,y=500,w=1600,h=1248 then reduced) so COLOMBO stays readable on 360×740, converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4608×3456 do Wikimedia Commons, recortado novamente em PV-B, x=3008 y=500 w=1600 h=1248 e depois reduzido, para que COLOMBO permaneça legível em 360×740; convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Live recrop 2026-08-12: COLOMBO + green pilasters survive mobile. Dual KEEP PV+QO."
   },
   {
@@ -2229,7 +2229,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 4096×3072 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4096×3072 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: festival beside the Matriz; waterfalls stay out of the final pair."
   },
   {
@@ -2253,7 +2253,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4000×3000 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4000×3000 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Matriz with two towers; paired with the Festa do Rosário."
   },
   {
@@ -2277,7 +2277,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3648×2736 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3648×2736 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: 2011 Festa do Rosário/congada; flash is within the dual-KEEP 8/10 floor."
   },
   {
@@ -2301,7 +2301,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 3840×2160 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3840×2160 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Cachoeira Grande as the named waterfall; paired with the 2022 seat."
   },
   {
@@ -2325,7 +2325,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 5472×3648 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 5472×3648 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: 2022 aerial of the seat with the matriz still readable on mobile."
   },
   {
@@ -2349,7 +2349,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 2576×1932 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 2576×1932 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: Praça da Matriz; paired with the metal bridge. Not São Sebastião da Bela Vista or São Sebastião do Paraíso."
   },
   {
@@ -2373,7 +2373,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 3648×2736 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 3648×2736 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: red metal truss still reads as a bridge on 360×740."
   },
   {
@@ -2397,7 +2397,7 @@
     "attributionRequired": false,
     "copyrightRisk": "low",
     "gameplayUse": "primary",
-    "processing": "Downloaded the original 4288×3216 Wikimedia Commons file, cropped 2580×2012+0+100 to keep the crossing sign and tracks, reduced to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 4288×3216 do Wikimedia Commons, recortado em 2580×2012+0+100 para manter a placa do cruzamento e os trilhos, reduzido para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: railway crossing; FERREA and tracks remain readable on 360×740."
   },
   {
@@ -2421,7 +2421,7 @@
     "attributionRequired": true,
     "copyrightRisk": "low",
     "gameplayUse": "secondary",
-    "processing": "Downloaded the original 1600×1200 Wikimedia Commons file, cropped to 1290×1006 and converted to 8-bit sRGB PNG for MinasGuess on 2026-08-12; no artificial enlargement.",
+    "processing": "Baixado o arquivo original 1600×1200 do Wikimedia Commons, recortado para 1290×1006 e convertido em PNG sRGB de 8 bits para o MinasGuess em 2026-08-12, sem ampliação artificial.",
     "notes": "Editorial expansion: two brick kiln towers; still readable as a pair on 360×740."
   }
 ]

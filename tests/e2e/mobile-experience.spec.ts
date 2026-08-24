@@ -143,6 +143,18 @@ test('keeps the Collection Album grid contained and survives 200% text', async (
   await expectNoDocumentOverflow(page)
 })
 
+test('keeps the Credits source browser searchable and contained on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/?screen=credits')
+  await page.getByText('Ver os 100 registros individuais').click()
+  await page.getByRole('searchbox', { name: 'Buscar cidade ou autor' }).fill('Lavras')
+
+  await expect(page.getByRole('status')).toHaveText('2 de 100 registros')
+  await expect(page.locator('[data-source-record]')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: /^Abrir fonte de / })).toHaveCount(2)
+  await expectNoDocumentOverflow(page)
+})
+
 async function expectNoDocumentOverflow(page: Page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 }

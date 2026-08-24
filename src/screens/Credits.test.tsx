@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Credits } from './Credits'
 
@@ -36,7 +36,7 @@ describe('credits screen', () => {
     expect(screen.getByText('Contexto do projeto e do evento')).toBeVisible()
     expect(screen.getByText('Mascotes FETIN')).toBeVisible()
     expect(screen.getByText('Construct 3')).toBeVisible()
-    expect(screen.getByText('Primeiro protótipo e versão do jogo')).toBeVisible()
+    expect(screen.getByText('Primeiro protótipo, hoje arquivado')).toBeVisible()
     expect(screen.getByText('OpenAI/Codex')).toBeVisible()
     expect(screen.getByText('SpaceXAI/Grok Build')).toBeVisible()
     expect(screen.getAllByText('Auxílio na programação')).toHaveLength(2)
@@ -52,12 +52,47 @@ describe('credits screen', () => {
     expect(screen.queryByText(/sem exigência de atribuição/i)).toBeNull()
   })
 
+  it('groups image records by city, gives every source a distinct name, and filters the list', () => {
+    render(<Credits onBack={vi.fn()} />)
+
+    fireEvent.click(screen.getByText('Ver os 100 registros individuais'))
+
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(50)
+    const sourceLinks = screen.getAllByRole('link', { name: /^Abrir fonte de / })
+    expect(sourceLinks).toHaveLength(100)
+    expect(new Set(sourceLinks.map((link) => link.getAttribute('aria-label'))).size).toBe(100)
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar cidade ou autor' }), {
+      target: { value: 'Lavras' },
+    })
+
+    expect(screen.getByRole('status')).toHaveTextContent('2 de 100 registros')
+    expect(screen.getByRole('heading', { level: 3, name: 'Lavras' })).toBeVisible()
+    expect(screen.queryByRole('heading', { level: 3, name: 'Varginha' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Abrir fonte de / })).toHaveLength(2)
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar cidade ou autor' }), {
+      target: { value: 'cidade que não existe' },
+    })
+    expect(screen.getByText('Nenhum registro encontrado para “cidade que não existe”.')).toBeVisible()
+  })
+
+  it('keeps every processing description in Portuguese', () => {
+    render(<Credits onBack={vi.fn()} />)
+
+    const descriptions = screen.getAllByText(/^Alterações:/)
+    expect(descriptions).toHaveLength(100)
+    for (const description of descriptions) {
+      expect(description).not.toHaveTextContent(/Downloaded|Restored|cropped|converted|Replaces|upscale/i)
+    }
+  })
+
   it('offers a contact mailto link', () => {
     render(<Credits onBack={vi.fn()} />)
 
     const contact = screen.getByTestId('credits-contact')
     expect(contact).toHaveAttribute('href', expect.stringContaining('mailto:fariadev147@hotmail.com'))
-    expect(contact).toHaveTextContent('Entre em contato')
+    expect(contact).toHaveTextContent('Reportar crédito ou licença')
     expect(contact).toHaveTextContent('fariadev147@hotmail.com')
   })
 })

@@ -258,7 +258,10 @@ function assertSourceRights(source: RawSource, cityId: string, order: number): v
   requiredString(source.author ?? source.artist, `${label} source author`)
   requiredString(source.credit, `${label} credit/evidence`)
   requiredString(source.usageTerms, `${label} license terms`)
-  requiredString(source.processing, `${label} processing record`)
+  const processingRecord = requiredString(source.processing, `${label} processing record`)
+  if (/\b(?:Downloaded|Restored|cropped|converted|Replaces|upscale|source image|live crop|team-submission)\b/i.test(processingRecord)) {
+    throw new Error(`Processing record must be written in Portuguese for ${label}`)
+  }
 
   const sourceUrl = requiredUrl(source.sourceUrl, `${label} source URL`)
   const imageUrl = requiredUrl(source.imageUrl, `${label} image URL`)

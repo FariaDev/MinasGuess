@@ -41,6 +41,20 @@ test('City Notebook and enlarged photograph have no automated structural WCAG A/
   await expectAxeClean(page)
 })
 
+test('Credits source search has distinct links and no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Expanded Credits accessibility runs once on desktop')
+  await page.goto('/?screen=credits')
+  await page.getByText('Ver os 100 registros individuais').click()
+  const search = page.getByRole('searchbox', { name: 'Buscar cidade ou autor' })
+  await search.fill('Lavras')
+  await expect(page.locator('[data-source-record]')).toHaveCount(2)
+  const sourceNames = await page.getByRole('link', { name: /^Abrir fonte de / }).evaluateAll((links) => (
+    links.map((link) => link.getAttribute('aria-label'))
+  ))
+  expect(new Set(sourceNames).size).toBe(2)
+  await expectAxeClean(page)
+})
+
 test('Quiz hint ticket has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Hint dialog accessibility runs once on desktop')
   await page.goto('/?screen=quiz')

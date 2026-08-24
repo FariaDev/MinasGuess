@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema } from '../content/schema'
 import { CONTACT_EMAIL, contactMailto } from '../util/external-links'
@@ -11,8 +12,35 @@ const licenseCounts = Array.from(attributions.reduce((counts, record) => {
   counts.set(record.license.name, (counts.get(record.license.name) ?? 0) + 1)
   return counts
 }, new Map<string, number>())).sort(([first], [second]) => first.localeCompare(second))
+type AttributionRecord = (typeof attributions)[number]
+
+function normalizedSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim()
+}
 
 export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
+  const [sourceQuery, setSourceQuery] = useState('')
+  const query = normalizedSearch(sourceQuery)
+  const visibleAttributions = query
+    ? attributions.filter((record) => normalizedSearch([
+        record.city,
+        record.landmark,
+        record.author,
+        record.title,
+        record.license.name,
+      ].join(' ')).includes(query))
+    : attributions
+  const sourceGroups = Array.from(visibleAttributions.reduce((groups, record) => {
+    const group = groups.get(record.cityId)
+    if (group) group.records.push(record)
+    else groups.set(record.cityId, { city: record.city, cityId: record.cityId, records: [record] })
+    return groups
+  }, new Map<string, { city: string; cityId: string; records: AttributionRecord[] }>()).values())
+
   return <section className={styles.credits} aria-labelledby="credits-title">
     <header className={styles.masthead}>
       <div>
@@ -47,7 +75,7 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
             </div>
             <div>
               <dt>Construct 3</dt>
-              <dd>Primeiro protótipo e versão do jogo</dd>
+              <dd>Primeiro protótipo, hoje arquivado</dd>
             </div>
             <div>
               <dt>OpenAI/Codex</dt>
@@ -78,15 +106,43 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
         </ul>
         <details className={styles.sourceDetails}>
           <summary>Ver os {attributions.length} {attributionLabel} individuais</summary>
-          <ul className={styles.sourceList}>
-            {attributions.map((record) => <li className={styles.sourceItem} key={record.id}>
-              <strong>{record.city}</strong>
-              <span>{record.author} · {record.license.name}</span>
-              <small>{record.title}</small>
-              <small>Alterações: {record.processing}</small>
-              <a href={record.sourceUrl} target="_blank" rel="noreferrer">Abrir fonte registrada</a>
-            </li>)}
-          </ul>
+          <div className={styles.sourceBrowser} data-testid="credits-source-browser">
+            <div className={styles.sourceTools}>
+              <label htmlFor="credits-source-search">Buscar cidade ou autor</label>
+              <div className={styles.sourceSearchRow}>
+                <input
+                  id="credits-source-search"
+                  onChange={(event) => setSourceQuery(event.currentTarget.value)}
+                  placeholder="Ex.: Lavras ou Paulo JC Nogueira"
+                  type="search"
+                  value={sourceQuery}
+                />
+                {sourceQuery ? <button onClick={() => setSourceQuery('')} type="button">Limpar</button> : null}
+              </div>
+              <p aria-live="polite" className={styles.sourceResultCount} role="status">
+                {visibleAttributions.length} de {attributions.length} registros
+              </p>
+            </div>
+            {sourceGroups.length > 0 ? <ul className={styles.sourceCityList} data-testid="credits-source-results">
+              {sourceGroups.map((group) => <li className={styles.sourceCityGroup} data-source-city={group.cityId} key={group.cityId}>
+                <h3>{group.city}</h3>
+                <ul className={styles.sourceList}>
+                  {group.records.map((record) => <li className={styles.sourceItem} data-source-record={record.id} key={record.id}>
+                    <strong>{record.landmark}</strong>
+                    <span>{record.author} · {record.license.name}</span>
+                    <small>{record.title}</small>
+                    <small>Alterações: {record.processing}</small>
+                    <a
+                      aria-label={`Abrir fonte de ${record.landmark}, ${record.city}`}
+                      href={record.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >Abrir fonte registrada</a>
+                  </li>)}
+                </ul>
+              </li>)}
+            </ul> : <p className={styles.sourceEmpty}>Nenhum registro encontrado para “{sourceQuery}”.</p>}
+          </div>
         </details>
         <ul className={styles.routeFacts} aria-label="Licenças presentes nos registros">
           {licenseCounts.map(([license, count]) => <li key={license}>{license} · {count}</li>)}
@@ -101,7 +157,7 @@ export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
         data-testid="credits-contact"
         href={contactMailto()}
       >
-        Entre em contato
+        Reportar crédito ou licença
         <small>{CONTACT_EMAIL}</small>
       </a>
     </div>

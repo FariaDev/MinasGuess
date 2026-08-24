@@ -98,7 +98,10 @@ Preserve worktrees sujas e mudanças não relacionadas.
   primeiro toque. Na rota do Resultado, cidades acertadas abrem o mesmo
   Caderno da Coleção, inclusive na prévia sem persistência; erros e rodadas
   sem resposta permanecem estáticos.
-- Créditos oficiais permanecem. As prévias de Créditos foram descartadas.
+- Créditos oficiais permanecem. As prévias de Créditos foram descartadas. Os
+  cem registros de imagem são agrupados por cidade, pesquisáveis por cidade,
+  landmark, autor, título ou licença, e cada link de fonte tem nome acessível
+  próprio. Processamento editorial é registrado em português na fonte.
 - Coleção oficial segue a direção **Álbum**: os cinquenta carimbos vêm
   primeiro, cidades descobertas ganham fotografia e abrem o Caderno; depois
   vêm Fetimons, Segredos e Conquistas. Ela usa o progresso real, os filtros e
