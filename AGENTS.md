@@ -102,7 +102,8 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - Coleção oficial segue a direção **Álbum**: os cinquenta carimbos vêm
   primeiro, cidades descobertas ganham fotografia e abrem o Caderno; depois
   vêm Fetimons, Segredos e Conquistas. Ela usa o progresso real, os filtros e
-  “Seus dados”. Em DEV,
+  “Seus dados”. O Caderno editorial compacto é o mesmo da rota do Resultado:
+  modal contido no desktop e folha em uma coluna no mobile. Em DEV,
   `?screen=collection&prototype=page&variant=album|destaque|ritmos` mantém as
   três direções para comparação. Estado: `state=em-rota|vazio|avancado|real`
   (prévia sem gravar storage, salvo `real`).

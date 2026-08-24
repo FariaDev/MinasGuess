@@ -79,7 +79,10 @@ export function CityNotebook({ entry, onClose }: Readonly<{
     >
       <div className={styles.sheet}>
         <header className={styles.header}>
-          <h2 id="city-notebook-title">{entry.name}</h2>
+          <div className={styles.titleBlock}>
+            <p className={styles.eyebrow}>Caderno da cidade</p>
+            <h2 id="city-notebook-title">{entry.name}</h2>
+          </div>
           <button
             aria-label={`Fechar Caderno da Cidade de ${entry.name}`}
             className={styles.closeButton}

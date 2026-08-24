@@ -46,6 +46,7 @@ describe('ResultCarimbo', () => {
     const trigger = notebookTriggers[0]!
     fireEvent.click(trigger)
     expect(screen.getByTestId('city-notebook')).toBeVisible()
+    expect(screen.getByTestId('city-notebook')).toHaveTextContent('Caderno da cidade')
     expect(screen.getByRole('heading', { name: content.cities[0]!.name })).toBeVisible()
 
     fireEvent.click(screen.getByTestId('city-notebook-close'))

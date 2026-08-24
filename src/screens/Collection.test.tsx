@@ -160,6 +160,7 @@ describe('collection screen', () => {
     const notebook = screen.getByTestId('city-notebook')
     const city = content.cities.find((candidate) => candidate.id === 'varginha')!
     expect(notebook).toBeVisible()
+    expect(notebook).toHaveTextContent('Caderno da cidade')
     expect(notebook).toHaveTextContent(city.curiosity)
     expect(screen.getByTestId('city-notebook-photo-1')).toBeVisible()
     expect(screen.getByTestId('city-notebook-photo-2')).toBeVisible()

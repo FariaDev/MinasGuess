@@ -94,6 +94,7 @@ test('keeps the Carimbo Result compact and horizontally contained on mobile', as
     .first()
   await notebookTrigger.click()
   await expect(page.getByTestId('city-notebook')).toBeVisible()
+  await expect(page.getByTestId('city-notebook').getByText('Caderno da cidade')).toBeVisible()
   await page.getByTestId('city-notebook-close').click()
   await expect(notebookTrigger).toBeFocused()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_400)
