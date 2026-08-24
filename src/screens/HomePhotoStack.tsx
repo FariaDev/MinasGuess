@@ -5,6 +5,7 @@ import { ResponsiveImage } from './ResponsiveImage'
 import styles from './HomePhotoStack.module.css'
 
 const CYCLE_MS = 520
+const AUTO_ADVANCE_MS = 5_500
 
 const placements = [
   { x: '0rem', y: '0rem', rotation: '0.2deg', scale: '1' },
@@ -27,15 +28,32 @@ type CardStyle = CSSProperties & Readonly<{
 export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[] }>) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [cycling, setCycling] = useState<CyclingState>(null)
+  const [interactionPaused, setInteractionPaused] = useState(false)
+  const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const cycleTimer = useRef<number | undefined>(undefined)
+  const autoTimer = useRef<number | undefined>(undefined)
 
   const clearCycleTimer = useCallback(() => {
     if (cycleTimer.current !== undefined) window.clearTimeout(cycleTimer.current)
     cycleTimer.current = undefined
   }, [])
 
-  useEffect(() => clearCycleTimer, [clearCycleTimer])
+  const clearAutoTimer = useCallback(() => {
+    if (autoTimer.current !== undefined) window.clearTimeout(autoTimer.current)
+    autoTimer.current = undefined
+  }, [])
+
+  useEffect(() => () => {
+    clearCycleTimer()
+    clearAutoTimer()
+  }, [clearAutoTimer, clearCycleTimer])
+
+  useEffect(() => {
+    const handleVisibilityChange = () => setPageVisible(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [])
 
   const advance = useCallback(() => {
     if (clues.length < 2) return
@@ -56,6 +74,18 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     }, CYCLE_MS)
   }, [activeIndex, clearCycleTimer, clues.length, reduceMotion])
 
+  useEffect(() => {
+    clearAutoTimer()
+    if (clues.length < 2 || reduceMotion || interactionPaused || !pageVisible) return
+
+    autoTimer.current = window.setTimeout(() => {
+      autoTimer.current = undefined
+      advance()
+    }, AUTO_ADVANCE_MS)
+
+    return clearAutoTimer
+  }, [advance, clearAutoTimer, clues.length, interactionPaused, pageVisible, reduceMotion])
+
   if (clues.length === 0) return null
 
   const safeActiveIndex = activeIndex % clues.length
@@ -64,7 +94,15 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
   return <div
     aria-label="Pilha de fotografias usadas como pistas no jogo"
     className={styles.viewer}
+    data-auto-rotation={reduceMotion ? 'disabled' : interactionPaused || !pageVisible ? 'paused' : 'running'}
+    data-auto-rotation-delay={AUTO_ADVANCE_MS}
     data-testid="atlas-clue-viewer"
+    onBlurCapture={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteractionPaused(false)
+    }}
+    onFocusCapture={() => setInteractionPaused(true)}
+    onMouseEnter={() => setInteractionPaused(true)}
+    onMouseLeave={() => setInteractionPaused(false)}
   >
     <div className={styles.stackCards} data-cycling={cycling !== null}>
       {clues.map((clue, index) => {

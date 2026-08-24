@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test'
 
+test('auto-advances the Home photo stack with the existing transition and keeps manual control', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'The autoplay timing check runs once on desktop')
+  await page.goto('/?screen=home')
+
+  const viewer = page.getByTestId('atlas-clue-viewer')
+  await expect(viewer).toHaveAttribute('data-auto-rotation', 'running')
+  await expect(viewer).toHaveAttribute('data-auto-rotation-delay', '5500')
+  await expect.poll(() => viewer.locator('figure[data-active="true"] figcaption').textContent(), { timeout: 7_000 }).toContain('Pista 2 de 4')
+  await expect.poll(() => viewer.locator('figure[data-active="true"]').evaluate((card) => getComputedStyle(card).transitionDuration)).toContain('0.52s')
+
+  await page.getByRole('button', { name: 'Mostrar próxima pista 3 de 4' }).click()
+  await expect(viewer).toContainText('Pista 3 de 4')
+})
+
 test('keeps the photographic Home functional and responsive', async ({ page }, testInfo) => {
   await page.goto('/?screen=home')
 

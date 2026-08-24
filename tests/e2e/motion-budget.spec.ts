@@ -55,8 +55,11 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
   await expect.poll(() => credits.getByText('Maria Clara').evaluate((element) => getComputedStyle(element.closest('div')!).animationName)).toBe('none')
 })
 
-test('removes Collection and Credits motion when reduced motion is requested', async ({ page }) => {
+test('removes Home autoplay and Collection and Credits motion when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+
+  await page.goto('/?screen=home')
+  await expect(page.getByTestId('atlas-clue-viewer')).toHaveAttribute('data-auto-rotation', 'disabled')
 
   await page.goto('/?screen=collection')
   await expect.poll(() => page.getByTestId('collection-screen').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ClueMedia } from '../content/asset-loader'
 import { Home } from './Home'
@@ -12,7 +12,11 @@ const preview = (index: number): ClueMedia => ({
   sources: [],
 })
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('Home manifesto', () => {
   it('closes the photographic landing with one editorial manifesto', () => {
@@ -74,5 +78,54 @@ describe('Home manifesto', () => {
     expect(viewer).toHaveTextContent('Pista 3 de 3')
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 1 de 3' }))
     expect(viewer).toHaveTextContent('Pista 1 de 3')
+  })
+
+  it('cycles automatically, pauses during inspection, and restarts the interval after manual input', () => {
+    vi.useFakeTimers()
+    render(<Home
+      clues={[preview(1), preview(2), preview(3)]}
+      onChooseMode={vi.fn()}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    const viewer = screen.getByTestId('atlas-clue-viewer')
+    const activeCard = () => viewer.querySelector('figure[data-active="true"]')
+    expect(viewer).toHaveAttribute('data-auto-rotation-delay', '5500')
+    act(() => vi.advanceTimersByTime(5_500))
+    expect(activeCard()).toHaveTextContent('Pista 2 de 3')
+
+    fireEvent.mouseEnter(viewer)
+    act(() => vi.advanceTimersByTime(6_000))
+    expect(activeCard()).toHaveTextContent('Pista 2 de 3')
+    expect(viewer).toHaveAttribute('data-auto-rotation', 'paused')
+
+    fireEvent.mouseLeave(viewer)
+    act(() => vi.advanceTimersByTime(5_000))
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 3 de 3' }))
+    act(() => vi.advanceTimersByTime(5_499))
+    expect(activeCard()).toHaveTextContent('Pista 3 de 3')
+    act(() => vi.advanceTimersByTime(1))
+    expect(activeCard()).toHaveTextContent('Pista 1 de 3')
+  })
+
+  it('keeps manual photo changes while disabling autoplay for reduced motion', () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+    vi.useFakeTimers()
+    render(<Home
+      clues={[preview(1), preview(2)]}
+      onChooseMode={vi.fn()}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    const viewer = screen.getByTestId('atlas-clue-viewer')
+    const activeCard = () => viewer.querySelector('figure[data-active="true"]')
+    expect(viewer).toHaveAttribute('data-auto-rotation', 'disabled')
+    act(() => vi.advanceTimersByTime(6_000))
+    expect(activeCard()).toHaveTextContent('Pista 1 de 2')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 2' }))
+    expect(activeCard()).toHaveTextContent('Pista 2 de 2')
   })
 })
