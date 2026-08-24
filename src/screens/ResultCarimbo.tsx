@@ -165,7 +165,6 @@ export function CarimboLayout({
                 aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
               >
                 {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
-                <b aria-hidden="true">{stop.outcome === true ? '✓' : stop.outcome === false ? '×' : '—'}</b>
                 <strong>{stop.cityName}</strong>
               </div>
             </li>

@@ -13,6 +13,38 @@ for (const variant of variants) {
     await expect(page.getByTestId('result-prototype-switcher')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
 
+    if (variant === 'carimbo') {
+      const routeLayout = await page.getByTestId('result-prototype-route').evaluate((route) => {
+        const cards = [...route.querySelectorAll('li')].map((item) => {
+          const rect = item.getBoundingClientRect()
+          return { x: Math.round(rect.x), y: Math.round(rect.y) }
+        })
+        return {
+          columns: getComputedStyle(route).gridTemplateColumns.split(' ').length,
+          cards,
+        }
+      })
+      expect(routeLayout.cards).toHaveLength(6)
+      if (routeLayout.columns === 2) {
+        expect(routeLayout.cards[0]!.y).toBe(routeLayout.cards[1]!.y)
+        expect(routeLayout.cards[2]!.y).toBe(routeLayout.cards[3]!.y)
+        expect(routeLayout.cards[4]!.y).toBe(routeLayout.cards[5]!.y)
+        expect(routeLayout.cards[0]!.x).toBeLessThan(routeLayout.cards[1]!.x)
+        expect(routeLayout.cards[2]!.x).toBeGreaterThan(routeLayout.cards[3]!.x)
+        expect(routeLayout.cards[4]!.x).toBeLessThan(routeLayout.cards[5]!.x)
+      } else {
+        expect(routeLayout.columns).toBe(3)
+        expect(routeLayout.cards[0]!.y).toBe(routeLayout.cards[1]!.y)
+        expect(routeLayout.cards[1]!.y).toBe(routeLayout.cards[2]!.y)
+        expect(routeLayout.cards[3]!.y).toBe(routeLayout.cards[4]!.y)
+        expect(routeLayout.cards[4]!.y).toBe(routeLayout.cards[5]!.y)
+        expect(routeLayout.cards[0]!.x).toBeLessThan(routeLayout.cards[1]!.x)
+        expect(routeLayout.cards[1]!.x).toBeLessThan(routeLayout.cards[2]!.x)
+        expect(routeLayout.cards[3]!.x).toBeGreaterThan(routeLayout.cards[4]!.x)
+        expect(routeLayout.cards[4]!.x).toBeGreaterThan(routeLayout.cards[5]!.x)
+      }
+    }
+
     if (testInfo.project.name === 'mobile') {
       if (variant === 'carimbo') {
         await expect.poll(() => page.getByTestId('result-prototype-actions').evaluate((actions) => {

@@ -329,7 +329,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 1rem 1.15rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -339,11 +339,43 @@
 }
 
 .houses li {
+  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   gap: 0.35rem;
   min-width: 0;
 }
+
+.houses li:nth-child(4) { grid-column: 3; grid-row: 2; }
+.houses li:nth-child(5) { grid-column: 2; grid-row: 2; }
+.houses li:nth-child(6) { grid-column: 1; grid-row: 2; }
+
+.houses li::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0.825rem;
+  left: 50%;
+  width: calc(100% + 1.15rem);
+  border-top: 2px dashed color-mix(in oklch, var(--gold) 62%, var(--ink));
+}
+
+.houses li:nth-child(3)::after {
+  left: calc(50% - 1px);
+  width: 0;
+  height: calc(100% + 1rem);
+  border-top: 0;
+  border-left: 2px dashed color-mix(in oklch, var(--gold) 62%, var(--ink));
+}
+
+.houses li:nth-child(4)::after,
+.houses li:nth-child(5)::after {
+  right: 50%;
+  left: auto;
+}
+
+.houses li:nth-child(6)::after { display: none; }
 
 .house {
   position: relative;
@@ -387,6 +419,12 @@
   color: var(--cream);
 }
 
+.houses li[data-route-state="wrong"] .house,
+.houses li[data-route-state="timeout"] .house {
+  border-color: var(--clay);
+  box-shadow: 2px 3px 0 var(--clay);
+}
+
 .houses :global(picture),
 .houses :global(img) {
   display: block;
@@ -405,25 +443,6 @@
   font-weight: 500;
   line-height: 1.25;
 }
-
-.houses b {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
-  display: grid;
-  place-items: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 0.76rem;
-  box-shadow: none;
-}
-
-.houses li[data-route-state="wrong"] b,
-.houses li[data-route-state="timeout"] b { background: var(--clay); color: var(--cream); }
 
 .thumbFallback {
   display: grid;
@@ -715,7 +734,43 @@
     gap: 0.75rem;
     padding: 1.15rem;
   }
-  .houses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .houses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 0.75rem; }
+  .houses li:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .houses li:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .houses li:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .houses li:nth-child(4) { grid-column: 1; grid-row: 2; }
+  .houses li:nth-child(5) { grid-column: 1; grid-row: 3; }
+  .houses li:nth-child(6) { grid-column: 2; grid-row: 3; }
+  .houses li::after {
+    top: 0.825rem;
+    left: 50%;
+    width: calc(100% + 0.75rem);
+    height: 0;
+    border-top: 2px dashed color-mix(in oklch, var(--gold) 62%, var(--ink));
+    border-left: 0;
+  }
+  .houses li:nth-child(2)::after,
+  .houses li:nth-child(4)::after {
+    top: 0.825rem;
+    left: calc(50% - 1px);
+    width: 0;
+    height: calc(100% + 0.9rem);
+    border-top: 0;
+    border-left: 2px dashed color-mix(in oklch, var(--gold) 62%, var(--ink));
+  }
+  .houses li:nth-child(3)::after {
+    right: 50%;
+    left: auto;
+    width: calc(100% + 0.75rem);
+    height: 0;
+    border-top: 2px dashed color-mix(in oklch, var(--gold) 62%, var(--ink));
+    border-left: 0;
+  }
+  .houses li:nth-child(5)::after {
+    right: auto;
+    left: 50%;
+  }
+  .houses li:nth-child(6)::after { display: none; }
   .house { min-height: 8rem; }
   .houses :global(img) { height: 5rem; }
   .runTitle { justify-self: start; max-width: none; font-size: clamp(2.1rem, 10.5vw, 2.9rem); }
