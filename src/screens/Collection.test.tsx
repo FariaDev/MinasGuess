@@ -41,8 +41,9 @@ describe('collection screen', () => {
       onPlay={vi.fn()}
     />)
 
-    expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
-    expect(screen.getByText('Fetimons, carimbos, conquistas e segredos deste aparelho.')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
+    expect(screen.getByTestId('collection-screen')).toHaveAttribute('data-collection-layout', 'album')
+    expect(screen.getByTestId('stamp-photo-varginha')).toBeVisible()
     expect(screen.queryByText(/Os Fetimons podem surgir/)).not.toBeInTheDocument()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)

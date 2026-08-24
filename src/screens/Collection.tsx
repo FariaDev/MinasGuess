@@ -1,23 +1,19 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
+import { currentClueMedia } from '../content/asset-loader'
 import { cityNotebookEntry } from '../content/city-notebook'
 import attributionBundleJson from '../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentManifest } from '../content/schema'
+import { ACHIEVEMENT_CATALOG, type AchievementProgress } from '../persistence/achievements'
 import type { BackupImportResult } from '../persistence/backup'
-import {
-  ACHIEVEMENT_CATALOG,
-  type AchievementProgress,
-} from '../persistence/achievements'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
-import {
-  SECRET_CATALOG,
-  type SecretsProgress,
-} from '../persistence/secrets'
+import { SECRET_CATALOG, type SecretsProgress } from '../persistence/secrets'
 import type { TravelProgress } from '../persistence/travel-stamp'
 import { CityNotebook } from './CityNotebook'
-import styles from './Collection.module.css'
 import { passportSealLabel } from './passport-seal'
+import { ResponsiveImage } from './ResponsiveImage'
+import styles from './collection-prototype/CollectionPrototype.module.css'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
@@ -26,7 +22,7 @@ export type CollectionBackupPort = Readonly<{
   onRestoreFile: (file: File) => Promise<BackupImportResult>
 }>
 
-type StampFilter = 'todas' | 'descobertas' | 'bloqueadas'
+export type StampFilter = 'todas' | 'descobertas' | 'bloqueadas'
 
 const STAMP_FILTERS: readonly { id: StampFilter; label: string }[] = [
   { id: 'todas', label: 'Todas' },
@@ -34,7 +30,17 @@ const STAMP_FILTERS: readonly { id: StampFilter; label: string }[] = [
   { id: 'bloqueadas', label: 'Bloqueadas' },
 ]
 
-export function Collection({ content, fetimons, travel, achievements, secrets, backup, onBack, onPlay }: Readonly<{
+/** The approved Album direction, backed by this browser's real progress. */
+export function Collection({
+  content,
+  fetimons,
+  travel,
+  achievements,
+  secrets,
+  backup,
+  onBack,
+  onPlay,
+}: Readonly<{
   content: ContentManifest
   fetimons: FetimonCollectionProgress
   travel: TravelProgress
@@ -50,11 +56,7 @@ export function Collection({ content, fetimons, travel, achievements, secrets, b
   const [backupStatus, setBackupStatus] = useState<Readonly<{ ok: boolean; message: string }> | null>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const restoreInputRef = useRef<HTMLInputElement>(null)
-  const foundCount = fetimons.foundIds.length
   const discoveredCount = Object.keys(travel.discoveredCities).length
-  const achievementCount = achievements.unlockedIds.length
-  const secretCount = secrets.unlockedIds.length
-  const noProgress = foundCount === 0 && discoveredCount === 0 && achievementCount === 0 && secretCount === 0
   const selectedEntry = selectedCityId
     ? cityNotebookEntry(content, attributionBundle, selectedCityId)
     : null
@@ -62,6 +64,11 @@ export function Collection({ content, fetimons, travel, achievements, secrets, b
   const closeNotebook = () => {
     setSelectedCityId(null)
     window.requestAnimationFrame(() => notebookTriggerRef.current?.focus())
+  }
+
+  const openCity = (cityId: string, trigger: HTMLButtonElement) => {
+    notebookTriggerRef.current = trigger
+    setSelectedCityId(cityId)
   }
 
   const handleRestoreFileChosen = (event: ChangeEvent<HTMLInputElement>) => {
@@ -80,232 +87,325 @@ export function Collection({ content, fetimons, travel, achievements, secrets, b
       : { ok: false, message: result.error ?? 'Não foi possível aplicar a cópia.' })
   }
 
-  const cancelRestoreCopy = () => {
-    setPendingRestoreFile(null)
-    setBackupStatus(null)
-  }
+  return <section
+    aria-labelledby="collection-title"
+    className={styles.screen}
+    data-collection-layout="album"
+    data-testid="collection-screen"
+  >
+    <CollectionNavbar onBack={onBack} />
+    <StampChapter
+      content={content}
+      filter={stampFilter}
+      pageTitle
+      pageTitleId="collection-title"
+      showPhotos
+      travel={travel}
+      onFilter={setStampFilter}
+      onOpen={openCity}
+    />
+    <FetimonChapter fetimons={fetimons} />
+    <SecretAndAchievementLists achievements={achievements} secrets={secrets} />
+    {backup ? <BackupChapter
+      backup={backup}
+      backupStatus={backupStatus}
+      pendingRestoreFile={pendingRestoreFile}
+      restoreInputRef={restoreInputRef}
+      onApply={applyRestoreCopy}
+      onCancel={() => { setPendingRestoreFile(null); setBackupStatus(null) }}
+      onChooseFile={handleRestoreFileChosen}
+    /> : null}
+    {discoveredCount === 0 ? <CollectionCallToAction onPlay={onPlay} /> : null}
+    {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
+  </section>
+}
 
-  return <section className={styles.screen} aria-labelledby="collection-title" data-testid="collection-screen">
-    <nav className={styles.topbar} aria-label="Navegação da coleção">
-      <button className={styles.brand} onClick={onBack} aria-label="Voltar"><BrandNavbarMark /></button>
-      <button className={styles.backButton} onClick={onBack}>Voltar</button>
-    </nav>
+export function CollectionNavbar({ onBack }: Readonly<{ onBack: () => void }>) {
+  return <nav className={styles.topbar} aria-label="Navegação da coleção">
+    <button className={styles.brand} onClick={onBack} aria-label="Voltar" type="button"><BrandNavbarMark /></button>
+    <button className={styles.backButton} onClick={onBack} type="button">Voltar</button>
+  </nav>
+}
 
-    <header className={styles.hero}>
-      <p className={styles.eyebrow}>Descobertas deste navegador</p>
-      <h1 id="collection-title">Sua coleção.</h1>
-      <p>Fetimons, carimbos, conquistas e segredos deste aparelho.</p>
-    </header>
+export function SecretAndAchievementLists({
+  achievements,
+  secrets,
+}: Readonly<{
+  achievements: AchievementProgress
+  secrets: SecretsProgress
+}>) {
+  return <div className={styles.compactPair}>
+    <CompactCatalog
+      count={secrets.unlockedIds.length}
+      items={SECRET_CATALOG.map((item) => ({
+        id: item.id,
+        found: secrets.unlockedIds.includes(item.id),
+        title: item.title,
+        description: item.description,
+        hiddenLabel: 'Segredo escondido',
+      }))}
+      lockedSeal="??"
+      testId="collection-secret-rail"
+      title="Segredos"
+      total={SECRET_CATALOG.length}
+    />
+    <CompactCatalog
+      count={achievements.unlockedIds.length}
+      items={ACHIEVEMENT_CATALOG.map((item) => ({
+        id: item.id,
+        found: achievements.unlockedIds.includes(item.id),
+        title: item.title,
+        description: item.description,
+        hiddenLabel: 'Conquista escondida',
+      }))}
+      lockedSeal="MG"
+      testId="collection-achievement-rail"
+      title="Conquistas"
+      total={ACHIEVEMENT_CATALOG.length}
+    />
+  </div>
+}
 
-    <section className={styles.achievementSection} aria-labelledby="secret-collection-title">
-      <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.eyebrow}>Descobertas ocultas</p>
-          <h2 id="secret-collection-title">Segredos</h2>
-        </div>
-        <strong aria-label={`${secretCount} de ${SECRET_CATALOG.length} segredos`}>{secretCount}/{SECRET_CATALOG.length}</strong>
+function CompactCatalog({
+  title,
+  count,
+  total,
+  items,
+  testId,
+  lockedSeal,
+}: Readonly<{
+  title: string
+  count: number
+  total: number
+  testId: string
+  lockedSeal: '??' | 'MG'
+  items: readonly {
+    id: string
+    found: boolean
+    title: string
+    description: string
+    hiddenLabel: string
+  }[]
+}>) {
+  return <section className={styles.compactSection} aria-labelledby={`${testId}-title`}>
+    <div className={styles.sectionHeading}>
+      <div>
+        <p className={styles.eyebrow}>{title === 'Segredos' ? 'Descobertas ocultas' : 'Rotas especiais'}</p>
+        <h2 id={`${testId}-title`}>{title}</h2>
       </div>
-      <ul
-        aria-label="Segredos da coleção"
-        className={styles.achievementGrid}
-        data-testid="collection-secret-rail"
-        tabIndex={0}
-      >
-        {SECRET_CATALOG.map((secret, index) => {
-          const unlocked = secrets.unlockedIds.includes(secret.id)
-          return <li
-            className={unlocked ? styles.achievementFound : styles.achievementLocked}
-            data-secret-card={secret.id}
-            data-found={unlocked ? 'true' : 'false'}
-            key={secret.id}
-          >
-            <span className={styles.achievementIndex}>{String(index + 1).padStart(2, '0')}</span>
-            <span className={styles.achievementSeal} aria-hidden="true">{unlocked ? 'OK' : '??'}</span>
-            <strong className={styles.achievementName}>{unlocked ? secret.title : 'Segredo escondido'}</strong>
-            <small className={styles.achievementMeta}>{unlocked ? secret.description : 'Continue explorando'}</small>
-          </li>
-        })}
-      </ul>
-    </section>
+      <strong aria-label={`${count} de ${total}`}>{count}/{total}</strong>
+    </div>
+    <ul className={styles.markGrid} data-testid={testId}>
+      {items.map((item, index) => (
+        <li
+          className={item.found ? styles.markFound : styles.markLocked}
+          data-found={item.found ? 'true' : 'false'}
+          key={item.id}
+        >
+          <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
+          <span aria-hidden="true" className={`${styles.stampSeal} ${styles.markSeal}`}>{item.found ? 'OK' : lockedSeal}</span>
+          <strong className={styles.stampName}>{item.found ? item.title : item.hiddenLabel}</strong>
+          <small className={styles.stampMeta}>{item.found ? item.description : 'Continue explorando'}</small>
+        </li>
+      ))}
+    </ul>
+  </section>
+}
 
-    <section className={styles.achievementSection} aria-labelledby="achievement-collection-title">
-      <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.eyebrow}>Rotas especiais</p>
-          <h2 id="achievement-collection-title">Conquistas</h2>
-        </div>
-        <strong aria-label={`${achievementCount} de ${ACHIEVEMENT_CATALOG.length} conquistas`}>{achievementCount}/{ACHIEVEMENT_CATALOG.length}</strong>
+export function FetimonChapter({ fetimons }: Readonly<{ fetimons: FetimonCollectionProgress }>) {
+  const foundCount = fetimons.foundIds.length
+  return <section className={styles.fetimonSection} aria-labelledby="fetimon-collection-title">
+    <div className={styles.sectionHeading}>
+      <div>
+        <p className={styles.eyebrow}>Coleção FETIN</p>
+        <h2 id="fetimon-collection-title">Fetimons encontrados</h2>
       </div>
-      <ul
-        aria-label="Conquistas da coleção"
-        className={styles.achievementGrid}
-        data-testid="collection-achievement-rail"
-        tabIndex={0}
-      >
-        {ACHIEVEMENT_CATALOG.map((achievement, index) => {
-          const unlocked = achievements.unlockedIds.includes(achievement.id)
-          return <li
-            className={unlocked ? styles.achievementFound : styles.achievementLocked}
-            data-achievement-card={achievement.id}
-            data-found={unlocked ? 'true' : 'false'}
-            key={achievement.id}
-          >
-            <span className={styles.achievementIndex}>{String(index + 1).padStart(2, '0')}</span>
-            <span className={styles.achievementSeal} aria-hidden="true">{unlocked ? 'OK' : 'MG'}</span>
-            <strong className={styles.achievementName}>{unlocked ? achievement.title : 'Conquista escondida'}</strong>
-            <small className={styles.achievementMeta}>{unlocked ? achievement.description : 'Continue explorando'}</small>
-          </li>
-        })}
-      </ul>
-    </section>
-
-    <section className={styles.fetimonSection} aria-labelledby="fetimon-collection-title">
-      <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.eyebrow}>Coleção FETIN</p>
-          <h2 id="fetimon-collection-title">Fetimons encontrados</h2>
-        </div>
-        <strong aria-label={`${foundCount} de ${FETIMONS.length} Fetimons encontrados`}>{foundCount}/{FETIMONS.length}</strong>
-      </div>
-      <div
-        aria-label="Fetimons da coleção"
-        className={styles.fetimonGrid}
-        data-testid="collection-fetimon-rail"
-        role="region"
-        tabIndex={0}
-      >
-        {FETIMONS.map((fetimon, index) => {
-          const found = fetimons.foundIds.includes(fetimon.id)
-          return <article
-            className={`${styles.fetimonCard} ${found ? styles.fetimonFound : styles.fetimonLocked}`}
-            data-found={found ? 'true' : 'false'}
-            data-fetimon-card={fetimon.id}
-            key={fetimon.id}
-            tabIndex={0}
-          >
-            <span className={styles.cardIndex}>{String(index + 1).padStart(2, '0')}</span>
-            <div className={styles.fetimonArt}>
-              {found ? <img
-                alt={fetimon.accessibleDescription}
-                draggable={false}
-                src={fetimon.assetSrc}
-              /> : <span
+      <strong aria-label={`${foundCount} de ${FETIMONS.length} Fetimons encontrados`}>{foundCount}/{FETIMONS.length}</strong>
+    </div>
+    <div className={styles.fetimonGrid} data-testid="collection-fetimon-rail" role="region" tabIndex={0}>
+      {FETIMONS.map((fetimon, index) => {
+        const found = fetimons.foundIds.includes(fetimon.id)
+        return <article
+          className={found ? styles.fetimonFound : styles.fetimonLocked}
+          data-fetimon-card={fetimon.id}
+          data-found={found ? 'true' : 'false'}
+          key={fetimon.id}
+        >
+          <span className={styles.cardIndex}>{String(index + 1).padStart(2, '0')}</span>
+          <div className={styles.fetimonArt}>
+            {found
+              ? <img alt={fetimon.accessibleDescription} draggable={false} src={fetimon.assetSrc} />
+              : <span
                 aria-hidden="true"
                 className={styles.fetimonPlaceholder}
                 data-testid={`fetimon-placeholder-${fetimon.id}`}
               >?</span>}
-            </div>
-            <div>
-              <span>{found ? 'Encontrado' : 'Ainda escondido'}</span>
-              <h3>{found ? fetimon.name : 'Fetimon não encontrado'}</h3>
-            </div>
-          </article>
-        })}
-      </div>
-    </section>
-
-    <section className={styles.passportSection} aria-labelledby="passport-collection-title">
-      <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.eyebrow}>Passaporte MG</p>
-          <h2 id="passport-collection-title">Cidades descobertas</h2>
-        </div>
-        <strong aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}>{discoveredCount}/{content.cities.length}</strong>
-      </div>
-      <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
-        {STAMP_FILTERS.map((filter) => (
-          <button
-            aria-pressed={stampFilter === filter.id}
-            data-testid={`stamp-filter-${filter.id}`}
-            key={filter.id}
-            onClick={() => setStampFilter(filter.id)}
-            type="button"
-          >{filter.label}</button>
-        ))}
-      </div>
-      <ol
-        aria-label="Carimbos do Passaporte MG"
-        className={styles.stampGrid}
-        data-testid="collection-passport-rail"
-        tabIndex={0}
-      >
-        {content.cities.map((city, index) => {
-          const discoveredName = travel.discoveredCities[city.id]
-          const found = Boolean(discoveredName)
-          if (stampFilter === 'descobertas' && !found) return null
-          if (stampFilter === 'bloqueadas' && found) return null
-          const displayName = found ? (discoveredName ?? city.name) : 'Cidade não descoberta'
-          const sealLabel = found ? passportSealLabel(city.id, city.name) : 'MG'
-          return <li className={found ? styles.stampFound : styles.stampLocked} data-city-card={city.id} data-found={found ? 'true' : 'false'} key={city.id}>
-            <button
-              aria-disabled={found ? undefined : 'true'}
-              aria-haspopup={found ? 'dialog' : undefined}
-              aria-label={found ? `Abrir caderno de ${city.name}` : `Cidade ${index + 1} não descoberta, caderno bloqueado`}
-              onClick={(event) => {
-                if (!found) return
-                notebookTriggerRef.current = event.currentTarget
-                setSelectedCityId(city.id)
-              }}
-              onFocus={(event) => {
-                const item = event.currentTarget.closest('li')
-                if (typeof item?.scrollIntoView === 'function') item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-              }}
-            >
-              <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
-              <span aria-hidden="true" className={styles.stampSeal} data-seal-label={sealLabel}>{sealLabel}</span>
-              <strong className={styles.stampName}>{displayName}</strong>
-              <small className={styles.stampMeta}>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
-            </button>
-          </li>
-        })}
-      </ol>
-      {(stampFilter === 'descobertas' && discoveredCount === 0)
-        || (stampFilter === 'bloqueadas' && discoveredCount === content.cities.length) ? (
-        <p className={styles.stampEmpty} data-testid="collection-stamp-empty">
-          {stampFilter === 'descobertas' ? 'Nenhum carimbo conquistado ainda — jogue para descobrir.' : 'Nada bloqueado: você já conhece todas as cidades.'}
-        </p>
-      ) : null}
-    </section>
-
-    {backup ? <section className={styles.dataSection} aria-labelledby="collection-data-title">
-      <div className={styles.sectionHeading}>
-        <div>
-          <p className={styles.eyebrow}>Cópia de segurança</p>
-          <h2 id="collection-data-title">Seus dados</h2>
-        </div>
-      </div>
-      <p className={styles.dataHint}>
-        O progresso vive só neste navegador. Baixe uma cópia para guardar ou levar
-        para outro aparelho; restaurar substitui o progresso atual.
-      </p>
-      <div className={styles.dataActions}>
-        <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
-        <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
-        <input
-          accept="application/json,.json"
-          aria-hidden="true"
-          hidden
-          onChange={handleRestoreFileChosen}
-          ref={restoreInputRef}
-          tabIndex={-1}
-          type="file"
-        />
-      </div>
-      {pendingRestoreFile ? <div className={styles.dataConfirm}>
-        <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
-        <button data-testid="collection-backup-confirm" onClick={applyRestoreCopy} type="button">Aplicar cópia</button>
-        <button onClick={cancelRestoreCopy} type="button">Cancelar</button>
-      </div> : null}
-      {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
-    </section> : null}
-
-    {noProgress ? <footer className={styles.callToAction}>
-      <div>
-        <p className={styles.eyebrow}>Primeira descoberta</p>
-        <h2>Sua coleção começa em uma fotografia.</h2>
-      </div>
-      <button onClick={onPlay}>Jogar para descobrir</button>
-    </footer> : null}
-    {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
+          </div>
+          <div>
+            <span>{found ? 'Encontrado' : 'Ainda escondido'}</span>
+            <h3>{found ? fetimon.name : 'Fetimon não encontrado'}</h3>
+          </div>
+        </article>
+      })}
+    </div>
   </section>
+}
+
+export function StampChapter({
+  content,
+  travel,
+  filter,
+  showPhotos,
+  pageTitle = false,
+  pageTitleId,
+  onFilter,
+  onOpen,
+}: Readonly<{
+  content: ContentManifest
+  travel: TravelProgress
+  filter: StampFilter
+  showPhotos: boolean
+  pageTitle?: boolean
+  pageTitleId: string
+  onFilter: (filter: StampFilter) => void
+  onOpen: (cityId: string, trigger: HTMLButtonElement) => void
+}>) {
+  const discoveredCount = Object.keys(travel.discoveredCities).length
+  const visible = content.cities.filter((city) => {
+    const found = Boolean(travel.discoveredCities[city.id])
+    if (filter === 'descobertas') return found
+    if (filter === 'bloqueadas') return !found
+    return true
+  })
+  const headingId = pageTitle ? pageTitleId : 'passport-collection-title'
+
+  return <section className={styles.passportSection} aria-labelledby={headingId}>
+    <div className={styles.sectionHeading}>
+      <div>
+        <p className={styles.eyebrow}>Passaporte MG</p>
+        {pageTitle
+          ? <h1 id={headingId}>Cidades descobertas</h1>
+          : <h2 id={headingId}>Cidades descobertas</h2>}
+      </div>
+      <strong aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}>
+        {discoveredCount}/{content.cities.length}
+      </strong>
+    </div>
+    <div className={styles.stampFilter} role="group" aria-label="Filtrar carimbos do Passaporte" data-testid="collection-stamp-filter">
+      {STAMP_FILTERS.map((item) => (
+        <button
+          aria-pressed={filter === item.id}
+          data-testid={`stamp-filter-${item.id}`}
+          key={item.id}
+          onClick={() => onFilter(item.id)}
+          type="button"
+        >{item.label}</button>
+      ))}
+    </div>
+    <ol
+      aria-label="Carimbos do Passaporte MG"
+      className={styles.stampGrid}
+      data-photos={showPhotos ? 'true' : 'false'}
+      data-testid="collection-passport-rail"
+      tabIndex={0}
+    >
+      {visible.map((city) => {
+        const index = content.cities.findIndex((item) => item.id === city.id)
+        const discoveredName = travel.discoveredCities[city.id]
+        const found = Boolean(discoveredName)
+        const displayName = found ? (discoveredName ?? city.name) : 'Cidade não descoberta'
+        const sealLabel = found ? passportSealLabel(city.id, city.name) : 'MG'
+        const media = found && showPhotos ? currentClueMedia(content, city.id) : null
+        return <li
+          className={found ? styles.stampFound : styles.stampLocked}
+          data-city-card={city.id}
+          data-found={found ? 'true' : 'false'}
+          key={city.id}
+        >
+          <button
+            aria-disabled={found ? undefined : 'true'}
+            aria-haspopup={found ? 'dialog' : undefined}
+            aria-label={found ? `Abrir caderno de ${city.name}` : `Cidade ${index + 1} não descoberta, caderno bloqueado`}
+            onClick={(event) => {
+              if (!found) return
+              onOpen(city.id, event.currentTarget)
+            }}
+            type="button"
+          >
+            {media ? <span className={styles.stampPhoto} data-testid={`stamp-photo-${city.id}`}>
+              <ResponsiveImage alt="" media={media} sizes="(max-width: 42rem) 46vw, 16vw" />
+            </span> : null}
+            <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
+            <span aria-hidden="true" className={styles.stampSeal} data-seal-label={sealLabel}>{sealLabel}</span>
+            <strong className={styles.stampName}>{displayName}</strong>
+            <small className={styles.stampMeta}>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
+          </button>
+        </li>
+      })}
+    </ol>
+    {filter !== 'todas' && visible.length === 0 ? (
+      <p className={styles.stampEmpty} data-testid="collection-stamp-empty">
+        {filter === 'descobertas'
+          ? 'Nenhum carimbo conquistado ainda — jogue para descobrir.'
+          : 'Nada bloqueado: você já conhece todas as cidades.'}
+      </p>
+    ) : null}
+  </section>
+}
+
+export function BackupChapter({
+  backup,
+  backupStatus,
+  pendingRestoreFile,
+  restoreInputRef,
+  onChooseFile,
+  onApply,
+  onCancel,
+}: Readonly<{
+  backup: CollectionBackupPort
+  backupStatus: Readonly<{ ok: boolean; message: string }> | null
+  pendingRestoreFile: File | null
+  restoreInputRef: { current: HTMLInputElement | null }
+  onChooseFile: (event: ChangeEvent<HTMLInputElement>) => void
+  onApply: () => void
+  onCancel: () => void
+}>) {
+  return <section className={styles.dataSection} aria-labelledby="collection-data-title">
+    <div className={styles.sectionHeading}>
+      <h2 id="collection-data-title">Seus dados</h2>
+    </div>
+    <p className={styles.dataHint}>
+      O progresso vive só neste navegador. Baixe uma cópia para guardar ou levar
+      para outro aparelho; restaurar substitui o progresso atual.
+    </p>
+    <div className={styles.dataActions}>
+      <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
+      <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
+      <input
+        accept="application/json,.json"
+        aria-hidden="true"
+        hidden
+        onChange={onChooseFile}
+        ref={restoreInputRef}
+        tabIndex={-1}
+        type="file"
+      />
+    </div>
+    {pendingRestoreFile ? <div className={styles.dataConfirm}>
+      <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
+      <button data-testid="collection-backup-confirm" onClick={onApply} type="button">Aplicar cópia</button>
+      <button onClick={onCancel} type="button">Cancelar</button>
+    </div> : null}
+    {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
+  </section>
+}
+
+export function CollectionCallToAction({ onPlay }: Readonly<{ onPlay: () => void }>) {
+  return <footer className={styles.callToAction}>
+    <div>
+      <p className={styles.eyebrow}>Primeira descoberta</p>
+      <h2>Sua coleção começa em uma fotografia.</h2>
+    </div>
+    <button onClick={onPlay} type="button">Jogar para descobrir</button>
+  </footer>
 }

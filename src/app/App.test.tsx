@@ -304,7 +304,7 @@ describe('web application slice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Coleção' })[0]!)
     await settleDynamicImports()
-    expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
     expect(screen.getByText('Lobino')).toBeVisible()
     expect(screen.getAllByText('Fetimon não encontrado')).toHaveLength(2)
     expect(screen.getByTestId('collection-fetimon-rail').querySelectorAll('[data-fetimon-card]')).toHaveLength(3)
@@ -605,7 +605,7 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver coleção' }))
     await settleDynamicImports()
-    expect(screen.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
     fireEvent.click(screen.getAllByRole('button', { name: 'Voltar' })[1]!)
 
     expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()

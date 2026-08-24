@@ -97,11 +97,13 @@ Preserve worktrees sujas e mudanças não relacionadas.
   board dispara no Continuar da jornada (gesto), com o adapter primado no
   primeiro toque.
 - Créditos oficiais permanecem. As prévias de Créditos foram descartadas.
-- Coleção oficial não muda. Em DEV,
-  `?screen=collection&prototype=page&variant=album|destaque|ritmos` compara
-  direções (álbum = cards com foto, sem hero de métrica). Estado:
-  `state=em-rota|vazio|avancado|real` (prévia sem gravar storage, salvo
-  `real`).
+- Coleção oficial segue a direção **Álbum**: os cinquenta carimbos vêm
+  primeiro, cidades descobertas ganham fotografia e abrem o Caderno; depois
+  vêm Fetimons, Segredos e Conquistas. Ela usa o progresso real, os filtros e
+  “Seus dados”. Em DEV,
+  `?screen=collection&prototype=page&variant=album|destaque|ritmos` mantém as
+  três direções para comparação. Estado: `state=em-rota|vazio|avancado|real`
+  (prévia sem gravar storage, salvo `real`).
 - Share da **partida**: PNG + texto, sem nome de cidade. O arquivo **não** leva
   `url` separado (WhatsApp puxava a imagem OG).
 - Share do **carimbo** (Caderno, cidade descoberta): nomeia **essa** cidade.

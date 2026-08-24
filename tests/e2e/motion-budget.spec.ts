@@ -44,7 +44,7 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
   await page.goto('/?screen=collection')
   const collection = page.getByTestId('collection-screen')
   await expect(collection).toBeVisible()
-  await expect.poll(() => collection.evaluate((element) => getComputedStyle(element).animationName)).toContain('collection-enter')
+  await expect.poll(() => collection.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
   await expect(page.locator('[data-city-card]')).toHaveCount(50)
   await expect.poll(() => page.getByTestId('collection-passport-rail').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
 

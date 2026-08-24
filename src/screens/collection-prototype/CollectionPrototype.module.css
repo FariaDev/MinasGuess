@@ -13,7 +13,7 @@
   margin-inline: auto;
   padding-block-end: clamp(3rem, 8vw, 6rem);
   color: var(--ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .topbar {

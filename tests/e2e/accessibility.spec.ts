@@ -7,7 +7,7 @@ const screens = [
   { id: 'quiz', url: '/?screen=quiz', heading: /Onde é esse lugar/i },
   { id: 'result', url: '/?screen=result', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },
   { id: 'credits', url: '/?screen=credits', heading: 'Créditos' },
-  { id: 'collection', url: '/?screen=collection', heading: 'Sua coleção.' },
+  { id: 'collection', url: '/?screen=collection', heading: 'Cidades descobertas' },
 ] as const
 
 for (const screen of screens) {

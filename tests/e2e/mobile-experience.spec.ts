@@ -92,33 +92,33 @@ test('keeps the Carimbo Result compact and horizontally contained on mobile', as
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_400)
 })
 
-test('keeps all Collection items in two native rails and survives 200% text', async ({ page }) => {
+test('keeps the Collection Album grid contained and survives 200% text', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/?screen=collection')
   await expectNoDocumentOverflow(page)
+  await expect(page.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
   await expect(page.locator('[data-fetimon-card]')).toHaveCount(3)
   await expect(page.locator('[data-city-card]')).toHaveCount(50)
   await expect(page.getByRole('tab')).toHaveCount(0)
-  // Rails keep the page compact; headroom for secrets/achievements rails + stamp names.
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2_800)
-
-  for (const testId of ['collection-fetimon-rail', 'collection-passport-rail']) {
-    const rail = page.getByTestId(testId)
-    await expect.poll(() => rail.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
-  }
-  await expect.poll(() => page.locator('[data-city-card]').evaluateAll((cards) => cards.every((card) => {
-    const button = card.querySelector('button')
-    const [number, , name, helper] = [...(button?.children ?? [])] as HTMLElement[]
-    if (!number || !name || !helper) return false
-    const numberRect = number.getBoundingClientRect()
-    const nameRect = name.getBoundingClientRect()
-    const helperRect = helper.getBoundingClientRect()
-    return numberRect.bottom <= nameRect.top && nameRect.bottom <= helperRect.top
+  const passport = page.getByTestId('collection-passport-rail')
+  await expect.poll(() => passport.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
+  await expect.poll(() => passport.locator('[data-city-card]').evaluateAll((cards) => {
+    const first = cards[0]?.getBoundingClientRect()
+    const second = cards[1]?.getBoundingClientRect()
+    const third = cards[2]?.getBoundingClientRect()
+    return Boolean(first && second && third
+      && Math.abs(first.top - second.top) <= 1
+      && third.top > first.top)
+  })).toBe(true)
+  await expect.poll(() => page.locator('[data-city-card] > button').evaluateAll((buttons) => buttons.every((button) => {
+    const bounds = button.getBoundingClientRect()
+    return bounds.width >= 44 && bounds.height >= 44
   }))).toBe(true)
 
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   await page.getByRole('button', { name: 'Jogar para descobrir' }).scrollIntoViewIfNeeded()
   await expect(page.getByRole('button', { name: 'Jogar para descobrir' })).toBeVisible()
+  await expectNoDocumentOverflow(page)
 })
 
 async function expectNoDocumentOverflow(page: Page) {

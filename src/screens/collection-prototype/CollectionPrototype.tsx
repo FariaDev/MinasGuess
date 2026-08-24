@@ -1,22 +1,23 @@
 /**
- * DEV-only Collection directions. Official Collection.tsx stays untouched.
+ * Collection Album plus DEV-only comparison directions.
  * ?screen=collection&prototype=page&variant=album|destaque|ritmos&state=em-rota|vazio|avancado|real
  */
 import { useRef, useState, type ChangeEvent } from 'react'
-import { BrandNavbarMark } from '../../brand/Brand'
 import { FETIMONS } from '../../collectibles/catalog'
 import { currentClueMedia } from '../../content/asset-loader'
 import { cityNotebookEntry } from '../../content/city-notebook'
 import attributionBundleJson from '../../content/generated/attributions.json'
 import { attributionBundleSchema, type ContentManifest } from '../../content/schema'
-import {
-  ACHIEVEMENT_CATALOG,
-  type AchievementProgress,
-} from '../../persistence/achievements'
+import { ACHIEVEMENT_CATALOG, type AchievementProgress } from '../../persistence/achievements'
 import type { FetimonCollectionProgress } from '../../persistence/fetimon-collection'
 import { SECRET_CATALOG, type SecretsProgress } from '../../persistence/secrets'
 import type { TravelProgress } from '../../persistence/travel-stamp'
-import type { CollectionBackupPort } from '../Collection'
+import {
+  CollectionCallToAction,
+  CollectionNavbar,
+  type CollectionBackupPort,
+  type StampFilter,
+} from '../Collection'
 import { CityNotebook } from '../CityNotebook'
 import { PrototypeCompare } from '../dev-prototype/PrototypeCompare'
 import { passportSealLabel } from '../passport-seal'
@@ -36,8 +37,6 @@ import {
 } from './collection-prototype-model'
 
 const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
-
-type StampFilter = 'todas' | 'descobertas' | 'bloqueadas'
 
 const STAMP_FILTERS: readonly { id: StampFilter; label: string }[] = [
   { id: 'todas', label: 'Todas' },
@@ -110,17 +109,16 @@ export function CollectionPrototype({
       : { ok: false, message: result.error ?? 'Não foi possível aplicar a cópia.' })
   }
 
+  const pageTitleId = 'collection-prototype-title'
+
   return <section
-    aria-labelledby="collection-prototype-title"
+    aria-labelledby={pageTitleId}
     className={styles.screen}
     data-prototype-state={prototype.state}
     data-prototype-variant={prototype.variant}
     data-testid="collection-prototype"
   >
-    <nav className={styles.topbar} aria-label="Navegação da coleção">
-      <button className={styles.brand} onClick={onBack} aria-label="Voltar"><BrandNavbarMark /></button>
-      <button className={styles.backButton} onClick={onBack} type="button">Voltar</button>
-    </nav>
+    <CollectionNavbar onBack={onBack} />
 
     <PrototypeCompare
       currentId={prototype.variant}
@@ -165,6 +163,7 @@ export function CollectionPrototype({
         content={content}
         discoveredCount={discoveredCount}
         filter={stampFilter}
+        pageTitleId={pageTitleId}
         showPhotos={false}
         travel={preview.travel}
         onFilter={setStampFilter}
@@ -176,6 +175,7 @@ export function CollectionPrototype({
         discoveredCount={discoveredCount}
         filter={stampFilter}
         pageTitle={prototype.variant === 'album'}
+        pageTitleId={pageTitleId}
         showPhotos
         travel={preview.travel}
         onFilter={setStampFilter}
@@ -199,13 +199,7 @@ export function CollectionPrototype({
       onChooseFile={handleRestoreFileChosen}
     /> : null}
 
-    {discoveredCount === 0 ? <footer className={styles.callToAction}>
-      <div>
-        <p className={styles.eyebrow}>Primeira descoberta</p>
-        <h2>Sua coleção começa em uma fotografia.</h2>
-      </div>
-      <button onClick={onPlay} type="button">Jogar para descobrir</button>
-    </footer> : null}
+    {discoveredCount === 0 ? <CollectionCallToAction onPlay={onPlay} /> : null}
 
     {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
   </section>
@@ -369,7 +363,11 @@ function FetimonChapter({
           <div className={styles.fetimonArt}>
             {found
               ? <img alt={fetimon.accessibleDescription} draggable={false} src={fetimon.assetSrc} />
-              : <span aria-hidden="true" className={styles.fetimonPlaceholder}>?</span>}
+              : <span
+                aria-hidden="true"
+                className={styles.fetimonPlaceholder}
+                data-testid={`fetimon-placeholder-${fetimon.id}`}
+              >?</span>}
           </div>
           <div>
             <span>{found ? 'Encontrado' : 'Ainda escondido'}</span>
@@ -388,6 +386,7 @@ function StampChapter({
   filter,
   showPhotos,
   pageTitle = false,
+  pageTitleId,
   onFilter,
   onOpen,
 }: Readonly<{
@@ -397,6 +396,7 @@ function StampChapter({
   filter: StampFilter
   showPhotos: boolean
   pageTitle?: boolean
+  pageTitleId: string
   onFilter: (filter: StampFilter) => void
   onOpen: (cityId: string, trigger: HTMLButtonElement) => void
 }>) {
@@ -406,7 +406,7 @@ function StampChapter({
     if (filter === 'bloqueadas') return !found
     return true
   })
-  const headingId = pageTitle ? 'collection-prototype-title' : 'passport-prototype-title'
+  const headingId = pageTitle ? pageTitleId : 'passport-prototype-title'
 
   return <section className={styles.passportSection} aria-labelledby={headingId}>
     <div className={styles.sectionHeading}>
@@ -463,7 +463,7 @@ function StampChapter({
               <ResponsiveImage alt="" media={media} sizes="(max-width: 42rem) 46vw, 16vw" />
             </span> : null}
             <span className={styles.stampIndex}>{String(index + 1).padStart(2, '0')}</span>
-            <span aria-hidden="true" className={styles.stampSeal}>{sealLabel}</span>
+            <span aria-hidden="true" className={styles.stampSeal} data-seal-label={sealLabel}>{sealLabel}</span>
             <strong className={styles.stampName}>{displayName}</strong>
             <small className={styles.stampMeta}>{found ? 'Carimbo conquistado' : 'Continue explorando'}</small>
           </button>

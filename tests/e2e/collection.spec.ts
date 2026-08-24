@@ -60,13 +60,13 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
     await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
     await page.getByRole('button', { name: 'Coleção' }).first().click()
 
-    await expect(page.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
     await expect(page.locator(`[data-fetimon-card="${fetimonId}"]`)).toHaveAttribute('data-found', 'true')
     const lockedCount = await page.locator('[data-fetimon-card][data-found="false"]').count()
     expect(lockedCount).toBe(2)
 
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
     await expect(page.locator(`[data-fetimon-card="${fetimonId}"]`)).toHaveAttribute('data-found', 'true')
     await page.getByRole('button').filter({ hasText: /^Voltar$/ }).click()
     await startClassic(page)
@@ -106,7 +106,7 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
 
   await page.goto('/?screen=result')
   await page.getByRole('button', { name: 'Ver coleção' }).click()
-  await expect(page.getByRole('heading', { name: 'Sua coleção.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
   await page.getByRole('button').filter({ hasText: /^Voltar$/ }).click()
   await expect(page.getByRole('heading', { name: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i })).toBeVisible()
   await expect(page).toHaveURL(/\?screen=result$/)
