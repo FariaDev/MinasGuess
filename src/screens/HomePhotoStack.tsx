@@ -7,7 +7,6 @@ import styles from './HomePhotoStack.module.css'
 const CYCLE_MS = 520
 const AUTO_ADVANCE_MS = 4_000
 const INTERACTION_CUE_MS = 2_700
-const PHOTO_STACK_LEARNED_KEY = 'minasguess:home-photo-stack-learned'
 
 const placements = [
   { x: '0rem', y: '0rem', rotation: '0.2deg', scale: '1' },
@@ -30,7 +29,7 @@ type CardStyle = CSSProperties & Readonly<{
 export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[] }>) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [cycling, setCycling] = useState<CyclingState>(null)
-  const [hasLearnedInteraction, setHasLearnedInteraction] = useState(readLearnedInteraction)
+  const [hasDismissedInteractionCue, setHasDismissedInteractionCue] = useState(false)
   const [hasPlayedInteractionCue, setHasPlayedInteractionCue] = useState(false)
   const [interactionPaused, setInteractionPaused] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
@@ -60,10 +59,10 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
   }, [])
 
   useEffect(() => {
-    if (reduceMotion || hasLearnedInteraction || hasPlayedInteractionCue) return
+    if (reduceMotion || hasDismissedInteractionCue || hasPlayedInteractionCue) return
     const cueTimer = window.setTimeout(() => setHasPlayedInteractionCue(true), INTERACTION_CUE_MS)
     return () => window.clearTimeout(cueTimer)
-  }, [hasLearnedInteraction, hasPlayedInteractionCue, reduceMotion])
+  }, [hasDismissedInteractionCue, hasPlayedInteractionCue, reduceMotion])
 
   const advance = useCallback(() => {
     if (clues.length < 2) return
@@ -85,8 +84,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
   }, [activeIndex, clearCycleTimer, clues.length, reduceMotion])
 
   const advanceManually = useCallback(() => {
-    setHasLearnedInteraction(true)
-    rememberLearnedInteraction()
+    setHasDismissedInteractionCue(true)
     advance()
   }, [advance])
 
@@ -106,7 +104,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
 
   const safeActiveIndex = activeIndex % clues.length
   const nextIndex = (safeActiveIndex + 1) % clues.length
-  const showInteractionCue = !reduceMotion && !hasLearnedInteraction && !hasPlayedInteractionCue
+  const showInteractionCue = !reduceMotion && !hasDismissedInteractionCue && !hasPlayedInteractionCue
 
   return <div
     aria-label="Pilha de fotografias usadas como pistas no jogo"
@@ -166,22 +164,6 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
       })}
     </div>
   </div>
-}
-
-function readLearnedInteraction() {
-  try {
-    return window.localStorage.getItem(PHOTO_STACK_LEARNED_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
-
-function rememberLearnedInteraction() {
-  try {
-    window.localStorage.setItem(PHOTO_STACK_LEARNED_KEY, 'true')
-  } catch {
-    // The cue still stays dismissed for this visit when storage is unavailable.
-  }
 }
 
 function cardStyle(index: number, activeIndex: number, total: number): CardStyle {

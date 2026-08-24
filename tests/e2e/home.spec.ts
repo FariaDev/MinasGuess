@@ -14,7 +14,7 @@ test('auto-advances the Home photo stack with the existing transition and keeps 
   await expect(viewer).toContainText('Pista 3 de 4')
 })
 
-test('shows a ghost touch inside the Home photo until the first manual interaction', async ({ page }, testInfo) => {
+test('shows a ghost touch on every Home visit until manual interaction', async ({ page }, testInfo) => {
   test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'The touch cue is inspected at its desktop and mobile sizes')
   await page.goto('/?screen=home')
 
@@ -52,10 +52,9 @@ test('shows a ghost touch inside the Home photo until the first manual interacti
 
   await page.getByTestId('atlas-clue-viewer').locator('figure[data-active="true"] button').click()
   await expect(interactionCue).toHaveCount(0)
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('minasguess:home-photo-stack-learned'))).toBe('true')
 
   await page.reload()
-  await expect(interactionCue).toHaveCount(0)
+  await expect(interactionCue).toHaveCount(1)
 })
 
 test('keeps the photographic Home functional and responsive', async ({ page }, testInfo) => {

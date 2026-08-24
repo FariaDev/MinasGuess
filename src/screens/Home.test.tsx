@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ClueMedia } from '../content/asset-loader'
 import { Home } from './Home'
 
@@ -10,18 +10,6 @@ const preview = (index: number): ClueMedia => ({
   width: 960,
   height: 750,
   sources: [],
-})
-
-beforeEach(() => {
-  const values = new Map<string, string>()
-  vi.stubGlobal('localStorage', {
-    clear: () => values.clear(),
-    getItem: (key: string) => values.get(key) ?? null,
-    key: (index: number) => [...values.keys()][index] ?? null,
-    get length() { return values.size },
-    removeItem: (key: string) => values.delete(key),
-    setItem: (key: string, value: string) => values.set(key, value),
-  } satisfies Storage)
 })
 
 afterEach(() => {
@@ -89,7 +77,6 @@ describe('Home manifesto', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 3' }))
     expect(screen.queryByTestId('home-photo-interaction-cue')).toBeNull()
-    expect(window.localStorage.getItem('minasguess:home-photo-stack-learned')).toBe('true')
     expect(viewer).toHaveTextContent('Pista 2 de 3')
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 3 de 3' }))
     expect(viewer).toHaveTextContent('Pista 3 de 3')
@@ -112,7 +99,6 @@ describe('Home manifesto', () => {
     expect(screen.getByTestId('home-photo-interaction-cue')).toBeInTheDocument()
     act(() => vi.advanceTimersByTime(4_000))
     expect(activeCard()).toHaveTextContent('Pista 2 de 3')
-    expect(window.localStorage.getItem('minasguess:home-photo-stack-learned')).toBeNull()
 
     fireEvent.mouseEnter(viewer)
     act(() => vi.advanceTimersByTime(4_500))
@@ -149,7 +135,7 @@ describe('Home manifesto', () => {
     expect(activeCard()).toHaveTextContent('Pista 2 de 2')
   })
 
-  it('shows the photo cue once and remembers the first manual interaction', () => {
+  it('shows the photo cue once on every visit and dismisses it after manual interaction', () => {
     vi.useFakeTimers()
     const props = {
       clues: [preview(1), preview(2)],
@@ -161,15 +147,15 @@ describe('Home manifesto', () => {
 
     act(() => vi.advanceTimersByTime(2_700))
     expect(screen.queryByTestId('home-photo-interaction-cue')).toBeNull()
-    expect(window.localStorage.getItem('minasguess:home-photo-stack-learned')).toBeNull()
 
     firstVisit.unmount()
     const secondVisit = render(<Home {...props} />)
+    expect(screen.getByTestId('home-photo-interaction-cue')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 2' }))
-    expect(window.localStorage.getItem('minasguess:home-photo-stack-learned')).toBe('true')
+    expect(screen.queryByTestId('home-photo-interaction-cue')).toBeNull()
 
     secondVisit.unmount()
     render(<Home {...props} />)
-    expect(screen.queryByTestId('home-photo-interaction-cue')).toBeNull()
+    expect(screen.getByTestId('home-photo-interaction-cue')).toBeInTheDocument()
   })
 })
