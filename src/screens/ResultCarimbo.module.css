@@ -5,12 +5,6 @@
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateX(var(--burst-distance)) rotate(240deg) scale(0.85); }
 }
 
-@keyframes stamp-slam {
-  0% { transform: translateY(-3.4rem) scale(0.96) rotate(-8deg); opacity: 0; }
-  32% { opacity: 1; }
-  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
-}
-
 @keyframes score-tick {
   0% { transform: scale(1.14); }
   100% { transform: scale(1); }
@@ -161,8 +155,6 @@
     inset 0 0 0 2px color-mix(in oklch, var(--gold) 80%, var(--cream));
   font: inherit;
 }
-
-[data-tone="victory"] .sealColumn { animation: stamp-slam 1.15s cubic-bezier(0.14, 0.82, 0.28, 1) both; }
 
 .seal > span {
   font-family: var(--font-display);

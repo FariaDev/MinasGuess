@@ -386,7 +386,7 @@ function animateSteps(target: number, setShown: (value: number) => void, onDone:
     return () => undefined
   }
   const values = stepValues(target)
-  // Wait for the stamp-slam impact before counting, so the number settles into the seal.
+  // Hold the static seal briefly, then start the count-up and burst as one beat.
   const delay = SCORE_COUNTUP_DELAY_MS
   const gap = SCORE_STEP_GAP_MS
   const start = performance.now()

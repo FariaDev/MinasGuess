@@ -34,7 +34,7 @@ describe('ResultCarimbo', () => {
     expect(route.querySelector('li[data-route-state="correct"]')).not.toBeNull()
   })
 
-  it('celebrates a perfect completed route with the slam count-up reaching the final score', async () => {
+  it('celebrates a perfect completed route with the count-up reaching the final score', async () => {
     setReducedMotion(false)
     renderBoard(fixtureResult('completed', 6))
 

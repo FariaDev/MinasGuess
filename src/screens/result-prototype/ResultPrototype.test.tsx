@@ -105,7 +105,7 @@ describe('Result prototype board', () => {
     expect(finds.querySelector('button')).toBeNull()
   })
 
-  it('slams the Carimbo match seal on a perfect run', () => {
+  it('celebrates the Carimbo score on a perfect run', () => {
     renderPrototype('carimbo', 'perfect')
 
     expect(screen.getByTestId('result-prototype-celebration').querySelectorAll('i')).toHaveLength(14)
