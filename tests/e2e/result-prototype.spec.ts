@@ -128,6 +128,32 @@ test('starts the Carimbo burst together with the score count-up', async ({ page 
   expect(Math.abs(timing.firstBurstStart! - timing.firstScoreChange!)).toBeLessThanOrEqual(150)
 })
 
+test('keeps the Carimbo scoreboard from reversing direction during its entrance', async ({ page }) => {
+  await page.addInitScript(() => {
+    const visibleCenters: number[] = []
+    Reflect.set(window, '__resultScoreCenters', visibleCenters)
+
+    const sampleScore = () => {
+      const scoreboard = document.querySelector('[data-testid="result-prototype-seal-column"]')
+      if (scoreboard && Number.parseFloat(getComputedStyle(scoreboard).opacity) >= 0.05) {
+        const rect = scoreboard.getBoundingClientRect()
+        visibleCenters.push(rect.top + rect.height / 2)
+      }
+      requestAnimationFrame(sampleScore)
+    }
+    requestAnimationFrame(sampleScore)
+  })
+
+  await page.goto('/?screen=result&prototype=board&variant=carimbo&state=perfect')
+  await expect(page.getByTestId('result-prototype-score')).toHaveText('600')
+  const centers = await page.evaluate(() => Reflect.get(window, '__resultScoreCenters') as number[])
+  const deltas = centers.slice(1).map((value, index) => value - centers[index]!).filter((delta) => Math.abs(delta) >= 0.5)
+  const directions = deltas.map((delta) => Math.sign(delta)).filter((direction, index, all) => index === 0 || direction !== all[index - 1])
+
+  expect(centers.length).toBeGreaterThan(2)
+  expect(directions).toHaveLength(1)
+})
+
 test('closes Carimbo as a match result with MG seal and no city inspect', async ({ page }) => {
   await page.goto('/?screen=result&prototype=board&variant=carimbo&state=perfect')
 
