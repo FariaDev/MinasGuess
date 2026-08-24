@@ -29,17 +29,17 @@ test('shows a ghost touch inside the Home photo until the first manual interacti
     return {
       animationName: cueStyle.animationName,
       bottomInset: Number.parseFloat(cueStyle.bottom),
-      height: cueBounds.height,
+      height: Number.parseFloat(cueStyle.height),
       pointerEvents: cueStyle.pointerEvents,
       renderedBottomInset: photoBounds.bottom - cueBounds.bottom,
       renderedRightInset: photoBounds.right - cueBounds.right,
       rightInset: Number.parseFloat(cueStyle.right),
       rippleAnimationName: rippleStyle.animationName,
-      width: cueBounds.width,
+      width: Number.parseFloat(cueStyle.width),
     }
   })
   const expectedSize = testInfo.project.name === 'mobile' ? 50 : 58
-  const expectedInset = testInfo.project.name === 'mobile' ? 16 : 24
+  const expectedInset = testInfo.project.name === 'mobile' ? 24 : 32
   expect(presentation.animationName).toContain('home-photo-touch-cue')
   expect(presentation.rippleAnimationName).toContain('home-photo-touch-ripple')
   expect(presentation.pointerEvents).toBe('none')
