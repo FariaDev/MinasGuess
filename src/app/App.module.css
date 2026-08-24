@@ -58,13 +58,6 @@
   user-select: none;
 }
 
-.wordmarkMonogram {
-  inline-size: 2.25rem;
-  border-radius: 0.45rem;
-  box-shadow: 0.15rem 0.15rem 0 var(--color-ink);
-  transform: rotate(-4deg);
-}
-
 .wordmark:focus-visible {
   outline: 0.1875rem solid var(--color-brass);
   outline-offset: 0.25rem;

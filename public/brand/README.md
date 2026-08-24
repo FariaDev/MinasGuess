@@ -21,7 +21,7 @@
 
 - A assinatura da navbar fica nivelada, sem inclinação.
 - Nas barras de navegação a assinatura é o **lockup estável** (imagem; não
-  alterna para o monograma). Créditos continua com o wordmark Londrina + MG.
+  alterna para o monograma), inclusive em Créditos.
 - Guess (`#24382F`) só aparece como letra em fundo claro. Ícone vigente: campo claro, G na tinta, pino no canto.
 - Não acrescentar o triângulo da bandeira à assinatura oficial. Essa ideia está reservada para um easter egg separado.
 - Os SVGs usam contornos, não dependem da fonte estar instalada no dispositivo.

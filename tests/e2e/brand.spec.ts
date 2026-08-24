@@ -27,6 +27,7 @@ test('keeps the MinasGuess navbar lockup stable and serves brand metadata', asyn
 
   await page.goto('/?screen=credits')
   const creditsHeader = page.locator('header').filter({ has: page.getByRole('button', { name: 'Ir para Home do MinasGuess' }) })
-  await expect(creditsHeader.getByTestId('brand-monogram')).toHaveAttribute('src', '/brand/minasguess-monogram.svg')
-  await expect(creditsHeader.getByTestId('brand-wordmark')).toHaveText('MinasGuess')
+  const creditsLockup = creditsHeader.getByTestId('brand-navbar-mark').getByTestId('brand-wordmark')
+  await expect(creditsLockup).toHaveAttribute('src', '/brand/minasguess-navbar-512.png')
+  await expect(creditsHeader.locator('img')).toHaveCount(1)
 })

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import styles from '../app/App.module.css'
-import { BrandMonogram, BrandWordmark } from '../brand/Brand'
+import { BrandNavbarMark } from '../brand/Brand'
 import type { ScreenName } from './types'
 
 export function ScreenShell({ screen, onHome, children }: Readonly<{
@@ -11,7 +11,7 @@ export function ScreenShell({ screen, onHome, children }: Readonly<{
   return <main className={styles.appShell} data-screen={screen}>
     {screen === 'credits' ? <header className={styles.siteHeader}>
       <button className={styles.wordmark} onClick={onHome} aria-label="Ir para Home do MinasGuess">
-        <BrandMonogram className={styles.wordmarkMonogram} /><BrandWordmark />
+        <BrandNavbarMark />
       </button>
     </header> : null}
     {children}
