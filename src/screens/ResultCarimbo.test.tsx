@@ -34,6 +34,24 @@ describe('ResultCarimbo', () => {
     expect(route.querySelector('li[data-route-state="correct"]')).not.toBeNull()
   })
 
+  it('opens the City Notebook only from correct route cards and restores focus on close', async () => {
+    setReducedMotion(true)
+    renderBoard(fixtureResult('completed', 3))
+
+    const route = screen.getByTestId('result-route')
+    const notebookTriggers = screen.getAllByRole('button', { name: /Abrir caderno de/i })
+    expect(notebookTriggers).toHaveLength(3)
+    expect(route.querySelector('li[data-route-state="wrong"] button')).toBeNull()
+
+    const trigger = notebookTriggers[0]!
+    fireEvent.click(trigger)
+    expect(screen.getByTestId('city-notebook')).toBeVisible()
+    expect(screen.getByRole('heading', { name: content.cities[0]!.name })).toBeVisible()
+
+    fireEvent.click(screen.getByTestId('city-notebook-close'))
+    await waitFor(() => expect(trigger).toHaveFocus())
+  })
+
   it('celebrates a perfect completed route with the count-up reaching the final score', async () => {
     setReducedMotion(false)
     renderBoard(fixtureResult('completed', 6))
@@ -64,6 +82,7 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'triste')
     const route = screen.getByTestId('result-route')
     expect(route.querySelector('li[data-route-state="timeout"]')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: /Abrir caderno de/i })).not.toBeInTheDocument()
   })
 
   it('shows match discoveries on the find strip', () => {
@@ -145,6 +164,7 @@ describe('ResultCarimbo', () => {
     renderBoard(fixtureResult('completed', 3), {}, true)
 
     expect(screen.getByTestId('result-ranking')).toHaveTextContent('Prévia visual — nenhum dado é gravado nesta rota.')
+    expect(screen.queryByRole('button', { name: /Abrir caderno de/i })).not.toBeInTheDocument()
   })
 
   it('shows the saving footer when no ranking exists and the board is a real match', () => {

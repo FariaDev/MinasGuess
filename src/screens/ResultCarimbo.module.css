@@ -386,6 +386,27 @@
   text-align: start;
 }
 
+.houseButton {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .houseButton:hover {
+    border-color: var(--gold);
+    box-shadow: 3px 5px 0 var(--ink);
+    transform: translateY(-2px);
+  }
+}
+
+.houseButton:active { transform: translateY(1px); }
+.houseButton:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 4px;
+}
+
 .houseIndex {
   position: relative;
   z-index: 1;
@@ -790,4 +811,7 @@
   .share:hover,
   .collectionAction:hover,
   .homeAction:hover { transform: none; }
+  .houseButton { transition: none; }
+  .houseButton:hover,
+  .houseButton:active { transform: none; }
 }

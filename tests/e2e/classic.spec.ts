@@ -103,6 +103,15 @@ test('completes deterministic Classic at every responsive target and returns thr
   await expect(page.getByText('5 de 6 cidades', { exact: false })).toBeVisible()
   await expect(page.getByTestId('result-ranking').getByRole('heading', { name: 'Ranking local' })).toBeVisible()
 
+  const notebookTriggers = page.getByTestId('result-route').getByRole('button', { name: /Abrir caderno de/i })
+  await expect(notebookTriggers).toHaveCount(5)
+  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"] button')).toHaveCount(0)
+  const notebookTrigger = notebookTriggers.first()
+  await notebookTrigger.click()
+  await expect(page.getByTestId('city-notebook')).toBeVisible()
+  await page.getByTestId('city-notebook-close').click()
+  await expect(notebookTrigger).toBeFocused()
+
   await page.getByRole('button', { name: 'Jogar novamente' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
   expect(playedCities).not.toContain(await correctCityName(page))

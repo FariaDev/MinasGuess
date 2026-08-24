@@ -95,7 +95,9 @@ Preserve worktrees sujas e mudanças não relacionadas.
   jornada. Em DEV, `?screen=result&prototype=board` ainda compara Folha /
   Carimbo / Rota (protótipo não entra no bundle de produção). Fanfarra do
   board dispara no Continuar da jornada (gesto), com o adapter primado no
-  primeiro toque.
+  primeiro toque. Na rota do Resultado, cidades acertadas abrem o mesmo
+  Caderno da Coleção; erros, rodadas sem resposta e prévias permanecem
+  estáticos.
 - Créditos oficiais permanecem. As prévias de Créditos foram descartadas.
 - Coleção oficial segue a direção **Álbum**: os cinquenta carimbos vêm
   primeiro, cidades descobertas ganham fotografia e abrem o Caderno; depois

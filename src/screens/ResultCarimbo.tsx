@@ -4,17 +4,20 @@
  * Shared CarimboLayout keeps the DEV prototype (?screen=result&prototype=board&variant=carimbo)
  * pixel-identical: the same board renders with a testid prefix so both surfaces stay green.
  */
-import { useEffect, useMemo, useState, type CSSProperties, type Ref } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
+import { cityNotebookEntry } from '../content/city-notebook'
+import attributionBundleJson from '../content/generated/attributions.json'
+import { attributionBundleSchema, type ContentManifest } from '../content/schema'
 import { ActionButton } from '../design-system/Primitives'
+import { CityNotebook } from './CityNotebook'
 import { ResponsiveImage } from './ResponsiveImage'
 import { renderResultShareCardFile } from './result-share-card'
 import { buildResultSharePayload, deliverResultShare } from './result-share'
 import { buildOfficialModel, type DiscoveryTicket, type PrototypeModel, type ResultPrototypeVariant } from './result-prototype/result-prototype-model'
 import type { ResultMatchAchievement, ResultMatchFetimon, ResultMatchSecret } from './Result'
 import type { ResultState } from './types'
-import type { ContentManifest } from '../content/schema'
 import type { RankingProjection } from '../persistence/ranking'
 import type { TravelStampSummary } from '../persistence/travel-stamp'
 import styles from './ResultCarimbo.module.css'
@@ -28,6 +31,7 @@ const BURST_COUNT: Readonly<Record<ResultPrototypeVariant, number>> = {
 const SCORE_COUNTUP_DELAY_MS = 560
 const SCORE_STEP_GAP_MS = 150
 const SCORE_FIRST_CHANGE_MS = SCORE_COUNTUP_DELAY_MS + SCORE_STEP_GAP_MS
+const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
 
 type ShareState = 'idle' | 'pending' | 'shared' | 'copied' | 'manual'
 
@@ -44,6 +48,7 @@ type CarimboLayoutProps = Readonly<{
   onReplay: () => void
   onCollection: () => void
   onHome: () => void
+  onOpenCity?: (cityId: string, trigger: HTMLButtonElement) => void
 }>
 
 export function CarimboLayout({
@@ -57,6 +62,7 @@ export function CarimboLayout({
   onReplay,
   onCollection,
   onHome,
+  onOpenCity,
 }: CarimboLayoutProps) {
   const celebrate = model.victory
   const score = model.result.score
@@ -161,18 +167,27 @@ export function CarimboLayout({
       <section className={styles.routeBand} aria-labelledby={`${testPrefix}-route-title`}>
         <p id={`${testPrefix}-route-title`} className={styles.bandLabel}>Rota desta partida</p>
         <ol className={styles.houses} aria-label="Histórico das rodadas" data-testid={`${testPrefix}-route`}>
-          {model.route.map((stop) => (
-            <li key={stop.cityId} data-route-state={stop.state}>
+          {model.route.map((stop) => {
+            const houseContent = <>
+              {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
+              <strong>{stop.cityName}</strong>
+            </>
+            const canOpenNotebook = stop.outcome === true && onOpenCity
+            return <li key={stop.cityId} data-route-state={stop.state}>
               <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
-              <div
-                className={styles.house}
+              {canOpenNotebook ? <button
+                aria-haspopup="dialog"
+                aria-label={`Abrir caderno de ${stop.cityName}. Rodada ${stop.index + 1}: ${stop.stateLabel}`}
+                className={`${styles.house} ${styles.houseButton}`}
+                data-testid={`${testPrefix}-route-notebook-${stop.cityId}`}
+                onClick={(event) => canOpenNotebook(stop.cityId, event.currentTarget)}
+                type="button"
+              >{houseContent}</button> : <div
                 aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
-              >
-                {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
-                <strong>{stop.cityName}</strong>
-              </div>
+                className={styles.house}
+              >{houseContent}</div>}
             </li>
-          ))}
+          })}
         </ol>
       </section>
       <RankingBoard currentAttemptId={currentAttemptId} model={model} previewMode={previewMode} testPrefix={testPrefix} />
@@ -224,6 +239,22 @@ export function ResultCarimbo({
   )
   const isChallenge = state.result.mode === 'challenge'
   const modeLabel = isChallenge ? 'Desafio' : 'Clássico'
+  const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
+  const notebookTriggerRef = useRef<HTMLButtonElement>(null)
+  const selectedEntry = useMemo(
+    () => selectedCityId ? cityNotebookEntry(content, attributionBundle, selectedCityId) : null,
+    [content, selectedCityId],
+  )
+
+  const openCityNotebook = (cityId: string, trigger: HTMLButtonElement) => {
+    notebookTriggerRef.current = trigger
+    setSelectedCityId(cityId)
+  }
+
+  const closeCityNotebook = () => {
+    setSelectedCityId(null)
+    window.requestAnimationFrame(() => notebookTriggerRef.current?.focus())
+  }
 
   return <section
     className={styles.screen}
@@ -250,7 +281,9 @@ export function ResultCarimbo({
       onReplay={onReplay}
       onCollection={onCollection}
       onHome={onHome}
+      onOpenCity={previewMode ? undefined : openCityNotebook}
     />
+    {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeCityNotebook} /> : null}
   </section>
 }
 
