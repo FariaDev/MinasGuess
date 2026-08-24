@@ -4,6 +4,7 @@ import type { AttributionBundle, ContentManifest } from './schema'
 export type CityNotebookImage = Readonly<{
   order: number
   media: ClueMedia
+  label: string
   credit: {
     title: string
     author: string
@@ -51,6 +52,7 @@ export function cityNotebookEntry(
     return {
       order,
       media: currentClueMedia(content, cityId, order),
+      label: attribution.landmark,
       credit: {
         title: attribution.title,
         author: attribution.author,

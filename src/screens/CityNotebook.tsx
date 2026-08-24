@@ -142,7 +142,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
               </span>
             </button>
             <figcaption>
-              <strong>{notebookPhotoTitle(image.credit.title)}</strong>
+              <strong>{image.label}</strong>
             </figcaption>
           </figure>)}
         </div>
@@ -174,7 +174,10 @@ export function CityNotebook({ entry, onClose }: Readonly<{
           </div>
           {sourcesOpen ? <div className={styles.sourcesPanel}>
             {entry.images.map((image, index) => <section key={image.media.assetId}>
-              <p>{notebookPhotoTitle(image.credit.title) || `Fotografia ${index + 1}`}</p>
+              <p>
+                <span className={styles.sourceTitleLabel}>Título original da fonte</span>
+                {image.credit.title || `Fotografia ${index + 1}`}
+              </p>
               <dl>
                 <div><dt>Autor</dt><dd>{image.credit.author}</dd></div>
                 <div><dt>Crédito</dt><dd>{image.credit.credit}</dd></div>
@@ -204,15 +207,6 @@ export function CityNotebook({ entry, onClose }: Readonly<{
       onClose={closeViewer}
     /> : null}
   </>
-}
-
-function notebookPhotoTitle(raw: string): string {
-  return raw
-    .replace(/^File:/i, '')
-    .replace(/\.(jpe?g|png|webp|gif|tiff?|svg)$/i, '')
-    .replace(/[_]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
 }
 
 function viewerCredit(image: CityNotebookImage): ImageCredit {

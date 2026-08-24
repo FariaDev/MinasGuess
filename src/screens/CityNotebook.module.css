@@ -212,6 +212,17 @@
   font-size: 1.15rem;
 }
 
+.sourceTitleLabel {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--color-folha);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .sourcesPanel dl { display: grid; gap: 0.3rem; margin: 0; }
 .sourcesPanel dl > div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.5rem; }
 .sourcesPanel dt { color: var(--color-folha); font-size: 0.78rem; font-weight: 850; }

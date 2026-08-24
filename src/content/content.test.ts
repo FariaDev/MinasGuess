@@ -40,7 +40,7 @@ describe('generated MinasGuess content', () => {
 
   it('keeps a reviewable attribution entry for every published asset', () => {
     expect(attributions.attributions).toHaveLength(manifest.assets.length)
-    expect(attributions.attributions.every((entry) => entry.author && entry.credit && entry.processing && entry.license.name && entry.license.terms)).toBe(true)
+    expect(attributions.attributions.every((entry) => entry.landmark && entry.author && entry.credit && entry.processing && entry.license.name && entry.license.terms)).toBe(true)
     expect(attributions.attributions.every((entry) => entry.license.url?.startsWith('https://'))).toBe(true)
     expect(attributions.attributions.every((entry) => {
       const open = entry.sourceUrl.startsWith('https://commons.wikimedia.org/wiki/File:')

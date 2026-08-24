@@ -52,6 +52,7 @@ export const attributionSchema = z.object({
   id: z.string().min(1),
   cityId: z.string().min(1),
   city: z.string().min(1),
+  landmark: z.string().min(1),
   title: z.string().min(1),
   sourceUrl: z.string().url(),
   imageUrl: z.string().url(),

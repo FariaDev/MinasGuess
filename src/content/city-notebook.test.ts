@@ -85,6 +85,16 @@ describe('cityNotebookEntry', () => {
     }))
   })
 
+  it('uses the editorial landmark as the public caption while preserving the source title', () => {
+    const entry = cityNotebookEntry(content, attributions, 'sao-sebastiao-do-rio-verde')
+    const bridge = entry.images.find((image) => image.media.assetId === 'sao-sebastiao-do-rio-verde-2')
+
+    expect(bridge?.label).toBe('Ponte metálica')
+    expect(bridge?.credit.title).toContain('A ponte caiu^^^ deixe o carro e vá apé')
+    expect(cityNotebookEntry(content, attributions, 'lavras').images[1]?.label)
+      .toBe('Universidade Federal de Lavras')
+  })
+
   it('does not expose questions, answers, hints, or other cities', () => {
     const entry = cityNotebookEntry(content, attributions, 'santa-rita-do-sapucai')
 

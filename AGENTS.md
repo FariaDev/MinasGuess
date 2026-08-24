@@ -103,7 +103,9 @@ Preserve worktrees sujas e mudanças não relacionadas.
   primeiro, cidades descobertas ganham fotografia e abrem o Caderno; depois
   vêm Fetimons, Segredos e Conquistas. Ela usa o progresso real, os filtros e
   “Seus dados”. O Caderno editorial compacto é o mesmo da rota do Resultado:
-  modal contido no desktop e folha em uma coluna no mobile. Em DEV,
+  modal contido no desktop e folha em uma coluna no mobile. Legendas públicas
+  usam o `landmark` editorial; títulos originais das fontes ficam em “Fontes”.
+  Em DEV,
   `?screen=collection&prototype=page&variant=album|destaque|ritmos` mantém as
   três direções para comparação. Estado: `state=em-rota|vazio|avancado|real`
   (prévia sem gravar storage, salvo `real`).

@@ -60,6 +60,7 @@ type RawSource = {
   id?: unknown
   cityId?: unknown
   city?: unknown
+  landmark?: unknown
   title?: unknown
   sourceUrl?: unknown
   imageUrl?: unknown
@@ -348,6 +349,7 @@ function attributionFor(source: RawSource, assetId: string, cityId: string): Att
     id: assetId,
     cityId,
     city: requiredString(source.city, 'source city'),
+    landmark: requiredString(source.landmark, 'source landmark'),
     title: requiredString(source.title, 'source title'),
     sourceUrl: requiredString(source.sourceUrl, 'source URL'),
     imageUrl: requiredString(source.imageUrl, 'image URL'),
@@ -385,7 +387,7 @@ function assertRuntimeContract(manifest: ContentManifest, attributions: Attribut
     const attribution = attributions.attributions.find((candidate) => candidate.id === asset.attributionId)
     return !attribution || attribution.cityId !== asset.cityId
   })) throw new Error('Every asset attribution must belong to the same city')
-  if (attributions.attributions.some((attribution) => !attribution.license.name || !attribution.author || !attribution.credit)) {
+  if (attributions.attributions.some((attribution) => !attribution.landmark || !attribution.license.name || !attribution.author || !attribution.credit)) {
     throw new Error('Every active asset must retain complete license and attribution metadata')
   }
   if (attributions.attributions.some((attribution) => attribution.license.url === null)) {

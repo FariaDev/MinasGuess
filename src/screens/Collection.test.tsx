@@ -177,6 +177,32 @@ describe('collection screen', () => {
     await waitFor(() => expect(trigger).toHaveFocus())
   })
 
+  it('shows editorial landmarks as captions and keeps raw source titles inside Sources', () => {
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{
+        version: 1,
+        partidasJogadas: 1,
+        discoveredCities: { 'sao-sebastiao-do-rio-verde': 'São Sebastião do Rio Verde' },
+        processedResultIds: ['result-1'],
+      }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir caderno de São Sebastião do Rio Verde' }))
+    const notebook = screen.getByTestId('city-notebook')
+    expect(notebook).toHaveTextContent('Ponte metálica')
+    expect(notebook).not.toHaveTextContent('A ponte caiu^^^ deixe o carro e vá apé')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fontes' }))
+    expect(notebook).toHaveTextContent('Título original da fonte')
+    expect(notebook).toHaveTextContent('File:A ponte caiu^^^ deixe o carro e vá apé - panoramio.jpg')
+  })
+
   it('shares only the opened discovered city from the notebook', async () => {
     const share = vi.fn(async (data: ShareData) => { void data })
     const shareDescriptor = Object.getOwnPropertyDescriptor(navigator, 'share')
