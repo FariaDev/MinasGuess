@@ -203,8 +203,16 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-      if (answered || answerSettling || hintSheetOpen || imageViewerOpen) return
+      if (answerSettling || hintSheetOpen || imageViewerOpen) return
       if (isEditableTarget(event.target)) return
+
+      if (answered) {
+        if (event.key === 'Enter' && continueReady && !isInteractiveTarget(event.target)) {
+          event.preventDefault()
+          onContinue()
+        }
+        return
+      }
 
       if (/^[1-4]$/.test(event.key)) {
         const optionIndex = Number(event.key)
@@ -229,7 +237,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [allowHints, allowImageNav, answered, answerSettling, city.options.length, hintSheetOpen, imageViewerOpen, maxHints, onNavigateImage, state.hintIndex, submitAnswer, triggerHint])
+  }, [allowHints, allowImageNav, answered, answerSettling, city.options.length, continueReady, hintSheetOpen, imageViewerOpen, maxHints, onContinue, onNavigateImage, state.hintIndex, submitAnswer, triggerHint])
 
   const openHintSheet = () => {
     hintReturnFocusRef.current = hintViewRef.current
@@ -421,7 +429,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
         </aside> : null}
 
         {answered && !answerSettling ? <div className={styles.continuation} data-testid="quiz-continuation" ref={continuationRef}>
-          <ActionButton onClick={onContinue} disabled={!continueReady} data-testid="quiz-continue">
+          <ActionButton aria-keyshortcuts={continueReady ? 'Enter' : undefined} onClick={onContinue} disabled={!continueReady} data-testid="quiz-continue">
             {continueReady ? (isFinalRound ? 'Ver resultado' : 'Próxima rodada') : 'Próxima parada em instantes'}
           </ActionButton>
           {!continueReady ? <p className={styles.continueStatus} role="status" data-testid="quiz-continue-status">Resposta registrada. A próxima parada será liberada em instantes.</p> : null}
@@ -429,15 +437,19 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
       </section>
     </div>
 
-    {!answered && !hintSheetOpen && !imageViewerOpen ? <p
+    {!hintSheetOpen && !imageViewerOpen && (!answered || (!answerSettling && continueReady)) ? <p
       aria-label="Atalhos de teclado"
       className={styles.shortcutDock}
       data-testid="quiz-shortcut-legend"
     >
       <span>Atalhos</span>
-      <span><kbd>1–4</kbd> responder</span>
-      {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
-      {allowHints ? <span><kbd>H</kbd> dica</span> : null}
+      {answered
+        ? <span><kbd>Enter</kbd> {isFinalRound ? 'ver resultado' : 'próxima rodada'}</span>
+        : <>
+          <span><kbd>1–4</kbd> responder</span>
+          {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
+          {allowHints ? <span><kbd>H</kbd> dica</span> : null}
+        </>}
     </p> : null}
 
     {imageViewerOpen ? <ImageViewer
@@ -475,6 +487,10 @@ function attributionFor(id: string) {
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest('button, a[href], [role="button"], [role="link"]'))
 }
 
 function objectPositionFor(city: ContentCity): string {

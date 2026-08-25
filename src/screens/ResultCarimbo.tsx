@@ -62,9 +62,9 @@ export function CarimboLayout({
   onHome,
   onOpenCity,
 }: CarimboLayoutProps) {
-  const celebrate = model.victory
+  const completed = model.result.status === 'completed'
   const score = model.result.score
-  const { shown, stamped } = useCountUp(score, celebrate)
+  const { shown, stamped } = useCountUp(score, completed)
   const [shareState, setShareState] = useState<ShareState>('idle')
   const sharePayload = useMemo(() => buildResultSharePayload(
     model.result,
@@ -97,7 +97,7 @@ export function CarimboLayout({
       </h1>
       <div className={styles.sealStage}>
         <div className={styles.sealColumn} data-testid={`${testPrefix}-seal-column`}>
-          {celebrate ? <Celebration variant="carimbo" embedded testPrefix={testPrefix} /> : null}
+          {completed ? <Celebration variant="carimbo" embedded testPrefix={testPrefix} /> : null}
           <div
             className={styles.seal}
             data-testid={`${testPrefix}-seal`}
@@ -118,7 +118,7 @@ export function CarimboLayout({
           <Mascot pose={model.mascot} loading="eager" />
         </div>
       </div>
-      {stamped || !celebrate
+      {stamped || !completed
         ? <p className={styles.srOnly} role="status">{`Pontuação: ${score} pontos`}</p>
         : null}
       <p className={styles.scoreNote}>
@@ -127,7 +127,7 @@ export function CarimboLayout({
         {formatMatchDuration(model.result.elapsedMs / 1_000)}
         {model.result.speedBonus > 0 ? ` · +${model.result.speedBonus} de bônus` : ''}
       </p>
-      <FindStrip tickets={model.discoveries} revealed={stamped || !celebrate} testPrefix={testPrefix} />
+      <FindStrip tickets={model.discoveries} revealed={stamped || !completed} testPrefix={testPrefix} />
       <div className={styles.actionArea}>
       <div className={styles.actions} data-close="true" data-testid={`${testPrefix}-actions`}>
         <ActionButton className={styles.replay} onClick={onReplay}>Jogar novamente</ActionButton>
@@ -447,17 +447,17 @@ function animateSteps(target: number, setShown: (value: number) => void, onDone:
   return () => cancelAnimationFrame(frame)
 }
 
-function useCountUp(target: number, celebrate: boolean): Readonly<{
+function useCountUp(target: number, animate: boolean): Readonly<{
   shown: number
   stamped: boolean
 }> {
   const reduced = prefersReducedMotion()
-  const [shown, setShown] = useState(celebrate && !reduced ? 0 : target)
-  const [stamped, setStamped] = useState(!celebrate || reduced)
+  const [shown, setShown] = useState(animate && !reduced ? 0 : target)
+  const [stamped, setStamped] = useState(!animate || reduced)
   useEffect(() => {
-    if (!celebrate || prefersReducedMotion()) return
+    if (!animate || prefersReducedMotion()) return
     return animateSteps(target, setShown, () => setStamped(true))
-  }, [celebrate, target])
+  }, [animate, target])
   return { shown, stamped }
 }
 

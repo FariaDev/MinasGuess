@@ -37,13 +37,14 @@ function state(overrides: Partial<Extract<RoundState, { phase: 'active-round' }>
   }
 }
 
-function feedbackState(): Extract<RoundState, { phase: 'answered-feedback' }> {
+function feedbackState(overrides: Partial<Extract<RoundState, { phase: 'answered-feedback' }>> = {}): Extract<RoundState, { phase: 'answered-feedback' }> {
   return {
     ...state(),
     phase: 'answered-feedback',
     outcome: true,
     selectedOptionIndex: 1,
     continueAvailableAtMs: 0,
+    ...overrides,
   }
 }
 
@@ -73,8 +74,30 @@ describe('Quiz keyboard access', () => {
   })
 
   it('hides the shortcut legend while the round actions are locked', () => {
-    renderQuiz(feedbackState())
+    renderQuiz(feedbackState({ nowMs: 0, continueAvailableAtMs: 100 }))
     expect(screen.queryByTestId('quiz-shortcut-legend')).not.toBeInTheDocument()
+  })
+
+  it('maps Enter to the available continuation without overriding interactive controls', () => {
+    const onContinue = vi.fn()
+    render(<Quiz
+      content={content}
+      state={feedbackState()}
+      onAnswer={vi.fn()}
+      onContinue={onContinue}
+      onDiscoverFetimon={vi.fn()}
+      onHint={vi.fn()}
+      onHome={vi.fn()}
+      onNavigateImage={vi.fn()}
+    />)
+
+    expect(screen.getByTestId('quiz-shortcut-legend')).toHaveTextContent(/Enter.*ver resultado/i)
+    expect(screen.getByTestId('quiz-continue')).toHaveAttribute('aria-keyshortcuts', 'Enter')
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onContinue).toHaveBeenCalledOnce()
+
+    fireEvent.keyDown(screen.getByTestId('quiz-continue'), { key: 'Enter' })
+    expect(onContinue).toHaveBeenCalledOnce()
   })
 
   it('maps 1–4, arrows, and H to their actions while keeping guards inert', () => {
@@ -142,8 +165,20 @@ describe('Quiz keyboard access', () => {
     expect(onHint).toHaveBeenCalledOnce()
 
     cleanup()
-    renderQuiz(feedbackState())
+    const onContinue = vi.fn()
+    render(<Quiz
+      content={content}
+      state={feedbackState({ nowMs: 0, continueAvailableAtMs: 100 })}
+      onAnswer={vi.fn()}
+      onContinue={onContinue}
+      onDiscoverFetimon={vi.fn()}
+      onHint={vi.fn()}
+      onHome={vi.fn()}
+      onNavigateImage={vi.fn()}
+    />)
     fireEvent.keyDown(window, { key: '1' })
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onContinue).not.toHaveBeenCalled()
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
   })
 })

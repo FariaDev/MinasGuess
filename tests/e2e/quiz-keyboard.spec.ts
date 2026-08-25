@@ -54,4 +54,11 @@ test('Quiz keyboard shortcuts execute actions and stay inert behind interaction 
   await expect(activeClue).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('h')
   await expect(page.getByRole('dialog', { name: 'Dica da rodada' })).toHaveCount(0)
+
+  const continueButton = page.getByTestId('quiz-continue')
+  await expect(continueButton).toBeEnabled()
+  await expect(continueButton).toHaveAttribute('aria-keyshortcuts', 'Enter')
+  await expect(shortcutLegend).toContainText('Enter próxima rodada')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('quiz-round-label')).toHaveText('Rodada 2 de 6')
 })

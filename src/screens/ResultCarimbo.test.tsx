@@ -71,6 +71,21 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-seal')).toHaveTextContent('MINAS GERAIS')
   })
 
+  it('closes a completed defeat with the same count-up and arrival burst', async () => {
+    vi.useFakeTimers()
+    setReducedMotion(false)
+    renderBoard(fixtureResult('completed', 2))
+
+    expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-tone', 'defeat')
+    expect(screen.getByTestId('result-score')).toHaveTextContent('0')
+    expect(screen.getByTestId('result-celebration').querySelectorAll('i')).toHaveLength(14)
+    await act(async () => {
+      vi.advanceTimersByTime(2_000)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('result-score')).toHaveTextContent('200')
+  })
+
   it('snaps the score and skips celebration when reduced motion is on', () => {
     setReducedMotion(true)
     renderBoard(fixtureResult('completed', 6))

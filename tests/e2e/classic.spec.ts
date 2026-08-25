@@ -3,7 +3,29 @@ import { dismissResultReveal } from './result-reveal'
 
 test('completes deterministic Classic at every responsive target and returns through replay/home', async ({ page }, testInfo) => {
   const isMobile = testInfo.project.name === 'mobile'
-  await page.addInitScript(() => { Math.random = () => 0.999 })
+  await page.addInitScript(() => {
+    Math.random = () => 0.999
+    const motion = {
+      scoreValues: [] as number[],
+      burstStarted: false,
+    }
+    Reflect.set(window, '__officialResultMotion', motion)
+    document.addEventListener('animationstart', (event) => {
+      const target = event.target
+      if (target instanceof Element && target.closest('[data-testid="result-celebration"]')) {
+        motion.burstStarted = true
+      }
+    })
+    const observeScore = () => {
+      const score = document.querySelector('[data-testid="result-score"]')
+      if (score) {
+        const value = Number(score.textContent)
+        if (Number.isFinite(value) && motion.scoreValues.at(-1) !== value) motion.scoreValues.push(value)
+      }
+      requestAnimationFrame(observeScore)
+    }
+    requestAnimationFrame(observeScore)
+  })
   await page.goto('/?screen=home')
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await page.getByRole('button', { name: 'Jogar Clássico' }).click()
@@ -88,23 +110,33 @@ test('completes deterministic Classic at every responsive target and returns thr
 
   for (let round = 1; round < 6; round += 1) {
     playedCities.push(await correctCityName(page))
-    await answerCurrentCityCorrectly(page)
+    if (round <= 2) await answerCurrentCityCorrectly(page)
+    else await answerCurrentCityWrongly(page)
     if (round === 2) await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
     await continueFromFeedback(page, round === 5 ? null : round + 1)
   }
 
   await dismissResultReveal(page)
-  await expect(page.getByRole('heading', { name: 'Lenda do Sul de Minas' })).toBeVisible()
-  await expect(page.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 500 pontos')
+  await expect(page.getByRole('heading', { name: 'Mineiro em Treinamento' })).toBeVisible()
+  await expect(page.getByTestId('result-score')).toHaveText('200')
+  const resultMotion = await page.evaluate(() => Reflect.get(window, '__officialResultMotion') as {
+    scoreValues: number[]
+    burstStarted: boolean
+  })
+  expect(resultMotion.scoreValues[0]).toBe(0)
+  expect(resultMotion.scoreValues.at(-1)).toBe(200)
+  expect(resultMotion.scoreValues.length).toBeGreaterThanOrEqual(3)
+  expect(resultMotion.burstStarted).toBe(true)
+  await expect(page.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 200 pontos')
   await expect(page.getByTestId('result-route')).toBeVisible()
   await expect(page.getByTestId('result-route').locator('li')).toHaveCount(6)
-  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"]')).toHaveCount(1)
-  await expect(page.getByTestId('result-route').locator('li[data-route-state="correct"]')).toHaveCount(5)
-  await expect(page.getByText('5 de 6 cidades', { exact: false })).toBeVisible()
+  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"]')).toHaveCount(4)
+  await expect(page.getByTestId('result-route').locator('li[data-route-state="correct"]')).toHaveCount(2)
+  await expect(page.getByText('2 de 6 cidades', { exact: false })).toBeVisible()
   await expect(page.getByTestId('result-ranking').getByRole('heading', { name: 'Ranking local' })).toBeVisible()
 
   const notebookTriggers = page.getByTestId('result-route').getByRole('button', { name: /Abrir caderno de/i })
-  await expect(notebookTriggers).toHaveCount(5)
+  await expect(notebookTriggers).toHaveCount(2)
   await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"] button')).toHaveCount(0)
   const notebookTrigger = notebookTriggers.first()
   await notebookTrigger.click()
@@ -138,6 +170,14 @@ async function answerCurrentCityCorrectly(page: Page) {
   const correctOption = await quiz.getAttribute('data-correct-option')
   if (!correctOption) throw new Error('Current round did not expose its deterministic answer index')
   await page.getByRole('button', { name: new RegExp(`Alternativa ${correctOption}:`) }).click()
+}
+
+async function answerCurrentCityWrongly(page: Page) {
+  const quiz = page.locator('[data-screen="quiz"] [data-correct-option]')
+  const correctOption = Number(await quiz.getAttribute('data-correct-option'))
+  if (!correctOption) throw new Error('Current round did not expose its deterministic answer index')
+  const wrongOption = correctOption === 1 ? 2 : 1
+  await page.getByTestId(`answer-option-${wrongOption}`).click()
 }
 
 async function continueFromFeedback(page: Page, nextRoundIndex: number | null) {
