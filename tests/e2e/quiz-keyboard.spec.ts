@@ -4,10 +4,16 @@ test('Quiz keyboard shortcuts execute actions and stay inert behind interaction 
   test.skip(testInfo.project.name !== 'desktop-low', 'Desktop keyboard behavior only needs one Chromium viewport')
   await page.goto('/?screen=quiz')
 
-  const legend = page.getByTestId('quiz-shortcut-legend')
-  await expect(legend).toContainText('1–4')
-  await expect(legend).toContainText('← →')
-  await expect(legend).toContainText('H')
+  const shortcutLegend = page.getByTestId('quiz-shortcut-legend')
+  await expect(shortcutLegend).toBeVisible()
+  await expect(shortcutLegend).toContainText('1–4 responder')
+  await expect.poll(() => shortcutLegend.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    return window.innerHeight - rect.bottom
+  })).toBeLessThanOrEqual(12)
+  await expect(page.getByTestId('answer-option-1')).toHaveAttribute('aria-keyshortcuts', '1')
+  await expect(page.getByTestId('quiz-hint-button')).toHaveAttribute('aria-keyshortcuts', 'H')
+  await expect(page.getByTestId('clue-nav-next')).toHaveAttribute('aria-keyshortcuts', 'ArrowRight')
 
   const firstClue = page.getByTestId('clue-nav-previous')
   const secondClue = page.getByTestId('clue-nav-next')
@@ -43,6 +49,7 @@ test('Quiz keyboard shortcuts execute actions and stay inert behind interaction 
 
   await page.keyboard.press('1')
   await expect(page.getByTestId('quiz-feedback')).toBeVisible()
+  await expect(shortcutLegend).toHaveCount(0)
   await page.keyboard.press('ArrowLeft')
   await expect(activeClue).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('h')

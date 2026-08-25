@@ -94,8 +94,10 @@ Preserve worktrees sujas e mudanças não relacionadas.
   `setup-prototype` (não entra no bundle de produção).
 - Resultado: o board oficial é o **Carimbo** (palco com selo e count-up, rota
   em casas, placar local). Ele roda depois da jornada do Pablo nas partidas
-  solo; competição e preview `?screen=result` sem `prototype` não usam a
-  jornada. Em DEV, `?screen=result&prototype=board` ainda compara Folha /
+  solo; competição e preview explícito `?screen=result&preview=board` não usam
+  a jornada. `?screen=result` sozinho só retoma um resultado real associado ao
+  histórico da aba; sem snapshot válido, volta à Home. Em DEV,
+  `?screen=result&prototype=board` ainda compara Folha /
   Carimbo / Rota (protótipo não entra no bundle de produção). Fanfarra do
   board dispara no Continuar da jornada (gesto), com o adapter primado no
   primeiro toque. Na rota do Resultado, cidades acertadas abrem o mesmo
@@ -126,8 +128,8 @@ Preserve worktrees sujas e mudanças não relacionadas.
   redesenha e não troca os assets em `public/result-journey/`.
 - Movimento: uma ação, no máximo um gesto expressivo. A pilha só se move na
   troca de foto; seleção e Quiz usam transições funcionais. Voltar da Coleção
-  **não** pode reiniciar a jornada. Competição e preview `?screen=result`
-  sem `prototype` não usam a jornada.
+  **não** pode reiniciar a jornada. Competição e preview explícito
+  `?screen=result&preview=board` não usam a jornada.
 - Logo / favicon / wordmark: navbar é o lockup em imagem (wordmark + queijim).
   Cores: `#DDA729`, `#24382F`, Folha na mesma família. Ícone MG único (GOAT):
   pino no app/Créditos, sem pino no favicon. OG permanece. Não inventar o resto.
@@ -162,4 +164,4 @@ igrejas e praças.
 
 Arquivos: `src/screens/PostMatchJourney*.tsx`, `post-match-journey-*.ts`,
 `public/result-journey/`. Voltar da Coleção **não** pode reiniciar a jornada.
-Competição e preview `?screen=result` sem `prototype` não usam a jornada.
+Competição e preview explícito `?screen=result&preview=board` não usam a jornada.

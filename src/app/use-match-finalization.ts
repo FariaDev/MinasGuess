@@ -18,6 +18,8 @@ type MatchFinalizationOptions = Readonly<{
   competition: CompetitionUi
   suppressPersistence: boolean
   cinematicResult: boolean
+  resumedResult: boolean
+  initialResultId: string | null
   getResultPolicy: () => MatchResultPolicy
   onProgress: (output: FinishOutput) => void
   onCompetitionResult: (result: GameResult) => void
@@ -29,26 +31,30 @@ export function useMatchFinalization({
   competition,
   suppressPersistence,
   cinematicResult,
+  resumedResult,
+  initialResultId,
   getResultPolicy,
   onProgress,
   onCompetitionResult,
 }: MatchFinalizationOptions) {
   const [finishOutput, setFinishOutput] = useState<FinishOutput | null>(null)
-  const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(null)
-  const [resultBoardShown, setResultBoardShown] = useState(false)
-  const resultIdRef = useRef<string | null>(null)
+  const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(initialResultId)
+  const [resultBoardShown, setResultBoardShown] = useState(resumedResult)
+  const resultIdRef = useRef<string | null>(initialResultId)
   const finalizedResultIdRef = useRef<string | null>(null)
+  const resumedResultRef = useRef(resumedResult)
   const pendingResultCueRef = useRef<Readonly<{
     cue: 'suspenseDefeat' | 'finalVictory' | 'finalDefeat'
     cueId: string
   }> | null>(null)
-  const resultBoardShownRef = useRef(false)
+  const resultBoardShownRef = useRef(resumedResult)
   const wasResultRef = useRef(isResultState(state))
 
   const reset = useCallback(() => {
     resultIdRef.current = null
     finalizedResultIdRef.current = null
     pendingResultCueRef.current = null
+    resumedResultRef.current = false
     resultBoardShownRef.current = false
     setResultBoardShown(false)
     setCurrentAttemptId(null)
@@ -103,7 +109,7 @@ export function useMatchFinalization({
     setFinishOutput(output)
     onProgress(output)
 
-    if (output.resultCue) {
+    if (output.resultCue && !resumedResultRef.current) {
       const pendingCue = { cue: output.resultCue, cueId: `result:${resultId}` } as const
       const shouldDeferCue = cinematicResult && !inCompetitionPlaying
       if (shouldDeferCue && !resultBoardShownRef.current) {
@@ -117,6 +123,7 @@ export function useMatchFinalization({
 
     // Keep retries possible when one of the side effects above throws in StrictMode.
     finalizedResultIdRef.current = resultId
+    resumedResultRef.current = false
   }, [cinematicResult, competition, getResultPolicy, onCompetitionResult, onProgress, runtime, state, suppressPersistence])
 
   return {

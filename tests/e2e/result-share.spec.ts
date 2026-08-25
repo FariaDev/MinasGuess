@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-low', 'Result sharing browser contract runs once on Chromium')
-  await page.goto('/?screen=result')
+  await page.goto('/?screen=result&preview=board')
   await expect(page.getByTestId('result-screen')).toBeVisible()
 })
 

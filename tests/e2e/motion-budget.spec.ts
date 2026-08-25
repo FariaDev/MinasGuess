@@ -24,7 +24,7 @@ test('reserves expressive motion for one beat at a time', async ({ page }) => {
     await expect.poll(() => page.getByTestId(testId).evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
   }
 
-  await page.goto('/?screen=result')
+  await page.goto('/?screen=result&preview=board')
   const result = page.getByTestId('result-screen')
   await expect(result).toBeVisible()
   await expect.poll(() => result.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')

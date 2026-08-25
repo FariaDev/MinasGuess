@@ -62,7 +62,7 @@
   color: var(--ink);
   cursor: pointer;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
   font-weight: 750;
   text-decoration-color: transparent;
   text-underline-offset: 0.35rem;

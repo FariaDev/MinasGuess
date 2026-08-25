@@ -61,15 +61,20 @@ function renderQuiz(quizState: RoundState = state()) {
 }
 
 describe('Quiz keyboard access', () => {
-  it('exposes the compact attribution and desktop shortcut semantics', () => {
+  it('keeps shortcut semantics on the controls and a discreet desktop legend', () => {
     renderQuiz()
 
     expect(screen.getByTestId('quiz-image-credit')).toHaveTextContent(/Fonte: .+ · .+/)
-    expect(screen.getByTestId('quiz-shortcut-legend')).toHaveTextContent('1–4')
+    expect(screen.getByTestId('quiz-shortcut-legend')).toHaveTextContent(/1–4.*responder.*← →.*trocar foto.*H.*dica/i)
     expect(screen.getByTestId('quiz-hint-button')).toHaveAttribute('aria-keyshortcuts', 'H')
     expect(screen.getByTestId('clue-nav-previous')).toHaveAttribute('aria-keyshortcuts', 'ArrowLeft')
     expect(screen.getByTestId('clue-nav-next')).toHaveAttribute('aria-keyshortcuts', 'ArrowRight')
     expect(screen.getByTestId('answer-option-1')).toHaveAttribute('aria-keyshortcuts', '1')
+  })
+
+  it('hides the shortcut legend while the round actions are locked', () => {
+    renderQuiz(feedbackState())
+    expect(screen.queryByTestId('quiz-shortcut-legend')).not.toBeInTheDocument()
   })
 
   it('maps 1–4, arrows, and H to their actions while keeping guards inert', () => {

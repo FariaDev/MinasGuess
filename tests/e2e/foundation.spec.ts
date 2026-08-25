@@ -12,7 +12,7 @@ test('keeps review navigation hidden and assigns scroll intentionally', async ({
   else await expect(homeNavigation).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeGreaterThan(8)
 
-  await page.goto('/?screen=result')
+  await page.goto('/?screen=result&preview=board')
   await expect(page.getByRole('navigation', { name: 'Navegação do resultado' })).toBeVisible()
   await expect(page.getByTestId('result-screen')).toBeVisible()
 

@@ -495,11 +495,70 @@ describe('web application slice', () => {
     spawnSpy.mockRestore()
   })
 
-  it('suppresses review-route persistence until the player leaves preview', async () => {
+  it('does not fabricate a perfect result from a bare result URL', async () => {
+    window.history.replaceState({}, '', '/?screen=result')
+    render(<App dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
+
+    await settleDynamicImports()
+    expect(screen.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
+    expect(window.location.search).toBe('?screen=home')
+  })
+
+  it('restores the exact finalized result after reload without duplicating progress or replaying the journey', async () => {
     vi.useFakeTimers()
     let nowMs = 0
     const storage = memory()
-    window.history.replaceState({}, '', '/?screen=result')
+    const dependencies: AppDependencies = {
+      storage,
+      clock: { nowMs: () => nowMs },
+      rng: { next: () => 0.999 },
+      resultId: () => 'reload-result',
+      date: () => '2026-08-25T00:00:00.000Z',
+    }
+    const firstRender = render(<App dependencies={dependencies} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+    for (let round = 0; round < 6; round += 1) {
+      const correct = Number(screen.getByTestId('quiz-screen').getAttribute('data-correct-option'))
+      const answer = round === 0 ? (correct === 1 ? 2 : 1) : correct
+      fireEvent.click(screen.getByTestId(`answer-option-${answer}`))
+      await act(async () => { await Promise.resolve() })
+      nowMs += 250
+      act(() => { vi.advanceTimersByTime(250) })
+      fireEvent.click(screen.getByTestId('quiz-continue'))
+    }
+
+    await settleDynamicImports()
+    expect(screen.getByTestId('post-match-journey')).toBeVisible()
+    fireEvent.click(screen.getByTestId('journey-skip'))
+    await settleDynamicImports()
+    expect(screen.getByTestId('result-screen')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Queijim Supremo' })).not.toBeInTheDocument()
+    expect(window.history.state?.minasguessResult?.resultId).toBe('reload-result')
+    expect(JSON.parse(storage.getItem('minasguess_travel_progress_v1') ?? '{}').partidasJogadas).toBe(1)
+
+    firstRender.unmount()
+    render(<App dependencies={dependencies} />)
+    await settleDynamicImports()
+
+    expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()
+    expect(screen.getByTestId('result-screen')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Queijim Supremo' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Prévia visual/)).not.toBeInTheDocument()
+    expect(JSON.parse(storage.getItem('minasguess_travel_progress_v1') ?? '{}').partidasJogadas).toBe(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
+    await settleDynamicImports()
+    expect(screen.getByTestId('quiz-screen')).toBeVisible()
+  })
+
+  it('suppresses explicit review-route persistence until the player leaves preview', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const storage = memory()
+    window.history.replaceState({}, '', '/?screen=result&preview=board')
     render(<App dependencies={{
       storage,
       clock: { nowMs: () => nowMs },

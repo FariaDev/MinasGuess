@@ -104,12 +104,12 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
   await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
   await expect(page).toHaveURL(/\?screen=home$/)
 
-  await page.goto('/?screen=result')
+  await page.goto('/?screen=result&preview=board')
   await page.getByRole('button', { name: 'Ver coleção' }).click()
   await expect(page.getByRole('heading', { name: 'Cidades descobertas' })).toBeVisible()
   await page.getByRole('button').filter({ hasText: /^Voltar$/ }).click()
   await expect(page.getByRole('heading', { name: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i })).toBeVisible()
-  await expect(page).toHaveURL(/\?screen=result$/)
+  await expect(page).toHaveURL(/\?screen=result&preview=board$/)
 })
 
 test('opens a discovered City Notebook by pointer and keyboard with nested photo focus restoration', async ({ page }, testInfo) => {

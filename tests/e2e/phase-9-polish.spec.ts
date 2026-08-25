@@ -22,7 +22,11 @@ for (const state of states) {
   test(`captures Phase 9 polish ${state.id}`, async ({ page }, testInfo) => {
     await page.addInitScript(() => { Math.random = () => 0.999 })
     await page.clock.install({ time: new Date('2026-07-12T00:00:00.000Z') })
-    await page.goto(state.id === 'home' || state.id === 'result' || state.id === 'credits' ? `/?screen=${state.id}` : '/')
+    await page.goto(state.id === 'result'
+      ? '/?screen=result&preview=board'
+      : state.id === 'home' || state.id === 'credits'
+        ? `/?screen=${state.id}`
+        : '/')
 
     if (state.id === 'credits') {
       await expect(page.getByRole('heading', { name: 'Créditos' })).toBeVisible()

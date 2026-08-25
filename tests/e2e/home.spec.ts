@@ -65,7 +65,12 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') await expect(previewNavigation).toHaveCount(0)
   else {
     await expect(previewNavigation).toBeVisible()
-    await expect(page.getByRole('link', { name: 'O jogo' })).toHaveAttribute('href', '#atlas-manifesto')
+    const gameLink = page.getByRole('link', { name: 'O jogo' })
+    const modesButton = page.getByRole('button', { name: 'Modos' })
+    await expect(gameLink).toHaveAttribute('href', '#atlas-manifesto')
+    for (const item of [gameLink, modesButton]) {
+      await expect.poll(() => item.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(15)
+    }
   }
   await expect(page.locator('svg')).toHaveCount(0)
   const heroImages = page.getByTestId('atlas-clue-viewer').locator('img')

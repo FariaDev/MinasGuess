@@ -409,13 +409,6 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           })}
         </div>
 
-        <p className={styles.shortcutLegend} data-testid="quiz-shortcut-legend" aria-label="Atalhos de teclado">
-          <span>Atalhos</span>
-          <span><kbd>1–4</kbd> responder</span>
-          {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
-          {allowHints ? <span><kbd>H</kbd> usar dica</span> : null}
-        </p>
-
         {answered && !answerSettling && (rareLine || rareLineSecrets.length > 0) ? <aside className={styles.roundNotes}>
           {rareLine ? <p className={styles.rareLine} data-testid="quiz-rare-line">
             <strong>Fala da estrada</strong>
@@ -435,6 +428,17 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
         </div> : !answered ? <p className={styles.neutralStatus} role="status" data-testid="quiz-neutral-status">Escolha uma cidade para responder.</p> : null}
       </section>
     </div>
+
+    {!answered && !hintSheetOpen && !imageViewerOpen ? <p
+      aria-label="Atalhos de teclado"
+      className={styles.shortcutDock}
+      data-testid="quiz-shortcut-legend"
+    >
+      <span>Atalhos</span>
+      <span><kbd>1–4</kbd> responder</span>
+      {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
+      {allowHints ? <span><kbd>H</kbd> dica</span> : null}
+    </p> : null}
 
     {imageViewerOpen ? <ImageViewer
       media={media}

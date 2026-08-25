@@ -47,6 +47,7 @@ test('keeps low screens usable and gives the mobile Quiz a sticky, large-photo f
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/?screen=quiz')
   await expectNoDocumentOverflow(page)
+  await expect(page.getByTestId('quiz-shortcut-legend')).toBeHidden()
   await expect.poll(() => page.getByTestId('clue-visual').evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(280)
   await expect(page.getByTestId('quiz-header')).toHaveCSS('position', 'sticky')
   await page.getByTestId('quiz-decision-card').scrollIntoViewIfNeeded()
@@ -67,7 +68,7 @@ test('keeps low screens usable and gives the mobile Quiz a sticky, large-photo f
 
 test('keeps the Carimbo Result compact and horizontally contained on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
-  await page.goto('/?screen=result')
+  await page.goto('/?screen=result&preview=board')
   await expectNoDocumentOverflow(page)
   await expect(page.getByTestId('result-route')).toBeVisible()
   await expect(page.getByTestId('result-ranking')).toBeVisible()

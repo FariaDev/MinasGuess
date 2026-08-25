@@ -21,6 +21,7 @@ import { Quiz } from '../screens/Quiz'
 import { ScreenShell } from '../screens/ScreenShell'
 import type { MatchRules } from '../game-core'
 import { isResultState, isRoundState, screenForGameState, screenFromSearch } from './routes'
+import { readResumableResult, writeResumableResult } from './result-resume'
 import { appContent, createAppRuntime, type AppDependencies, type AppRuntime } from './runtime'
 import { prefetchFirstPlannedClue, useRoundRuntime } from './use-round-runtime'
 import { useUserAudio } from './use-user-audio'
@@ -88,15 +89,23 @@ const featureClues = featureClueSelection.map(([cityId, imageIndex]) => currentC
 
 export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
   const [runtime] = useState(() => createAppRuntime(dependencies))
-  const [gameState, setGameState] = useState<GameState>(() => initialState(runtime))
+  const [initialResultRoute] = useState(() => ({
+    preview: resultPreviewFromSearch(window.location.search),
+    prototype: resultPrototypeFromSearch(window.location.search),
+    resume: readResumableResult(window.location.search, window.history.state, content),
+  }))
+  const [gameState, setGameState] = useState<GameState>(() => initialState(runtime, {
+    preview: initialResultRoute.preview || initialResultRoute.prototype !== null,
+    resume: initialResultRoute.resume,
+  }))
   const [informationalScreen, setInformationalScreen] = useState<InformationalScreen>(() => {
     const route = screenFromSearch(window.location.search)
     return route === 'credits' || route === 'collection' ? route : null
   })
-  // Deep-link review (?screen=quiz|result) must not write ranking/collections until the player leaves preview.
+  // Explicit DEV review routes must not write ranking/collections until the player leaves preview.
   const [suppressPersistence, setSuppressPersistence] = useState(() => {
     const route = screenFromSearch(window.location.search)
-    return route === 'quiz' || route === 'result'
+    return route === 'quiz' || initialResultRoute.preview || initialResultRoute.prototype !== null
   })
   const [fetimonProgress, setFetimonProgress] = useState(() => runtime.fetimons.read())
   const [travelProgress, setTravelProgress] = useState(() => runtime.travel.read())
@@ -133,7 +142,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   /** Personalizado solo ranks only against matches with the same rules. */
   const rankingStorageKeyRef = useRef<string | null>(null)
   /** Competition legs bypass the cinematic result; solo matches keep the journey. */
-  const [cinematicResult, setCinematicResult] = useState(true)
+  const [cinematicResult, setCinematicResult] = useState(() => initialResultRoute.resume === null)
+  const resultPreviewRef = useRef(initialResultRoute.preview || initialResultRoute.prototype !== null)
+  const resultPreviewUrlRef = useRef(window.location.search)
+  const resultAttemptIdRef = useRef(initialResultRoute.resume?.resultId ?? null)
+  const resumedResultStateRef = useRef(initialResultRoute.resume?.state ?? null)
   const userCue = useUserAudio(runtime.audio)
   const [backupCommands] = useState(() => createProgressBackupCommands(runtime.storage))
   const [backupReminder] = useState(() => createBackupReminderRepository(runtime.storage))
@@ -146,8 +159,26 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
+    if (isResultState(state)) {
+      if (resultPreviewRef.current) {
+        window.history.replaceState({}, '', resultPreviewUrlRef.current)
+      } else {
+        writeResumableResult(state, resultAttemptIdRef.current)
+      }
+      return
+    }
+    resultAttemptIdRef.current = null
+    resumedResultStateRef.current = null
     window.history.replaceState({}, '', `?screen=${screen}`)
   }, [])
+
+  useEffect(() => {
+    if (screenFromSearch(window.location.search) !== 'result'
+      || initialResultRoute.resume
+      || initialResultRoute.preview
+      || initialResultRoute.prototype) return
+    window.history.replaceState({}, '', '?screen=home')
+  }, [initialResultRoute])
 
   const dispatch = useCallback((event: GameEvent): GameState => {
     const next = runtime.session.dispatch(event)
@@ -169,6 +200,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }, [shouldPreloadResult])
 
   const enablePersistence = useCallback(() => {
+    resultPreviewRef.current = false
     setSuppressPersistence(false)
   }, [])
 
@@ -232,6 +264,8 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     competition,
     suppressPersistence,
     cinematicResult,
+    resumedResult: initialResultRoute.resume !== null,
+    initialResultId: initialResultRoute.resume?.resultId ?? null,
     getResultPolicy,
     onProgress: handleFinishProgress,
     onCompetitionResult: competitionFlow.recordResult,
@@ -244,6 +278,12 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     consumePendingResultCue,
     playDeferredResultCue,
   } = finalization
+
+  useEffect(() => {
+    if (!isResultState(gameState) || resultPreviewRef.current) return
+    resultAttemptIdRef.current = currentAttemptId
+    writeResumableResult(gameState, currentAttemptId)
+  }, [currentAttemptId, gameState])
 
   const startMode = useCallback((mode: GameMode, rules?: MatchRules, options?: Readonly<{
     skipRanking?: boolean
@@ -284,7 +324,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     resetResultTracking()
     resetMatchCollectibles()
     userCue('click', 'result:replay')
-    const next = runtime.session.replay()
+    const resumedState = resumedResultStateRef.current
+    const next = resumedState
+      ? runtime.session.start(resumedState.result.mode, resumedState.result.rules)
+      : runtime.session.replay()
+    resumedResultStateRef.current = null
     prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
@@ -604,7 +648,10 @@ function DeferredScreen({ children }: Readonly<{ children: ReactNode }>) {
   </Suspense>
 }
 
-function initialState(runtime: AppRuntime): GameState {
+function initialState(runtime: AppRuntime, resultRoute: Readonly<{
+  preview: boolean
+  resume: ReturnType<typeof readResumableResult>
+}>): GameState {
   const route = screenFromSearch(window.location.search)
   if (route === 'modes') return runtime.session.dispatch({ type: 'open-mode-selection' })
   // Legacy deep-link: old instructions URL now starts that mode immediately.
@@ -612,8 +659,17 @@ function initialState(runtime: AppRuntime): GameState {
     const mode = new URLSearchParams(window.location.search).get('mode') === 'challenge' ? 'challenge' : 'classic'
     return runtime.session.start(mode)
   }
-  if (route === 'result') return createReviewResult(runtime.session, runtime.content)
+  if (route === 'result') {
+    if (resultRoute.resume) return resultRoute.resume.state
+    if (resultRoute.preview) return createReviewResult(runtime.session, runtime.content)
+  }
   return runtime.session.getState()
+}
+
+function resultPreviewFromSearch(search: string): boolean {
+  if (!import.meta.env.DEV) return false
+  const params = new URLSearchParams(search)
+  return params.get('screen') === 'result' && params.get('preview') === 'board'
 }
 
 function setupPrototypeFromSearch(search: string): SetupPrototypeRoute | null {

@@ -17,8 +17,8 @@
   --forest: var(--color-mata);
   --green: var(--color-folha);
   --gold: var(--color-latao);
-  --clay: var(--color-barro);
   --gold-text: color-mix(in oklch, var(--gold) 62%, var(--ink));
+  --clay: var(--color-barro);
   --clay-text: oklch(0.50 0.115 39);
   display: grid;
   gap: clamp(1.5rem, 3.5vw, 2.25rem);
@@ -100,7 +100,12 @@
   text-wrap: balance;
 }
 
-[data-tone="victory"] .runTitle { color: var(--gold-text); }
+[data-tone="victory"] .runTitle {
+  padding: 0.12em 0.2em 0.16em;
+  border-radius: 0.18em;
+  background: var(--forest);
+  color: var(--gold);
+}
 [data-tone="timeout"] .runTitle { color: var(--clay-text); }
 
 .sealStage {

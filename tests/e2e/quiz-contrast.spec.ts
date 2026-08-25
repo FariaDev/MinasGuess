@@ -44,3 +44,17 @@ test('Quiz keeps focus and answer states explicit in elevated and forced colors'
   const forcedFocus = await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).evaluate((button) => getComputedStyle(button))
   expect(forcedFocus.outlineStyle).not.toBe('none')
 })
+
+test('Queijim Supremo keeps the brass identity on an accessible contrast surface', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-low', 'Result contrast behavior only needs one Chromium viewport')
+  await page.emulateMedia({ contrast: 'more' })
+  await page.goto('/?screen=result&preview=board')
+
+  const title = page.getByRole('heading', { name: 'Queijim Supremo' })
+  const colors = await title.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return { background: style.backgroundColor, color: style.color }
+  })
+  expect(colors.color).toBe('rgb(221, 167, 41)')
+  expect(colors.background).toBe('rgb(36, 56, 47)')
+})

@@ -5,7 +5,7 @@ const screens = [
   { id: 'home', url: '/?screen=home', heading: /Reconhece Minas só de olhar/i },
   { id: 'modes', url: '/?screen=modes', heading: /Escolha o modo/i },
   { id: 'quiz', url: '/?screen=quiz', heading: /Onde é esse lugar/i },
-  { id: 'result', url: '/?screen=result', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },
+  { id: 'result', url: '/?screen=result&preview=board', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },
   { id: 'credits', url: '/?screen=credits', heading: 'Créditos' },
   { id: 'collection', url: '/?screen=collection', heading: 'Cidades descobertas' },
 ] as const
@@ -73,7 +73,7 @@ test('manual result sharing fallback has no automated structural WCAG A/AA viola
       value: { writeText: async () => { throw new Error('clipboard blocked') } },
     })
   })
-  await page.goto('/?screen=result')
+  await page.goto('/?screen=result&preview=board')
   await page.getByTestId('result-share').click()
   await expect(page.getByTestId('result-share-manual')).toBeVisible()
   await expectAxeClean(page)
