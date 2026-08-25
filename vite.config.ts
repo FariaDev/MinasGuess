@@ -25,6 +25,10 @@ export default defineConfig(async ({ mode, command }) => {
                 directory: './dist/client',
                 binding: 'ASSETS',
                 not_found_handling: 'single-page-application',
+                // The Worker owns cache headers and strips/injects the optional
+                // analytics token. Without this, matching static assets bypass
+                // worker/index.ts entirely in production.
+                run_worker_first: true,
               },
             },
           }),

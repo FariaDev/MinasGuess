@@ -15,6 +15,10 @@ const html = await readFile(resolve(root, 'dist', 'client', 'index.html'), 'utf8
 for (const expected of [`rel="canonical" href="${origin}/"`, `property="og:url" content="${origin}/"`, `content="${origin}/brand/minasguess-og.png"`, 'data-cf-beacon']) {
   if (!html.includes(expected)) throw new Error(`release metadata missing: ${expected}`)
 }
+const workerConfig = JSON.parse(await readFile(resolve(root, 'dist', 'server', 'wrangler.json'), 'utf8'))
+if (workerConfig.assets?.run_worker_first !== true) {
+  throw new Error('release Worker must run before static assets so headers and analytics metadata are applied')
+}
 console.log(`RELEASE_BUILD_OK url=${origin}`)
 
 function run(command, args, cwd) {
