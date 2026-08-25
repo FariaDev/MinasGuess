@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
+import { imagesHaveEqualPixels } from './image-pixel-equality.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const legacyTemplate = resolve(root, 'public/brand/minasguess-og.png')
@@ -37,7 +38,9 @@ if (metadata.width !== 1200 || metadata.height !== 630) {
 
 if (process.argv.includes('--check')) {
   const current = await readFile(output).catch(() => null)
-  if (!current?.equals(rendered)) throw new Error('Brand social image is stale; run npm run brand:social')
+  if (!current || !await imagesHaveEqualPixels(current, rendered)) {
+    throw new Error('Brand social image is stale; run npm run brand:social')
+  }
   console.log('BRAND_SOCIAL_CHECK public/brand/minasguess-og-v2.png 1200x630')
 } else {
   await writeFile(output, rendered)

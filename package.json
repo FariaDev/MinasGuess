@@ -9,7 +9,7 @@
     "budget": "node scripts/bundle-budget.mjs",
     "build:release": "node scripts/release-build.mjs",
     "brand:social": "node scripts/generate-brand-social.mjs",
-    "brand:check": "node scripts/generate-brand-social.mjs --check",
+    "brand:check": "node --test scripts/image-pixel-equality.test.mjs && node scripts/generate-brand-social.mjs --check",
     "audio:check": "node scripts/audio-sync.mjs --check",
     "audio:sync": "node scripts/audio-sync.mjs",
     "content:check": "node scripts/content-check.mjs && node --import tsx scripts/content-check.ts",
