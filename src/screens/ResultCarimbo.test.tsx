@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
@@ -11,6 +11,7 @@ const originalMatchMedia = window.matchMedia
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   window.matchMedia = originalMatchMedia
   vi.restoreAllMocks()
   restoreNavigator('share')
@@ -54,6 +55,7 @@ describe('ResultCarimbo', () => {
   })
 
   it('celebrates a perfect completed route with the count-up reaching the final score', async () => {
+    vi.useFakeTimers()
     setReducedMotion(false)
     renderBoard(fixtureResult('completed', 6))
 
@@ -61,7 +63,11 @@ describe('ResultCarimbo', () => {
     expect(screen.getByRole('heading', { name: 'Queijim Supremo' })).toBeVisible()
     const celebration = screen.getByTestId('result-celebration')
     expect(celebration.querySelectorAll('i')).toHaveLength(14)
-    await waitFor(() => expect(screen.getByTestId('result-score')).toHaveTextContent('600'), { timeout: 3_000 })
+    await act(async () => {
+      vi.advanceTimersByTime(2_000)
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('result-score')).toHaveTextContent('600')
     expect(screen.getByTestId('result-seal')).toHaveTextContent('MINAS GERAIS')
   })
 

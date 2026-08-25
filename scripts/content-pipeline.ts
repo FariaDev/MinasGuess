@@ -7,6 +7,7 @@ import {
   attributionBundleSchema,
   contentManifestSchema,
   type AttributionBundle,
+  type AttributionPreviews,
   type ContentManifest,
 } from '../src/content/schema'
 import {
@@ -21,6 +22,7 @@ const WEB_ROOT = resolve(import.meta.dirname, '..')
 const PROJECT_ROOT = resolve(WEB_ROOT, 'source')
 const MANIFEST_PATH = resolve(WEB_ROOT, 'src/content/generated/content-manifest.json')
 const ATTRIBUTIONS_PATH = resolve(WEB_ROOT, 'src/content/generated/attributions.json')
+const ATTRIBUTION_PREVIEWS_PATH = resolve(WEB_ROOT, 'src/content/generated/attribution-previews.json')
 const PUBLIC_ROOT = resolve(WEB_ROOT, 'public')
 const IMAGE_ROOT = resolve(PUBLIC_ROOT, 'content/images')
 const FORBIDDEN_RUNTIME_KEY = /^(?:sprite|animation|frame|sid|objecttype|construct)$/i
@@ -207,11 +209,28 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
   const manifest = contentManifestSchema.parse({ schemaVersion: 1, sourceDigest: input.sourceDigest, cities, assets })
   const attributionBundle = attributionBundleSchema.parse({ schemaVersion: 1, sourceDigest: input.sourceDigest, attributions })
   assertRuntimeContract(manifest, attributionBundle)
+  const attributionPreviews = createAttributionPreviews(attributionBundle)
   await assertExactGeneratedTree(expectedFiles)
   await writeOrCheck(MANIFEST_PATH, manifest, check)
   await writeOrCheck(ATTRIBUTIONS_PATH, attributionBundle, check)
+  await writeOrCheck(ATTRIBUTION_PREVIEWS_PATH, attributionPreviews, check)
 
   console.log(`CONTENT_${check ? 'CHECK' : 'GENERATE'}_OK cities=${manifest.cities.length} assets=${manifest.assets.length} variants=${manifest.assets.length * VARIANT_WIDTHS.length * 2} fallback=${manifest.assets.length} quality=${manifest.assets.length} rights=${attributionBundle.attributions.length}`)
+}
+
+export function createAttributionPreviews(bundle: AttributionBundle): AttributionPreviews {
+  const previews: Record<string, AttributionPreviews[string]> = {}
+  for (const attribution of bundle.attributions) {
+    if (!attribution.license.url) {
+      throw new Error(`Every attribution preview requires a license URL: ${attribution.id}`)
+    }
+    previews[attribution.id] = {
+      sourceUrl: attribution.sourceUrl,
+      licenseName: attribution.license.name,
+      licenseUrl: attribution.license.url,
+    }
+  }
+  return previews
 }
 
 async function readInput(): Promise<Input> {

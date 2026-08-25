@@ -15,8 +15,11 @@ sociais e a tag `data-cf-beacon` (placeholder do analytics) estão presentes.
 
 ## Service worker
 
-- [ ] Se o deploy trocou imagens/áudio/fontes (assets **sem** hash), bumpar
-      `VERSION` em `public/sw.js` antes do build.
+- [ ] O build gerou `dist/client/sw.js` com fingerprint SHA-256 (sem o
+      placeholder) usando `npm run sw:fingerprint`; não há versão manual para
+      bumpar em `public/sw.js`.
+- [ ] Se o deploy trocou imagens/áudio/fontes ou outros assets **sem** hash,
+      confirmar que o build foi executado novamente para recalcular o cache.
 - [ ] Após o deploy, conferir no Chrome (DevTools › Application): SW ativo,
       segunda visita funciona offline com o shell servido do cache.
 

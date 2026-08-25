@@ -43,7 +43,8 @@
   --color-surface-paper: var(--color-chalk);
   --color-surface-dark: var(--color-warm-charcoal);
   --color-content-primary: var(--color-ink);
-  --color-content-secondary: var(--color-folha);
+  /* Text on limestone needs a touch more depth than the decorative Folha. */
+  --color-content-secondary: color-mix(in oklch, var(--color-folha) 92%, var(--color-ink));
   --color-content-on-dark: var(--color-chalk);
   --color-focus-ring: var(--color-latao);
   --color-focus-halo: color-mix(in oklch, var(--color-latao) 22%, transparent);

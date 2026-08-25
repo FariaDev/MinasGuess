@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
 import type { AchievementProgress } from '../persistence/achievements'
 import type { SecretsProgress } from '../persistence/secrets'
+import type { ReplayProfile } from '../persistence/replay-profile'
 import { Collection } from './Collection'
 
 const content = contentManifestSchema.parse(manifestJson)
@@ -305,6 +306,108 @@ describe('collection screen', () => {
     expect(rail().querySelectorAll('[data-city-card]')).toHaveLength(50)
   })
 
+  it('shows up to three discovered cities with mistakes between stamps and Fetimons', () => {
+    const reviewProfile: ReplayProfile = {
+      version: 2,
+      matchesPlayed: 8,
+      cities: {
+        varginha: {
+          seen: 5,
+          correct: 1,
+          missed: 4,
+          lastMatch: 2,
+          imageViewCounts: [4, 1],
+          lastInitialImageIndex: 0,
+        },
+      },
+      processedResultIds: [],
+    }
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 8, discoveredCities: { varginha: 'Varginha' }, processedResultIds: [] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      replayProfile={reviewProfile}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    const review = screen.getByTestId('collection-review-cities')
+    expect(review).toBeVisible()
+    expect(review).toHaveTextContent('Cidades para revisar')
+    expect(review).toHaveTextContent('4 erros em 5 passagens')
+    expect(review).toHaveTextContent('Varginha')
+    const fetimons = screen.getByRole('heading', { name: 'Fetimons encontrados' }).closest('section')!
+    expect(review.compareDocumentPosition(fetimons) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    fireEvent.click(within(review).getByRole('button', { name: 'Abrir caderno de Varginha' }))
+    expect(screen.getByTestId('city-notebook')).toBeVisible()
+  })
+
+  it('does not reveal a review rail for blocked or error-free cities', () => {
+    const reviewProfile: ReplayProfile = {
+      version: 2,
+      matchesPlayed: 8,
+      cities: {
+        varginha: { seen: 5, correct: 5, missed: 0, lastMatch: 2, imageViewCounts: [5], lastInitialImageIndex: 0 },
+      },
+      processedResultIds: [],
+    }
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 8, discoveredCities: {}, processedResultIds: [] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      replayProfile={reviewProfile}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    expect(screen.queryByTestId('collection-review-cities')).not.toBeInTheDocument()
+  })
+
+  it('limits the review rail to the three highest-priority discovered cities', () => {
+    const candidates = content.cities.slice(0, 4)
+    const reviewProfile: ReplayProfile = {
+      version: 2,
+      matchesPlayed: 12,
+      cities: Object.fromEntries(candidates.map((city, index) => [city.id, {
+        seen: 10,
+        correct: 10 - [1, 5, 8, 4][index]!,
+        missed: [1, 5, 8, 4][index]!,
+        lastMatch: 8,
+        imageViewCounts: [10],
+        lastInitialImageIndex: 0,
+      }])),
+      processedResultIds: [],
+    }
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{
+        version: 1,
+        partidasJogadas: 12,
+        discoveredCities: Object.fromEntries(candidates.map((city) => [city.id, city.name])),
+        processedResultIds: [],
+      }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      replayProfile={reviewProfile}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    const review = screen.getByTestId('collection-review-cities')
+    expect(review.querySelectorAll('[data-review-city]')).toHaveLength(3)
+    expect([...review.querySelectorAll<HTMLElement>('[data-review-city]')].map((card) => card.dataset.reviewCity)).toEqual([
+      candidates[2]!.id,
+      candidates[1]!.id,
+      candidates[3]!.id,
+    ])
+  })
+
   it('shows an explanatory message when a filter has no stamps', () => {
     render(<Collection
       content={content}
@@ -357,7 +460,7 @@ describe('collection screen', () => {
   })
 
   it('exports and restores progress when a backup port is provided', async () => {
-    const onExport = vi.fn()
+    const onExport = vi.fn(() => true)
     let restored = 0
     const onRestoreFile = vi.fn(async (file: File) => {
       void file
@@ -397,6 +500,24 @@ describe('collection screen', () => {
     expect(screen.queryByText(/O progresso atual deste navegador será substituído/)).not.toBeInTheDocument()
   })
 
+  it('marks the collapsed data summary when a backup is recommended', () => {
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 8, discoveredCities: {}, processedResultIds: [] }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      backup={{ onExport: vi.fn(() => true), onRestoreFile: vi.fn(async () => ({ ok: true, restoredKeys: 0, error: null })), reminderDue: true }}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+    />)
+
+    const panel = screen.getByTestId('collection-backup-panel')
+    expect(panel).not.toHaveAttribute('open')
+    expect(screen.getByTestId('collection-backup-reminder')).toHaveTextContent('Cópia recomendada')
+    expect(screen.getByTestId('collection-backup-toggle')).toHaveTextContent('Cópia recomendada')
+  })
+
   it('surfaces restore errors without losing the current data section', async () => {
     const onRestoreFile = vi.fn(async (file: File) => {
       void file
@@ -408,7 +529,7 @@ describe('collection screen', () => {
       travel={{ version: 1, partidasJogadas: 0, discoveredCities: {}, processedResultIds: [] }}
       achievements={emptyAchievements}
       secrets={emptySecrets}
-      backup={{ onExport: vi.fn(), onRestoreFile }}
+      backup={{ onExport: vi.fn(() => true), onRestoreFile }}
       onBack={vi.fn()}
       onPlay={vi.fn()}
     />)

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../../content/schema'
@@ -13,7 +13,10 @@ const content = contentManifestSchema.parse(manifestJson)
 const cityOrder = content.cities.slice(0, 6).map((city) => city.id)
 const routeCities = cityOrder.map((id) => content.cities.find((city) => city.id === id)!)
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 describe('Result prototype board', () => {
   it.each([
@@ -32,6 +35,7 @@ describe('Result prototype board', () => {
   })
 
   it('closes a Carimbo perfect run as a Decide match board', async () => {
+    vi.useFakeTimers()
     renderPrototype('carimbo', 'perfect')
     const preview = stateForPreview(baseState(), 'perfect').result
     const firstCity = routeCities[0]!
@@ -41,7 +45,11 @@ describe('Result prototype board', () => {
     expect(screen.getByTestId('result-prototype')).toHaveAttribute('data-prototype-variant', 'carimbo')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(selectResultTitle(preview).label)
     expect(scoreNode()).toHaveAttribute('data-score', String(preview.score))
-    await waitFor(() => expect(scoreNode()).toHaveTextContent(String(preview.score)), { timeout: 2_500 })
+    await act(async () => {
+      vi.advanceTimersByTime(2_000)
+      await Promise.resolve()
+    })
+    expect(scoreNode()).toHaveTextContent(String(preview.score))
     expect(screen.getByTestId('result-prototype-seal')).toHaveTextContent('MG')
     if (cityInitials !== 'MG') expect(screen.getByTestId('result-prototype-seal')).not.toHaveTextContent(cityInitials)
     expect(screen.getByRole('button', { name: 'Jogar novamente' })).toBeVisible()
@@ -52,7 +60,7 @@ describe('Result prototype board', () => {
     }
 
     const finds = screen.getByTestId('result-prototype-finds')
-    await waitFor(() => expect(finds).toHaveAttribute('data-revealed', 'true'), { timeout: 2_500 })
+    expect(finds).toHaveAttribute('data-revealed', 'true')
     expect(finds).toHaveTextContent('Lobino')
     expect(finds).toHaveTextContent('Primeira fala da estrada')
     expect(finds.querySelector('figure')).not.toBeNull()
@@ -95,9 +103,14 @@ describe('Result prototype board', () => {
   })
 
   it('shows a Fetimon receipt on a mixed Carimbo run', async () => {
+    vi.useFakeTimers()
     renderPrototype('carimbo', 'mixed')
     const finds = screen.getByTestId('result-prototype-finds')
-    await waitFor(() => expect(finds).toHaveAttribute('data-revealed', 'true'), { timeout: 2_500 })
+    await act(async () => {
+      vi.advanceTimersByTime(2_000)
+      await Promise.resolve()
+    })
+    expect(finds).toHaveAttribute('data-revealed', 'true')
     expect(finds).toHaveTextContent('Tourelo')
     expect(finds).toHaveTextContent('Novo encontro')
     expect(finds.querySelector('figure')).not.toBeNull()

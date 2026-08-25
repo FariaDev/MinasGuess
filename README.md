@@ -45,7 +45,11 @@ Não há tela de Instruções. A Home não lista os quatro modos.
 - **Caderno da Cidade** nas paradas descobertas (curiosidade, duas fotos,
   créditos e **Compartilhar carimbo** com o nome dessa cidade).
 - **Seus dados** na Coleção: exportar/importar um `.json` com todo o progresso
-  local (backup manual, sem contas).
+  local (backup manual, sem contas); depois de cinco partidas desde a última
+  cópia bem-sucedida, a Coleção recomenda um novo backup.
+- No Quiz desktop, `1–4` respondem às alternativas, `←/→` trocam a fotografia
+  e `H` usa uma dica. Os mesmos controles continuam disponíveis por toque e
+  teclado no mobile, sem a legenda visual dos atalhos.
 - Títulos de desempenho no resultado. Share da **partida** é um cartão PNG +
   texto, **sem** nomes de cidade; o arquivo não leva `url` separado.
 - Créditos públicos no rodapé da Home e na rota técnica `?screen=credits`.
@@ -127,9 +131,9 @@ correspondente.
 ## QA
 
 A suíte E2E cobre cinco viewports em Chromium (desktop, desktop baixo,
-ultrawide, tablet, mobile), smoke em Firefox/WebKit e Axe estrutural WCAG A/AA.
-O contraste automatizado da paleta canônica fica fora do gate de CI; continua
-sendo revisão de design/acessibilidade.
+ultrawide, tablet, mobile), smoke em Firefox/WebKit e Axe estrutural WCAG A/AA,
+incluindo `color-contrast`. Estados de contraste elevado e `forced-colors`
+mantêm foco, bordas e estados de resposta legíveis.
 
 Rotas `?screen=home|modes|instructions|quiz|result|credits|collection` existem
 para revisão e testes — não são um roteador público completo. Preview de

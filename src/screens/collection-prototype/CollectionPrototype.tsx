@@ -7,7 +7,7 @@ import { FETIMONS } from '../../collectibles/catalog'
 import { currentClueMedia } from '../../content/asset-loader'
 import { cityNotebookEntry } from '../../content/city-notebook'
 import attributionBundleJson from '../../content/generated/attributions.json'
-import { attributionBundleSchema, type ContentManifest } from '../../content/schema'
+import type { AttributionBundle, ContentManifest } from '../../content/schema'
 import { ACHIEVEMENT_CATALOG, type AchievementProgress } from '../../persistence/achievements'
 import type { FetimonCollectionProgress } from '../../persistence/fetimon-collection'
 import { SECRET_CATALOG, type SecretsProgress } from '../../persistence/secrets'
@@ -37,7 +37,7 @@ import {
   type CollectionPrototypeVariant,
 } from './collection-prototype-model'
 
-const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
+const attributionBundle = attributionBundleJson as AttributionBundle
 
 const STAMP_FILTERS: readonly { id: StampFilter; label: string }[] = [
   { id: 'todas', label: 'Todas' },

@@ -79,7 +79,9 @@ for (const state of states) {
 
     await waitForImages(page)
     await page.evaluate(async () => {
-      await Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished))
+      // Home may legitimately cancel a finite photo/pulse animation when the
+      // stack advances. Cancellation is a settled visual state, not a failure.
+      await Promise.allSettled(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished))
     })
     await mkdir(reviewDirectory, { recursive: true })
     await page.screenshot({

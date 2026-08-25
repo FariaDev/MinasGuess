@@ -15,12 +15,12 @@ export function ActionButton({ children, className = '', tone = 'gold', ...props
   return <button className={`${styles.actionButton} ${styles[`tone${tone}`]} ${className}`} {...props}>{children}</button>
 }
 
-export function AnswerOption({ index, children, state = 'idle', disabled = false, onClick }: Readonly<{ index: number; children: ReactNode; state?: 'idle' | 'correct' | 'wrong'; disabled?: boolean; onClick?: () => void }>) {
+export function AnswerOption({ index, children, state = 'idle', disabled = false, onClick, 'aria-keyshortcuts': ariaKeyShortcuts }: Readonly<{ index: number; children: ReactNode; state?: 'idle' | 'correct' | 'wrong'; disabled?: boolean; onClick?: () => void; 'aria-keyshortcuts'?: string }>) {
   const marker = state === 'correct' ? '✓' : state === 'wrong' ? '×' : String(index)
   const label = state === 'correct' ? 'Resposta correta' : state === 'wrong' ? 'Resposta marcada incorreta' : `Alternativa ${index}`
   const stateText = state === 'correct' ? 'Resposta correta' : state === 'wrong' ? 'Seu palpite' : `Alternativa ${index}`
   const stateClass = state === 'correct' ? styles.answercorrect : state === 'wrong' ? styles.answerwrong : ''
-  return <button className={`${styles.answerOption} ${stateClass}`} aria-label={`${label}: ${children}`} data-answer-state={state} data-testid={`answer-option-${index}`} disabled={disabled} onClick={onClick}>
+  return <button aria-keyshortcuts={ariaKeyShortcuts} className={`${styles.answerOption} ${stateClass}`} aria-label={`${label}: ${children}`} data-answer-state={state} data-testid={`answer-option-${index}`} disabled={disabled} onClick={onClick}>
     <span className={styles.answerCopy}><strong>{children}</strong><small>{stateText}</small></span>
     <span className={styles.answerMarker} aria-hidden="true">{marker}</span>
   </button>

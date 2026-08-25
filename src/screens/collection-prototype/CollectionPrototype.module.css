@@ -6,6 +6,7 @@
   --green: var(--color-folha);
   --gold: var(--color-latao);
   --clay: var(--color-barro);
+  --clay-text: oklch(0.50 0.115 39);
   display: grid;
   gap: clamp(2.5rem, 6vw, 5rem);
   width: 100%;
@@ -49,7 +50,7 @@
 
 .eyebrow {
   margin: 0;
-  color: var(--clay);
+  color: var(--clay-text);
   font-size: 0.78rem;
   font-weight: 850;
   letter-spacing: 0.08em;
@@ -195,6 +196,97 @@
 .fetimonSection,
 .passportSection { display: grid; gap: 1.1rem; }
 
+.reviewSection { display: grid; gap: 1.1rem; }
+
+.reviewCount {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border: 2px solid var(--clay);
+  border-radius: 999px;
+  color: var(--clay-text);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewCard {
+  display: grid;
+  grid-template-columns: minmax(6rem, 8rem) minmax(0, 1fr);
+  min-height: 8.5rem;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--cream);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  transition: box-shadow 160ms ease-out, transform 160ms ease-out;
+}
+
+.reviewCard:hover {
+  box-shadow: 1px 1px 0 var(--ink);
+  transform: translate(3px, 3px);
+}
+
+.reviewPhoto {
+  min-height: 100%;
+  overflow: hidden;
+  background: var(--forest);
+}
+
+.reviewPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 8.5rem;
+  object-fit: cover;
+}
+
+.reviewCopy {
+  display: grid;
+  align-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.8rem 0.9rem;
+}
+
+.reviewCopy strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 400;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.reviewCopy small {
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.reviewCopy > span {
+  color: var(--clay-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .passportTools {
   position: sticky;
   top: 0.5rem;
@@ -214,7 +306,7 @@
 
 .passportToolsLabel {
   padding-inline-start: 0.35rem;
-  color: var(--clay);
+  color: var(--clay-text);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -319,7 +411,7 @@
 
 .fetimonLocked { border-style: dashed; }
 
-.cardIndex { color: var(--clay); font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cardIndex { color: var(--clay-text); font-size: 0.875rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .fetimonArt { display: grid; place-items: center; min-height: 0; padding: 0.65rem; }
 .fetimonArt img { display: block; width: min(100%, 12.5rem); height: auto; }
 .fetimonPlaceholder {
@@ -354,7 +446,7 @@
   text-transform: uppercase;
 }
 
-.fetimonFound > div:last-child span { color: var(--clay); }
+.fetimonFound > div:last-child span { color: var(--clay-text); }
 
 .stampFilter { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .stampFilter button {
@@ -406,7 +498,7 @@
 .stampIndex {
   grid-column: 1;
   grid-row: 1;
-  color: var(--clay);
+  color: var(--clay-text);
   font-size: 0.8rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -571,13 +663,25 @@
   text-transform: uppercase;
 }
 
-.dataSummaryAction > span {
+.dataSummaryAction > span:last-child {
   display: inline-block;
   font-size: 1.2rem;
   transition: transform 160ms ease-out;
 }
 
-.dataSection[open] .dataSummaryAction > span { transform: rotate(180deg); }
+.backupReminder {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--clay-text);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.dataSection[open] .dataSummaryAction > span:last-child { transform: rotate(180deg); }
 
 .dataBody {
   display: grid;
@@ -604,7 +708,7 @@
   background: color-mix(in oklch, var(--gold) 12%, var(--cream));
 }
 .dataStatusOk { margin: 0; color: var(--forest); font-weight: 800; }
-.dataStatusError { margin: 0; color: var(--clay); font-weight: 800; }
+.dataStatusError { margin: 0; color: var(--clay-text); font-weight: 800; }
 
 .brand:focus-visible,
 .backButton:focus-visible,
@@ -620,10 +724,16 @@
   outline-offset: 4px;
 }
 
+.reviewCard:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 4px;
+}
+
 @media (max-width: 68rem) {
   .stampGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .markGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .feature { grid-template-columns: 1fr; }
+  .reviewGrid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 50rem) {
@@ -663,12 +773,60 @@
   .hero h1 { font-size: clamp(3.1rem, 16vw, 4.6rem); }
   .dataSection > summary { min-height: 52px; padding-inline: 0.8rem; }
   .dataSummaryAction { font-size: 0.7rem; }
+  .reviewCard { grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stampFilter button,
   .stampGrid li > button,
-  .dataSummaryAction > span { transition: none; }
+  .reviewCard,
+  .dataSummaryAction > span:last-child { transition: none; }
   .stampFound > button:hover,
   .stampFound > button:active { transform: none; }
+  .reviewCard:hover { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .reviewCard,
+  .dataSection > summary,
+  .stampGrid li > button,
+  .markFound,
+  .markLocked,
+  .fetimonFound,
+  .fetimonLocked {
+    border-width: 3px;
+    box-shadow: none;
+  }
+
+  .reviewCard:hover,
+  .stampFound > button:hover { transform: none; }
+
+  .backupReminder { border-width: 2px; }
+}
+
+@media (forced-colors: active) {
+  .screen { forced-color-adjust: auto; }
+
+  .reviewCard,
+  .dataSection > summary,
+  .stampGrid li > button,
+  .markFound,
+  .markLocked,
+  .fetimonFound,
+  .fetimonLocked {
+    border-color: ButtonText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
+
+  .reviewPhoto { background: CanvasText; }
+  .reviewCopy small,
+  .reviewCopy > span,
+  .stampMeta,
+  .dataSummaryAction { color: CanvasText; }
+  .backupReminder { border-color: ButtonText; color: CanvasText; }
+  .reviewCard:focus-visible,
+  .stampGrid li > button:focus-visible,
+  .dataSection > summary:focus-visible { outline-color: Highlight; }
 }

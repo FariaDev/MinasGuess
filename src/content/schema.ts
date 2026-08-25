@@ -77,3 +77,9 @@ export type ContentManifest = z.infer<typeof contentManifestSchema>
 export type ContentAsset = z.infer<typeof contentAssetSchema>
 export type ContentCity = z.infer<typeof contentCitySchema>
 export type AttributionBundle = z.infer<typeof attributionBundleSchema>
+export type AttributionPreview = Readonly<{
+  sourceUrl: string
+  licenseName: string
+  licenseUrl: string
+}>
+export type AttributionPreviews = Readonly<Record<string, AttributionPreview>>

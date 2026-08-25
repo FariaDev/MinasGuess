@@ -123,3 +123,48 @@ img { block-size: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-content-secondary: var(--color-ink);
+    --color-text-on-light: var(--color-ink);
+    --color-paper-edge: color-mix(in oklch, var(--color-ink) 70%, transparent);
+    --color-quiet-border: color-mix(in oklch, var(--color-ink) 65%, transparent);
+    --color-focus-halo: color-mix(in oklch, var(--color-latao) 42%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --color-surface-page: Canvas;
+    --color-surface-paper: Canvas;
+    --color-content-primary: CanvasText;
+    --color-content-secondary: CanvasText;
+    --color-focus-ring: Highlight;
+  }
+
+  *, *::before, *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html,
+  body { background: Canvas; color: CanvasText; }
+
+  :where(button, [role="button"], [role="tab"], summary, input, textarea, select) {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  :where(a) {
+    color: LinkText;
+    text-decoration: underline;
+  }
+
+  :where([aria-pressed="true"], [aria-selected="true"], [aria-current="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

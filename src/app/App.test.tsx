@@ -8,6 +8,7 @@ import * as quizRareLine from '../screens/quiz-rare-line'
 import { App, type AppDependencies } from './App'
 import type { BrowserAudioAdapter } from '../audio'
 import type { StorageLike } from '../persistence/storage'
+import type { EnumerableStorage } from '../persistence/backup'
 
 const testLobinoPlacement: FetimonPlacement = {
   fetimonId: 'lobino',
@@ -34,6 +35,7 @@ function mockLobinoSpawn() {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   window.history.replaceState({}, '', '/')
 })
@@ -63,6 +65,47 @@ describe('web application slice', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
     fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
     expect(await screen.findByRole('heading', { name: /Personalizado|Montar|regras/i })).toBeVisible()
+  })
+
+  it('runs a Competition leg from setup to handoff and summary without solo result effects', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const storage = memory()
+    render(<App dependencies={{
+      storage,
+      clock: { nowMs: () => nowMs },
+      rng: { next: () => 0.999 },
+      resultId: () => 'competition-leg-result',
+      date: () => '2026-08-24T00:00:00.000Z',
+    }} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('tab', { name: 'Competição' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar disputa' }))
+    await settleDynamicImports()
+    fireEvent.click(screen.getByRole('button', { name: 'Começar disputa' }))
+    await settleDynamicImports()
+    expect(screen.getByRole('heading', { name: /Vez de/i })).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Começar minha vez' }))
+    for (let round = 0; round < 6; round += 1) {
+      fireEvent.click(screen.getByTestId('answer-option-1'))
+      await act(async () => { await Promise.resolve() })
+      nowMs += 250
+      act(() => { vi.advanceTimersByTime(250) })
+      fireEvent.click(screen.getByTestId('quiz-continue'))
+    }
+
+    await settleDynamicImports()
+    expect(screen.getByRole('heading', { name: /terminou/i })).toBeVisible()
+    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(storage.getItem('minasguess_replay_profile_v2')).toBeNull()
+    expect(storage.getItem('minasguess_travel_progress_v1')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /Passar para/i }))
+    expect(screen.getByRole('heading', { name: /Vez de/i })).toBeVisible()
   })
 
   it('keeps navigation silent except for cues and exposes no mute control', async () => {
@@ -214,9 +257,12 @@ describe('web application slice', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
 
+    const firstClue = screen.getByRole('button', { name: 'Mostrar pista 1' })
+    const secondClue = screen.getByRole('button', { name: 'Mostrar pista 2' })
     for (let step = 0; step < 12; step += 1) {
       time.advanceBy(80)
-      switchToOtherClue(false)
+      const target = firstClue.getAttribute('aria-pressed') === 'true' ? secondClue : firstClue
+      fireEvent.click(target)
     }
     time.advanceBy(40)
 
@@ -611,6 +657,35 @@ describe('web application slice', () => {
     expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()
     expect(screen.getByTestId('result-screen')).toHaveAttribute('data-result-phase', 'board')
   })
+
+  it('clears the Collection backup recommendation after a successful export', async () => {
+    window.history.replaceState({}, '', '/?screen=collection')
+    const storage = new EnumerableMemoryStorage({
+      minasguess_travel_progress_v1: JSON.stringify({
+        version: 1,
+        partidasJogadas: 5,
+        discoveredCities: {},
+        processedResultIds: ['one', 'two', 'three', 'four', 'five'],
+      }),
+    })
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:minasguess-backup')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+
+    render(<App dependencies={{ storage }} />)
+    await settleDynamicImports()
+
+    expect(screen.getByTestId('collection-backup-reminder')).toHaveTextContent('Cópia recomendada')
+    fireEvent.click(screen.getByTestId('collection-backup-toggle'))
+    fireEvent.click(screen.getByTestId('collection-backup-export'))
+
+    expect(download).toHaveBeenCalledOnce()
+    expect(screen.queryByTestId('collection-backup-reminder')).not.toBeInTheDocument()
+    expect(JSON.parse(storage.getItem('minasguess_backup_reminder_v1') ?? '{}')).toEqual({
+      version: 1,
+      partidasJogadas: 5,
+    })
+  })
 })
 
 async function settleDynamicImports(): Promise<void> {
@@ -620,6 +695,20 @@ async function settleDynamicImports(): Promise<void> {
 function memory(): StorageLike {
   const values = new Map<string, string>()
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } }
+}
+
+class EnumerableMemoryStorage implements EnumerableStorage {
+  readonly values = new Map<string, string>()
+
+  constructor(seed: Readonly<Record<string, string>> = {}) {
+    for (const [key, value] of Object.entries(seed)) this.values.set(key, value)
+  }
+
+  get length() { return this.values.size }
+  getItem(key: string): string | null { return this.values.get(key) ?? null }
+  setItem(key: string, value: string): void { this.values.set(key, value) }
+  removeItem(key: string): void { this.values.delete(key) }
+  key(index: number): string | null { return [...this.values.keys()][index] ?? null }
 }
 
 function createTestClock(initialMs = 0) {

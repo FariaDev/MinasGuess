@@ -2,24 +2,27 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
 import { currentClueMedia } from '../content/asset-loader'
+import { requireAttributionBundle, testAttributionBundle } from '../content/attribution-loader'
 import { cityNotebookEntry } from '../content/city-notebook'
-import attributionBundleJson from '../content/generated/attributions.json'
-import { attributionBundleSchema, type ContentManifest } from '../content/schema'
+import type { AttributionBundle, ContentManifest } from '../content/schema'
 import { ACHIEVEMENT_CATALOG, type AchievementProgress } from '../persistence/achievements'
 import type { BackupImportResult } from '../persistence/backup'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
 import { SECRET_CATALOG, type SecretsProgress } from '../persistence/secrets'
 import type { TravelProgress } from '../persistence/travel-stamp'
+import { selectReviewCities, type ReviewCity } from '../persistence/review-cities'
+import type { ReplayProfile } from '../persistence/replay-profile'
 import { CityNotebook } from './CityNotebook'
 import { passportSealLabel } from './passport-seal'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './collection-prototype/CollectionPrototype.module.css'
 
-const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
-
 export type CollectionBackupPort = Readonly<{
-  onExport: () => void
+  /** Returns false when the browser could not create/download the copy. */
+  onExport: () => boolean
   onRestoreFile: (file: File) => Promise<BackupImportResult>
+  /** True after five persisted partidas since the last successful checkpoint. */
+  reminderDue?: boolean
 }>
 
 export type StampFilter = 'todas' | 'descobertas' | 'bloqueadas'
@@ -37,6 +40,8 @@ export function Collection({
   travel,
   achievements,
   secrets,
+  replayProfile,
+  attributionBundle: attributionBundleProp = testAttributionBundle,
   backup,
   onBack,
   onPlay,
@@ -46,6 +51,8 @@ export function Collection({
   travel: TravelProgress
   achievements: AchievementProgress
   secrets: SecretsProgress
+  replayProfile?: ReplayProfile
+  attributionBundle?: AttributionBundle | null
   backup?: CollectionBackupPort
   onBack: () => void
   onPlay: () => void
@@ -57,9 +64,13 @@ export function Collection({
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const restoreInputRef = useRef<HTMLInputElement>(null)
   const discoveredCount = Object.keys(travel.discoveredCities).length
+  const attributionBundle = requireAttributionBundle(attributionBundleProp)
   const selectedEntry = selectedCityId
     ? cityNotebookEntry(content, attributionBundle, selectedCityId)
     : null
+  const reviewCities = replayProfile
+    ? selectReviewCities(replayProfile, travel, content, 3)
+    : []
 
   const closeNotebook = () => {
     setSelectedCityId(null)
@@ -105,6 +116,12 @@ export function Collection({
       onFilter={setStampFilter}
       onOpen={openCity}
     />
+    {reviewCities.length > 0 ? <ReviewChapter
+      content={content}
+      reviewCities={reviewCities}
+      travel={travel}
+      onOpen={openCity}
+    /> : null}
     <FetimonChapter fetimons={fetimons} />
     <SecretAndAchievementLists achievements={achievements} secrets={secrets} />
     {backup ? <BackupChapter
@@ -251,6 +268,56 @@ export function FetimonChapter({ fetimons }: Readonly<{ fetimons: FetimonCollect
   </section>
 }
 
+/** Compact learning rail: only discovered cities with recorded mistakes appear. */
+export function ReviewChapter({
+  content,
+  reviewCities,
+  travel,
+  onOpen,
+}: Readonly<{
+  content: ContentManifest
+  reviewCities: readonly ReviewCity[]
+  travel: TravelProgress
+  onOpen: (cityId: string, trigger: HTMLButtonElement) => void
+}>) {
+  const visibleReviewCities = reviewCities.slice(0, 3)
+  if (visibleReviewCities.length === 0) return null
+
+  return <section className={styles.reviewSection} aria-labelledby="collection-review-title" data-testid="collection-review-cities">
+    <div className={styles.sectionHeading}>
+      <div>
+        <p className={styles.eyebrow}>Aprenda com suas rodadas</p>
+        <h2 id="collection-review-title">Cidades para revisar</h2>
+      </div>
+      <span className={styles.reviewCount}>{visibleReviewCities.length}</span>
+    </div>
+    <ul className={styles.reviewGrid}>
+      {visibleReviewCities.map((reviewCity) => {
+        const discovered = Boolean(travel.discoveredCities[reviewCity.id])
+        const media = discovered ? currentClueMedia(content, reviewCity.id) : null
+        return <li key={reviewCity.id} data-review-city={reviewCity.id}>
+          <button
+            aria-haspopup="dialog"
+            aria-label={`Abrir caderno de ${reviewCity.name}`}
+            className={styles.reviewCard}
+            onClick={(event) => onOpen(reviewCity.id, event.currentTarget)}
+            type="button"
+          >
+            {media ? <span className={styles.reviewPhoto} data-testid={`review-photo-${reviewCity.id}`}>
+              <ResponsiveImage alt="" media={media} sizes="(max-width: 42rem) 78vw, 18rem" />
+            </span> : null}
+            <span className={styles.reviewCopy}>
+              <strong>{reviewCity.name}</strong>
+              <small>{reviewCity.stats.missed} {reviewCity.stats.missed === 1 ? 'erro' : 'erros'} em {reviewCity.stats.seen} {reviewCity.stats.seen === 1 ? 'passagem' : 'passagens'}</small>
+              <span>Abrir caderno</span>
+            </span>
+          </button>
+        </li>
+      })}
+    </ul>
+  </section>
+}
+
 export function StampChapter({
   content,
   travel,
@@ -380,7 +447,11 @@ export function BackupChapter({
   return <details className={styles.dataSection} data-testid="collection-backup-panel">
     <summary data-testid="collection-backup-toggle">
       <h2 id="collection-data-title">Seus dados</h2>
-      <span aria-hidden="true" className={styles.dataSummaryAction}>Gerenciar <span>⌄</span></span>
+      <span className={styles.dataSummaryAction}>
+        {backup.reminderDue ? <strong className={styles.backupReminder} data-testid="collection-backup-reminder">Cópia recomendada</strong> : null}
+        <span aria-hidden="true">Gerenciar</span>
+        <span aria-hidden="true">⌄</span>
+      </span>
     </summary>
     <div className={styles.dataBody}>
       <p className={styles.dataHint}>
@@ -388,7 +459,7 @@ export function BackupChapter({
         para outro aparelho; restaurar substitui o progresso atual.
       </p>
       <div className={styles.dataActions}>
-        <button data-testid="collection-backup-export" onClick={backup.onExport} type="button">Baixar cópia (.json)</button>
+        <button data-testid="collection-backup-export" onClick={() => { backup.onExport() }} type="button">Baixar cópia (.json)</button>
         <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
         <input
           accept="application/json,.json"

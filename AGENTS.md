@@ -132,8 +132,12 @@ Preserve worktrees sujas e mudanças não relacionadas.
   Cores: `#DDA729`, `#24382F`, Folha na mesma família. Ícone MG único (GOAT):
   pino no app/Créditos, sem pino no favicon. OG permanece. Não inventar o resto.
 - Offline/PWA: `public/sw.js` registra cache runtime **só em produção**.
-  Bumpar `VERSION` no topo do arquivo quando um deploy trocar assets sem hash
-  (imagens, áudio, fontes). Navegação é network-first com fallback ao shell.
+  `npm run build` calcula automaticamente um fingerprint SHA-256 do template e
+  dos assets sem hash (`brand`, `content/images`, `audio`, `fonts`,
+  `collectibles`, `result-journey`) e grava o SW final em `dist/client/sw.js`.
+  Não edite uma versão de cache manual no template; se o placeholder aparecer
+  no artefato final, o build falha. Navegação é network-first com fallback ao
+  shell.
 - Coleção: filtro de carimbos Todas/Descobertas/Bloqueadas e seção “Seus dados”
   (export/import `.json` via `src/persistence/backup.ts`, UI em
   `Collection.tsx`, comando em `src/app/commands/progress-backup.ts`).

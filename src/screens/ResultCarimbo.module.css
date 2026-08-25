@@ -18,6 +18,8 @@
   --green: var(--color-folha);
   --gold: var(--color-latao);
   --clay: var(--color-barro);
+  --gold-text: color-mix(in oklch, var(--gold) 62%, var(--ink));
+  --clay-text: oklch(0.50 0.115 39);
   display: grid;
   gap: clamp(1.5rem, 3.5vw, 2.25rem);
   width: min(100%, 68rem);
@@ -98,8 +100,8 @@
   text-wrap: balance;
 }
 
-[data-tone="victory"] .runTitle { color: var(--gold); }
-[data-tone="timeout"] .runTitle { color: var(--clay); }
+[data-tone="victory"] .runTitle { color: var(--gold-text); }
+[data-tone="timeout"] .runTitle { color: var(--clay-text); }
 
 .sealStage {
   grid-area: seal;
@@ -188,12 +190,12 @@
 [data-tone="timeout"] .seal {
   border-color: var(--clay);
   background: var(--cream);
-  color: var(--clay);
+  color: var(--clay-text);
   box-shadow:
     5px 6px 0 var(--ink),
     inset 0 0 0 2px var(--clay);
 }
-[data-tone="timeout"] .seal strong { color: var(--clay); }
+[data-tone="timeout"] .seal strong { color: var(--clay-text); }
 
 .srOnly {
   position: absolute;
@@ -286,7 +288,7 @@
 }
 
 .inkMark strong {
-  color: var(--gold);
+  color: var(--gold-text);
   font-family: "Londrina Solid", var(--font-display), sans-serif;
   font-size: 1.15rem;
   font-weight: 400;
@@ -308,7 +310,7 @@
 
 .bandLabel {
   margin: 0;
-  color: var(--clay);
+  color: var(--clay-text);
   font-size: 0.78rem;
   font-weight: 650;
   letter-spacing: 0.08em;
@@ -459,7 +461,7 @@
   display: grid;
   place-items: center;
   height: 100%;
-  color: var(--gold);
+  color: var(--gold-text);
   font-family: var(--font-display);
   font-weight: 900;
 }
@@ -549,7 +551,7 @@
 .homeAction:hover {
   border-color: var(--clay);
   box-shadow: none;
-  color: var(--clay);
+  color: var(--clay-text);
 }
 
 .replay:hover { background: color-mix(in oklch, var(--gold) 82%, var(--cream)); color: var(--ink); }
@@ -557,7 +559,7 @@
 .actions[data-close="true"] .homeAction:hover {
   box-shadow: none;
   transform: none;
-  color: var(--clay);
+  color: var(--clay-text);
 }
 
 .share:disabled { cursor: wait; opacity: 0.7; }

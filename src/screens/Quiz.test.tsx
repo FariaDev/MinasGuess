@@ -1,0 +1,144 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import manifestJson from '../content/generated/content-manifest.json'
+import { contentManifestSchema } from '../content/schema'
+import { rulesForMode } from '../game-core/rules'
+import type { RoundState } from './types'
+import { Quiz } from './Quiz'
+
+const content = contentManifestSchema.parse(manifestJson)
+const city = content.cities[0]!
+
+afterEach(cleanup)
+
+function state(overrides: Partial<Extract<RoundState, { phase: 'active-round' }>> = {}): RoundState {
+  const rules = rulesForMode('classic')
+  return {
+    phase: 'active-round',
+    mode: 'classic',
+    rules,
+    cityOrder: [city.id],
+    roundPlans: [{ options: [...city.options], initialImageIndex: 0 }],
+    roundIndex: 0,
+    score: 0,
+    hits: 0,
+    elapsedMs: 0,
+    totalRemainingMs: null,
+    roundRemainingMs: rules.roundDurationMs,
+    history: [],
+    hintIndex: 0,
+    roundPenalty: 0,
+    fetimonFreeHintUsed: false,
+    imageIndex: 0,
+    viewedImageIndices: [[0]],
+    nowMs: 0,
+    lastImageNavAtMs: null,
+    ...overrides,
+  }
+}
+
+function feedbackState(): Extract<RoundState, { phase: 'answered-feedback' }> {
+  return {
+    ...state(),
+    phase: 'answered-feedback',
+    outcome: true,
+    selectedOptionIndex: 1,
+    continueAvailableAtMs: 0,
+  }
+}
+
+function renderQuiz(quizState: RoundState = state()) {
+  return render(<Quiz
+    content={content}
+    state={quizState}
+    onAnswer={vi.fn()}
+    onContinue={vi.fn()}
+    onDiscoverFetimon={vi.fn()}
+    onHint={vi.fn()}
+    onHome={vi.fn()}
+    onNavigateImage={vi.fn()}
+  />)
+}
+
+describe('Quiz keyboard access', () => {
+  it('exposes the compact attribution and desktop shortcut semantics', () => {
+    renderQuiz()
+
+    expect(screen.getByTestId('quiz-image-credit')).toHaveTextContent(/Fonte: .+ · .+/)
+    expect(screen.getByTestId('quiz-shortcut-legend')).toHaveTextContent('1–4')
+    expect(screen.getByTestId('quiz-hint-button')).toHaveAttribute('aria-keyshortcuts', 'H')
+    expect(screen.getByTestId('clue-nav-previous')).toHaveAttribute('aria-keyshortcuts', 'ArrowLeft')
+    expect(screen.getByTestId('clue-nav-next')).toHaveAttribute('aria-keyshortcuts', 'ArrowRight')
+    expect(screen.getByTestId('answer-option-1')).toHaveAttribute('aria-keyshortcuts', '1')
+  })
+
+  it('maps 1–4, arrows, and H to their actions while keeping guards inert', () => {
+    const onAnswer = vi.fn()
+    const onHint = vi.fn()
+    const onNavigateImage = vi.fn()
+    render(<Quiz
+      content={content}
+      state={state()}
+      onAnswer={onAnswer}
+      onContinue={vi.fn()}
+      onDiscoverFetimon={vi.fn()}
+      onHint={onHint}
+      onHome={vi.fn()}
+      onNavigateImage={onNavigateImage}
+    />)
+
+    fireEvent.keyDown(window, { key: '2' })
+    expect(onAnswer).toHaveBeenCalledWith(2)
+    cleanup()
+
+    render(<Quiz
+      content={content}
+      state={state({ hintIndex: 1 })}
+      onAnswer={onAnswer}
+      onContinue={vi.fn()}
+      onDiscoverFetimon={vi.fn()}
+      onHint={onHint}
+      onHome={vi.fn()}
+      onNavigateImage={onNavigateImage}
+    />)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    expect(onNavigateImage).toHaveBeenNthCalledWith(1, 1)
+    expect(onNavigateImage).toHaveBeenNthCalledWith(2, -1)
+
+    fireEvent.keyDown(window, { key: 'h' })
+    expect(onHint).toHaveBeenCalledOnce()
+    expect(screen.getByRole('dialog')).toBeVisible()
+  })
+
+  it('ignores repeats, modifiers, editable fields, hint sheet, and feedback', () => {
+    const onAnswer = vi.fn()
+    const onHint = vi.fn()
+    render(<Quiz
+      content={content}
+      state={state()}
+      onAnswer={onAnswer}
+      onContinue={vi.fn()}
+      onDiscoverFetimon={vi.fn()}
+      onHint={onHint}
+      onHome={vi.fn()}
+      onNavigateImage={vi.fn()}
+    />)
+
+    fireEvent.keyDown(window, { key: '1', repeat: true })
+    fireEvent.keyDown(window, { key: '2', ctrlKey: true })
+    const input = document.createElement('input')
+    document.body.append(input)
+    fireEvent.keyDown(input, { key: '3' })
+    expect(onAnswer).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(window, { key: 'h' })
+    fireEvent.keyDown(window, { key: 'h' })
+    expect(onHint).toHaveBeenCalledOnce()
+
+    cleanup()
+    renderQuiz(feedbackState())
+    fireEvent.keyDown(window, { key: '1' })
+    expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
+  })
+})

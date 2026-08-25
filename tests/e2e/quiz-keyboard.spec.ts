@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test'
+
+test('Quiz keyboard shortcuts execute actions and stay inert behind interaction guards', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-low', 'Desktop keyboard behavior only needs one Chromium viewport')
+  await page.goto('/?screen=quiz')
+
+  const legend = page.getByTestId('quiz-shortcut-legend')
+  await expect(legend).toContainText('1–4')
+  await expect(legend).toContainText('← →')
+  await expect(legend).toContainText('H')
+
+  const firstClue = page.getByTestId('clue-nav-previous')
+  const secondClue = page.getByTestId('clue-nav-next')
+  const startedOnSecondClue = await secondClue.getAttribute('aria-pressed') === 'true'
+  await page.keyboard.press('ArrowRight')
+  const activeClue = startedOnSecondClue ? firstClue : secondClue
+  await expect(activeClue).toHaveAttribute('aria-pressed', 'true')
+
+  await page.getByTestId('quiz-expand-image').click()
+  await expect(page.getByTestId('image-viewer')).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(activeClue).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Fechar imagem em tela cheia' }).click()
+
+  await page.keyboard.press('h')
+  await expect(page.getByRole('dialog', { name: 'Dica da rodada' })).toBeVisible()
+  await page.keyboard.press('1')
+  await expect(page.getByTestId('quiz-feedback')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('quiz-hint-button')).toBeFocused()
+
+  await page.evaluate(() => {
+    const input = document.createElement('input')
+    input.dataset.shortcutGuard = 'editable'
+    document.body.append(input)
+  })
+  const editable = page.locator('[data-shortcut-guard="editable"]')
+  await editable.focus()
+  await expect(editable).toBeFocused()
+  await page.keyboard.press('2')
+  await expect(page.getByTestId('quiz-feedback')).toHaveCount(0)
+  await editable.evaluate((input) => input.remove())
+
+  await page.keyboard.press('1')
+  await expect(page.getByTestId('quiz-feedback')).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(activeClue).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('h')
+  await expect(page.getByRole('dialog', { name: 'Dica da rodada' })).toHaveCount(0)
+})

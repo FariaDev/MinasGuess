@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import attributionsJson from './generated/attributions.json'
+import attributionPreviewsJson from './generated/attribution-previews.json'
 import manifestJson from './generated/content-manifest.json'
 import { currentClueMedia, prefetchNextLikelyClue } from './asset-loader'
 import type { ImagePrefetchRequest } from './asset-loader'
@@ -51,6 +52,18 @@ describe('generated MinasGuess content', () => {
     })).toBe(true)
     expect(attributions.attributions.every((entry) => !entry.credit.toLowerCase().includes('all rights reserved') && !entry.license.terms.toLowerCase().includes('all rights reserved'))).toBe(true)
     expect(attributions.attributions.find((entry) => entry.id === 'santa-rita-do-sapucai-2')?.sourceUrl).toBe('https://www.flickr.com/photos/foradoeixo/12087509235/')
+  })
+
+  it('keeps a compact preview credit indexed by every image id', () => {
+    const assetIds = new Set(manifest.assets.map((asset) => asset.id))
+    expect(Object.keys(attributionPreviewsJson)).toHaveLength(manifest.assets.length)
+    expect(Object.keys(attributionPreviewsJson).every((id) => assetIds.has(id))).toBe(true)
+    for (const preview of Object.values(attributionPreviewsJson)) {
+      expect(Object.keys(preview).sort()).toEqual(['licenseName', 'licenseUrl', 'sourceUrl'])
+      expect(preview.sourceUrl).toMatch(/^https:\/\//)
+      expect(preview.licenseName.length).toBeGreaterThan(0)
+      expect(preview.licenseUrl).toMatch(/^https:\/\//)
+    }
   })
 
   it('returns the current clue and prefetches the planned next clue', () => {

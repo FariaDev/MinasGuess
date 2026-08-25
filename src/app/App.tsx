@@ -5,18 +5,12 @@ import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
 import type { FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
 import { shouldGrantFetimonFreeHint } from '../collectibles/fetimon-reward'
 import {
-  advanceFromLegSummary,
-  advanceFromMatchSummary,
-  beginPlaying,
-  createCompetition,
-  recordLeg,
   type CompetitionSetup as CompetitionSetupValue,
-  type CompetitionState,
 } from '../competition'
 import { canApplyFetimonFreeHint, currentCity } from '../game-core'
 import type { GameEvent, GameMode, GameState } from '../game-core'
-import { finishMatch } from './commands/finish-match'
 import { createProgressBackupCommands } from './commands/progress-backup'
+import { createBackupReminderRepository } from '../persistence/backup-reminder'
 import { customRankingStorageKey } from '../persistence/ranking'
 import { createReviewResult } from './session'
 import type { CustomSetupValue } from '../screens/CustomSetup'
@@ -30,6 +24,8 @@ import { isResultState, isRoundState, screenForGameState, screenFromSearch } fro
 import { appContent, createAppRuntime, type AppDependencies, type AppRuntime } from './runtime'
 import { prefetchFirstPlannedClue, useRoundRuntime } from './use-round-runtime'
 import { useUserAudio } from './use-user-audio'
+import { useCompetitionFlow, type ResultPolicy } from './use-competition-flow'
+import { useMatchFinalization, type FinishOutput } from './use-match-finalization'
 import {
   LazyCollection,
   LazyCompetitionHandoff,
@@ -43,11 +39,6 @@ import {
 import styles from './App.module.css'
 
 export type { AppDependencies } from './runtime'
-
-type CompetitionUi =
-  | null
-  | Readonly<{ kind: 'setup' }>
-  | Readonly<{ kind: 'active'; state: CompetitionState }>
 
 type CustomUi = null | 'setup'
 
@@ -95,8 +86,6 @@ const featureClueSelection = [
 ] as const
 const featureClues = featureClueSelection.map(([cityId, imageIndex]) => currentClueMedia(content, cityId, imageIndex))
 
-type FinishOutput = ReturnType<typeof finishMatch>
-
 export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
   const [runtime] = useState(() => createAppRuntime(dependencies))
   const [gameState, setGameState] = useState<GameState>(() => initialState(runtime))
@@ -109,10 +98,9 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     const route = screenFromSearch(window.location.search)
     return route === 'quiz' || route === 'result'
   })
-  const [finishOutput, setFinishOutput] = useState<FinishOutput | null>(null)
-  const [currentAttemptId, setCurrentAttemptId] = useState<string | null>(null)
   const [fetimonProgress, setFetimonProgress] = useState(() => runtime.fetimons.read())
   const [travelProgress, setTravelProgress] = useState(() => runtime.travel.read())
+  const [replayProgress, setReplayProgress] = useState(() => runtime.replayProfile.read())
   const [achievementProgress, setAchievementProgress] = useState(() => runtime.achievements.read())
   const [secretsProgress, setSecretsProgress] = useState(() => {
     // Deep-link ?screen=collection: silent catch-up before first paint.
@@ -139,25 +127,19 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }[]>([])
   /** Bumps only when a free hint is actually applied — opens the hint sheet in Quiz. */
   const [hintGiftToken, setHintGiftToken] = useState(0)
-  const [competition, setCompetition] = useState<CompetitionUi>(null)
   const [customUi, setCustomUi] = useState<CustomUi>(null)
-  const resultIdRef = useRef<string | null>(null)
-  const finalizedResultIdRef = useRef<string | null>(null)
-  const competitionRef = useRef<CompetitionUi>(null)
   /** Ranking stays off only for competition legs. */
   const skipRankingRef = useRef(false)
   /** Personalizado solo ranks only against matches with the same rules. */
   const rankingStorageKeyRef = useRef<string | null>(null)
   /** Competition legs bypass the cinematic result; solo matches keep the journey. */
   const [cinematicResult, setCinematicResult] = useState(true)
-  const pendingResultCueRef = useRef<Readonly<{
-    cue: 'suspenseDefeat' | 'finalVictory' | 'finalDefeat'
-    cueId: string
-  }> | null>(null)
-  const resultBoardShownRef = useRef(false)
-  const [resultBoardShown, setResultBoardShown] = useState(false)
   const userCue = useUserAudio(runtime.audio)
   const [backupCommands] = useState(() => createProgressBackupCommands(runtime.storage))
+  const [backupReminder] = useState(() => createBackupReminderRepository(runtime.storage))
+  const [backupReminderDue, setBackupReminderDue] = useState(() => (
+    backupReminder?.isDue(runtime.travel.read().partidasJogadas) ?? false
+  ))
   const setupPrototype = setupPrototypeFromSearch(window.location.search)
   const resultPrototype = resultPrototypeFromSearch(window.location.search)
   const collectionPrototype = collectionPrototypeFromSearch(window.location.search)
@@ -173,6 +155,11 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     updateUrlFor(next)
     return next
   }, [runtime, updateUrlFor])
+
+  const commitGameState = useCallback((next: GameState) => {
+    setGameState(next)
+    updateUrlFor(next)
+  }, [updateUrlFor])
 
   useRoundRuntime({ state: gameState, runtime, dispatch, userCue })
 
@@ -206,15 +193,57 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     })
   }, [])
 
-  const resetResultTracking = useCallback(() => {
-    resultIdRef.current = null
-    finalizedResultIdRef.current = null
-    pendingResultCueRef.current = null
-    resultBoardShownRef.current = false
-    setResultBoardShown(false)
-    setCurrentAttemptId(null)
-    setFinishOutput(null)
+  const configureResult = useCallback((policy: ResultPolicy) => {
+    skipRankingRef.current = policy.skipRanking
+    rankingStorageKeyRef.current = policy.rankingStorageKey
+    setCinematicResult(policy.cinematicResult)
   }, [])
+
+  const closeCustomSetup = useCallback(() => setCustomUi(null), [])
+
+  const competitionFlow = useCompetitionFlow({
+    runtime,
+    userCue,
+    enablePersistence,
+    resetMatchCollectibles,
+    configureResult,
+    closeCustomSetup,
+    commitGameState,
+  })
+  const { competition } = competitionFlow
+
+  const handleFinishProgress = useCallback((output: FinishOutput) => {
+    if (output.secretsProgress) setSecretsProgress(output.secretsProgress)
+    appendMatchSecrets(output.newlyUnlockedSecrets.map((item) => ({ id: item.id, title: item.title })))
+    if (output.travelProgress) setTravelProgress(output.travelProgress)
+    if (output.travelProgress) setBackupReminderDue(backupReminder?.isDue(output.travelProgress.partidasJogadas) ?? false)
+    if (output.achievements) setAchievementProgress(output.achievements)
+    if (output.replayProfile) setReplayProgress(output.replayProfile)
+  }, [appendMatchSecrets, backupReminder])
+
+  const getResultPolicy = useCallback(() => ({
+    skipRanking: skipRankingRef.current,
+    rankingStorageKey: rankingStorageKeyRef.current,
+  }), [])
+
+  const finalization = useMatchFinalization({
+    state: gameState,
+    runtime,
+    competition,
+    suppressPersistence,
+    cinematicResult,
+    getResultPolicy,
+    onProgress: handleFinishProgress,
+    onCompetitionResult: competitionFlow.recordResult,
+  })
+  const {
+    finishOutput,
+    currentAttemptId,
+    resultBoardShown,
+    reset: resetResultTracking,
+    consumePendingResultCue,
+    playDeferredResultCue,
+  } = finalization
 
   const startMode = useCallback((mode: GameMode, rules?: MatchRules, options?: Readonly<{
     skipRanking?: boolean
@@ -224,30 +253,31 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
-    skipRankingRef.current = options?.skipRanking === true
-    rankingStorageKeyRef.current = options?.rankingStorageKey ?? null
-    setCinematicResult(options?.cinematicResult !== false)
+    configureResult({
+      skipRanking: options?.skipRanking === true,
+      rankingStorageKey: options?.rankingStorageKey ?? null,
+      cinematicResult: options?.cinematicResult !== false,
+    })
     setCustomUi(null)
     userCue('transition', `start:${mode}`)
     const next = runtime.session.start(mode, rules)
     prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
-  }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
+  }, [configureResult, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
 
   const goHome = useCallback(() => {
     setInformationalScreen(null)
-    setCompetition(null)
+    competitionFlow.clear()
     setCustomUi(null)
-    skipRankingRef.current = false
-    rankingStorageKeyRef.current = null
+    configureResult({ skipRanking: false, rankingStorageKey: null, cinematicResult: true })
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
     const next = runtime.session.home()
     setGameState(next)
     updateUrlFor(next)
-  }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor])
+  }, [competitionFlow, configureResult, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor])
 
   const replay = useCallback(() => {
     enablePersistence()
@@ -260,82 +290,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     updateUrlFor(next)
   }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
 
-  const consumePendingResultCue = useCallback(() => {
-    const pending = pendingResultCueRef.current
-    if (!pending) return
-    pendingResultCueRef.current = null
-    void runtime.audio.playCue(pending.cue, pending.cueId)
-  }, [runtime])
-
-  const playDeferredResultCue = useCallback(() => {
-    resultBoardShownRef.current = true
-    setResultBoardShown(true)
-    consumePendingResultCue()
-  }, [consumePendingResultCue])
-
-  useEffect(() => {
-    competitionRef.current = competition
-  }, [competition])
-
-  useEffect(() => {
-    if (!isResultState(gameState)) return
-    const resultId = resultIdRef.current ?? runtime.resultId()
-    resultIdRef.current = resultId
-    setCurrentAttemptId(resultId)
-    if (finalizedResultIdRef.current === resultId) return
-
-    const activeCompetition = competitionRef.current
-    const inCompetitionPlaying = activeCompetition?.kind === 'active'
-      && activeCompetition.state.phase === 'playing'
-
-    const output = finishMatch({
-      result: gameState.result,
-      resultId,
-      date: runtime.date(),
-      content: runtime.content,
-      storage: suppressPersistence ? null : runtime.storage,
-      travel: runtime.travel,
-      achievements: runtime.achievements,
-      replayProfile: runtime.replayProfile,
-      secrets: runtime.secrets,
-      fetimonCount: runtime.fetimons.read().foundIds.length,
-      suppressEffects: suppressPersistence,
-      skipRanking: inCompetitionPlaying || skipRankingRef.current,
-      skipReplayProfile: inCompetitionPlaying,
-      rankingStorageKey: rankingStorageKeyRef.current ?? undefined,
-    })
-    setFinishOutput(output)
-    if (output.secretsProgress) setSecretsProgress(output.secretsProgress)
-    appendMatchSecrets(output.newlyUnlockedSecrets.map((item) => ({ id: item.id, title: item.title })))
-    if (output.resultCue) {
-      const pendingCue = { cue: output.resultCue, cueId: `result:${resultId}` } as const
-      const shouldDeferCue = cinematicResult && !inCompetitionPlaying
-      if (shouldDeferCue && !resultBoardShownRef.current) {
-        pendingResultCueRef.current = pendingCue
-      } else {
-        void runtime.audio.playCue(pendingCue.cue, pendingCue.cueId)
-      }
-    }
-    if (output.travelProgress) setTravelProgress(output.travelProgress)
-    if (output.achievements) setAchievementProgress(output.achievements)
-
-    if (inCompetitionPlaying && activeCompetition.kind === 'active') {
-      const nextCompetition = recordLeg(activeCompetition.state, gameState.result)
-      if (nextCompetition === activeCompetition.state) {
-        // recordLeg no-op (orphan/duplicate) — leave playing shell; return to handoff.
-        setCompetition({
-          kind: 'active',
-          state: { ...activeCompetition.state, phase: 'handoff' },
-        })
-      } else {
-        setCompetition({ kind: 'active', state: nextCompetition })
-      }
-    }
-
-    // Mark finalized only after side effects succeed so StrictMode can retry after a throw.
-    finalizedResultIdRef.current = resultId
-  }, [appendMatchSecrets, cinematicResult, gameState, runtime, suppressPersistence])
-
   const refreshCollectionState = useCallback(() => {
     const fetimons = runtime.fetimons.read()
     const travel = runtime.travel.read()
@@ -347,17 +301,32 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setFetimonProgress(fetimons)
     setAchievementProgress(runtime.achievements.read())
     setTravelProgress(travel)
+    setReplayProgress(runtime.replayProfile.read())
     setSecretsProgress(synced.progress)
-  }, [runtime])
+    setBackupReminderDue(backupReminder?.isDue(travel.partidasJogadas) ?? false)
+    return travel
+  }, [backupReminder, runtime])
+
+  const handleBackupExport = useCallback(() => {
+    const succeeded = backupCommands.downloadBackup()
+    if (!succeeded) return false
+    backupReminder?.recordCheckpoint(travelProgress.partidasJogadas)
+    setBackupReminderDue(false)
+    return true
+  }, [backupCommands, backupReminder, travelProgress.partidasJogadas])
 
   const handleBackupRestore = useCallback(async (file: File) => {
     const result = await backupCommands.restoreFromFile(file)
-    if (result.ok) refreshCollectionState()
+    if (result.ok) {
+      const travel = refreshCollectionState()
+      backupReminder?.recordCheckpoint(travel.partidasJogadas)
+      setBackupReminderDue(false)
+    }
     return result
-  }, [backupCommands, refreshCollectionState])
+  }, [backupCommands, backupReminder, refreshCollectionState])
 
   const collectionBackup = backupCommands.available
-    ? { onExport: backupCommands.downloadBackup, onRestoreFile: handleBackupRestore }
+    ? { onExport: handleBackupExport, onRestoreFile: handleBackupRestore, reminderDue: backupReminderDue }
     : undefined
 
   const currentScreen = informationalScreen ?? (
@@ -370,24 +339,20 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const openModeSelection = () => {
     enablePersistence()
     resetResultTracking()
-    setCompetition(null)
+    competitionFlow.clear()
     setCustomUi(null)
-    skipRankingRef.current = false
-    rankingStorageKeyRef.current = null
+    configureResult({ skipRanking: false, rankingStorageKey: null, cinematicResult: true })
     userCue('click', 'navigation:mode-selection')
     dispatch({ type: 'open-mode-selection' })
   }
   const handleModeSelect = (choice: ModeSelectionChoice) => {
     if (choice === 'competition') {
-      enablePersistence()
-      setCustomUi(null)
-      userCue('click', 'navigation:competition-setup')
-      setCompetition({ kind: 'setup' })
+      competitionFlow.openSetup()
       return
     }
     if (choice === 'custom') {
       enablePersistence()
-      setCompetition(null)
+      competitionFlow.clear()
       userCue('click', 'navigation:custom-setup')
       setCustomUi('setup')
       return
@@ -395,13 +360,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     startMode(choice)
   }
   const confirmCompetitionSetup = (setup: CompetitionSetupValue) => {
-    enablePersistence()
-    setCustomUi(null)
-    skipRankingRef.current = true
-    rankingStorageKeyRef.current = null
-    setCinematicResult(false)
-    userCue('transition', 'competition:confirm-setup')
-    setCompetition({ kind: 'active', state: createCompetition(setup) })
+    competitionFlow.confirmSetup(setup)
   }
   const confirmCustomSetup = (setup: CustomSetupValue) => {
     enablePersistence()
@@ -414,54 +373,6 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     }
     setCustomUi(null)
     confirmCompetitionSetup(setup.competition)
-  }
-  const startCompetitionTurn = () => {
-    const active = competitionRef.current
-    if (active?.kind !== 'active' || active.state.phase !== 'handoff') return
-    enablePersistence()
-    resetResultTracking()
-    resetMatchCollectibles()
-    skipRankingRef.current = true
-    rankingStorageKeyRef.current = null
-    setCinematicResult(false)
-    const nextCompetition = beginPlaying(active.state)
-    // After P1 the core phase is result; home() then start() boots a fresh leg.
-    // Keep competition on handoff until start succeeds (do not leave menu + playing shell).
-    runtime.session.home()
-    const next = runtime.session.startIndependent(nextCompetition.setup.rulesMode, nextCompetition.setup.rules)
-    prefetchFirstPlannedClue(runtime.content, next)
-    if (next.phase !== 'active-round') {
-      const menu = runtime.session.home()
-      setGameState(menu)
-      updateUrlFor(menu)
-      return
-    }
-    setCompetition({ kind: 'active', state: nextCompetition })
-    userCue('transition', `competition:turn:${nextCompetition.currentPlayer}`)
-    setGameState(next)
-    updateUrlFor(next)
-  }
-  const continueCompetition = () => {
-    const active = competitionRef.current
-    if (active?.kind !== 'active') return
-    if (active.state.phase === 'leg-summary') {
-      setCompetition({ kind: 'active', state: advanceFromLegSummary(active.state) })
-      return
-    }
-    if (active.state.phase === 'match-summary') {
-      setCompetition({ kind: 'active', state: advanceFromMatchSummary(active.state) })
-    }
-  }
-  const replayCompetition = () => {
-    const active = competitionRef.current
-    if (active?.kind !== 'active') return
-    enablePersistence()
-    resetResultTracking()
-    resetMatchCollectibles()
-    const nextHome = runtime.session.home()
-    setGameState(nextHome)
-    setCompetition({ kind: 'active', state: createCompetition(active.state.setup) })
-    updateUrlFor(nextHome)
   }
   const openInformational = (screen: Exclude<InformationalScreen, null>) => {
     if (screen === 'collection') refreshCollectionState()
@@ -579,7 +490,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     if (!isLastRound) userCue('transition', `round:${gameState.roundIndex + 1}`)
     dispatch({ type: isLastRound ? 'finish' : 'continue', atMs })
   }
-  const competitionActive = competition?.kind === 'active' ? competition.state : null
+  const competitionActive = competitionFlow.activeCompetition
   const competitionOverlay = competition?.kind === 'setup'
     || (competitionActive !== null && competitionActive.phase !== 'playing')
   const setupOverlay = competitionOverlay || customUi === 'setup'
@@ -622,14 +533,14 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
           onBack={closeInformational}
           onPlay={playFromCollection}
         />
-        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} />}
+        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} replayProfile={replayProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} />}
     </DeferredScreen> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home clues={featureClues} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
     {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
-    {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={() => setCompetition(null)} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
+    {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={competitionFlow.closeSetup} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
     {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup onBack={() => setCustomUi(null)} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
-    {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={startCompetitionTurn} onAbort={goHome} /></DeferredScreen> : null}
-    {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={continueCompetition} onHome={goHome} onPlayAgain={replayCompetition} /></DeferredScreen> : null}
+    {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={competitionFlow.startTurn} onAbort={goHome} /></DeferredScreen> : null}
+    {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={competitionFlow.continueSummary} onHome={goHome} onPlayAgain={competitionFlow.replay} /></DeferredScreen> : null}
     {showQuiz ? <Quiz content={content} state={gameState} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
     {showSoloResult ? <DeferredScreen>
       {resultPrototype && LazyResultPrototype

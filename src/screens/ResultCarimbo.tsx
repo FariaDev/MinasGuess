@@ -7,9 +7,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
+import { requireAttributionBundle, testAttributionBundle } from '../content/attribution-loader'
 import { cityNotebookEntry } from '../content/city-notebook'
-import attributionBundleJson from '../content/generated/attributions.json'
-import { attributionBundleSchema, type ContentManifest } from '../content/schema'
+import type { AttributionBundle, ContentManifest } from '../content/schema'
 import { ActionButton } from '../design-system/Primitives'
 import { CityNotebook } from './CityNotebook'
 import { ResponsiveImage } from './ResponsiveImage'
@@ -31,8 +31,6 @@ const BURST_COUNT: Readonly<Record<ResultPrototypeVariant, number>> = {
 const SCORE_COUNTUP_DELAY_MS = 560
 const SCORE_STEP_GAP_MS = 150
 const SCORE_FIRST_CHANGE_MS = SCORE_COUNTUP_DELAY_MS + SCORE_STEP_GAP_MS
-const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
-
 type ShareState = 'idle' | 'pending' | 'shared' | 'copied' | 'manual'
 
 type CarimboLayoutProps = Readonly<{
@@ -206,6 +204,7 @@ export function ResultCarimbo({
   newlyUnlockedSecrets = [],
   previewMode = false,
   currentAttemptId = null,
+  attributionBundle: attributionBundleProp = testAttributionBundle,
   headingRef,
   onReplay,
   onCollection,
@@ -220,11 +219,13 @@ export function ResultCarimbo({
   newlyUnlockedSecrets?: readonly ResultMatchSecret[]
   previewMode?: boolean
   currentAttemptId?: string | null
+  attributionBundle?: AttributionBundle | null
   headingRef?: Ref<HTMLHeadingElement>
   onReplay: () => void
   onCollection: () => void
   onHome: () => void
 }>) {
+  const attributionBundle = requireAttributionBundle(attributionBundleProp)
   const model = useMemo(
     () => buildOfficialModel({
       content,
@@ -243,7 +244,7 @@ export function ResultCarimbo({
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const selectedEntry = useMemo(
     () => selectedCityId ? cityNotebookEntry(content, attributionBundle, selectedCityId) : null,
-    [content, selectedCityId],
+    [attributionBundle, content, selectedCityId],
   )
 
   const openCityNotebook = (cityId: string, trigger: HTMLButtonElement) => {

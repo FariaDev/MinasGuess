@@ -1,18 +1,10 @@
 import { useState } from 'react'
-import attributionBundleJson from '../content/generated/attributions.json'
-import { attributionBundleSchema } from '../content/schema'
+import { requireAttributionBundle, testAttributionBundle } from '../content/attribution-loader'
+import type { AttributionBundle } from '../content/schema'
 import { CONTACT_EMAIL, contactMailto } from '../util/external-links'
 import styles from './Credits.module.css'
 
-const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
-const attributions = attributionBundle.attributions
-const attributionRequiredCount = attributions.filter((record) => record.license.attributionRequired).length
-const attributionLabel = attributions.length === 1 ? 'registro' : 'registros'
-const licenseCounts = Array.from(attributions.reduce((counts, record) => {
-  counts.set(record.license.name, (counts.get(record.license.name) ?? 0) + 1)
-  return counts
-}, new Map<string, number>())).sort(([first], [second]) => first.localeCompare(second))
-type AttributionRecord = (typeof attributions)[number]
+type AttributionRecord = AttributionBundle['attributions'][number]
 
 function normalizedSearch(value: string): string {
   return value
@@ -22,7 +14,18 @@ function normalizedSearch(value: string): string {
     .trim()
 }
 
-export function Credits({ onBack }: Readonly<{ onBack: () => void }>) {
+export function Credits({ onBack, attributionBundle: attributionBundleProp = testAttributionBundle }: Readonly<{
+  onBack: () => void
+  attributionBundle?: AttributionBundle | null
+}>) {
+  const attributionBundle = requireAttributionBundle(attributionBundleProp)
+  const attributions = attributionBundle.attributions
+  const attributionRequiredCount = attributions.filter((record) => record.license.attributionRequired).length
+  const attributionLabel = attributions.length === 1 ? 'registro' : 'registros'
+  const licenseCounts = Array.from(attributions.reduce((counts, record) => {
+    counts.set(record.license.name, (counts.get(record.license.name) ?? 0) + 1)
+    return counts
+  }, new Map<string, number>())).sort(([first], [second]) => first.localeCompare(second))
   const [sourceQuery, setSourceQuery] = useState('')
   const query = normalizedSearch(sourceQuery)
   const visibleAttributions = query

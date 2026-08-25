@@ -16,16 +16,13 @@ for (const screen of screens) {
     await expect(page.getByRole('heading', { name: screen.heading })).toBeVisible()
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      // Contrast is tracked separately because changing the approved canonical palette
-      // is outside this release-readiness pass; all semantic/structural rules still gate CI.
-      .disableRules(['color-contrast'])
       .analyze()
     expect(results.violations, formatViolations(results.violations)).toEqual([])
   })
 }
 
 test('City Notebook and enlarged photograph have no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'Nested dialog accessibility runs once on desktop')
+  test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Nested dialog accessibility runs on desktop and mobile')
   await page.addInitScript(() => {
     window.localStorage.setItem('minasguess_travel_progress_v1', JSON.stringify({
       version: 1,
@@ -42,7 +39,7 @@ test('City Notebook and enlarged photograph have no automated structural WCAG A/
 })
 
 test('Credits source search has distinct links and no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'Expanded Credits accessibility runs once on desktop')
+  test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Expanded Credits accessibility runs on desktop and mobile')
   await page.goto('/?screen=credits')
   await page.getByText('Ver os 100 registros individuais').click()
   const search = page.getByRole('searchbox', { name: 'Buscar cidade ou autor' })
@@ -56,7 +53,7 @@ test('Credits source search has distinct links and no automated structural WCAG 
 })
 
 test('Quiz hint ticket has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'Hint dialog accessibility runs once on desktop')
+  test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Hint dialog accessibility runs on desktop and mobile')
   await page.goto('/?screen=quiz')
   const hintButton = page.getByTestId('quiz-hint-button')
   await hintButton.click()
@@ -68,7 +65,7 @@ test('Quiz hint ticket has no automated structural WCAG A/AA violations', async 
 })
 
 test('manual result sharing fallback has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'Manual sharing accessibility runs once on desktop')
+  test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Manual sharing accessibility runs on desktop and mobile')
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
     Object.defineProperty(navigator, 'clipboard', {
@@ -85,7 +82,6 @@ test('manual result sharing fallback has no automated structural WCAG A/AA viola
 async function expectAxeClean(page: import('@playwright/test').Page) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .disableRules(['color-contrast'])
     .analyze()
   expect(results.violations, formatViolations(results.violations)).toEqual([])
 }

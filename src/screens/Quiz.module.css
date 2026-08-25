@@ -10,6 +10,8 @@
   --quiz-green: var(--color-folha);
   --quiz-sun: var(--color-latao);
   --quiz-clay: var(--color-barro);
+  /* Text clay is deliberately darker than the decorative clay border. */
+  --quiz-clay-text: oklch(0.50 0.115 39);
   --quiz-cream: var(--color-papel);
   display: grid;
   flex: 1 1 auto;
@@ -69,7 +71,7 @@
 }
 
 .kicker {
-  color: var(--quiz-clay);
+  color: var(--quiz-clay-text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -264,7 +266,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--quiz-clay);
+  color: var(--quiz-clay-text);
   font-size: 0.75rem;
   font-weight: 850;
   white-space: nowrap;
@@ -441,7 +443,7 @@
   border: 2px solid color-mix(in oklch, var(--quiz-clay) 70%, var(--quiz-ink));
   border-radius: 999px;
   background: color-mix(in oklch, var(--quiz-sun) 18%, var(--quiz-cream));
-  color: var(--quiz-clay);
+  color: var(--quiz-clay-text);
   font-size: 0.875rem;
   font-weight: 850;
   letter-spacing: 0.06em;
@@ -450,7 +452,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.questionLabel { color: var(--quiz-clay); }
+.questionLabel { color: var(--quiz-clay-text); }
 
 .questionBlock { display: grid; gap: 0.2rem; }
 
@@ -610,6 +612,37 @@
 .options :global([data-answer-state="correct"] [class*="answerMarker"]) { background: var(--quiz-green); }
 .options :global([data-answer-state="wrong"] [class*="answerMarker"]) { background: var(--quiz-clay); }
 
+.shortcutLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  margin: 0;
+  color: var(--quiz-green);
+  font-size: 0.72rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.shortcutLegend > span:first-child {
+  color: var(--quiz-clay-text);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.shortcutLegend kbd {
+  display: inline-block;
+  min-width: 1.35rem;
+  padding: 0.1rem 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: var(--quiz-ink);
+  font: inherit;
+  font-weight: 900;
+  text-align: center;
+}
+
 .screen[data-phase="answered-feedback"] .decisionCard {
   align-content: center;
   gap: clamp(0.55rem, 1.2vh, 0.85rem);
@@ -660,7 +693,7 @@
 }
 
 .screen[data-phase="answered-feedback"] .options :global([data-answer-state="wrong"] [class*="answerCopy"] small) {
-  color: var(--quiz-clay);
+  color: var(--quiz-clay-text);
 }
 
 .screen[data-phase="answered-feedback"] .options :global([data-answer-state="correct"] [class*="answerCopy"] strong),
@@ -669,7 +702,7 @@
 }
 
 .questionBlock[data-revealed="true"] .questionLabel {
-  color: var(--quiz-clay);
+  color: var(--quiz-clay-text);
 }
 
 .questionBlock[data-revealed="true"][data-kind="correct"] .questionLabel {
@@ -701,7 +734,7 @@
 }
 
 .rareLine strong {
-  color: var(--quiz-clay);
+  color: var(--quiz-clay-text);
   font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -832,7 +865,7 @@
   background: color-mix(in oklch, var(--quiz-ink) 30%, transparent);
 }
 
-.hintSheet > span { color: var(--quiz-clay); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.hintSheet > span { color: var(--quiz-clay-text); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .hintSheet h2 { margin: 0; font-family: "Londrina Solid", sans-serif; font-size: 2.25rem; font-weight: 400; }
 .hintSheet p { margin: 0.2rem 0 0.6rem; line-height: 1.45; }
 .hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
@@ -849,7 +882,7 @@
   line-height: 1.25;
 }
 
-.hintGiftMeta strong { color: var(--quiz-clay); }
+.hintGiftMeta strong { color: var(--quiz-clay-text); }
 .hintGiftMeta span:last-child:nth-child(n + 3) { grid-column: 1 / -1; }
 
 .hintSheet button {
@@ -882,6 +915,8 @@
 }
 
 @media (max-width: 61.999rem) {
+  .shortcutLegend { display: none; }
+
   .screen { gap: 0.45rem; }
 
   .header {
@@ -1091,7 +1126,7 @@
     background: color-mix(in oklch, var(--quiz-ink) 30%, transparent);
   }
 
-  .hintSheet > span { color: var(--quiz-clay); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+  .hintSheet > span { color: var(--quiz-clay-text); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
   .hintSheet h2 { margin: 0.35rem 0; font-family: "Londrina Solid", sans-serif; font-size: 2rem; font-weight: 400; }
   .hintSheet p { margin: 0.4rem 0 1rem; line-height: 1.5; }
   .hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
@@ -1125,6 +1160,84 @@
   .rareLine span { font-size: 0.85rem; line-height: 1.25; }
   .neutralStatus,
   .continueStatus { min-height: 44px; font-size: 0.875rem; }
+}
+
+@media (prefers-contrast: more) {
+  .screen {
+    --quiz-clay-text: oklch(0.42 0.1 39);
+  }
+
+  .photoFrame,
+  .decisionCard,
+  .roundNotes,
+  .options :global([data-testid^="answer-option-"]),
+  .hintButton,
+  .continuation [data-testid="quiz-continue"],
+  .hintSheet {
+    border-width: 3px;
+    box-shadow: none;
+  }
+
+  .options :global([data-answer-state="correct"]) {
+    border-color: var(--quiz-green);
+    outline: 2px solid var(--quiz-green);
+    background: var(--quiz-cream);
+  }
+
+  .options :global([data-answer-state="wrong"]) {
+    border-color: var(--quiz-clay-text);
+    outline: 2px solid var(--quiz-clay-text);
+    background: var(--quiz-cream);
+  }
+
+  .options :global([data-answer-state="correct"] [class*="answerMarker"]) { border-color: var(--quiz-green); }
+  .options :global([data-answer-state="wrong"] [class*="answerMarker"]) { border-color: var(--quiz-clay-text); }
+}
+
+@media (forced-colors: active) {
+  .screen {
+    --quiz-clay-text: CanvasText;
+    forced-color-adjust: auto;
+  }
+
+  .photoFrame,
+  .decisionCard,
+  .roundNotes,
+  .hintButton,
+  .continuation [data-testid="quiz-continue"],
+  .hintSheet,
+  .options :global([data-testid^="answer-option-"]) {
+    border-color: ButtonText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
+
+  .options :global([data-answer-state="correct"]) {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    background: Canvas;
+  }
+
+  .options :global([data-answer-state="wrong"]) {
+    border-color: Mark;
+    outline: 2px solid Mark;
+    background: Canvas;
+  }
+
+  .options :global([data-answer-state="correct"] [class*="answerMarker"]) {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .options :global([data-answer-state="wrong"] [class*="answerMarker"]) {
+    border-color: Mark;
+    background: Mark;
+    color: MarkText;
+  }
+
+  .screen :is(button, a, [tabindex]):focus-visible { outline-color: Highlight; }
 }
 
 @media (prefers-reduced-motion: reduce) {

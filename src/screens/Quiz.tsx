@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import type { FetimonId } from '../collectibles/catalog'
 import type { DiscoverFetimon, FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
 import { resolveFetimonSpawn } from '../collectibles/fetimon-spawn'
-import attributionBundleJson from '../content/generated/attributions.json'
-import { attributionBundleSchema, type ContentCity, type ContentManifest } from '../content/schema'
+import attributionPreviewBundleJson from '../content/generated/attribution-previews.json'
+import type { ContentCity, ContentManifest } from '../content/schema'
 import { currentClueMedia } from '../content/asset-loader'
 import { currentCity } from '../game-core'
 import { CuriositySpeech } from '../design-system/CuriositySpeech'
@@ -17,7 +17,15 @@ import { pickFeedbackCopy } from './quiz-feedback-copy'
 import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
 
-const attributionBundle = attributionBundleSchema.parse(attributionBundleJson)
+type AttributionPreview = Readonly<{
+  sourceUrl: string
+  licenseName: string
+  licenseUrl: string | null
+}>
+
+// This JSON is generated and checked by the content pipeline. Quiz only needs
+// these three fields; full editorial records stay lazy in Credits/Caderno.
+const attributionBundle = attributionPreviewBundleJson as Readonly<Record<string, AttributionPreview>>
 
 export function Quiz({ content, state, interactionLocked = false, hintGiftToken = 0, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
@@ -54,8 +62,8 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
   const attribution = attributionFor(city.imageIds[clueIndex]!)
   const imageCredit: ImageCredit = {
     sourceName: sourceNameFor(attribution.sourceUrl),
-    licenseName: attribution.license.name,
-    licenseUrl: attribution.license.url,
+    licenseName: attribution.licenseName,
+    licenseUrl: attribution.licenseUrl,
     sourceUrl: attribution.sourceUrl,
   }
   const continueReady = answered && state.nowMs >= state.continueAvailableAtMs
@@ -177,20 +185,51 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
     return () => window.cancelAnimationFrame(frame)
   }, [answered, answerSettling])
 
-  const submitAnswer = (optionIndex: number) => {
+  const submitAnswer = useCallback((optionIndex: number) => {
     const currentHeight = decisionCardRef.current?.getBoundingClientRect().height
     if (currentHeight) setDecisionHeight(currentHeight)
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
     setAnswerSettling(true)
     settleTimerRef.current = window.setTimeout(() => setAnswerSettling(false), 160)
     onAnswer(optionIndex)
-  }
+  }, [onAnswer])
 
-  const useHint = () => {
+  const triggerHint = useCallback(() => {
     if (!hintSheetOpen) hintReturnFocusRef.current = hintActionRef.current
     onHint()
     setHintSheetOpen(true)
-  }
+  }, [hintSheetOpen, onHint])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (answered || answerSettling || hintSheetOpen || imageViewerOpen) return
+      if (isEditableTarget(event.target)) return
+
+      if (/^[1-4]$/.test(event.key)) {
+        const optionIndex = Number(event.key)
+        if (optionIndex <= city.options.length) {
+          event.preventDefault()
+          submitAnswer(optionIndex)
+        }
+        return
+      }
+
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && allowImageNav) {
+        event.preventDefault()
+        onNavigateImage(event.key === 'ArrowRight' ? 1 : -1)
+        return
+      }
+
+      if (event.key.toLowerCase() === 'h' && allowHints && state.hintIndex < maxHints) {
+        event.preventDefault()
+        triggerHint()
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [allowHints, allowImageNav, answered, answerSettling, city.options.length, hintSheetOpen, imageViewerOpen, maxHints, onNavigateImage, state.hintIndex, submitAnswer, triggerHint])
 
   const openHintSheet = () => {
     hintReturnFocusRef.current = hintViewRef.current
@@ -241,8 +280,8 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           <span>{allowImageNav ? `Foto real · pista ${clueIndex + 1} de ${maxImages}` : 'Foto real · pista única'}</span>
           <span className={styles.photoMeta}>
             {answered
-              ? <a data-testid="quiz-image-credit" href={attribution.sourceUrl} rel="noreferrer" target="_blank">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.license.name}</a>
-              : <span data-testid="quiz-image-credit">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.license.name}</span>}
+              ? <a data-testid="quiz-image-credit" href={attribution.sourceUrl} rel="noreferrer" target="_blank">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.licenseName}</a>
+              : <span data-testid="quiz-image-credit">Fonte: {sourceNameFor(attribution.sourceUrl)} · {attribution.licenseName}</span>}
             {answered ? <a
               className={styles.learnMoreLink}
               data-testid="quiz-learn-more"
@@ -254,6 +293,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
         </span>}
         controls={allowImageNav ? city.imageIds.slice(0, maxImages).map((imageId, index) => <button
           aria-label={`Mostrar pista ${index + 1}`}
+          aria-keyshortcuts={index === 0 ? 'ArrowLeft' : index === 1 ? 'ArrowRight' : undefined}
           aria-pressed={state.imageIndex === index}
           data-testid={index === 0 ? 'clue-nav-previous' : index === 1 ? 'clue-nav-next' : `clue-nav-${index + 1}`}
           disabled={answered}
@@ -337,7 +377,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
             : 'Cada dica custa 25 pontos.'}</p>
           <div className={styles.hintActions}>
             {visibleHint ? <button className={`${styles.hintButton} ${styles.viewHintButton}`} onClick={openHintSheet} ref={hintViewRef}>{freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</button> : null}
-            <button className={styles.hintButton} onClick={useHint} disabled={answered || state.hintIndex >= maxHints} data-testid="quiz-hint-button" ref={hintActionRef}>{state.hintIndex >= maxHints ? 'Dicas usadas' : visibleHint ? 'Usar próxima dica' : 'Usar dica'}</button>
+            <button aria-keyshortcuts="H" className={styles.hintButton} onClick={triggerHint} disabled={answered || state.hintIndex >= maxHints} data-testid="quiz-hint-button" ref={hintActionRef}>{state.hintIndex >= maxHints ? 'Dicas usadas' : visibleHint ? 'Usar próxima dica' : 'Usar dica'}</button>
           </div>
         </div>}
 
@@ -357,7 +397,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
                 : 'A dica foi liberada sem custo.'}</span>
               {fetimonGiftFeedback.unlockedSecrets.map((secret) => <span key={secret.id}>Segredo descoberto · {secret.title}</span>)}
             </div> : null}
-            <div><button ref={hintCloseRef} type="button" onClick={closeHintSheet}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={useHint}>Usar próxima · −25</button> : null}</div>
+            <div><button ref={hintCloseRef} type="button" onClick={closeHintSheet}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={triggerHint}>Usar próxima · −25</button> : null}</div>
           </aside>
         </> : null}
 
@@ -365,9 +405,16 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           {city.options.map((option, index) => {
             const optionIndex = index + 1
             const optionState = answered && optionIndex === city.correctOptionIndex ? 'correct' : answered && optionIndex === selectedOptionIndex ? 'wrong' : 'idle'
-            return <AnswerOption key={option} index={optionIndex} state={optionState} disabled={answered} onClick={() => submitAnswer(optionIndex)}>{option}</AnswerOption>
+            return <AnswerOption aria-keyshortcuts={String(optionIndex)} key={option} index={optionIndex} state={optionState} disabled={answered} onClick={() => submitAnswer(optionIndex)}>{option}</AnswerOption>
           })}
         </div>
+
+        <p className={styles.shortcutLegend} data-testid="quiz-shortcut-legend" aria-label="Atalhos de teclado">
+          <span>Atalhos</span>
+          <span><kbd>1–4</kbd> responder</span>
+          {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
+          {allowHints ? <span><kbd>H</kbd> usar dica</span> : null}
+        </p>
 
         {answered && !answerSettling && (rareLine || rareLineSecrets.length > 0) ? <aside className={styles.roundNotes}>
           {rareLine ? <p className={styles.rareLine} data-testid="quiz-rare-line">
@@ -416,9 +463,14 @@ function sourceNameFor(sourceUrl: string): string {
 }
 
 function attributionFor(id: string) {
-  const attribution = attributionBundle.attributions.find((candidate) => candidate.id === id)
+  const attribution = attributionBundle[id]
   if (!attribution) throw new Error(`Missing image attribution: ${id}`)
   return attribution
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
 }
 
 function objectPositionFor(city: ContentCity): string {

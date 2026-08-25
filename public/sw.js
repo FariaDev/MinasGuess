@@ -1,4 +1,7 @@
-const VERSION = 'minasguess-v2'
+// This placeholder is replaced by scripts/fingerprint-sw.mjs after Vite copies
+// the public directory to dist/client. Keep the template deterministic: the
+// generated value is a SHA-256 of this file plus the unhashed runtime assets.
+const VERSION = 'minasguess-__MINASGUESS_SW_FINGERPRINT__'
 const SHELL_CACHE = `${VERSION}-shell`
 const ASSET_CACHE = `${VERSION}-assets`
 const IMMUTABLE_PREFIXES = [

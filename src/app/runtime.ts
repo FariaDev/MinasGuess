@@ -1,5 +1,5 @@
 import manifestJson from '../content/generated/content-manifest.json'
-import { contentManifestSchema } from '../content/schema'
+import type { ContentManifest } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { createAchievementRepository } from '../persistence/achievements'
 import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
@@ -10,7 +10,11 @@ import { createTravelStampRepository } from '../persistence/travel-stamp'
 import type { GameClock, GameRng } from '../game-core'
 import { createGameSession, type GameSession } from './session'
 
-export const appContent = contentManifestSchema.parse(manifestJson)
+// Generated content is validated by `content:check`/the generation pipeline.
+// Keeping the generated JSON as a typed value avoids shipping Zod in the app
+// entry chunk while preserving the same ContentManifest contract at compile
+// time.
+export const appContent = manifestJson as ContentManifest
 
 export type AppDependencies = Readonly<{
   storage?: StorageLike | null

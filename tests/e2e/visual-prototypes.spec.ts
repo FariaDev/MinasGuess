@@ -10,6 +10,7 @@ const screens = [
 
 for (const screen of screens) {
   test(`captures the ${screen.id} prototype`, async ({ page }, testInfo) => {
+    await page.clock.install({ time: new Date('2026-08-24T00:00:00.000Z') })
     await page.goto(`/?screen=${screen.id}`)
     await expect(page.getByRole('heading', { name: screen.heading })).toBeVisible()
     if (screen.id === 'result') {
@@ -26,7 +27,7 @@ for (const screen of screens) {
     }
     await page.evaluate(async () => {
       window.scrollTo(0, 0)
-      await Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished))
+      await Promise.allSettled(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished))
     })
     const reviewDirectory = resolve(process.cwd(), 'review', 'automated-current')
     await mkdir(reviewDirectory, { recursive: true })
