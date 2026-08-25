@@ -11,8 +11,10 @@
 - `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`: ícones para atalhos e instalação.
 - `minasguess-og-v2.png`: imagem social vigente 1200×630 com o lockup atual e
   fotografia ativa do banco do jogo. Gere novamente com `npm run brand:social`
-  quando o lockup mudar. `minasguess-og.png` permanece como template legado da
-  composição e para compatibilidade com prévias antigas.
+  quando o lockup ou a composição mudar. O manifesto ao lado vincula o PNG ao
+  template, lockup e renderer sem exigir que outra plataforma redesenhe a arte.
+  `minasguess-og.png` permanece como template legado da composição e para
+  compatibilidade com prévias antigas.
 - `mascote/`: mascote pão-de-queijo em recorte (WebP + PNG). Oito poses:
   `festa`, `bussola`, `cafe`, `foco`, `onda`, `triste`, `corrida`, `canto`
   (espelho de `Downloads/mascote/sem fundo`). Home: bussola/cafe/foco/festa +
