@@ -18,9 +18,10 @@ test('keeps the MinasGuess navbar lockup stable and serves brand metadata', asyn
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/brand/apple-touch-icon.png')
   await expect(page.locator('link[rel="mask-icon"]')).toHaveAttribute('href', '/brand/safari-pinned-tab.svg')
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest')
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', '/brand/minasguess-og.png')
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', '/brand/minasguess-og-v2.png')
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', '/brand/minasguess-og-v2.png')
 
-  for (const asset of ['/brand/favicon.svg', '/brand/favicon-16.png', '/brand/favicon-32.png', '/brand/safari-pinned-tab.svg', '/brand/apple-touch-icon.png', '/brand/icon-192.png', '/brand/icon-512.png', '/brand/minasguess-og.png', '/brand/minasguess-navbar-512.png', '/brand/minasguess-navbar-512.webp', '/brand/minasguess-monogram.svg', '/brand/minasguess-monogram.png', '/site.webmanifest']) {
+  for (const asset of ['/brand/favicon.svg', '/brand/favicon-16.png', '/brand/favicon-32.png', '/brand/safari-pinned-tab.svg', '/brand/apple-touch-icon.png', '/brand/icon-192.png', '/brand/icon-512.png', '/brand/minasguess-og-v2.png', '/brand/minasguess-navbar-512.png', '/brand/minasguess-navbar-512.webp', '/brand/minasguess-monogram.svg', '/brand/minasguess-monogram.png', '/site.webmanifest']) {
     const response = await request.get(asset)
     expect(response.ok(), asset).toBe(true)
   }

@@ -1,4 +1,5 @@
 import { MASCOT_POSES } from '../brand/mascote'
+import { BRAND_NAVBAR_LOCKUP } from '../brand/assets'
 import { citySealInitials } from './passport-seal'
 
 export const CITY_SHARE_CARD_WIDTH = 1080
@@ -66,7 +67,10 @@ async function paintCityShareCard(model: CityShareCardModel): Promise<Blob> {
     document.fonts?.load('32px Inter').catch(() => undefined),
   ])
 
-  const mascot = await loadImage(MASCOT_POSES.festa.png)
+  const [brand, mascot] = await Promise.all([
+    loadImage(BRAND_NAVBAR_LOCKUP.png),
+    loadImage(MASCOT_POSES.festa.png),
+  ])
 
   context.fillStyle = CARD_COLORS.forest
   context.fillRect(0, 0, CITY_SHARE_CARD_WIDTH, CITY_SHARE_CARD_HEIGHT)
@@ -86,11 +90,9 @@ async function paintCityShareCard(model: CityShareCardModel): Promise<Blob> {
   roundRect(context, plate.x, plate.y, plate.w, plate.h, 28)
   context.stroke()
 
-  context.fillStyle = CARD_COLORS.ink
-  context.font = '400 92px "Londrina Solid", system-ui, sans-serif'
   context.textAlign = 'center'
   context.textBaseline = 'alphabetic'
-  context.fillText(model.brand, CITY_SHARE_CARD_WIDTH / 2, 210)
+  drawContainedImage(context, brand, CITY_SHARE_CARD_WIDTH / 2, 102, 450, 135)
 
   context.fillStyle = CARD_COLORS.brass
   context.font = '800 28px Inter, system-ui, sans-serif'
@@ -123,11 +125,11 @@ async function paintCityShareCard(model: CityShareCardModel): Promise<Blob> {
   const mascotScale = Math.min(mascotMax / mascot.width, mascotMax / mascot.height)
   const mascotW = mascot.width * mascotScale
   const mascotH = mascot.height * mascotScale
-  context.drawImage(mascot, (CITY_SHARE_CARD_WIDTH - mascotW) / 2, 980, mascotW, mascotH)
+  context.drawImage(mascot, (CITY_SHARE_CARD_WIDTH - mascotW) / 2, 920, mascotW, mascotH)
 
   context.fillStyle = CARD_COLORS.forest
   context.font = '700 28px Inter, system-ui, sans-serif'
-  fillWrappedText(context, model.tagline, CITY_SHARE_CARD_WIDTH / 2, 1288, plate.w - 80, 36, 2)
+  fillWrappedText(context, model.tagline, CITY_SHARE_CARD_WIDTH / 2, 1240, plate.w - 80, 36, 2)
 
   return canvasToBlob(canvas)
 }
@@ -163,6 +165,20 @@ function fillWrappedText(
   visible.forEach((line, index) => {
     context.fillText(line, centerX, startY + index * lineHeight)
   })
+}
+
+function drawContainedImage(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  centerX: number,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+) {
+  const scale = Math.min(maxWidth / image.width, maxHeight / image.height)
+  const width = image.width * scale
+  const height = image.height * scale
+  context.drawImage(image, centerX - width / 2, top, width, height)
 }
 
 function roundRect(

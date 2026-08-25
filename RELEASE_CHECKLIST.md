@@ -18,6 +18,8 @@ sociais e a tag `data-cf-beacon` (placeholder do analytics) estão presentes.
 - [ ] O build gerou `dist/client/sw.js` com fingerprint SHA-256 (sem o
       placeholder) usando `npm run sw:fingerprint`; não há versão manual para
       bumpar em `public/sw.js`.
+- [ ] `npm run brand:check` confirmou que a imagem social versionada usa o
+      mesmo lockup vigente da navbar.
 - [ ] Se o deploy trocou imagens/áudio/fontes ou outros assets **sem** hash,
       confirmar que o build foi executado novamente para recalcular o cache.
 - [ ] Após o deploy, conferir no Chrome (DevTools › Application): SW ativo,

@@ -10,9 +10,10 @@ const parsed = new URL(siteUrl)
 if (parsed.protocol !== 'https:') throw new Error('VITE_SITE_URL must use HTTPS')
 const origin = parsed.toString().replace(/\/$/, '')
 
+await run('npm', ['run', 'brand:check'], root)
 await run('npm', ['run', 'build'], root)
 const html = await readFile(resolve(root, 'dist', 'client', 'index.html'), 'utf8')
-for (const expected of [`rel="canonical" href="${origin}/"`, `property="og:url" content="${origin}/"`, `content="${origin}/brand/minasguess-og.png"`, 'data-cf-beacon']) {
+for (const expected of [`rel="canonical" href="${origin}/"`, `property="og:url" content="${origin}/"`, `content="${origin}/brand/minasguess-og-v2.png"`, 'data-cf-beacon']) {
   if (!html.includes(expected)) throw new Error(`release metadata missing: ${expected}`)
 }
 const workerConfig = JSON.parse(await readFile(resolve(root, 'dist', 'server', 'wrangler.json'), 'utf8'))

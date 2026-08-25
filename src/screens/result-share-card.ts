@@ -1,4 +1,5 @@
 import { MASCOT_POSES, type MascotPose } from '../brand/mascote'
+import { BRAND_NAVBAR_LOCKUP } from '../brand/assets'
 import type { GameResult, RoundOutcome } from '../game-core'
 import { selectResultMascot } from './result-mascot'
 import { selectResultTitle } from './result-title'
@@ -86,7 +87,10 @@ async function paintShareCard(model: ResultShareCardModel): Promise<Blob> {
     document.fonts?.load('32px Inter').catch(() => undefined),
   ])
 
-  const mascot = await loadImage(MASCOT_POSES[model.mascotPose].png)
+  const [brand, mascot] = await Promise.all([
+    loadImage(BRAND_NAVBAR_LOCKUP.png),
+    loadImage(MASCOT_POSES[model.mascotPose].png),
+  ])
 
   context.fillStyle = CARD_COLORS.forest
   context.fillRect(0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT)
@@ -106,11 +110,9 @@ async function paintShareCard(model: ResultShareCardModel): Promise<Blob> {
   roundRect(context, plate.x, plate.y, plate.w, plate.h, 28)
   context.stroke()
 
-  context.fillStyle = CARD_COLORS.ink
-  context.font = '400 92px "Londrina Solid", system-ui, sans-serif'
   context.textAlign = 'center'
   context.textBaseline = 'alphabetic'
-  context.fillText(model.brand, SHARE_CARD_WIDTH / 2, 210)
+  drawContainedImage(context, brand, SHARE_CARD_WIDTH / 2, 102, 450, 135)
 
   context.fillStyle = CARD_COLORS.miss
   context.font = '800 28px Inter, system-ui, sans-serif'
@@ -183,6 +185,20 @@ function fillWrappedText(
   lines.forEach((line, index) => {
     context.fillText(line, centerX, startY + index * lineHeight)
   })
+}
+
+function drawContainedImage(
+  context: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  centerX: number,
+  top: number,
+  maxWidth: number,
+  maxHeight: number,
+) {
+  const scale = Math.min(maxWidth / image.width, maxHeight / image.height)
+  const width = image.width * scale
+  const height = image.height * scale
+  context.drawImage(image, centerX - width / 2, top, width, height)
 }
 
 function roundRect(

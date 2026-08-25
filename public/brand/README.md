@@ -9,7 +9,10 @@
 - `favicon.svg`: o mesmo MG, sem pino. Segue o tema (campo `#24382F` no claro, pó de pedra no escuro). PNG 16/32 é fallback escuro.
 - `safari-pinned-tab.svg`: versão monocromática para abas fixadas no Safari.
 - `apple-touch-icon.png`, `icon-192.png` e `icon-512.png`: ícones para atalhos e instalação.
-- `minasguess-og.png`: imagem social 1200×630 com fotografia ativa do banco do jogo.
+- `minasguess-og-v2.png`: imagem social vigente 1200×630 com o lockup atual e
+  fotografia ativa do banco do jogo. Gere novamente com `npm run brand:social`
+  quando o lockup mudar. `minasguess-og.png` permanece como template legado da
+  composição e para compatibilidade com prévias antigas.
 - `mascote/`: mascote pão-de-queijo em recorte (WebP + PNG). Oito poses:
   `festa`, `bussola`, `cafe`, `foco`, `onda`, `triste`, `corrida`, `canto`
   (espelho de `Downloads/mascote/sem fundo`). Home: bussola/cafe/foco/festa +

@@ -114,6 +114,18 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
 
 test('opens a discovered City Notebook by pointer and keyboard with nested photo focus restoration', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-low', 'City Notebook interaction runs once on desktop-low')
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: ShareData) => {
+        const file = data.files?.[0]
+        ;(window as Window & { __cityShareFile?: { name: string; size: number; type: string } }).__cityShareFile = file
+          ? { name: file.name, size: file.size, type: file.type }
+          : undefined
+      },
+    })
+  })
   await seedDiscoveredVarginha(page)
 
   const trigger = page.getByRole('button', { name: 'Abrir caderno de Varginha' })
@@ -133,6 +145,13 @@ test('opens a discovered City Notebook by pointer and keyboard with nested photo
   await expect(notebook.getByText('Autor')).toHaveCount(2)
   await expect(notebook.getByRole('link', { name: /^Abrir fonte de Varginha:/ })).toHaveCount(2)
   await expect(page.getByTestId('city-notebook-share')).toBeVisible()
+  await page.getByTestId('city-notebook-share').click()
+  await expect(page.getByTestId('city-notebook-share-status')).toHaveText('Carimbo compartilhado.')
+  expect(await page.evaluate(() => (window as Window & { __cityShareFile?: { name: string; size: number; type: string } }).__cityShareFile)).toMatchObject({
+    name: 'minasguess-carimbo.png',
+    type: 'image/png',
+  })
+  expect(await page.evaluate(() => (window as Window & { __cityShareFile?: { size: number } }).__cityShareFile?.size ?? 0)).toBeGreaterThan(32)
 
   const expand = notebook.getByRole('button', { name: 'Ampliar fotografia' }).first()
   await expand.click()
