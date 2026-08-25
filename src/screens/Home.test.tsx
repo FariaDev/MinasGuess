@@ -114,6 +114,29 @@ describe('Home manifesto', () => {
     expect(activeCard()).toHaveTextContent('Pista 1 de 3')
   })
 
+  it('keeps autoplay paused while keyboard focus remains after the pointer leaves', () => {
+    vi.useFakeTimers()
+    render(<Home
+      clues={[preview(1), preview(2)]}
+      onChooseMode={vi.fn()}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    const viewer = screen.getByTestId('atlas-clue-viewer')
+    const photo = screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 2' })
+    fireEvent.focus(photo)
+    fireEvent.mouseEnter(viewer)
+    fireEvent.mouseLeave(viewer)
+
+    expect(viewer).toHaveAttribute('data-auto-rotation', 'paused')
+    act(() => vi.advanceTimersByTime(4_500))
+    expect(viewer.querySelector('figure[data-active="true"]')).toHaveTextContent('Pista 1 de 2')
+
+    fireEvent.blur(photo, { relatedTarget: document.body })
+    expect(viewer).toHaveAttribute('data-auto-rotation', 'running')
+  })
+
   it('keeps manual photo changes while disabling autoplay for reduced motion', () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
     vi.useFakeTimers()

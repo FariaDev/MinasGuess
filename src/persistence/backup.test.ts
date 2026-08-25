@@ -15,6 +15,18 @@ class MemoryStorage implements StorageLike {
   removeItem(key: string): void { this.map.delete(key) }
 }
 
+class OneShotFailingStorage extends MemoryStorage {
+  failOnKey: string | null = null
+
+  override setItem(key: string, value: string): void {
+    if (key === this.failOnKey) {
+      this.failOnKey = null
+      throw new Error('quota')
+    }
+    super.setItem(key, value)
+  }
+}
+
 const VALID_FILE = {
   app: 'minasguess',
   format: BACKUP_FORMAT_VERSION,
@@ -68,6 +80,25 @@ describe('createBackupPort', () => {
     expect(JSON.parse(target.getItem('minasguess_travel_progress_v1')!)).toEqual(VALID_FILE.data.minasguess_travel_progress_v1)
     expect(target.getItem('minasguess_fetimon_collection_v1')).toContain('lobino')
     expect(target.getItem('minasguess_ranking_challenge_6r')).toBeNull()
+  })
+
+  it('rolls back the whole restore when storage fails after a partial write', () => {
+    const target = new OneShotFailingStorage()
+    const originalTravel = { version: 1, partidasJogadas: 9, discoveredCities: { lavras: 'Lavras' }, processedResultIds: ['old'] }
+    writeJson(target, 'minasguess_travel_progress_v1', originalTravel)
+    target.setItem('minasguess_ranking_challenge_6r', '[{"id":"old-ranking"}]')
+    target.failOnKey = `${MINASGUESS_KEY_PREFIX}ranking_classic_6r`
+
+    const result = createBackupPort(target)!.importJson(JSON.stringify(VALID_FILE))
+
+    expect(result).toEqual({
+      ok: false,
+      restoredKeys: 0,
+      error: 'Não foi possível restaurar a cópia. Seu progresso anterior foi mantido.',
+    })
+    expect(JSON.parse(target.getItem('minasguess_travel_progress_v1')!)).toEqual(originalTravel)
+    expect(target.getItem('minasguess_ranking_challenge_6r')).toBe('[{"id":"old-ranking"}]')
+    expect(target.getItem(`${MINASGUESS_KEY_PREFIX}ranking_classic_6r`)).toBeNull()
   })
 
   it.each([

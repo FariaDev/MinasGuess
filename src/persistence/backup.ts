@@ -65,14 +65,35 @@ export function createBackupPort(storage: StorageLike | null | undefined) {
           return { ok: false, restoredKeys: 0, error: `Chave inesperada no arquivo: ${key}` }
         }
       }
-      const staleKeys: string[] = []
-      for (let index = 0; index < storage.length; index += 1) {
-        const key = storage.key(index)
-        if (key?.startsWith(MINASGUESS_KEY_PREFIX)) staleKeys.push(key)
+
+      let previous: ReadonlyMap<string, string>
+      try {
+        previous = readNamespace(storage)
+      } catch {
+        return { ok: false, restoredKeys: 0, error: 'Não foi possível acessar os dados deste navegador.' }
       }
-      for (const key of staleKeys) storage.removeItem(key)
-      for (const [key, value] of entries) storage.setItem(key, JSON.stringify(value))
-      return { ok: true, restoredKeys: entries.length, error: null }
+
+      const serialized = entries.map(([key, value]) => [key, JSON.stringify(value)] as const)
+      const incomingKeys = new Set(serialized.map(([key]) => key))
+      try {
+        // Write every incoming value before removing stale keys. If quota is
+        // exhausted halfway through, the snapshot below can still restore the
+        // overwritten values without having discarded unrelated progress.
+        for (const [key, value] of serialized) storage.setItem(key, value)
+        for (const key of previous.keys()) {
+          if (!incomingKeys.has(key)) storage.removeItem(key)
+        }
+        return { ok: true, restoredKeys: entries.length, error: null }
+      } catch {
+        const rolledBack = restoreNamespace(storage, previous)
+        return {
+          ok: false,
+          restoredKeys: 0,
+          error: rolledBack
+            ? 'Não foi possível restaurar a cópia. Seu progresso anterior foi mantido.'
+            : 'Não foi possível restaurar a cópia nem recuperar todo o progresso anterior.',
+        }
+      }
     },
     exportFileName(now: Date): string {
       const day = String(now.getDate()).padStart(2, '0')
@@ -83,6 +104,32 @@ export function createBackupPort(storage: StorageLike | null | undefined) {
 }
 
 export type BackupPort = NonNullable<ReturnType<typeof createBackupPort>>
+
+function readNamespace(storage: EnumerableStorage): ReadonlyMap<string, string> {
+  const snapshot = new Map<string, string>()
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index)
+    if (!key?.startsWith(MINASGUESS_KEY_PREFIX)) continue
+    const value = storage.getItem(key)
+    if (value !== null) snapshot.set(key, value)
+  }
+  return snapshot
+}
+
+function restoreNamespace(storage: EnumerableStorage, snapshot: ReadonlyMap<string, string>): boolean {
+  try {
+    const currentKeys = [...readNamespace(storage).keys()]
+    // Removing only newly introduced keys first releases quota while leaving
+    // untouched snapshot keys available until their original values return.
+    for (const key of currentKeys) {
+      if (!snapshot.has(key)) storage.removeItem(key)
+    }
+    for (const [key, value] of snapshot) storage.setItem(key, value)
+    return true
+  } catch {
+    return false
+  }
+}
 
 function validateBackupFile(parsed: unknown): { ok: true; file: BackupFile } | { ok: false; error: string } {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {

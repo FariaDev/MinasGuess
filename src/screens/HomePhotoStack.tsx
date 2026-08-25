@@ -31,11 +31,13 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
   const [cycling, setCycling] = useState<CyclingState>(null)
   const [hasDismissedInteractionCue, setHasDismissedInteractionCue] = useState(false)
   const [hasPlayedInteractionCue, setHasPlayedInteractionCue] = useState(false)
-  const [interactionPaused, setInteractionPaused] = useState(false)
+  const [pointerInside, setPointerInside] = useState(false)
+  const [focusWithin, setFocusWithin] = useState(false)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const cycleTimer = useRef<number | undefined>(undefined)
   const autoTimer = useRef<number | undefined>(undefined)
+  const interactionPaused = pointerInside || focusWithin
 
   const clearCycleTimer = useCallback(() => {
     if (cycleTimer.current !== undefined) window.clearTimeout(cycleTimer.current)
@@ -113,11 +115,11 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     data-auto-rotation-delay={AUTO_ADVANCE_MS}
     data-testid="atlas-clue-viewer"
     onBlurCapture={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setInteractionPaused(false)
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusWithin(false)
     }}
-    onFocusCapture={() => setInteractionPaused(true)}
-    onMouseEnter={() => setInteractionPaused(true)}
-    onMouseLeave={() => setInteractionPaused(false)}
+    onFocusCapture={() => setFocusWithin(true)}
+    onMouseEnter={() => setPointerInside(true)}
+    onMouseLeave={() => setPointerInside(false)}
   >
     <div className={styles.stackCards} data-cycling={cycling !== null}>
       {clues.map((clue, index) => {

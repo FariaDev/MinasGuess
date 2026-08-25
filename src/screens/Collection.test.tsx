@@ -206,6 +206,9 @@ describe('collection screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fontes' }))
     expect(notebook).toHaveTextContent('Título original da fonte')
     expect(notebook).toHaveTextContent('File:A ponte caiu^^^ deixe o carro e vá apé - panoramio.jpg')
+    const sourceLinks = screen.getAllByRole('link', { name: /^Abrir fonte de São Sebastião do Rio Verde:/ })
+    expect(sourceLinks).toHaveLength(2)
+    expect(sourceLinks[0]).not.toHaveAccessibleName(sourceLinks[1]!.getAttribute('aria-label')!)
   })
 
   it('shares only the opened discovered city from the notebook', async () => {

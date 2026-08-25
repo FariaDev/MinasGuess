@@ -189,7 +189,12 @@ export function CityNotebook({ entry, onClose }: Readonly<{
                     : image.credit.licenseName}</dd>
                 </div>
               </dl>
-              <a href={image.credit.sourceUrl} rel="noreferrer" target="_blank">Ver fonte</a>
+              <a
+                aria-label={`Abrir fonte de ${entry.name}: ${image.label}`}
+                href={image.credit.sourceUrl}
+                rel="noreferrer"
+                target="_blank"
+              >Ver fonte</a>
             </section>)}
           </div> : null}
         </footer>

@@ -131,7 +131,7 @@ test('opens a discovered City Notebook by pointer and keyboard with nested photo
   await expect(notebook.getByRole('heading', { name: /^File:/i })).toHaveCount(0)
   await notebook.getByText('Fontes').click()
   await expect(notebook.getByText('Autor')).toHaveCount(2)
-  await expect(notebook.getByRole('link', { name: 'Ver fonte' })).toHaveCount(2)
+  await expect(notebook.getByRole('link', { name: /^Abrir fonte de Varginha:/ })).toHaveCount(2)
   await expect(page.getByTestId('city-notebook-share')).toBeVisible()
 
   const expand = notebook.getByRole('button', { name: 'Ampliar fotografia' }).first()
