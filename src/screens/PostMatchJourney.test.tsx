@@ -61,7 +61,66 @@ describe('PostMatchJourney', () => {
     expect(onContinue).toHaveBeenCalledOnce()
   })
 
-  it('opens the result automatically after the normal presentation', async () => {
+  it('waits at a focused post instead of advancing on a timer', async () => {
+    setReducedMotion(false)
+    vi.useFakeTimers()
+    const onContinue = vi.fn()
+
+    render(<PostMatchJourney model={buildJourney()} onContinue={onContinue} />)
+
+    const viewport = screen.getByTestId('journey-viewport')
+    expect(viewport).toHaveAttribute('data-journey-interaction', 'focused')
+    expect(screen.getByTestId('journey-interaction-hint')).toHaveTextContent('Toque no mural para continuar')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000)
+    })
+
+    expect(viewport).toHaveAttribute('data-journey-interaction', 'focused')
+    expect(screen.getByTestId('journey-post-hits')).toHaveAttribute('aria-hidden', 'true')
+    expect(onContinue).not.toHaveBeenCalled()
+  })
+
+  it('starts the attention pulse after 1.5 seconds and settles it before stopping', async () => {
+    setReducedMotion(false)
+    vi.useFakeTimers()
+
+    render(<PostMatchJourney model={buildJourney()} onContinue={vi.fn()} />)
+
+    const viewport = screen.getByTestId('journey-viewport')
+    const hint = screen.getByTestId('journey-interaction-hint')
+    expect(hint).toHaveAttribute('data-attention', 'idle')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_499)
+    })
+    expect(hint).toHaveAttribute('data-attention', 'idle')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1)
+    })
+    expect(hint).toHaveAttribute('data-attention', 'pulsing')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    fireEvent.pointerDown(viewport, { button: 0 })
+    expect(hint).toHaveAttribute('data-attention', 'settling')
+    await act(flushMicrotasks)
+    expect(viewport).toHaveAttribute('data-journey-interaction', 'traveling')
+    expect(hint).toHaveTextContent('Toque no mural para continuar')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(539)
+    })
+    expect(hint).toHaveAttribute('data-attention', 'settling')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1)
+    })
+    expect(hint).toHaveAttribute('data-attention', 'idle')
+  })
+
+  it('advances every focused post on demand and opens the result after the final touch', async () => {
     setReducedMotion(false)
     vi.useFakeTimers()
     let timestamp = 0
@@ -76,9 +135,54 @@ describe('PostMatchJourney', () => {
 
     render(<PostMatchJourney model={buildJourney()} onContinue={onContinue} />)
 
+    const viewport = screen.getByTestId('journey-viewport')
+    for (const postId of ['hits', 'ranking', 'summary', 'missed-cities']) {
+      await act(async () => {
+        fireEvent.pointerDown(viewport, { button: 0 })
+        await flushMicrotasks()
+      })
+      expect(screen.getByTestId(`journey-post-${postId}`)).not.toHaveAttribute('aria-hidden')
+      expect(viewport).toHaveAttribute('data-journey-interaction', 'focused')
+    }
+    expect(onContinue).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(viewport, { key: 'Enter' })
     await act(async () => {
       await vi.runAllTimersAsync()
     })
+    expect(onContinue).toHaveBeenCalledOnce()
+  })
+
+  it('boosts an active route without changing the current camera pose immediately', async () => {
+    setReducedMotion(false)
+    let timestamp = 0
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(performance, 'now').mockImplementation(() => timestamp)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+    const onContinue = vi.fn()
+
+    render(<PostMatchJourney model={buildJourney()} onContinue={onContinue} />)
+
+    const viewport = screen.getByTestId('journey-viewport')
+    const world = viewport.firstElementChild as HTMLDivElement
+    fireEvent.pointerDown(viewport, { button: 0 })
+    await waitFor(() => expect(viewport).toHaveAttribute('data-journey-interaction', 'traveling'))
+
+    await runNextFrame(frames, () => { timestamp += 16; return timestamp })
+    const poseBeforeBoost = world.style.transform
+    fireEvent.pointerDown(viewport, { button: 0 })
+
+    expect(viewport).toHaveAttribute('data-journey-speed', 'boosted')
+    expect(screen.getByTestId('journey-interaction-hint')).toHaveTextContent('Toque no mural para continuar')
+    expect(world.style.transform).toBe(poseBeforeBoost)
+
+    await runNextFrame(frames, () => { timestamp += 16; return timestamp })
+    expect(world.style.transform).not.toBe(poseBeforeBoost)
+    fireEvent.click(screen.getByTestId('journey-skip'))
     expect(onContinue).toHaveBeenCalledOnce()
   })
 
@@ -128,6 +232,18 @@ function setReducedMotion(matches: boolean) {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })) as typeof window.matchMedia
+}
+
+async function runNextFrame(frames: FrameRequestCallback[], nextTimestamp: () => number) {
+  const frame = frames.shift()
+  expect(frame).toBeDefined()
+  await act(async () => {
+    frame?.(nextTimestamp())
+  })
+}
+
+async function flushMicrotasks() {
+  for (let index = 0; index < 8; index += 1) await Promise.resolve()
 }
 
 function ranking(position: number): RankingProjection {

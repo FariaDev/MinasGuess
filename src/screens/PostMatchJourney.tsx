@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type SetStateAction } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent, type MutableRefObject, type PointerEvent, type SetStateAction } from 'react'
 import { ResponsiveImage } from './ResponsiveImage'
 import type { JourneyModel, JourneyOutcome, JourneyPost, JourneyRoundPhoto } from './post-match-journey-data'
 import { buildJourneyCurves, cubicPoint, journeyPostCenter, JOURNEY_POST_LAYOUTS, JOURNEY_WORLD, type JourneyCurve, type JourneyPoint } from './post-match-journey-geometry'
 import { buildJourneyCameraTransitions, cameraPoseAt, cameraPoseBetween, easeInOut, routeCameraZoom, type JourneyCameraPose } from './post-match-journey-motion'
+import { advanceJourneySpeed, boostJourneySpeed, createJourneySpeedState, type JourneySpeedState } from './post-match-journey-playback'
 import { focusZoomForViewport, useJourneyCamera } from './post-match-camera'
 import { POST_MATCH_TIMING, autoScrollDuration } from './post-match-journey-timing'
 import { ArrowIcon, BinocularsIcon, ClipIcon, CompassIcon, EyeIcon, LocationFlagIcon, MapIcon, MountainSunIcon, OutcomeIcon, StarburstIcon, SunIcon, TrophyIcon } from './PostMatchJourneyDecorations'
 import styles from './PostMatchJourney.module.css'
 
 type JourneyStage = 'preparing' | 'revealing' | 'overview'
+type JourneyInteractionPhase = 'preparing' | 'focused' | 'traveling' | 'scrolling' | 'finishing'
+type JourneyAttentionState = 'idle' | 'pulsing' | 'settling'
 
 type RevealController = Readonly<{
   reset(): void
@@ -20,8 +23,18 @@ type RevealController = Readonly<{
 
 type ElementRef<T extends HTMLElement> = Readonly<{ current: T | null }>
 
+type JourneyInteractionRuntime = Readonly<{
+  phaseRef: MutableRefObject<JourneyInteractionPhase>
+  advanceResolverRef: MutableRefObject<((value: boolean) => void) | null>
+  speedStateRef: MutableRefObject<JourneySpeedState>
+  setPhase: Dispatch<SetStateAction<JourneyInteractionPhase>>
+  setBoosted: Dispatch<SetStateAction<boolean>>
+}>
+
 const CURVES = buildJourneyCurves()
 const CAMERA_TRANSITIONS = buildJourneyCameraTransitions()
+const JOURNEY_ATTENTION_DELAY_MS = 1_500
+const JOURNEY_ATTENTION_CYCLE_MS = 840
 const PHOTO_POSITIONS = {
   3: [
     { x: '1%', y: '18%', angle: -6 },
@@ -69,14 +82,49 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
   const [visiblePosts, setVisiblePosts] = useState(0)
   const [routeProgress, setRouteProgress] = useState<readonly number[]>(() => CURVES.map(() => 0))
   const [status, setStatus] = useState('O mural está se preparando…')
+  const [interactionPhase, setInteractionPhase] = useState<JourneyInteractionPhase>('preparing')
+  const [isBoosted, setIsBoosted] = useState(false)
+  const [attentionState, setAttentionState] = useState<JourneyAttentionState>('idle')
   const runTokenRef = useRef(0)
   const frameIdsRef = useRef(new Set<number>())
   const frameResolversRef = useRef(new Set<() => void>())
   const timerResolversRef = useRef(new Map<number, () => void>())
+  const interactionPhaseRef = useRef<JourneyInteractionPhase>('preparing')
+  const advanceResolverRef = useRef<((value: boolean) => void) | null>(null)
+  const speedStateRef = useRef<JourneySpeedState>(createJourneySpeedState())
+  const attentionStartedAtRef = useRef(0)
+  const attentionSettleTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     titleRef.current?.focus()
   }, [])
+
+  useEffect(() => {
+    if (interactionPhase !== 'focused') return undefined
+
+    const timerId = window.setTimeout(() => {
+      attentionStartedAtRef.current = performance.now()
+      setAttentionState('pulsing')
+    }, JOURNEY_ATTENTION_DELAY_MS)
+    return () => window.clearTimeout(timerId)
+  }, [interactionPhase])
+
+  useEffect(() => () => {
+    if (attentionSettleTimerRef.current !== null) window.clearTimeout(attentionSettleTimerRef.current)
+  }, [])
+
+  const settleAttention = useCallback(() => {
+    if (attentionState !== 'pulsing') return
+    const elapsedMs = Math.max(0, performance.now() - attentionStartedAtRef.current)
+    const cyclePositionMs = elapsedMs % JOURNEY_ATTENTION_CYCLE_MS
+    const remainingMs = cyclePositionMs < 16 ? 0 : JOURNEY_ATTENTION_CYCLE_MS - cyclePositionMs
+    if (attentionSettleTimerRef.current !== null) window.clearTimeout(attentionSettleTimerRef.current)
+    attentionSettleTimerRef.current = window.setTimeout(() => {
+      attentionSettleTimerRef.current = null
+      setAttentionState('idle')
+    }, remainingMs)
+    setAttentionState('settling')
+  }, [attentionState])
 
   const cancelAnimation = useCallback(() => {
     runTokenRef.current += 1
@@ -89,17 +137,57 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
       resolve()
     }
     timerResolversRef.current.clear()
+    const resolveAdvance = advanceResolverRef.current
+    advanceResolverRef.current = null
+    resolveAdvance?.(false)
     camera.cancel()
   }, [camera])
 
   const finishToResult = useCallback(() => {
     if (finishedRef.current) return
     finishedRef.current = true
+    interactionPhaseRef.current = 'finishing'
+    setInteractionPhase('finishing')
+    setIsBoosted(false)
     cancelAnimation()
     setStage('overview')
     setStatus('Abrindo o resultado…')
     onContinue()
   }, [cancelAnimation, onContinue])
+
+  const activateJourneyInteraction = useCallback(() => {
+    if (finishedRef.current) return
+    if (interactionPhaseRef.current === 'focused') {
+      const resolveAdvance = advanceResolverRef.current
+      if (!resolveAdvance) return
+      settleAttention()
+      advanceResolverRef.current = null
+      resolveAdvance(true)
+      return
+    }
+    const activePhase = interactionPhaseRef.current
+    if (activePhase !== 'traveling' && activePhase !== 'scrolling') return
+    const boostedSpeed = boostJourneySpeed(speedStateRef.current)
+    if (boostedSpeed === speedStateRef.current) return
+    speedStateRef.current = boostedSpeed
+    setIsBoosted(true)
+    setStatus(activePhase === 'scrolling'
+      ? 'Lista de cidades acelerada…'
+      : 'Percurso acelerado · seguindo o fio…')
+  }, [settleAttention])
+
+  const handleJourneyPointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('[data-journey-control]')) return
+    activateJourneyInteraction()
+  }, [activateJourneyInteraction])
+
+  const handleJourneyKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return
+    event.preventDefault()
+    activateJourneyInteraction()
+  }, [activateJourneyInteraction])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -132,6 +220,13 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
         frameIdsRef,
         frameResolversRef,
         timerResolversRef,
+        interaction: {
+          phaseRef: interactionPhaseRef,
+          advanceResolverRef,
+          speedStateRef,
+          setPhase: setInteractionPhase,
+          setBoosted: setIsBoosted,
+        },
       })
     }
 
@@ -148,6 +243,12 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
     }
   }, [camera, cancelAnimation, finishToResult])
 
+  const interactionHint = interactionPhase === 'focused'
+    || interactionPhase === 'traveling'
+    || interactionPhase === 'scrolling'
+    ? 'Toque no mural para continuar'
+    : ''
+
   return <section className={styles.screen} data-testid="post-match-journey" data-journey-stage={stage} aria-labelledby="journey-title">
     <header className={styles.topbar}>
       <div>
@@ -161,8 +262,14 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
       className={styles.viewport}
       ref={viewportRef}
       role="region"
-      aria-label="Mural cinematográfico do percurso atual"
+      aria-label="Mural cinematográfico do percurso atual. Toque ou pressione Enter para interagir."
+      aria-describedby="journey-status"
+      tabIndex={0}
       data-testid="journey-viewport"
+      data-journey-interaction={interactionPhase}
+      data-journey-speed={isBoosted ? 'boosted' : 'normal'}
+      onPointerDown={handleJourneyPointerDown}
+      onKeyDown={handleJourneyKeyDown}
     >
       <div
         className={styles.world}
@@ -226,7 +333,13 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
     </div>
 
     <footer className={styles.footer}>
-      <span className={styles.statusLive} aria-live="polite" data-testid="journey-status">{status}</span>
+      <span
+        className={styles.interactionHint}
+        aria-hidden="true"
+        data-testid="journey-interaction-hint"
+        data-attention={attentionState}
+      >{interactionHint}</span>
+      <span id="journey-status" className={styles.statusLive} aria-live="polite" data-testid="journey-status">{status}</span>
       <button className={styles.skipButton} type="button" data-testid="journey-skip" data-journey-control onClick={finishToResult}>Pular animação</button>
     </footer>
   </section>
@@ -491,6 +604,7 @@ async function playPresentation({
   frameIdsRef,
   frameResolversRef,
   timerResolversRef,
+  interaction,
 }: Readonly<{
   isCurrent: () => boolean
   reveal: RevealController
@@ -505,13 +619,15 @@ async function playPresentation({
   frameIdsRef: MutableRefObject<Set<number>>
   frameResolversRef: MutableRefObject<Set<() => void>>
   timerResolversRef: MutableRefObject<Map<number, () => void>>
+  interaction: JourneyInteractionRuntime
 }>) {
   setStage('revealing')
   setVisiblePosts(1)
-  setStatus('A linha está encontrando o caminho…')
   reveal.reset()
   camera.focus(focusPoint(0), focusZoomForPost(0, viewportRef), 0)
-  if (!(await waitForPresentation(POST_MATCH_TIMING.firstPostReadableMs, isCurrent, timerResolversRef))) return
+  setJourneyInteractionPhase(interaction, 'focused')
+  setStatus('Primeiro post em foco · toque no mural para continuar.')
+  if (!(await waitForJourneyAdvance(isCurrent, interaction.advanceResolverRef))) return
 
   for (let index = 0; index < CURVES.length; index += 1) {
     if (!isCurrent()) return
@@ -520,7 +636,10 @@ async function playPresentation({
     const startZoom = camera.getState().zoom
     const endZoom = focusZoomForPost(index + 1, viewportRef)
     const travelZoom = routeCameraZoom(startZoom, endZoom)
-    setStatus('Voltando ao fio da viagem…')
+    interaction.speedStateRef.current = createJourneySpeedState()
+    interaction.setBoosted(false)
+    setJourneyInteractionPhase(interaction, 'traveling')
+    setStatus('Voltando ao fio da viagem · toque para acelerar.')
     if (!(await animateCameraMove(
       (progress) => cameraPoseBetween(transition.departure.from, transition.departure.to, progress, startZoom, travelZoom),
       POST_MATCH_TIMING.routeDepartureMs,
@@ -528,9 +647,10 @@ async function playPresentation({
       frameIdsRef,
       frameResolversRef,
       isCurrent,
+      interaction.speedStateRef,
     ))) return
-    setStatus('Acompanhando o fio até o próximo post…')
-    if (!(await animateCurve(index, curve, travelZoom, camera, reveal, setRouteProgress, frameIdsRef, frameResolversRef, isCurrent))) return
+    if (interaction.speedStateRef.current.targetRate === 1) setStatus('Acompanhando o fio · toque para acelerar.')
+    if (!(await animateCurve(index, curve, travelZoom, camera, reveal, setRouteProgress, frameIdsRef, frameResolversRef, isCurrent, interaction.speedStateRef))) return
     const nextIndex = index + 1
     setVisiblePosts(nextIndex + 1)
     reveal.revealCity(curve.b)
@@ -542,12 +662,22 @@ async function playPresentation({
       frameIdsRef,
       frameResolversRef,
       isCurrent,
+      interaction.speedStateRef,
     ))) return
-    const pause = nextIndex === JOURNEY_POST_LAYOUTS.length - 1 ? POST_MATCH_TIMING.fifthInitialMs : POST_MATCH_TIMING.readablePostMs
-    if (!(await waitForPresentation(pause, isCurrent, timerResolversRef))) return
+    interaction.setBoosted(false)
+    setJourneyInteractionPhase(interaction, 'focused')
+    setStatus(nextIndex === JOURNEY_POST_LAYOUTS.length - 1
+      ? 'Último post em foco · toque para concluir a jornada.'
+      : 'Post em foco · toque no mural para continuar.')
+    if (!(await waitForJourneyAdvance(isCurrent, interaction.advanceResolverRef))) return
   }
 
-  if (!(await animateMissedList(missedListRef, isCurrent, frameIdsRef, frameResolversRef))) return
+  interaction.speedStateRef.current = createJourneySpeedState()
+  interaction.setBoosted(false)
+  setJourneyInteractionPhase(interaction, 'scrolling')
+  setStatus('Revendo as cidades da viagem · toque no mural para acelerar.')
+  if (!(await animateMissedList(missedListRef, isCurrent, frameIdsRef, frameResolversRef, interaction.speedStateRef))) return
+  setJourneyInteractionPhase(interaction, 'finishing')
   if (!(await waitForPresentation(POST_MATCH_TIMING.fifthAfterScrollMs, isCurrent, timerResolversRef))) return
   setStatus('Mural completo · ajustando o enquadramento…')
   camera.fit(POST_MATCH_TIMING.overviewFitMs)
@@ -569,9 +699,11 @@ async function animateCurve(
   frameIdsRef: MutableRefObject<Set<number>>,
   frameResolversRef: MutableRefObject<Set<() => void>>,
   isCurrent: () => boolean,
+  speedStateRef: MutableRefObject<JourneySpeedState>,
 ): Promise<boolean> {
-  const started = performance.now()
   const duration = POST_MATCH_TIMING.routeRevealMs + index * POST_MATCH_TIMING.routeRevealStepMs
+  let elapsedMs = 0
+  let previousFrameAt = performance.now()
   return new Promise((resolve) => {
     let settled = false
     let frameId: number | null = null
@@ -587,7 +719,11 @@ async function animateCurve(
     const tick = (now: number) => {
       if (frameId !== null) frameIdsRef.current.delete(frameId)
       if (!isCurrent()) { finish(false); return }
-      const progress = Math.min(1, (now - started) / duration)
+      const speedStep = advanceJourneySpeed(speedStateRef.current, now - previousFrameAt)
+      speedStateRef.current = speedStep.state
+      elapsedMs += speedStep.scaledDeltaMs
+      previousFrameAt = now
+      const progress = Math.min(1, elapsedMs / duration)
       const eased = easeInOut(progress)
       const point = cubicPoint(curve, eased)
       const cameraPose = cameraPoseAt(curve, progress, travelZoom, travelZoom)
@@ -612,8 +748,10 @@ function animateCameraMove(
   frameIdsRef: MutableRefObject<Set<number>>,
   frameResolversRef: MutableRefObject<Set<() => void>>,
   isCurrent: () => boolean,
+  speedStateRef: MutableRefObject<JourneySpeedState>,
 ): Promise<boolean> {
-  const started = performance.now()
+  let elapsedMs = 0
+  let previousFrameAt = performance.now()
   return new Promise((resolve) => {
     let settled = false
     let frameId: number | null = null
@@ -629,7 +767,11 @@ function animateCameraMove(
     const tick = (now: number) => {
       if (frameId !== null) frameIdsRef.current.delete(frameId)
       if (!isCurrent()) { finish(false); return }
-      const progress = Math.min(1, (now - started) / duration)
+      const speedStep = advanceJourneySpeed(speedStateRef.current, now - previousFrameAt)
+      speedStateRef.current = speedStep.state
+      elapsedMs += speedStep.scaledDeltaMs
+      previousFrameAt = now
+      const progress = Math.min(1, elapsedMs / duration)
       const pose = poseAt(progress)
       camera.follow(pose.center, pose.zoom)
       if (progress < 1) {
@@ -648,6 +790,7 @@ function animateMissedList(
   isCurrent: () => boolean,
   frameIdsRef: MutableRefObject<Set<number>>,
   frameResolversRef: MutableRefObject<Set<() => void>>,
+  speedStateRef: MutableRefObject<JourneySpeedState>,
 ): Promise<boolean> {
   const list = listRef.current
   if (!isCurrent()) return Promise.resolve(false)
@@ -657,7 +800,8 @@ function animateMissedList(
   const duration = autoScrollDuration(overflow)
   if (overflow <= 0 || duration <= 0) return Promise.resolve(isCurrent())
 
-  const started = performance.now()
+  let elapsedMs = 0
+  let previousFrameAt = performance.now()
   return new Promise((resolve) => {
     let settled = false
     let frameId: number | null = null
@@ -673,7 +817,11 @@ function animateMissedList(
     const tick = (now: number) => {
       if (frameId !== null) frameIdsRef.current.delete(frameId)
       if (!isCurrent()) { finish(false); return }
-      const progress = Math.min(1, (now - started) / duration)
+      const speedStep = advanceJourneySpeed(speedStateRef.current, now - previousFrameAt)
+      speedStateRef.current = speedStep.state
+      elapsedMs += speedStep.scaledDeltaMs
+      previousFrameAt = now
+      const progress = Math.min(1, elapsedMs / duration)
       const eased = 1 - (1 - progress) ** 3
       list.scrollTop = overflow * eased
       if (progress < 1) {
@@ -731,6 +879,29 @@ function waitForPresentation(
       resolve(isCurrent())
     }, milliseconds)
     timerResolversRef.current.set(timerId, () => resolve(false))
+  })
+}
+
+function setJourneyInteractionPhase(interaction: JourneyInteractionRuntime, phase: JourneyInteractionPhase): void {
+  interaction.phaseRef.current = phase
+  interaction.setPhase(phase)
+}
+
+function waitForJourneyAdvance(
+  isCurrent: () => boolean,
+  advanceResolverRef: MutableRefObject<((value: boolean) => void) | null>,
+): Promise<boolean> {
+  if (!isCurrent()) return Promise.resolve(false)
+  return new Promise((resolve) => {
+    let settled = false
+    const finish = (value: boolean) => {
+      if (settled) return
+      settled = true
+      if (advanceResolverRef.current === finish) advanceResolverRef.current = null
+      resolve(value && isCurrent())
+    }
+    advanceResolverRef.current?.(false)
+    advanceResolverRef.current = finish
   })
 }
 

@@ -1,8 +1,5 @@
 export const POST_MATCH_TIMING = {
   cameraFocusMs: 650,
-  firstPostReadableMs: 1_750,
-  readablePostMs: 1_750,
-  fifthInitialMs: 1_200,
   fifthAfterScrollMs: 700,
   overviewMs: 1_200,
   routeDepartureMs: 700,

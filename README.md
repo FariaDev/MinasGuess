@@ -20,11 +20,19 @@ pipeline editorial deste projeto.
 ### Fluxo
 
 ```text
-Home → Jogar agora → Modos (ficha) → Quiz / Descubra → [jornada solo] → Resultado
+Home → Jogar agora → Modos (bússola + ficha) → Quiz / Descubra → [jornada solo] → Resultado
                   ↘ Coleção (Passaporte, Fetimons, Caderno + share do carimbo)
 ```
 
-Não há tela de Instruções. A Home não lista os quatro modos.
+Não há tela de Instruções. A Home não lista os quatro modos: a abertura usa um
+olho vetorial para revelar duas pistas fotográficas e encaminha o jogador para
+o seletor cardinal. Na seleção, a agulha aponta pelo menor arco para o modo
+escolhido e a ficha lateral apresenta as regras e o CTA correspondente.
+
+Nas partidas solo, a jornada pós-partida é interativa: cada post espera
+clique, toque ou teclado para avançar, uma nova ação durante o percurso acelera
+câmera e corda sem teleporte, e `Pular animação` abre diretamente o Resultado
+Carimbo. Competição e previews explícitos continuam sem essa etapa.
 
 ### Modos
 

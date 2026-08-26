@@ -74,15 +74,14 @@ Preserve worktrees sujas e mudanças não relacionadas.
 ## Estado vigente (lê isto antes de desenhar)
 
 - Home é landing fotográfica. **Não lista** os quatro modos. “Jogar agora”
-  (hero, fecho do manifesto, navbar Modos) abre `?screen=modes`. A pilha do
-  hero tem quatro fotos do catálogo (duas de Poços, Capitólio, São Thomé);
-  sinaliza a interação sobre a própria foto uma vez a cada entrada na Home e
-  troca automaticamente a cada 4 s usando o mesmo gesto da troca manual; pausa
-  em hover, foco, aba oculta e movimento reduzido; clique ou teclado avança,
-  reinicia o intervalo e a última volta à primeira.
-- ModeSelection = disco tátil com quatro tabs permanentes + **uma** ficha.
-  Clássico pré-selecionado. O nome só inspeciona; o CTA da ficha começa ou
-  abre o setup.
+  (hero, fecho de Como funciona e navbar Modos) abre `?screen=modes`. O olho
+  vetorial revela duas pistas uma única vez em aproximadamente 1,5 s; depois,
+  somente a pupila alterna entre elas a cada 1,5 s. A linha e as fotografias
+  não repetem a entrada. “Como funciona” preserva as quatro etapas do jogo.
+- ModeSelection = mostrador circular com ficha permanente à esquerda e modos
+  em norte, leste, sul e oeste. Clássico vem pré-selecionado. Corpo e seletor
+  ficam fixos; ao ativar outro modo, a agulha percorre diretamente o menor arco
+  até ele, sem volta completa. O CTA da ficha começa ou abre o setup.
 - Quiz: ficha tátil de palpite. Depois de responder, o h1 vira o nome da
   cidade. A curiosidade fica na foto. O painel só confirma. “Saiba mais” não
   repete o nome.
@@ -124,10 +123,13 @@ Preserve worktrees sujas e mudanças não relacionadas.
   `url` separado (WhatsApp puxava a imagem OG).
 - Share do **carimbo** (Caderno, cidade descoberta): nomeia **essa** cidade.
   Bloqueada continua sem nome e sem Caderno.
-- Jornada pós-partida (~22–27 s) é do **Pablo**. Outro agente não enxuga, não
-  redesenha e não troca os assets em `public/result-journey/`.
-- Movimento: uma ação, no máximo um gesto expressivo. A pilha só se move na
-  troca de foto; seleção e Quiz usam transições funcionais. Voltar da Coleção
+- Jornada pós-partida é do **Pablo** e usa o novo mapa fornecido pelo owner.
+  Cada post focalizado espera toque/clique ou Enter/Espaço. Durante o percurso,
+  outro toque acelera câmera e corda de 1× para 2× sem teleporte; o último post
+  aplica a mesma aceleração à rolagem. “Pular animação” abre diretamente o
+  Carimbo. Outro agente não enxuga nem redesenha este fluxo por iniciativa própria.
+- Movimento: uma ação, no máximo um gesto expressivo. A Home só repete o
+  movimento sutil da pupila; seleção e Quiz usam transições funcionais. Voltar da Coleção
   **não** pode reiniciar a jornada. Competição e preview explícito
   `?screen=result&preview=board` não usam a jornada.
 - Logo / favicon / wordmark: navbar é o lockup em imagem (wordmark + queijim).
@@ -165,3 +167,28 @@ igrejas e praças.
 Arquivos: `src/screens/PostMatchJourney*.tsx`, `post-match-journey-*.ts`,
 `public/result-journey/`. Voltar da Coleção **não** pode reiniciar a jornada.
 Competição e preview explícito `?screen=result&preview=board` não usam a jornada.
+
+## Registro 2026-08-25 — Migração visual seletiva da 3.0
+
+- Home: olho guiado, duas fotos e trilho “Como funciona” migrados; o restante
+  do jogo e o conteúdo da 0.4 permanecem nativos.
+- Modos: seletor circular cardinal migrado com agulha direta de 240 ms no
+  clique/toque e resposta imediata por teclado.
+- Resultado: somente a jornada interativa e seus controles foram migrados. O
+  `ResultCarimbo`, sua fanfarra, persistência, rota e cadernos continuam sendo
+  a tela final oficial da 0.4.
+- Assets: `mapa-sul-minas.png` substituído pela ilustração fornecida em
+  2026-08-25; poses do mascote e demais recursos não mudaram.
+- Validação: conteúdo 50/100 e 600 variantes; 8 áudios; marca, build/typecheck,
+  fingerprint do Service Worker, budget e lint aprovados; 55 arquivos e 333
+  testes Vitest. Revisão real em 1440×900 e 390×844 confirmou Home, bússola,
+  jornada, ausência de overflow e entrega final ao `ResultCarimbo` nativo.
+
+## Registro 2026-08-26 — Correção do arco da bússola
+
+- A agulha conserva o ângulo contínuo do menor arco usado pela animação. Ao
+  apontar para oeste, `-90deg` não é mais regravado como `270deg` no término,
+  eliminando a volta completa rápida causada pela interpolação entre ângulos
+  equivalentes.
+- O teste da seleção cobre explicitamente o trajeto Clássico → Personalizado e
+  exige o destino `-90deg`, sem giro adicional.

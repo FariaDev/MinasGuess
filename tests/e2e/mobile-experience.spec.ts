@@ -22,12 +22,10 @@ test('keeps Home compact, ordered, and horizontally contained across phone viewp
     const orderedTops = await Promise.all([primary, photo].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().top)))
     expect(orderedTops[0]).toBeLessThan(orderedTops[1]!)
 
-    const manifesto = page.getByTestId('home-manifesto')
-    await expect(manifesto).toBeVisible()
-    await expect(manifesto.getByRole('heading', { name: 'Toda cidade deixa pistas.' })).toBeVisible()
-    await expect(manifesto.locator('picture')).toHaveCount(1)
-    await expect.poll(() => manifesto.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
-    await expect(page.getByTestId('home-mechanics-rail')).toHaveCount(0)
+    const mechanics = page.getByTestId('home-mechanics-rail')
+    await expect(mechanics).toBeVisible()
+    await expect(mechanics.locator('li')).toHaveCount(4)
+    await expect.poll(() => mechanics.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
     await expect(page.getByTestId('home-modes-rail')).toHaveCount(0)
   }
 

@@ -14,7 +14,7 @@
   overflow-y: visible;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-body);
+  font-family: Inter, system-ui, sans-serif;
   box-sizing: border-box;
 }
 
@@ -42,6 +42,7 @@
   font-size: clamp(2rem, 3vw, 3rem);
   line-height: 1;
   text-decoration: none;
+  transform: rotate(-2deg);
 }
 
 .navbar nav {
@@ -62,7 +63,7 @@
   color: var(--ink);
   cursor: pointer;
   font: inherit;
-  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  font-size: 0.82rem;
   font-weight: 750;
   text-decoration-color: transparent;
   text-underline-offset: 0.35rem;
@@ -135,6 +136,8 @@
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(24rem, 0.78fr) minmax(0, 1.22fr);
   align-items: center;
@@ -143,12 +146,28 @@
   max-width: 96rem;
   margin-inline: auto;
   padding: clamp(3rem, 7vw, 6rem) max(1rem, 5vw);
+  overflow: clip;
+  background:
+    radial-gradient(circle at 82% 14%, color-mix(in oklch, var(--sun) 20%, transparent) 0 0.3rem, transparent 0.4rem),
+    linear-gradient(112deg, transparent 0 72%, color-mix(in oklch, var(--green) 7%, transparent) 72% 72.12%, transparent 72.12%);
 }
 
 .heroCopy {
+  position: relative;
+  z-index: 4;
   display: grid;
   justify-items: start;
   gap: 1.5rem;
+  animation: home-copy-enter 460ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.heroCopy::before {
+  width: 4.5rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--sun);
+  box-shadow: 2rem 0 0 color-mix(in oklch, var(--green) 32%, transparent);
+  content: '';
 }
 
 .hero h1 {
@@ -176,69 +195,449 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.9rem 1.25rem;
+  animation: home-actions-enter 440ms 120ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
-.manifesto {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
-  align-items: center;
-  gap: clamp(2rem, 7vw, 7rem);
-  min-height: 40rem;
-  max-width: 96rem;
-  margin-inline: auto;
-  padding: clamp(5rem, 10vw, 9rem) max(1rem, 5vw);
-  border-block-start: 1px solid color-mix(in oklch, var(--ink) 18%, transparent);
+/* Decorative pão-de-queijo mascot — never intercept clicks or steal focus. */
+.mascotStep,
+.mascotCta {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
 }
 
-.manifestoCopy {
-  display: grid;
-  justify-items: start;
-  align-self: center;
-  gap: clamp(1.15rem, 2.5vw, 1.75rem);
-}
-
-.manifesto h2 {
-  max-width: 58rem;
-  margin: 0;
-  font-family: "Londrina Solid", sans-serif;
-  font-size: clamp(4.5rem, 8vw, 8rem);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: 0.86;
-  text-wrap: balance;
-}
-
-.manifestoCopy > p {
-  max-width: 43rem;
-  margin: 0;
-  color: color-mix(in oklch, var(--ink) 72%, var(--green));
-  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
-  font-weight: 500;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.manifesto .primaryButton {
-  min-width: min(17rem, 100%);
-  min-height: 60px;
-  margin-block-start: 0.35rem;
-  font-size: 1.05rem;
-}
-
-.manifestoMascot,
-.manifestoMascot img {
+.mascotStep img,
+.mascotCta img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.manifestoMascot {
-  width: clamp(16rem, 27vw, 24rem);
+.mascotStep {
+  width: clamp(4.75rem, 7vw, 6.5rem);
   justify-self: end;
   align-self: center;
+  margin: 0;
+  opacity: 0.96;
+  filter: drop-shadow(0 0.15rem 0.25rem color-mix(in oklch, var(--ink) 14%, transparent));
+}
+
+.mascotCta {
+  width: clamp(10rem, 22vw, 16rem);
+  filter: drop-shadow(0 0.75rem 1.5rem color-mix(in oklch, var(--ink) 40%, transparent));
+}
+
+.clueViewer {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: clamp(32rem, 67svh, 43rem);
+  perspective: 80rem;
+}
+
+.observationEye {
+  position: absolute;
+  z-index: 6;
+  inset: 0 3% auto auto;
+  width: clamp(9.5rem, 16vw, 13.5rem);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0.65rem 0.55rem color-mix(in oklch, var(--ink) 17%, transparent));
+  animation: home-eye-enter 280ms 40ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.observationPupil {
+  transform-origin: 90px 56px;
+  animation-name: home-inspect-clues, home-review-clues;
+  animation-duration: 1.1s, 3s;
+  animation-delay: 100ms, 1.45s;
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1), cubic-bezier(0.77, 0, 0.175, 1);
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: both, none;
+}
+
+.heroTrails {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
-  user-select: none;
-  filter: drop-shadow(0 0.8rem 1.4rem color-mix(in oklch, var(--ink) 20%, transparent));
+}
+
+.heroTrailOne,
+.heroTrailTwo {
+  fill: none;
+  stroke: var(--green);
+  stroke-dasharray: 0.032 0.026;
+  stroke-linecap: round;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.heroTrailMask {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-width: 14;
+}
+
+.heroTrailRevealOne,
+.heroTrailRevealTwo { stroke: white; }
+.heroTrailEraseOne,
+.heroTrailEraseTwo { stroke: black; }
+.heroTrailRevealOne { animation: home-draw-trail 280ms 240ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.heroTrailEraseOne { animation: home-draw-trail 220ms 720ms cubic-bezier(0.77, 0, 0.175, 1) both; }
+.heroTrailRevealTwo { animation: home-draw-trail 280ms 760ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.heroTrailEraseTwo { animation: home-draw-trail 220ms 1.26s cubic-bezier(0.77, 0, 0.175, 1) both; }
+
+.heroDestinationOne,
+.heroDestinationTwo {
+  fill: var(--sun);
+  opacity: 0;
+  stroke: var(--ink);
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.heroDestinationOne { animation: home-mark-destination 260ms 450ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.heroDestinationTwo { animation: home-mark-destination 260ms 980ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+
+.cluePhoto {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--cream);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0.6rem 0.65rem 0 color-mix(in oklch, var(--sun) 64%, transparent),
+    0 1.5rem 2.8rem color-mix(in oklch, var(--ink) 18%, transparent);
+  opacity: 0;
+  transform-origin: 50% 20%;
+}
+
+.clueOne {
+  inset: 31% auto auto 0;
+  width: min(52%, 25rem);
+  transform: translate3d(0, 1.25rem, 0) rotate(-3deg) scale(0.96);
+  animation: home-reveal-clue-one 260ms 500ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.clueTwo {
+  inset: auto 0 1% auto;
+  width: min(47%, 23rem);
+  transform: translate3d(0, 1.25rem, 0) rotate(3deg) scale(0.96);
+  animation: home-reveal-clue-two 260ms 1.03s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.photoFrame,
+.photoFrame picture,
+.photoFrame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.photoFrame {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--forest);
+}
+
+.photoFrame img {
+  object-fit: cover;
+  object-position: var(--object-position, 50% 50%);
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.cluePhoto figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.75rem 0.35rem 0.2rem;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.cluePhoto figcaption span {
+  color: var(--clay);
+  font-family: var(--font-mono);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.cluePhoto figcaption strong {
+  font-weight: 800;
+  text-align: end;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cluePhoto {
+    transition-property: transform, box-shadow;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .clueOne:hover { transform: translate3d(0, -0.3rem, 0) rotate(-2deg) scale(1.01); }
+  .clueTwo:hover { transform: translate3d(0, -0.3rem, 0) rotate(2deg) scale(1.01); }
+}
+
+.sectionHeading h2,
+.finalCta h2 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.mechanics {
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: clamp(3rem, 7vw, 5.5rem) max(1rem, 5vw);
+}
+
+.sectionHeading {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 50rem;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.sectionHeading h2 {
+  font-size: clamp(2.75rem, 5vw, 5rem);
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.sectionHeading p {
+  max-width: 42rem;
+  margin: 0;
+  color: color-mix(in oklch, var(--ink) 72%, var(--green));
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.mechanicsStage {
+  position: relative;
+  isolation: isolate;
+  min-height: 34rem;
+}
+
+.mechanicsRoute {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mechanicsRouteGuide,
+.mechanicsRouteProgress {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mechanicsRouteGuide {
+  stroke: color-mix(in oklch, var(--green) 20%, transparent);
+  stroke-dasharray: 0.018 0.022;
+  stroke-width: 4;
+}
+
+.mechanicsRouteProgress {
+  stroke: var(--green);
+  stroke-dasharray: 0.018 0.022;
+  stroke-width: 5;
+}
+
+.mechanicsRouteMask {
+  fill: none;
+  stroke: white;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-width: 16;
+  transition: stroke-dashoffset 980ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mechanics[data-revealed="true"] .mechanicsRouteMask { stroke-dashoffset: 0; }
+
+.mechanicsTimeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 5vw, 4rem) clamp(3rem, 9vw, 8rem);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  justify-items: start;
+  align-items: center;
+  gap: 1rem;
+  min-height: 14rem;
+  padding: clamp(1.2rem, 2.8vw, 2rem);
+  border-radius: 1.25rem;
+  background: color-mix(in oklch, var(--cream) 93%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.07),
+    0 1rem 2.2rem color-mix(in oklch, var(--ink) 10%, transparent);
+  opacity: 0;
+  transform: translate3d(0, 0.75rem, 0);
+  transition-property: opacity, transform, box-shadow;
+  transition-duration: 420ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mechanics[data-revealed="true"] .timelineStep { opacity: 1; transform: translate3d(0, 0, 0); }
+.mechanics[data-revealed="true"] .timelineStep:nth-child(1) { transition-delay: 80ms; }
+.mechanics[data-revealed="true"] .timelineStep:nth-child(2) { transition-delay: 180ms; }
+.mechanics[data-revealed="true"] .timelineStep:nth-child(3) { transition-delay: 300ms; }
+.mechanics[data-revealed="true"] .timelineStep:nth-child(4) { transition-delay: 420ms; }
+
+.timelineIndex {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0.2rem 0.24rem 0 var(--ink);
+}
+
+.timelineCopy {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.timelineCopy h3 {
+  margin: 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2.15rem, 3.4vw, 3.1rem);
+  font-weight: 400;
+  line-height: 0.92;
+}
+
+.timelineCopy p {
+  max-width: 28rem;
+  margin: 0;
+  color: color-mix(in oklch, var(--ink) 68%, var(--green));
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.mechanicsClose {
+  max-width: none;
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0;
+  color: color-mix(in oklch, var(--ink) 72%, var(--green));
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.mechanicsCloseLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 850;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22rem;
+  vertical-align: middle;
+}
+
+.mechanicsCloseLink:hover {
+  color: var(--clay);
+}
+
+.mechanicsCloseLink:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+
+.finalCta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.75rem, 5vw, 4rem);
+  width: 100%;
+  min-height: 28rem;
+  /* Use % of the full-bleed strip — 100vw includes the scrollbar and causes horizontal overflow. */
+  padding: clamp(3.5rem, 8vw, 6.5rem) max(1rem, calc((100% - 56rem) / 2));
+  background: var(--forest);
+  color: var(--cream);
+  opacity: 0;
+  text-align: start;
+  transform: translate3d(0, 0.75rem, 0);
+  transition-property: opacity, transform;
+  transition-duration: 520ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.finalCta[data-revealed="true"] { opacity: 1; transform: translate3d(0, 0, 0); }
+
+.finalCtaCopy {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  max-width: 36rem;
+}
+
+.finalCta h2 {
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3rem, 5vw, 5rem);
+  font-weight: 400;
+  line-height: 0.94;
+}
+
+.finalCta p {
+  margin: 0;
+  color: color-mix(in oklch, var(--cream) 76%, transparent);
+  line-height: 1.5;
+}
+
+.finalCta .primaryButton {
+  min-width: min(20rem, 100%);
+  min-height: 60px;
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
 }
 
 .footer {
@@ -281,19 +680,85 @@
 .footer button:focus-visible,
 .footerLink:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
+@keyframes home-copy-enter {
+  from { opacity: 0; transform: translate3d(-0.8rem, 0.8rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes home-actions-enter {
+  from { opacity: 0; transform: translate3d(0, 0.65rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes home-eye-enter {
+  from { opacity: 0; transform: translate3d(0, -0.75rem, 0) scale(0.94); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes home-inspect-clues {
+  0%, 8% { transform: translate3d(0, 0, 0); }
+  18%, 49% { transform: translate3d(-7px, 5px, 0); }
+  60%, 100% { transform: translate3d(3px, 7px, 0); }
+}
+
+@keyframes home-review-clues {
+  0%, 44% { transform: translate3d(3px, 7px, 0); }
+  50%, 94% { transform: translate3d(-7px, 5px, 0); }
+  100% { transform: translate3d(3px, 7px, 0); }
+}
+
+@keyframes home-draw-trail {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes home-mark-destination {
+  0% { opacity: 0; transform: scale(0.82); }
+  28%, 66% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes home-reveal-clue-one {
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotate(-3deg) scale(1); }
+}
+
+@keyframes home-reveal-clue-two {
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotate(3deg) scale(1); }
+}
+
 @media (max-width: 60rem) {
   .navbar nav { display: none; }
   .hero { grid-template-columns: 1fr; min-height: auto; }
   .heroCopy { padding-top: 2rem; }
-
-  .manifesto {
-    grid-template-columns: 1fr;
-    min-height: auto;
-    gap: 0;
-    padding-block-start: clamp(4rem, 9vw, 6rem);
+  .clueViewer {
+    width: min(100%, 48rem);
+    min-height: clamp(32rem, 68svh, 40rem);
+    margin-inline: auto;
   }
-  .manifestoCopy { padding-block-end: clamp(2rem, 5vw, 3.5rem); }
-  .manifestoMascot { width: clamp(13rem, 38vw, 19rem); }
+  .observationEye { inset-inline-end: 8%; }
+  .finalCta {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    min-height: auto;
+    gap: 1.5rem;
+  }
+  .finalCtaCopy {
+    justify-items: center;
+    text-align: center;
+  }
+  .mascotCta { width: clamp(8rem, 36vw, 12rem); }
+
+  .mechanicsStage { min-height: 31rem; }
+  .mechanicsTimeline { gap: 2rem; }
+  .timelineStep { grid-template-columns: auto minmax(0, 1fr); min-height: 13rem; }
+  .timelineCopy h3 { font-size: clamp(2rem, 5vw, 2.55rem); }
+  .timelineCopy p { max-width: 34rem; font-size: 1rem; }
+  .mascotStep {
+    grid-column: 2;
+    width: clamp(4rem, 10vw, 5.25rem);
+    justify-self: end;
+  }
 }
 
 @media (max-width: 42rem) {
@@ -326,6 +791,7 @@
   }
   .heroActions > .primaryButton,
   .heroActions > .secondaryButton { width: 100%; }
+  .mascotCta { width: clamp(7.5rem, 42vw, 9.5rem); }
   .secondaryButton {
     border-color: transparent;
     background: transparent;
@@ -333,26 +799,149 @@
     text-decoration: underline;
     text-underline-offset: 0.3rem;
   }
-  .manifesto {
-    gap: 0;
-    padding-block-start: clamp(3.25rem, 12vw, 4.5rem);
+  .clueViewer { min-height: clamp(31rem, 82svh, 38rem); }
+  .observationEye {
+    inset: 0.25rem 2% auto auto;
+    width: clamp(7.75rem, 34vw, 10rem);
+  }
+  .heroTrails { inset-block-start: 0.5rem; height: 90%; }
+  .cluePhoto { padding: 0.42rem; border-radius: 2px; }
+  .clueOne { inset: 24% auto auto 1%; width: 78%; }
+  .clueTwo { inset: auto 1% 0 auto; width: 70%; }
+  .cluePhoto figcaption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-height: 3.2rem;
+    padding: 0.6rem 0.3rem 0.15rem;
+  }
+  .cluePhoto figcaption strong { text-align: start; }
+
+  .mechanics {
+    padding-block: clamp(2.25rem, 7vw, 3.25rem);
     padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
   }
-  .manifesto h2 { font-size: clamp(3.55rem, 16vw, 5rem); }
-  .manifestoCopy > p { font-size: 1rem; line-height: 1.5; }
-  .manifesto .primaryButton { width: 100%; min-width: 0; }
-  .manifestoMascot {
-    width: clamp(10rem, 52vw, 14rem);
-    justify-self: center;
+
+  .sectionHeading { gap: 0.65rem; margin-bottom: clamp(1.5rem, 5vw, 2.25rem); }
+  .sectionHeading h2 { font-size: clamp(2.65rem, 11.5vw, 3.5rem); }
+  .sectionHeading p { font-size: 1rem; line-height: 1.45; }
+
+  .mechanicsStage { min-height: auto; }
+  .mechanicsRoute { display: none; }
+  .mechanicsTimeline {
+    position: relative;
+    isolation: isolate;
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
+  .mechanicsTimeline::before {
+    position: absolute;
+    z-index: 0;
+    inset: 1.25rem auto 1.25rem 2rem;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--green);
+    content: '';
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition-property: opacity, transform;
+    transition-duration: 760ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .mechanics[data-revealed="true"] .mechanicsTimeline::before { opacity: 1; transform: scaleY(1); }
+  .timelineStep {
+    z-index: 1;
+    grid-template-columns: 2.35rem minmax(0, 1fr) 3.75rem;
+    gap: 0.6rem 0.75rem;
+    align-items: start;
+    min-height: 0;
+    padding: 1rem;
+  }
+
+  .timelineIndex {
+    width: 2.05rem;
+    height: 2.05rem;
+    font-size: 0.82rem;
+  }
+
+  .timelineCopy h3 { font-size: 2.05rem; }
+  .timelineCopy p { font-size: 0.98rem; line-height: 1.4; }
+  .mascotStep {
+    grid-column: auto;
+    width: 3.6rem;
+    align-self: start;
+    margin-block-start: 0.1rem;
+  }
+  .mechanicsClose {
+    margin-block-start: 1.15rem;
+    font-size: 1rem;
+  }
+
+  .finalCta {
+    gap: 1.5rem;
+    min-height: 14rem;
+    padding-block: clamp(2.75rem, 10vw, 3.75rem) clamp(2rem, 6vw, 2.75rem);
+  }
+  .finalCta .primaryButton { width: 100%; min-width: 0; }
   .footer { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
   .footer > div { align-items: flex-start; flex-direction: column; gap: 0; }
 }
 
+@media (max-width: 23rem) {
+  .hero { padding-inline: 0.75rem; }
+  .hero h1 { font-size: clamp(2.7rem, 14vw, 3.35rem); }
+  .clueViewer { min-height: 29.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .primaryButton,
-  .secondaryButton { transition: none; }
+  .secondaryButton,
+  .cluePhoto,
+  .mechanicsRouteMask,
+  .timelineStep,
+  .mechanicsTimeline::before,
+  .finalCta { transition: none; }
 
   .primaryButton:hover,
   .secondaryButton:hover { transform: none; }
+
+  .heroCopy,
+  .heroActions,
+  .observationEye,
+  .observationPupil,
+  .heroTrailOne,
+  .heroTrailTwo,
+  .heroTrailRevealOne,
+  .heroTrailEraseOne,
+  .heroTrailRevealTwo,
+  .heroTrailEraseTwo,
+  .heroDestinationOne,
+  .heroDestinationTwo,
+  .clueOne,
+  .clueTwo { animation: none; }
+
+  .heroCopy,
+  .heroActions,
+  .observationEye,
+  .cluePhoto,
+  .timelineStep,
+  .finalCta { opacity: 1; }
+
+  .observationPupil { transform: none; }
+  .heroTrailOne,
+  .heroTrailTwo { opacity: 0; }
+  .heroDestinationOne,
+  .heroDestinationTwo { opacity: 0; transform: none; }
+  .clueOne { transform: rotate(-3deg); }
+  .clueTwo { transform: rotate(3deg); }
+  .mechanicsRouteMask { stroke-dashoffset: 0; }
+  .timelineStep,
+  .mechanicsTimeline::before,
+  .finalCta { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .cluePhoto,
+  .timelineStep { outline: 2px solid var(--ink); outline-offset: 2px; }
 }
