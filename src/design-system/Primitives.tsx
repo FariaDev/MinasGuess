@@ -28,7 +28,7 @@ export function AnswerOption({ index, children, state = 'idle', disabled = false
 
 export function ProgressTimer({ round, total, time, label, secondaryLabel, secondaryTime }: Readonly<{ round: number; total: number; time: string; label: string; secondaryLabel?: string; secondaryTime?: string }>) {
   const secondary = secondaryLabel && secondaryTime ? `, ${secondaryLabel}: ${secondaryTime}` : ''
-  return <section className={styles.progressTimer} role="timer" aria-live="off" aria-atomic="true" aria-label={`${label}: rodada ${round} de ${total}, ${time}${secondary}`} data-testid="progress-timer" data-timer-label={label} data-round={round} data-total={total}>
+  return <section className={styles.progressTimer} role="timer" aria-live="off" aria-atomic="true" aria-label={`${label} ${round} de ${total}: ${time}${secondary}`} data-testid="progress-timer" data-timer-label={label} data-round={round} data-total={total}>
     <div data-timer-part="round"><span>{label}</span><strong>{time}</strong></div>
     {secondaryLabel && secondaryTime ? <div className={styles.timerSecondary} data-timer-part="total"><span>{secondaryLabel}</span><strong>{secondaryTime}</strong></div> : null}
     <RouteStops current={round} total={total} />
@@ -36,7 +36,7 @@ export function ProgressTimer({ round, total, time, label, secondaryLabel, secon
 }
 
 export function RouteStops({ current, total = 6 }: Readonly<{ current: number; total?: number }>) {
-  return <ol className={styles.routeStops} aria-label={`Progresso: rodada ${current} de ${total}`} data-testid="route-stops">
+  return <ol className={styles.routeStops} aria-label={`Progresso: parada ${current} de ${total}`} data-testid="route-stops">
     {Array.from({ length: total }, (_, index) => {
       const stop = index + 1
       const state = stop < current ? 'done' : stop === current ? 'current' : 'upcoming'

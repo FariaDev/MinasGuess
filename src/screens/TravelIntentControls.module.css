@@ -1,0 +1,78 @@
+.controls {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend {
+  margin-block-end: 0.45rem;
+  color: var(--color-folha);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.options button {
+  min-height: 44px;
+  padding: 0.52rem 0.85rem;
+  border: 1.5px solid color-mix(in oklch, var(--color-ink) 62%, transparent);
+  border-radius: 0.72rem;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 850;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 140ms ease-out;
+}
+
+.options button[aria-pressed="true"][data-intent="want-to-visit"] {
+  border-color: var(--color-ink);
+  background: color-mix(in oklch, var(--color-latao) 78%, var(--color-papel));
+}
+
+.options button[aria-pressed="true"][data-intent="visited"] {
+  border-color: var(--color-mata);
+  background: color-mix(in oklch, var(--color-mata) 88%, var(--color-papel));
+  color: var(--color-papel);
+}
+
+.options button[aria-pressed="true"][data-intent="none"] {
+  border-color: color-mix(in oklch, var(--color-ink) 52%, transparent);
+  background: color-mix(in oklch, var(--color-limestone) 76%, transparent);
+}
+
+.options button:active { transform: scale(0.97); }
+.options button:hover { border-color: var(--color-ink); }
+.options button:focus-visible {
+  outline: 3px solid var(--color-barro);
+  outline-offset: 3px;
+}
+
+.controls[data-compact="true"] legend { margin-block-end: 0.28rem; font-size: 0.72rem; }
+.controls[data-compact="true"] .options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.controls[data-compact="true"] .options button {
+  width: 100%;
+  padding-inline: 0.45rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 34rem) {
+  .controls:not([data-compact="true"]) .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls:not([data-compact="true"]) .options button { width: 100%; }
+  .controls:not([data-compact="true"]) .options button:last-child { grid-column: 1 / -1; }
+}

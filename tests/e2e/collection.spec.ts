@@ -101,7 +101,7 @@ test('returns from the Collection to its real origin screen', async ({ page }, t
 
   await page.goto('/?screen=collection')
   await page.getByRole('button').filter({ hasText: /^Voltar$/ }).click()
-  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
   await expect(page).toHaveURL(/\?screen=home$/)
 
   await page.goto('/?screen=result&preview=board')

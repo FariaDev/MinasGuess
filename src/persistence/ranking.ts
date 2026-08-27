@@ -6,9 +6,10 @@ export const RANKING_KEYS: Readonly<Record<GameMode, string>> = {
   challenge: 'minasguess_ranking_challenge_6r',
 }
 
-export function customRankingStorageKey(mode: GameMode, rules: MatchRules): string {
+export function customRankingStorageKey(mode: GameMode, rules: MatchRules, routeId?: string): string {
   const totalClock = rules.totalDurationMs === null ? 'off' : 'on'
-  return `minasguess_ranking_custom_${mode}_${rules.cityCount}r_${rules.roundDurationMs}ms_${rules.maxHints}h_${rules.maxImages}f_total-${totalClock}`
+  const route = routeId?.match(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) ? `_route-${routeId}` : ''
+  return `minasguess_ranking_custom_${mode}_${rules.cityCount}r_${rules.roundDurationMs}ms_${rules.maxHints}h_${rules.maxImages}f_total-${totalClock}${route}`
 }
 
 export type RankingAttempt = Readonly<{

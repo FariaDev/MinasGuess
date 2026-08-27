@@ -32,6 +32,29 @@ export function selectUniqueCityIds(content: ContentManifest, rng: GameRng, coun
 }
 
 /**
+ * Select the first `count` cities from an ordered gameplay pool.
+ *
+ * The regular match selector is adaptive and intentionally free to reorder
+ * the catalog. A thematic route is different: its curated order is part of
+ * the player's setup, so the real city order must stay inside that pool and
+ * preserve its sequence.
+ */
+export function selectOrderedCityIds(
+  content: ContentManifest,
+  cityPool: readonly string[],
+  count: number,
+): readonly string[] {
+  const catalogIds = new Set(content.cities.map((city) => city.id))
+  const validPool = cityPool.filter((cityId) => catalogIds.has(cityId))
+  if (validPool.length !== cityPool.length
+    || new Set(validPool).size !== validPool.length
+    || validPool.length < count) {
+    throw new Error(`Cannot select ${count} cities from thematic pool of ${validPool.length}`)
+  }
+  return validPool.slice(0, count)
+}
+
+/**
  * Prefer unseen cities, then weak/rarely practised cities, while strongly
  * suppressing the immediately previous match. RNG only breaks equal priorities.
  */

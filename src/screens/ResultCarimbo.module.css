@@ -314,6 +314,115 @@
   min-width: 0;
 }
 
+.travelPlans {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.35rem);
+  border: 2px solid var(--ink);
+  border-radius: 1.15rem;
+  background: color-mix(in oklch, var(--cream) 92%, transparent);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.travelPlansHeader {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 48rem;
+}
+
+.travelPlansHeader h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.travelPlansHeader p:last-child {
+  margin: 0;
+  color: color-mix(in oklch, var(--ink) 78%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.travelPlansList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.travelPlanItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--ink) 28%, transparent);
+  border-radius: 0.8rem;
+  background: color-mix(in oklch, var(--cream) 66%, transparent);
+}
+
+.travelPlanItem > span {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+.travelPlanItem strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.travelPlanItem small {
+  color: var(--green);
+  font-size: 0.72rem;
+}
+
+.travelPlanButton {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0.42rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.travelPlanButton[aria-pressed="true"] {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--gold);
+}
+
+.travelPlanButton:hover,
+.travelPlanButton:focus-visible {
+  border-color: var(--clay);
+  color: var(--clay-text);
+}
+
+.travelPlanButton[aria-pressed="true"]:hover,
+.travelPlanButton[aria-pressed="true"]:focus-visible {
+  background: var(--ink);
+  color: var(--gold);
+}
+
+.travelPlanButton:focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 3px;
+}
+
 .bandLabel {
   margin: 0;
   color: var(--clay-text);
@@ -754,6 +863,8 @@
     padding: 1.15rem;
   }
   .houses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 0.75rem; }
+  .travelPlansList { grid-template-columns: minmax(0, 1fr); }
+  .travelPlanItem { align-items: start; }
   .houses li:nth-child(1) { grid-column: 1; grid-row: 1; }
   .houses li:nth-child(2) { grid-column: 2; grid-row: 1; }
   .houses li:nth-child(3) { grid-column: 2; grid-row: 2; }

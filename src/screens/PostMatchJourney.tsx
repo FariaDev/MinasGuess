@@ -252,8 +252,8 @@ function PostContent({ post, missedListRef }: Readonly<{ post: JourneyPost; miss
       <span className={styles.postUnit}>cidades reconhecidas</span>
     </div>
     <JourneyMascot src={JOURNEY_MASCOTS.hits} className={styles.hitsMascot} />
-    <ol className={styles.hitRoute} data-round-count={post.total} aria-label={`Resultado das ${post.total} rodadas`}>
-      {post.outcomes.map((outcome, index) => <li key={index} data-outcome={outcome} aria-label={`Rodada ${index + 1}: ${outcomeLabel(outcome)}`}>
+    <ol className={styles.hitRoute} data-round-count={post.total} aria-label={`Resultado das ${post.total} paradas`}>
+      {post.outcomes.map((outcome, index) => <li key={index} data-outcome={outcome} aria-label={`Parada ${index + 1}: ${outcomeLabel(outcome)}`}>
         <span><OutcomeIcon outcome={outcome} /></span><small>{index + 1}</small>
       </li>)}
     </ol>
@@ -324,7 +324,7 @@ function PostContent({ post, missedListRef }: Readonly<{ post: JourneyPost; miss
         <span className={styles.summaryTape} aria-hidden="true" />
         <StarburstIcon />
         <strong>Bom trabalho!</strong>
-        <p>Cada partida te aproxima de reconhecer mais caminhos.</p>
+        <p>Cada rota te aproxima de descobrir novos caminhos.</p>
         <JourneyMascot src={JOURNEY_MASCOTS.summary} className={styles.summaryMascot} />
       </aside>
       <aside className={styles.summaryPostit}>

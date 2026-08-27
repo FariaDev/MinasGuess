@@ -75,7 +75,11 @@ export function useCompetitionFlow({
     configureResult({ skipRanking: true, rankingStorageKey: null, cinematicResult: false })
     const nextCompetition = beginPlaying(active.state)
     runtime.session.home()
-    const next = runtime.session.startIndependent(nextCompetition.setup.rulesMode, nextCompetition.setup.rules)
+    const next = runtime.session.startIndependent(
+      nextCompetition.setup.rulesMode,
+      nextCompetition.setup.rules,
+      nextCompetition.setup.cityPool,
+    )
     prefetchFirstPlannedClue(runtime.content, next)
     if (next.phase !== 'active-round') {
       commitGameState(runtime.session.home())

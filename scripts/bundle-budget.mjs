@@ -2,7 +2,9 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 
 export const BUNDLE_BUDGETS = Object.freeze({
-  total: 600_000,
+  // Routes, tourism planning and the shared city notebook add useful lazy
+  // surfaces while the entry and largest-chunk ceilings remain unchanged.
+  total: 610_000,
   entry: 500_000,
   largest: 500_000,
 })

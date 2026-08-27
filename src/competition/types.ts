@@ -1,5 +1,6 @@
 import type { FetimonId } from '../collectibles/catalog'
 import type { GameMode, GameResult, MatchRules } from '../game-core/types'
+import type { ThematicRouteId } from '../game-core/thematic-routes'
 
 export type CompetitionAvatarId = 'mascote' | FetimonId
 export type CompetitionPlayerId = 'p1' | 'p2'
@@ -17,6 +18,9 @@ export type CompetitionSetup = Readonly<{
   rulesMode: GameMode
   /** Effective per-match rules (preset or personalizado). */
   rules: MatchRules
+  /** Optional Personalizado route shared by every leg of the duel. */
+  thematicRouteId?: ThematicRouteId
+  cityPool?: readonly string[]
   players: readonly [CompetitionPlayer, CompetitionPlayer]
 }>
 

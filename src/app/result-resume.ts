@@ -59,6 +59,9 @@ function normaliseResult(value: unknown, content: ContentManifest): GameResult |
     ? raw.cityOrder.filter((cityId): cityId is string => typeof cityId === 'string' && validCityIds.has(cityId))
     : []
   if (cityOrder.length !== rules.cityCount || new Set(cityOrder).size !== cityOrder.length) return null
+  const cityPool = optionalCityPool(raw.cityPool, validCityIds, rules.cityCount)
+  if (cityPool === false) return null
+  if (cityPool !== undefined && !cityOrder.every((cityId, index) => cityPool[index] === cityId)) return null
 
   if (!Array.isArray(raw.history) || raw.history.length > cityOrder.length) return null
   const history = raw.history.map((outcome) => outcome === true ? true : outcome === false ? false : outcome === null ? null : undefined)
@@ -80,6 +83,7 @@ function normaliseResult(value: unknown, content: ContentManifest): GameResult |
   return {
     mode,
     rules: { ...rules },
+    ...(cityPool === undefined ? {} : { cityPool }),
     status,
     cityOrder: [...cityOrder],
     score: raw.score,
@@ -92,6 +96,19 @@ function normaliseResult(value: unknown, content: ContentManifest): GameResult |
     ...(initialImageIndices === undefined ? {} : { initialImageIndices }),
     ...(viewedImageIndices === undefined ? {} : { viewedImageIndices }),
   }
+}
+
+function optionalCityPool(
+  value: unknown,
+  validCityIds: ReadonlySet<string>,
+  cityCount: number,
+): readonly string[] | undefined | false {
+  if (value === undefined) return undefined
+  if (!Array.isArray(value)
+    || value.length < cityCount
+    || !value.every((cityId): cityId is string => typeof cityId === 'string' && validCityIds.has(cityId))
+    || new Set(value).size !== value.length) return false
+  return [...value]
 }
 
 function validRules(value: unknown): value is GameResult['rules'] {

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 const screens = [
-  { id: 'home', url: '/?screen=home', heading: /Reconhece Minas só de olhar/i },
+  { id: 'home', url: '/?screen=home', heading: /Reconheça a cidade\. encontre o próximo lugar/i },
   { id: 'modes', url: '/?screen=modes', heading: /Escolha o modo/i },
   { id: 'quiz', url: '/?screen=quiz', heading: /Onde é esse lugar/i },
   { id: 'result', url: '/?screen=result&preview=board', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },

@@ -115,6 +115,37 @@ describe('collection screen', () => {
     expect(lockedSeal).toHaveAttribute('data-seal-label', 'MG')
   })
 
+  it('keeps planned and previously visited cities together in Minha rota without unlocking a stamp', () => {
+    const planned = content.cities[0]!
+    const visited = content.cities[1]!
+    const onTravelIntentChange = vi.fn()
+    render(<Collection
+      content={content}
+      fetimons={{ version: 1, foundIds: [] }}
+      travel={{ version: 1, partidasJogadas: 1, discoveredCities: {}, processedResultIds: [] }}
+      travelIntent={{
+        version: 1,
+        intents: { [planned.id]: 'want-to-visit', [visited.id]: 'visited' },
+      }}
+      achievements={emptyAchievements}
+      secrets={emptySecrets}
+      onBack={vi.fn()}
+      onPlay={vi.fn()}
+      onTravelIntentChange={onTravelIntentChange}
+    />)
+
+    const route = screen.getByTestId('collection-my-route-list')
+    expect(route.querySelectorAll('[data-route-city]')).toHaveLength(2)
+    expect(route.querySelector(`[data-route-city="${planned.id}"]`)).toHaveTextContent('Quero conhecer')
+    expect(route.querySelector(`[data-route-city="${visited.id}"]`)).toHaveTextContent('Já conheço')
+
+    fireEvent.click(screen.getByRole('button', { name: `Abrir planejamento de ${planned.name}, Quero conhecer` }))
+    expect(screen.getByTestId('city-notebook-stamp-locked')).toBeVisible()
+    expect(screen.queryByTestId('city-notebook-share')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: `Já conheço: ${planned.name}` }))
+    expect(onTravelIntentChange).toHaveBeenCalledWith(planned.id, 'visited')
+  })
+
   it('offers working back and play actions', () => {
     const onBack = vi.fn()
     const onPlay = vi.fn()
@@ -171,12 +202,10 @@ describe('collection screen', () => {
     expect(screen.getByTestId('city-notebook-photo-2')).toBeVisible()
     expect(screen.queryByRole('heading', { name: /^File:/i })).not.toBeInTheDocument()
     expect(notebook.textContent ?? '').not.toMatch(/File:/i)
-    expect(screen.getByRole('link', { name: 'Saiba mais' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Contexto da cidade' })).toBeVisible()
     expect(notebook).not.toHaveTextContent(city.question)
     city.hints.forEach((hint) => expect(notebook).not.toHaveTextContent(hint))
-    city.options
-      .filter((option) => option !== city.name)
-      .forEach((option) => expect(screen.queryByText(option, { exact: true })).not.toBeInTheDocument())
+    expect(screen.queryByLabelText('Alternativas de cidade')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByTestId('city-notebook-close'))
     await waitFor(() => expect(trigger).toHaveFocus())

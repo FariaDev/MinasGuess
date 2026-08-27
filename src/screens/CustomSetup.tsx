@@ -10,6 +10,7 @@ import {
   type CompetitionSetup as CompetitionSetupValue,
 } from '../competition'
 import type { GameMode, MatchRules } from '../game-core'
+import { THEMATIC_ROUTES, thematicRouteById, type ThematicRouteId } from '../game-core'
 import { buildMatchRules, rulesForMode } from '../game-core/rules'
 import styles from './CompetitionSetup.module.css'
 
@@ -19,6 +20,8 @@ export type CustomSoloSetup = Readonly<{
   playMode: 'solo'
   rulesMode: GameMode
   rules: MatchRules
+  thematicRouteId?: ThematicRouteId
+  cityPool?: readonly string[]
 }>
 
 export type CustomDuelSetup = Readonly<{
@@ -51,13 +54,15 @@ function knobsFromPreset(mode: GameMode): {
   }
 }
 
-export function CustomSetup({ onBack, onConfirm }: Readonly<{
+export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Readonly<{
+  initialThematicRouteId?: ThematicRouteId
   onBack: () => void
   onConfirm: (setup: CustomSetupValue) => void
 }>) {
   const [playMode, setPlayMode] = useState<CustomPlayMode>('solo')
   const [rulesMode, setRulesMode] = useState<GameMode>('classic')
   const [knobs, setKnobs] = useState(() => knobsFromPreset('classic'))
+  const [thematicRouteId, setThematicRouteId] = useState<ThematicRouteId | null>(initialThematicRouteId ?? null)
   const [format, setFormat] = useState<CompetitionFormat>('single')
   const [p1Avatar, setP1Avatar] = useState<CompetitionAvatarId>(defaultAvatarForPlayer('p1'))
   const [p2Avatar, setP2Avatar] = useState<CompetitionAvatarId>(defaultAvatarForPlayer('p2'))
@@ -69,12 +74,13 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
   const styleLabel = rulesMode === 'challenge' ? 'Desafio' : 'Clássico'
   const hintsLabel = knobs.maxHints === 0 ? 'sem dicas' : `${knobs.maxHints} dica${knobs.maxHints > 1 ? 's' : ''}`
   const photosLabel = knobs.maxImages === 1 ? '1 foto' : '2 fotos'
+  const routeLabel = thematicRouteId === null ? 'catálogo completo' : thematicRouteById(thematicRouteId)?.label ?? 'rota temática'
   const clockLabel = knobs.totalClock
     ? `relógio ${knobs.cityCount * knobs.roundSeconds}s`
     : 'sem relógio total'
   const summary = playMode === 'solo'
-    ? `${styleLabel} · ${knobs.cityCount} rodadas · ${knobs.roundSeconds}s · ${hintsLabel} · ${photosLabel} · ${clockLabel}`
-    : `1 vs 1 · ${formatLabel} · ${styleLabel} · ${knobs.cityCount} rodadas · ${knobs.roundSeconds}s · ${p1Name} × ${p2Name}`
+    ? `${styleLabel} · ${routeLabel} · ${knobs.cityCount} paradas · ${knobs.roundSeconds}s · ${hintsLabel} · ${photosLabel} · ${clockLabel}`
+    : `1 vs 1 · ${formatLabel} · ${styleLabel} · ${routeLabel} · ${knobs.cityCount} paradas · ${knobs.roundSeconds}s · ${p1Name} × ${p2Name}`
 
   const applyPreset = (mode: GameMode) => {
     setRulesMode(mode)
@@ -91,8 +97,18 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
       totalClock: knobs.totalClock,
     })
 
+    const thematicRoute = thematicRouteById(thematicRouteId ?? undefined)
+
     if (playMode === 'solo') {
-      onConfirm({ playMode: 'solo', rulesMode, rules })
+      onConfirm({
+        playMode: 'solo',
+        rulesMode,
+        rules,
+        ...(thematicRoute === undefined ? {} : {
+          thematicRouteId: thematicRoute.id,
+          cityPool: thematicRoute.cityIds,
+        }),
+      })
       return
     }
 
@@ -102,6 +118,10 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
         format,
         rulesMode,
         rules,
+        ...(thematicRoute === undefined ? {} : {
+          thematicRouteId: thematicRoute.id,
+          cityPool: thematicRoute.cityIds,
+        }),
         players: [
           { id: 'p1', displayName: p1Name, avatarId: p1Avatar },
           { id: 'p2', displayName: p2Name, avatarId: p2Avatar },
@@ -120,8 +140,8 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
 
     <section className={styles.intro}>
       <span>Modo personalizado</span>
-      <h1 id="custom-setup-title">Montar partida</h1>
-      <p>Escolha solo ou disputa, um estilo base e ajuste rodadas, tempo, dicas e fotos.</p>
+      <h1 id="custom-setup-title">Montar rota</h1>
+      <p>Escolha solo ou disputa, um estilo base e ajuste paradas, tempo, dicas e fotos.</p>
     </section>
 
     <div className={styles.body}>
@@ -141,9 +161,36 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
         </div>
       </section>
 
+      <section className={styles.block} aria-labelledby="route-label">
+        <h2 id="route-label">Rota temática</h2>
+        <div className={styles.routeGrid} role="group" aria-label="Rota temática">
+          <button
+            type="button"
+            className={styles.routeOption}
+            data-active={thematicRouteId === null || undefined}
+            onClick={() => setThematicRouteId(null)}
+          >
+            <strong>Catálogo completo</strong>
+            <small>Todas as cidades disponíveis</small>
+          </button>
+          {THEMATIC_ROUTES.map((route) => (
+            <button
+              key={route.id}
+              type="button"
+              className={styles.routeOption}
+              data-active={thematicRouteId === route.id || undefined}
+              onClick={() => setThematicRouteId(route.id)}
+            >
+              <strong>{route.label}</strong>
+              <small>{route.description}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className={styles.block} aria-labelledby="rounds-label">
-        <h2 id="rounds-label">Rodadas</h2>
-        <div className={styles.segment3} role="group" aria-label="Quantidade de rodadas">
+        <h2 id="rounds-label">Paradas</h2>
+        <div className={styles.segment3} role="group" aria-label="Quantidade de paradas">
           {ROUND_OPTIONS.map((value) => (
             <button
               key={value}
@@ -159,8 +206,8 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
       </section>
 
       <section className={styles.block} aria-labelledby="time-label">
-        <h2 id="time-label">Tempo por rodada</h2>
-        <div className={styles.segment4} role="group" aria-label="Tempo por rodada">
+        <h2 id="time-label">Tempo por parada</h2>
+        <div className={styles.segment4} role="group" aria-label="Tempo por parada">
           {TIME_OPTIONS_S.map((value) => (
             <button
               key={value}
@@ -176,8 +223,8 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
       </section>
 
       <section className={styles.block} aria-labelledby="hints-label">
-        <h2 id="hints-label">Dicas por rodada</h2>
-        <div className={styles.segment3} role="group" aria-label="Dicas por rodada">
+        <h2 id="hints-label">Dicas por parada</h2>
+        <div className={styles.segment3} role="group" aria-label="Dicas por parada">
           {HINT_OPTIONS.map((value) => (
             <button
               key={value}
@@ -193,8 +240,8 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
       </section>
 
       <section className={styles.block} aria-labelledby="photos-label">
-        <h2 id="photos-label">Fotos por rodada</h2>
-        <div className={styles.segment} role="group" aria-label="Fotos por rodada">
+        <h2 id="photos-label">Fotos por parada</h2>
+        <div className={styles.segment} role="group" aria-label="Fotos por parada">
           {PHOTO_OPTIONS.map((value) => (
             <button
               key={value}
@@ -211,14 +258,14 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
 
       <section className={styles.block} aria-labelledby="total-label">
         <h2 id="total-label">Relógio total</h2>
-        <div className={styles.segment} role="group" aria-label="Relógio total da partida">
+        <div className={styles.segment} role="group" aria-label="Relógio total da rota">
           <button type="button" className={styles.segmentBtn} data-active={!knobs.totalClock || undefined} onClick={() => setKnobs((current) => ({ ...current, totalClock: false }))}>Desligado</button>
           <button type="button" className={styles.segmentBtn} data-active={knobs.totalClock || undefined} onClick={() => setKnobs((current) => ({ ...current, totalClock: true }))}>Ligado</button>
         </div>
         <p className={styles.hint} role="status">
           {knobs.totalClock
-            ? `Um cronômetro da partida inteira: ${knobs.cityCount * knobs.roundSeconds}s (${knobs.cityCount} × ${knobs.roundSeconds}s). Se zerar, a partida acaba.`
-            : 'Só o tempo de cada rodada conta. A partida não encerra por um relógio global.'}
+            ? `Um cronômetro da rota inteira: ${knobs.cityCount * knobs.roundSeconds}s (${knobs.cityCount} × ${knobs.roundSeconds}s). Se zerar, a rota acaba.`
+            : 'Só o tempo de cada parada conta. A rota não encerra por um relógio global.'}
         </p>
       </section>
 
@@ -253,7 +300,7 @@ export function CustomSetup({ onBack, onConfirm }: Readonly<{
       </p>
       {!canStart ? <p className={styles.footerHint} role="status">Escolham personagens diferentes.</p> : null}
       <button className={styles.cta} disabled={!canStart} onClick={start} type="button">
-        {playMode === 'solo' ? 'Começar partida' : 'Começar disputa'}
+        {playMode === 'solo' ? 'Começar rota' : 'Começar disputa'}
         <b aria-hidden="true">→</b>
       </button>
     </footer>

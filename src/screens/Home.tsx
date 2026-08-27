@@ -1,21 +1,36 @@
+import { useState, type ReactNode } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
 import type { ClueMedia } from '../content/asset-loader'
+import { THEMATIC_ROUTES, type ThematicRouteId } from '../game-core'
 import { contactMailto } from '../util/external-links'
 import { HomePhotoStack } from './HomePhotoStack'
+import { HomeRouteGallery } from './HomeRouteGallery'
 import styles from './Home.module.css'
 
-export function Home({ clues, onChooseMode, onCollection, onCredits }: Readonly<{
+export type HomeRoutePreviews = Readonly<Record<ThematicRouteId, Readonly<{
+  media: ClueMedia
+  featuredCity: string
+  cityNames: readonly string[]
+}>>>
+
+export function Home({ clues, routePreviews, routeSection, onChooseMode, onChooseRoute, onCollection, onCredits }: Readonly<{
   clues: readonly ClueMedia[]
+  routePreviews: HomeRoutePreviews
+  routeSection?: ReactNode
   onChooseMode: () => void
+  onChooseRoute?: (routeId: ThematicRouteId) => void
   onCollection: () => void
   onCredits: () => void
 }>) {
+  const [activeRouteId, setActiveRouteId] = useState<ThematicRouteId>(THEMATIC_ROUTES[0].id)
+
   return <main className={styles.page} aria-labelledby="atlas-home-title">
     <header className={styles.navbar}>
       <a className={styles.brand} href="#atlas-inicio" aria-label="Voltar ao início"><BrandNavbarMark /></a>
       <nav aria-label="Navegação principal">
         <a href="#atlas-manifesto">O jogo</a>
+        <a href="#atlas-rotas">Rotas</a>
         <button type="button" onClick={onChooseMode}>Modos</button>
       </nav>
       <button className={styles.collectionButton} onClick={onCollection}>Coleção</button>
@@ -23,15 +38,23 @@ export function Home({ clues, onChooseMode, onCollection, onCredits }: Readonly<
 
     <section className={styles.hero} id="atlas-inicio">
       <div className={styles.heroCopy}>
-        <h1 id="atlas-home-title">Reconhece Minas só de olhar?</h1>
-        <p>Fotos reais do Sul de Minas — o olhar conta mais do que o mapa.</p>
+        <h1 id="atlas-home-title">Reconheça a cidade. Encontre o próximo lugar.</h1>
+        <p>Fotos reais viram pistas. Depois de cada resposta, descubra o que fazer e guarde cidades na sua rota.</p>
         <div className={styles.heroActions}>
           <button className={styles.primaryButton} onClick={onChooseMode}>Jogar agora</button>
+          <a className={styles.routeJump} href="#atlas-rotas">Explorar rotas <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 
       <HomePhotoStack clues={clues} />
     </section>
+
+    {routeSection ?? <HomeRouteGallery
+      activeRouteId={activeRouteId}
+      routePreviews={routePreviews}
+      onSelectRoute={setActiveRouteId}
+      onExploreRoute={(routeId) => onChooseRoute?.(routeId)}
+    />}
 
     <section
       className={styles.manifesto}

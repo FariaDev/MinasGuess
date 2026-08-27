@@ -27,7 +27,7 @@ describe('ModeSelection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Montar disputa' }))
 
     fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar rota' }))
 
     expect(onSelect).toHaveBeenNthCalledWith(1, 'competition')
     expect(onSelect).toHaveBeenNthCalledWith(2, 'custom')

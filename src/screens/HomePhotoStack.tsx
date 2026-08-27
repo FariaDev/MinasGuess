@@ -148,6 +148,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
               loading={isActive ? 'eager' : 'lazy'}
               media={clue}
               objectPosition={index === 0 ? '56% 44%' : '50% 50%'}
+              preferredFormat="webp"
               sizes="(max-width: 48rem) 100vw, 54vw"
             /> : <span aria-hidden="true" className={styles.photoPlaceholder} />}
             {isActive && showInteractionCue ? <span

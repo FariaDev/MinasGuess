@@ -6,7 +6,7 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   await startChallenge(page)
 
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
-  await expect(page.getByLabel(/Rodada: rodada 1 de 6, 00:15, Tempo total: 01:30/)).toBeVisible()
+  await expect(page.getByLabel(/Parada 1 de 6: 00:15, Tempo total: 01:30/)).toBeVisible()
   await expect(page.getByText(/Uma pista · bônus por tempo restante/i)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Usar dica' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Mostrar pista 2' })).toHaveCount(0)
@@ -15,10 +15,10 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   for (let round = 1; round <= 6; round += 1) {
     await answerCurrentCityCorrectly(page)
     await page.clock.runFor(250)
-    const next = page.getByRole('button', { name: round === 6 ? 'Ver resultado' : 'Próxima rodada' })
+    const next = page.getByRole('button', { name: round === 6 ? 'Ver resultado' : 'Próxima parada' })
     await expect(next).toBeEnabled()
     await next.click()
-    if (round < 6) await expect(page.getByLabel(new RegExp(`Rodada: rodada ${round + 1} de 6`))).toBeVisible()
+    if (round < 6) await expect(page.getByLabel(new RegExp(`Parada ${round + 1} de 6`))).toBeVisible()
   }
 
   await dismissResultReveal(page)
@@ -34,11 +34,11 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   expect(keys.classic?.[0]?.id).toBe('classic-seed')
   expect(keys.challenge?.[0]?.mode).toBe('challenge')
 
-  await page.getByRole('button', { name: 'Jogar novamente' }).click()
+  await page.getByRole('button', { name: 'Refazer rota' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
   await expectQuizFits(page)
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
-  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
 })
 
 test('ends a Challenge round after 15 seconds and advances with unanswered history', async ({ page }) => {
@@ -49,8 +49,8 @@ test('ends a Challenge round after 15 seconds and advances with unanswered histo
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toContainText(/Tempo esgotado|Passou o tempo|Acabou o tempo/i)
   await page.clock.runFor(250)
-  await page.getByRole('button', { name: 'Próxima rodada' }).click()
-  await expect(page.getByLabel(/Rodada: rodada 2 de 6, 00:15/)).toBeVisible()
+  await page.getByRole('button', { name: 'Próxima parada' }).click()
+  await expect(page.getByLabel(/Parada 2 de 6: 00:15/)).toBeVisible()
   await expectQuizFits(page)
 })
 
@@ -63,10 +63,10 @@ test('ends Challenge on the 90-second total timeout without a speed bonus', asyn
   await expect(page.getByRole('heading', { name: 'Tempo esgotado no caminho' })).toBeVisible()
   await expect(page.getByTestId('result-route').locator('li[data-route-state="timeout"]')).toHaveCount(6)
   await expect(page.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 0 pontos')
-  await page.getByRole('button', { name: 'Jogar novamente' }).click()
+  await page.getByRole('button', { name: 'Refazer rota' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
-  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
 })
 
 async function prepareChallenge(page: Page, seedClassic = false) {

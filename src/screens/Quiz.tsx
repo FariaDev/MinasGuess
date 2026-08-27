@@ -5,17 +5,19 @@ import type { DiscoverFetimon, FetimonDiscoveryFeedback, UnlockedSecretFeedback 
 import { resolveFetimonSpawn } from '../collectibles/fetimon-spawn'
 import attributionPreviewBundleJson from '../content/generated/attribution-previews.json'
 import type { ContentCity, ContentManifest } from '../content/schema'
+import type { CityTravelIntent, TravelIntent } from '../persistence/travel-intent'
 import { currentClueMedia } from '../content/asset-loader'
-import { currentCity } from '../game-core'
+import { currentCity, thematicRouteForCityPool } from '../game-core'
 import { CuriositySpeech } from '../design-system/CuriositySpeech'
 import { ActionButton, AnswerOption, ClueFrame, ProgressTimer } from '../design-system/Primitives'
 import styles from './Quiz.module.css'
 import { ClueScene } from './ClueScene'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
-import { cityLearnMoreUrl } from '../util/external-links'
+import { cityLearnMoreUrl, cityPlanningUrl, PLANNING_ACCESS_WARNING, PLANNING_LINK_LABEL } from '../util/external-links'
 import { pickFeedbackCopy } from './quiz-feedback-copy'
 import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
+import { TravelIntentControls } from './TravelIntentControls'
 
 type AttributionPreview = Readonly<{
   sourceUrl: string
@@ -27,13 +29,15 @@ type AttributionPreview = Readonly<{
 // these three fields; full editorial records stay lazy in Credits/Caderno.
 const attributionBundle = attributionPreviewBundleJson as Readonly<Record<string, AttributionPreview>>
 
-export function Quiz({ content, state, interactionLocked = false, hintGiftToken = 0, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
+export function Quiz({ content, state, travelIntent = {}, interactionLocked = false, hintGiftToken = 0, onTravelIntentChange, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
   state: RoundState
+  travelIntent?: Readonly<Record<string, TravelIntent>>
   /** True when the Fetimon on the current image was already caught this match (hide until the round advances). */
   interactionLocked?: boolean
   /** Increments when a Fetimon gifts a free hint; opens the hint sheet. */
   hintGiftToken?: number
+  onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
   onDiscoverFetimon: DiscoverFetimon
   onRareLineHeard?: (cityId: string) => readonly UnlockedSecretFeedback[]
   onAnswer: (optionIndex: number) => void
@@ -44,6 +48,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
 }>) {
   const city = currentCity(state, content)
   const isChallenge = state.mode === 'challenge'
+  const thematicRoute = thematicRouteForCityPool(state.cityPool)
   const maxHints = Math.min(state.rules.maxHints, city.hints.length)
   const maxImages = Math.min(state.rules.maxImages, city.imageIds.length)
   const allowHints = maxHints > 0
@@ -173,7 +178,8 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
       const feedbackRect = feedback.getBoundingClientRect()
       const continuationRect = continuation?.getBoundingClientRect()
       const feedbackOutside = feedbackRect.top < 0 || feedbackRect.bottom > window.innerHeight
-      const continuationOutside = Boolean(continuationRect && (continuationRect.top < 0 || continuationRect.bottom > window.innerHeight))
+      const continuationOutside = !window.matchMedia?.('(min-width: 62rem)').matches
+        && Boolean(continuationRect && (continuationRect.top < 0 || continuationRect.bottom > window.innerHeight))
 
       if (feedbackOutside || continuationOutside) {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -268,11 +274,13 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
     <header className={styles.header} data-testid="quiz-header">
       <div className={styles.routeIntro}>
         <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
-        <div><p className={styles.kicker}>{isChallenge ? 'Modo Desafio' : 'Modo Clássico'}</p>
-        <p className={styles.routeLabel}><span data-testid="quiz-round-label">Rodada {state.roundIndex + 1} de {state.cityOrder.length}</span></p></div>
+        <div><p className={styles.kicker}>{thematicRoute
+          ? `Rota ${thematicRoute.label} · ${isChallenge ? 'Desafio' : 'Clássico'}`
+          : isChallenge ? 'Modo Desafio' : 'Modo Clássico'}</p>
+        <p className={styles.routeLabel}><span data-testid="quiz-round-label">Parada {state.roundIndex + 1} de {state.cityOrder.length}</span></p></div>
       </div>
       <ProgressTimer
-        label="Rodada"
+        label="Parada"
         round={state.roundIndex + 1}
         total={state.cityOrder.length}
         time={formatCountdown(state.roundRemainingMs)}
@@ -339,15 +347,15 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
 
       <section
         className={styles.decisionCard}
-        aria-label="Decisão da rodada"
+        aria-label="Decisão da parada"
         data-testid="quiz-decision-card"
         data-settling={answered && answerSettling ? 'true' : undefined}
         ref={decisionCardRef}
         style={answered && decisionHeight
           ? {
-            // Keep the decision card height stable after answer so desktop layout does not jump.
+            // Preserve the pre-answer footprint, then grow within the board when
+            // the richer tourism reveal needs room.
             minHeight: decisionHeight,
-            height: decisionHeight,
             overflow: answerSettling ? 'hidden' : undefined,
           }
           : undefined}
@@ -375,7 +383,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
           {answered && feedbackBody ? <p className={styles.feedbackBody} data-testid="quiz-feedback-body">{feedbackBody}</p> : null}
         </div>
 
-        {!allowHints ? <p className={styles.modeNote} data-testid="quiz-mode-note"><strong>Sem dicas</strong><span>{allowImageNav ? 'Sem dicas nesta partida' : 'Uma pista · bônus por tempo restante'}</span></p> : <div className={styles.hintRow} data-testid="quiz-hint-row">
+        {!allowHints ? <p className={styles.modeNote} data-testid="quiz-mode-note"><strong>Sem dicas</strong><span>{allowImageNav ? 'Sem dicas nesta rota' : 'Uma pista · bônus por tempo restante'}</span></p> : <div className={styles.hintRow} data-testid="quiz-hint-row">
           <p className={styles.hintSummary}>{visibleHint
             ? freeHintFromFetimon && state.roundPenalty === 0
               ? 'Dica do Fetimon · grátis'
@@ -396,7 +404,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
             <span>{fetimonGiftFeedback
               ? `Presente de ${fetimonGiftFeedback.fetimonName} · dica grátis`
               : freeHintFromFetimon && state.roundPenalty === 0 ? 'Dica do Fetimon · grátis' : freeHintFromFetimon ? `Dica ${state.hintIndex} · inclui grátis · −${state.roundPenalty}` : `Dica ${state.hintIndex} · −${state.roundPenalty} pontos`}</span>
-            <h2 id="hint-sheet-title">Dica da rodada</h2>
+            <h2 id="hint-sheet-title">Dica da parada</h2>
             <p>{visibleHint}</p>
             {fetimonGiftFeedback ? <div className={styles.hintGiftMeta} data-testid="fetimon-gift-context">
               <strong>{fetimonGiftFeedback.discovery === 'new' ? 'Novo na coleção' : 'Reencontro na coleção'}</strong>
@@ -408,6 +416,44 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
             <div><button ref={hintCloseRef} type="button" onClick={closeHintSheet}>Fechar dica</button>{state.hintIndex < maxHints ? <button type="button" onClick={triggerHint}>Usar próxima · −25</button> : null}</div>
           </aside>
         </> : null}
+
+        {answered && !answerSettling ? <aside
+          aria-labelledby="quiz-tourism-title"
+          className={styles.tourismReveal}
+          data-testid="quiz-tourism-card"
+        >
+          <div className={styles.tourismIntro}>
+            <span>Por que colocar na rota</span>
+            <h2 id="quiz-tourism-title">{city.reasonToVisit}</h2>
+          </div>
+          <div className={styles.tourismMeta}>
+            <div className={styles.tourismStay}>
+              <span>Tempo ideal</span>
+              <strong>{idealStayLabel(city.idealStay)}</strong>
+            </div>
+            <div className={styles.profileTags} aria-label="Perfil da viagem">
+              {city.travelProfiles.map((profile) => <span key={profile}>{profile}</span>)}
+            </div>
+          </div>
+          <div className={styles.tourismExperiences}>
+            <h3>O que fazer por lá</h3>
+            <ul aria-label={`Experiências em ${city.name}`}>
+              {city.experiences.map((experience) => <li key={experience}>{experience}</li>)}
+            </ul>
+          </div>
+          {onTravelIntentChange ? <TravelIntentControls
+            cityName={city.name}
+            compact
+            value={travelIntent[city.id] ?? null}
+            onChange={(intent) => onTravelIntentChange(city.id, intent)}
+          /> : null}
+          <div className={styles.planningLink}>
+            <a className={styles.officialPlanningLink} href={cityPlanningUrl(city.id)} rel="noreferrer" target="_blank">
+              {PLANNING_LINK_LABEL} <span aria-hidden="true">↗</span>
+            </a>
+            <small>{PLANNING_ACCESS_WARNING}</small>
+          </div>
+        </aside> : null}
 
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">
           {city.options.map((option, index) => {
@@ -430,7 +476,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
 
         {answered && !answerSettling ? <div className={styles.continuation} data-testid="quiz-continuation" ref={continuationRef}>
           <ActionButton aria-keyshortcuts={continueReady ? 'Enter' : undefined} onClick={onContinue} disabled={!continueReady} data-testid="quiz-continue">
-            {continueReady ? (isFinalRound ? 'Ver resultado' : 'Próxima rodada') : 'Próxima parada em instantes'}
+            {continueReady ? (isFinalRound ? 'Ver resultado' : 'Próxima parada') : 'Próxima parada em instantes'}
           </ActionButton>
           {!continueReady ? <p className={styles.continueStatus} role="status" data-testid="quiz-continue-status">Resposta registrada. A próxima parada será liberada em instantes.</p> : null}
         </div> : !answered ? <p className={styles.neutralStatus} role="status" data-testid="quiz-neutral-status">Escolha uma cidade para responder.</p> : null}
@@ -444,7 +490,7 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
     >
       <span>Atalhos</span>
       {answered
-        ? <span><kbd>Enter</kbd> {isFinalRound ? 'ver resultado' : 'próxima rodada'}</span>
+        ? <span><kbd>Enter</kbd> {isFinalRound ? 'ver resultado' : 'próxima parada'}</span>
         : <>
           <span><kbd>1–4</kbd> responder</span>
           {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
@@ -462,6 +508,12 @@ export function Quiz({ content, state, interactionLocked = false, hintGiftToken 
       onClose={closeImageViewer}
     /> : null}
   </section>
+}
+
+function idealStayLabel(value: ContentCity['idealStay']): string {
+  if (value === 'bate-volta') return 'Bate-volta'
+  if (value === 'um-dia') return 'Um dia'
+  return 'Fim de semana'
 }
 
 function formatCountdown(milliseconds: number): string {

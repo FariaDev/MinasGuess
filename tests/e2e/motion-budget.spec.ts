@@ -62,6 +62,8 @@ test('removes Home autoplay and Collection and Credits motion when reduced motio
   const reducedMotionStack = page.getByTestId('atlas-clue-viewer')
   await expect(reducedMotionStack).toHaveAttribute('data-auto-rotation', 'disabled')
   await expect(page.getByTestId('home-photo-interaction-cue')).toHaveCount(0)
+  await page.getByRole('button', { name: 'História' }).click()
+  await expect.poll(() => page.getByTestId('home-route-gallery-story').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
 
   await page.goto('/?screen=collection')
   await expect.poll(() => page.getByTestId('collection-screen').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')

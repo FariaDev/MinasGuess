@@ -143,7 +143,7 @@ test('closes Carimbo as a match result with MG seal and no city inspect', async 
   await expect(seal).toBeVisible()
   await expect(seal).toContainText('MG')
   await expect(seal.getByTestId('result-prototype-score')).toContainText('600')
-  await expect(page.getByRole('button', { name: 'Jogar novamente' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Refazer rota' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Saiba mais' })).toHaveCount(0)
   await expect(page.getByTestId('result-prototype-route').locator('li')).toHaveCount(6)
   await expect(celebration.locator('i')).toHaveCount(14)

@@ -8,8 +8,8 @@ export type GameSession = Readonly<{
   core: GameCore
   getState(): GameState
   dispatch(event: GameEvent): GameState
-  start(mode: GameMode, rules?: MatchRules): GameState
-  startIndependent(mode: GameMode, rules?: MatchRules): GameState
+  start(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): GameState
+  startIndependent(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): GameState
   replay(): GameState
   home(): GameState
 }>
@@ -23,8 +23,8 @@ export function createGameSession(content: ContentManifest, dependencies: Readon
     core,
     getState: () => core.getState(),
     dispatch,
-    start: (mode, rules) => core.start(mode, rules),
-    startIndependent: (mode, rules) => core.startIndependent(mode, rules),
+    start: (mode, rules, cityPool) => core.start(mode, rules, cityPool),
+    startIndependent: (mode, rules, cityPool) => core.startIndependent(mode, rules, cityPool),
     replay: () => core.replay(),
     home: () => dispatch({ type: 'home' }),
   }

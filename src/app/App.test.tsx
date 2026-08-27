@@ -43,7 +43,7 @@ afterEach(() => {
 describe('web application slice', () => {
   it('keeps Home scrollable and exposes the photographic navigation and game entry point', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
     expect(screen.getByRole('heading', { name: /toda cidade deixa pistas/i })).toBeVisible()
     expect(screen.queryByRole('heading', { name: /como funciona/i })).not.toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
@@ -63,7 +63,7 @@ describe('web application slice', () => {
     expect(screen.getByRole('heading', { name: /Escolha o modo/i })).toBeVisible()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar rota' }))
     expect(await screen.findByRole('heading', { name: /Personalizado|Montar|regras/i })).toBeVisible()
   })
 
@@ -189,16 +189,16 @@ describe('web application slice', () => {
       nowMs += 250
       vi.advanceTimersByTime(250)
     })
-    const continueButton = screen.getByRole('button', { name: 'Próxima rodada' })
+    const continueButton = screen.getByRole('button', { name: 'Próxima parada' })
     expect(continueButton).toBeEnabled()
     fireEvent.click(continueButton)
     await act(async () => { await Promise.resolve() })
-    expect(screen.getByLabelText('Rodada: rodada 2 de 6, 00:30')).toBeVisible()
+    expect(screen.getByLabelText('Parada 2 de 6: 00:30')).toBeVisible()
     expect(audio.playCue).toHaveBeenCalledWith('transition', interactionCue('round:1'))
     expect(audio.unlock).toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
-    expect(screen.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
   })
 
   it('starts Challenge with one clue, no hints, and both timers visible', async () => {
@@ -216,7 +216,7 @@ describe('web application slice', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Desafio' }))
 
-    expect(screen.getByLabelText(/Rodada: rodada 1 de 6, 00:15, Tempo total: 01:30/)).toBeVisible()
+    expect(screen.getByLabelText(/Parada 1 de 6: 00:15, Tempo total: 01:30/)).toBeVisible()
     expect(screen.getByText(/Uma pista · bônus por tempo restante/i)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Usar dica' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Mostrar pista 1' })).not.toBeInTheDocument()
@@ -455,7 +455,7 @@ describe('web application slice', () => {
     fireEvent.click(within(viewer).getByRole('button', { name: 'Fetimon escondido: Lobino' }))
 
     expect(screen.queryByTestId('image-viewer')).not.toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Dica da rodada' })).toBeVisible()
+    expect(screen.getByRole('dialog', { name: 'Dica da parada' })).toBeVisible()
     expect(screen.getByTestId('fetimon-gift-context')).toHaveTextContent('Reencontro na coleção')
     grantSpy.mockRestore()
     spawnSpy.mockRestore()
@@ -500,7 +500,7 @@ describe('web application slice', () => {
     render(<App dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
 
     await settleDynamicImports()
-    expect(screen.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
     expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
     expect(window.location.search).toBe('?screen=home')
   })
@@ -549,7 +549,7 @@ describe('web application slice', () => {
     expect(screen.queryByText(/Prévia visual/)).not.toBeInTheDocument()
     expect(JSON.parse(storage.getItem('minasguess_travel_progress_v1') ?? '{}').partidasJogadas).toBe(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Refazer rota' }))
     await settleDynamicImports()
     expect(screen.getByTestId('quiz-screen')).toBeVisible()
   })
@@ -634,7 +634,7 @@ describe('web application slice', () => {
     await settleDynamicImports()
     expect(screen.getByRole('heading', { name: 'Queijim Supremo' })).toBeVisible()
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:replay-audio-result')).toHaveLength(1)
-    fireEvent.click(screen.getByRole('button', { name: 'Jogar novamente' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Refazer rota' }))
     fireEvent.click(screen.getByTestId('answer-option-1'))
     await settleDynamicImports()
 
@@ -656,10 +656,10 @@ describe('web application slice', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Personalizado' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Montar partida' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Montar rota' }))
     await settleDynamicImports()
     fireEvent.click(screen.getByRole('button', { name: '3' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Começar partida' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Começar rota' }))
 
     for (let round = 0; round < 3; round += 1) {
       fireEvent.click(screen.getByTestId('answer-option-1'))

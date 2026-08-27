@@ -113,7 +113,7 @@ describe('PostMatchJourney', () => {
 
     const route = screen.getByTestId('journey-post-hits').querySelector('ol[data-round-count]')
     expect(route).toHaveAttribute('data-round-count', String(total))
-    expect(route).toHaveAttribute('aria-label', `Resultado das ${total} rodadas`)
+    expect(route).toHaveAttribute('aria-label', `Resultado das ${total} paradas`)
     expect(route?.querySelectorAll('li')).toHaveLength(total)
 
     fireEvent.click(screen.getByTestId('journey-skip'))
