@@ -11,6 +11,7 @@ import { requireAttributionBundle, testAttributionBundle } from '../content/attr
 import { cityNotebookEntry } from '../content/city-notebook'
 import type { AttributionBundle, ContentManifest } from '../content/schema'
 import { ActionButton } from '../design-system/Primitives'
+import { thematicRouteForCityPool } from '../game-core'
 import { CityNotebook } from './CityNotebook'
 import { ResponsiveImage } from './ResponsiveImage'
 import { renderResultShareCardFile } from './result-share-card'
@@ -19,6 +20,7 @@ import { buildOfficialModel, type DiscoveryTicket, type PrototypeModel, type Res
 import type { ResultMatchAchievement, ResultMatchFetimon, ResultMatchSecret } from './Result'
 import type { ResultState } from './types'
 import type { RankingProjection } from '../persistence/ranking'
+import type { CityTravelIntent, TravelIntentProgress } from '../persistence/travel-intent'
 import type { TravelStampSummary } from '../persistence/travel-stamp'
 import styles from './ResultCarimbo.module.css'
 
@@ -42,6 +44,8 @@ type CarimboLayoutProps = Readonly<{
   testPrefix: string
   previewMode: boolean
   currentAttemptId?: string | null
+  travelIntent?: TravelIntentProgress
+  onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
   shareLabel: string
   onReplay: () => void
   onCollection: () => void
@@ -56,6 +60,8 @@ export function CarimboLayout({
   testPrefix,
   previewMode,
   currentAttemptId = null,
+  travelIntent,
+  onTravelIntentChange,
   shareLabel,
   onReplay,
   onCollection,
@@ -130,7 +136,7 @@ export function CarimboLayout({
       <FindStrip tickets={model.discoveries} revealed={stamped || !completed} testPrefix={testPrefix} />
       <div className={styles.actionArea}>
       <div className={styles.actions} data-close="true" data-testid={`${testPrefix}-actions`}>
-        <ActionButton className={styles.replay} onClick={onReplay}>Jogar novamente</ActionButton>
+        <ActionButton className={styles.replay} onClick={onReplay}>Refazer rota</ActionButton>
         <div className={styles.closeLinks}>
           <button
             className={styles.share}
@@ -163,25 +169,25 @@ export function CarimboLayout({
     </article>
     <div className={styles.boardGrid}>
       <section className={styles.routeBand} aria-labelledby={`${testPrefix}-route-title`}>
-        <p id={`${testPrefix}-route-title`} className={styles.bandLabel}>Rota desta partida</p>
-        <ol className={styles.houses} aria-label="Histórico das rodadas" data-testid={`${testPrefix}-route`}>
+        <p id={`${testPrefix}-route-title`} className={styles.bandLabel}>Rota percorrida</p>
+        <ol className={styles.houses} aria-label="Paradas da rota" data-testid={`${testPrefix}-route`}>
           {model.route.map((stop) => {
             const houseContent = <>
               {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
               <strong>{stop.cityName}</strong>
             </>
-            const canOpenNotebook = stop.outcome === true && onOpenCity
+            const canOpenNotebook = onOpenCity
             return <li key={stop.cityId} data-route-state={stop.state}>
               <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
               {canOpenNotebook ? <button
                 aria-haspopup="dialog"
-                aria-label={`Abrir caderno de ${stop.cityName}. Rodada ${stop.index + 1}: ${stop.stateLabel}`}
+                aria-label={`Abrir caderno de ${stop.cityName}. Parada ${stop.index + 1}: ${stop.stateLabel}`}
                 className={`${styles.house} ${styles.houseButton}`}
                 data-testid={`${testPrefix}-route-notebook-${stop.cityId}`}
                 onClick={(event) => canOpenNotebook(stop.cityId, event.currentTarget)}
                 type="button"
               >{houseContent}</button> : <div
-                aria-label={`Rodada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
+                aria-label={`Parada ${stop.index + 1}: ${stop.cityName}, ${stop.stateLabel}`}
                 className={styles.house}
               >{houseContent}</div>}
             </li>
@@ -190,6 +196,12 @@ export function CarimboLayout({
       </section>
       <RankingBoard currentAttemptId={currentAttemptId} model={model} previewMode={previewMode} testPrefix={testPrefix} />
     </div>
+    {!previewMode && onTravelIntentChange ? <TravelPlans
+      model={model}
+      testPrefix={testPrefix}
+      travelIntent={travelIntent}
+      onTravelIntentChange={onTravelIntentChange}
+    /> : null}
   </div>
 }
 
@@ -199,6 +211,7 @@ export function ResultCarimbo({
   state,
   ranking,
   travelStamp,
+  travelIntent,
   matchFetimons = [],
   newlyUnlockedAchievements = [],
   newlyUnlockedSecrets = [],
@@ -209,11 +222,13 @@ export function ResultCarimbo({
   onReplay,
   onCollection,
   onHome,
+  onTravelIntentChange,
 }: Readonly<{
   content: ContentManifest
   state: ResultState
   ranking: RankingProjection | null
   travelStamp: TravelStampSummary | null
+  travelIntent?: TravelIntentProgress
   matchFetimons?: readonly ResultMatchFetimon[]
   newlyUnlockedAchievements?: readonly ResultMatchAchievement[]
   newlyUnlockedSecrets?: readonly ResultMatchSecret[]
@@ -224,6 +239,7 @@ export function ResultCarimbo({
   onReplay: () => void
   onCollection: () => void
   onHome: () => void
+  onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
 }>) {
   const attributionBundle = requireAttributionBundle(attributionBundleProp)
   const model = useMemo(
@@ -239,12 +255,17 @@ export function ResultCarimbo({
     [content, state.result, travelStamp, ranking, matchFetimons, newlyUnlockedAchievements, newlyUnlockedSecrets],
   )
   const isChallenge = state.result.mode === 'challenge'
-  const modeLabel = isChallenge ? 'Desafio' : 'Clássico'
+  const thematicRoute = thematicRouteForCityPool(state.result.cityPool)
+  const modeLabel = thematicRoute?.label ?? (isChallenge ? 'Desafio' : 'Clássico')
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
   const selectedEntry = useMemo(
     () => selectedCityId ? cityNotebookEntry(content, attributionBundle, selectedCityId) : null,
     [attributionBundle, content, selectedCityId],
+  )
+  const selectedStop = useMemo(
+    () => selectedCityId ? model.route.find((stop) => stop.cityId === selectedCityId) ?? null : null,
+    [model.route, selectedCityId],
   )
 
   const openCityNotebook = (cityId: string, trigger: HTMLButtonElement) => {
@@ -269,7 +290,7 @@ export function ResultCarimbo({
   >
     <nav className={styles.topbar} aria-label="Navegação do resultado">
       <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
-      <span>Resultado · {modeLabel}</span>
+      <span>Rota · {modeLabel}</span>
     </nav>
     <CarimboLayout
       model={model}
@@ -278,13 +299,61 @@ export function ResultCarimbo({
       testPrefix="result"
       previewMode={previewMode}
       currentAttemptId={currentAttemptId}
+      travelIntent={travelIntent}
+      onTravelIntentChange={onTravelIntentChange}
       shareLabel="Compartilhar resultado"
       onReplay={onReplay}
       onCollection={onCollection}
       onHome={onHome}
       onOpenCity={openCityNotebook}
     />
-    {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeCityNotebook} /> : null}
+    {selectedEntry ? <CityNotebook
+      entry={selectedEntry}
+      intent={selectedCityId ? travelIntent?.intents[selectedCityId] ?? null : null}
+      onClose={closeCityNotebook}
+      onIntentChange={onTravelIntentChange && selectedCityId
+        ? (intent) => onTravelIntentChange(selectedCityId, intent)
+        : undefined}
+      stampUnlocked={selectedStop?.outcome === true}
+    /> : null}
+  </section>
+}
+
+function TravelPlans({ model, travelIntent, onTravelIntentChange, testPrefix }: Readonly<{
+  model: PrototypeModel
+  travelIntent?: TravelIntentProgress
+  onTravelIntentChange: (cityId: string, intent: CityTravelIntent | null) => void
+  testPrefix: string
+}>) {
+  return <section
+    aria-labelledby={`${testPrefix}-travel-intent-title`}
+    className={styles.travelPlans}
+    data-testid={`${testPrefix}-travel-intent`}
+  >
+    <header className={styles.travelPlansHeader}>
+      <p className={styles.bandLabel}>Planejamento da rota</p>
+      <h2 id={`${testPrefix}-travel-intent-title`}>Qual parada entrou nos seus planos?</h2>
+      <p>Marque as cidades que você quer conhecer depois. Você pode tirar uma delas dos planos quando quiser.</p>
+    </header>
+    <ul className={styles.travelPlansList}>
+      {model.route.map((stop) => {
+        const marked = travelIntent?.intents[stop.cityId] === 'want-to-visit'
+        return <li key={stop.cityId} className={styles.travelPlanItem}>
+          <span>
+            <strong>{stop.cityName}</strong>
+            <small>Parada {stop.index + 1} · {stop.stateLabel}</small>
+          </span>
+          <button
+            aria-label={`${marked ? 'Tirar' : 'Marcar'} ${stop.cityName} ${marked ? 'dos' : 'nos'} planos`}
+            aria-pressed={marked}
+            className={styles.travelPlanButton}
+            data-testid={`${testPrefix}-travel-intent-${stop.cityId}`}
+            onClick={() => onTravelIntentChange(stop.cityId, marked ? null : 'want-to-visit')}
+            type="button"
+          >{marked ? 'Tirar dos planos' : 'Quero conhecer'}</button>
+        </li>
+      })}
+    </ul>
   </section>
 }
 
@@ -296,7 +365,7 @@ function FindStrip({
   if (tickets.length === 0) return null
   return <ul
     className={styles.findStrip}
-    aria-label="Descobertas desta partida"
+    aria-label="Descobertas desta rota"
     data-revealed={revealed ? 'true' : 'false'}
     data-testid={`${testPrefix}-finds`}
   >

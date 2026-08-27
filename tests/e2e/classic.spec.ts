@@ -78,12 +78,15 @@ test('completes deterministic Classic at every responsive target and returns thr
   await page.getByTestId(`answer-option-${firstWrongOption}`).click()
   await expect(page.getByTestId('quiz-feedback')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
-  await expect(page.getByText('Seu palpite', { exact: true })).toBeVisible()
-  await expect(page.getByText('Resposta correta', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('quiz-question')).toHaveText(playedCities[0]!)
+  await expect(page.getByTestId('quiz-tourism-card')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-learn-more')).toHaveCount(0)
   await expect(page.getByTestId('quiz-learn-more')).toBeVisible()
   if (!isMobile) {
-    await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card, expectedHeight) => Math.abs(card.getBoundingClientRect().height - expectedHeight), decisionHeightBeforeAnswer)).toBeLessThanOrEqual(8)
+    const decisionHeightAfterAnswer = await page.getByTestId('quiz-decision-card').evaluate((card) => card.getBoundingClientRect().height)
+    const boardHeight = await page.getByTestId('quiz-board').evaluate((board) => board.getBoundingClientRect().height)
+    expect(decisionHeightAfterAnswer).toBeGreaterThanOrEqual(decisionHeightBeforeAnswer - 2)
+    expect(decisionHeightAfterAnswer).toBeLessThanOrEqual(boardHeight + 1)
   }
   const photoGeometryAfterAnswer = await page.getByTestId('clue-frame').evaluate((photo) => {
     const rect = photo.getBoundingClientRect()
@@ -136,15 +139,24 @@ test('completes deterministic Classic at every responsive target and returns thr
   await expect(page.getByTestId('result-ranking').getByRole('heading', { name: 'Ranking local' })).toBeVisible()
 
   const notebookTriggers = page.getByTestId('result-route').getByRole('button', { name: /Abrir caderno de/i })
-  await expect(notebookTriggers).toHaveCount(2)
-  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"] button')).toHaveCount(0)
-  const notebookTrigger = notebookTriggers.first()
+  await expect(notebookTriggers).toHaveCount(6)
+
+  const passageTrigger = page.getByTestId('result-route').locator('li[data-route-state="wrong"] button').first()
+  await passageTrigger.click()
+  await expect(page.getByTestId('city-notebook')).toContainText('Anotação de passagem')
+  await expect(page.getByTestId('city-notebook-stamp-locked')).toBeVisible()
+  await expect(page.getByTestId('city-notebook-share')).toHaveCount(0)
+  await page.getByTestId('city-notebook-close').click()
+  await expect(passageTrigger).toBeFocused()
+
+  const notebookTrigger = page.getByTestId('result-route').locator('li[data-route-state="correct"] button').first()
   await notebookTrigger.click()
   await expect(page.getByTestId('city-notebook')).toBeVisible()
+  await expect(page.getByTestId('city-notebook-share')).toBeVisible()
   await page.getByTestId('city-notebook-close').click()
   await expect(notebookTrigger).toBeFocused()
 
-  await page.getByRole('button', { name: 'Jogar novamente' }).click()
+  await page.getByRole('button', { name: 'Refazer rota' }).click()
   await expect(page.getByRole('heading', { name: /onde é esse lugar/i })).toBeVisible()
   expect(playedCities).not.toContain(await correctCityName(page))
   if (isMobile) {
@@ -153,7 +165,7 @@ test('completes deterministic Classic at every responsive target and returns thr
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeLessThanOrEqual(8)
   }
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()
-  await expect(page.getByRole('heading', { name: /reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
 })
 
 async function correctCityName(page: Page): Promise<string> {
@@ -181,10 +193,10 @@ async function answerCurrentCityWrongly(page: Page) {
 }
 
 async function continueFromFeedback(page: Page, nextRoundIndex: number | null) {
-  const continueButton = page.getByRole('button', { name: nextRoundIndex === null ? 'Ver resultado' : 'Próxima rodada' })
+  const continueButton = page.getByRole('button', { name: nextRoundIndex === null ? 'Ver resultado' : 'Próxima parada' })
   await expect(continueButton).toBeEnabled()
   await continueButton.click()
   if (nextRoundIndex !== null) {
-    await expect(page.getByLabel(new RegExp(`Rodada: rodada ${nextRoundIndex + 1} de 6`))).toBeVisible()
+    await expect(page.getByLabel(new RegExp(`Parada ${nextRoundIndex + 1} de 6`))).toBeVisible()
   }
 }

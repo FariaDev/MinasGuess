@@ -44,11 +44,19 @@ describe('local persistence adapters', () => {
       maxHints: 2,
       maxImages: 2,
     })
+    const watersKey = customRankingStorageKey('classic', {
+      roundDurationMs: 30_000,
+      totalDurationMs: null,
+      cityCount: 3,
+      maxHints: 2,
+      maxImages: 2,
+    }, 'aguas')
 
     repository.record({ ...attempt('custom-three', 200, 2, 10), total: 3 }, threeRoundKey)
 
     expect(repository.read('classic', threeRoundKey)).toHaveLength(1)
     expect(repository.read('classic', nineRoundKey)).toEqual([])
+    expect(repository.read('classic', watersKey)).toEqual([])
     expect(repository.read('classic')).toEqual([])
   })
 

@@ -30,19 +30,20 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 300 pontos')
     expect(screen.getByTestId('result-seal')).toHaveTextContent('MG')
     expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'corrida')
+    expect(screen.getByRole('button', { name: 'Refazer rota' })).toBeVisible()
     const route = screen.getByTestId('result-route')
     expect(route.querySelectorAll('li')).toHaveLength(6)
     expect(route.querySelector('li[data-route-state="correct"]')).not.toBeNull()
   })
 
-  it('opens the City Notebook only from correct route cards and restores focus on close', async () => {
+  it('opens the City Notebook from every route card and restores focus on close', async () => {
     setReducedMotion(true)
     renderBoard(fixtureResult('completed', 3))
 
     const route = screen.getByTestId('result-route')
     const notebookTriggers = screen.getAllByRole('button', { name: /Abrir caderno de/i })
-    expect(notebookTriggers).toHaveLength(3)
-    expect(route.querySelector('li[data-route-state="wrong"] button')).toBeNull()
+    expect(notebookTriggers).toHaveLength(6)
+    expect(route.querySelector('li[data-route-state="wrong"] button')).not.toBeNull()
 
     const trigger = notebookTriggers[0]!
     fireEvent.click(trigger)
@@ -52,6 +53,11 @@ describe('ResultCarimbo', () => {
 
     fireEvent.click(screen.getByTestId('city-notebook-close'))
     await waitFor(() => expect(trigger).toHaveFocus())
+
+    const wrongTrigger = route.querySelector<HTMLButtonElement>('li[data-route-state="wrong"] button')!
+    fireEvent.click(wrongTrigger)
+    expect(screen.getByTestId('city-notebook-stamp-locked')).toBeVisible()
+    expect(screen.queryByTestId('city-notebook-share')).not.toBeInTheDocument()
   })
 
   it('celebrates a perfect completed route with the count-up reaching the final score', async () => {
@@ -104,7 +110,7 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'triste')
     const route = screen.getByTestId('result-route')
     expect(route.querySelector('li[data-route-state="timeout"]')).not.toBeNull()
-    expect(screen.queryByRole('button', { name: /Abrir caderno de/i })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Abrir caderno de/i })).toHaveLength(6)
   })
 
   it('shows match discoveries on the find strip', () => {
@@ -183,12 +189,54 @@ describe('ResultCarimbo', () => {
 
   it('keeps route notebooks interactive in preview without recording ranking data', () => {
     setReducedMotion(true)
-    renderBoard(fixtureResult('completed', 3), {}, true)
+    renderBoard(fixtureResult('completed', 3), {
+      travelIntent: { version: 1, intents: {} },
+      onTravelIntentChange: vi.fn(),
+    }, true)
 
     expect(screen.getByTestId('result-ranking')).toHaveTextContent('Prévia visual — nenhum dado é gravado nesta rota.')
+    expect(screen.queryByTestId('result-travel-intent')).not.toBeInTheDocument()
     const trigger = screen.getAllByRole('button', { name: /Abrir caderno de/i })[0]!
     fireEvent.click(trigger)
     expect(screen.getByTestId('city-notebook')).toBeVisible()
+  })
+
+  it('offers every route stop as a want-to-visit toggle below the board', () => {
+    setReducedMotion(true)
+    const onTravelIntentChange = vi.fn()
+    const state = fixtureResult('completed', 3)
+    renderBoard(state, {
+      travelIntent: { version: 1, intents: {} },
+      onTravelIntentChange,
+    })
+
+    const section = screen.getByTestId('result-travel-intent')
+    expect(screen.getByRole('heading', { name: 'Qual parada entrou nos seus planos?' })).toBeVisible()
+    expect(section.querySelectorAll('li')).toHaveLength(state.result.cityOrder.length)
+    const firstCityId = state.result.cityOrder[0]!
+    const firstButton = screen.getByTestId(`result-travel-intent-${firstCityId}`)
+    expect(firstButton).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(firstButton)
+    expect(onTravelIntentChange).toHaveBeenCalledWith(firstCityId, 'want-to-visit')
+
+    cleanup()
+    renderBoard(state, {
+      travelIntent: { version: 1, intents: { [firstCityId]: 'want-to-visit' } },
+      onTravelIntentChange,
+    })
+    expect(screen.getByTestId(`result-travel-intent-${firstCityId}`)).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByTestId(`result-travel-intent-${firstCityId}`))
+    expect(onTravelIntentChange).toHaveBeenLastCalledWith(firstCityId, null)
+  })
+
+  it('omits travel planning when there is no change callback', () => {
+    setReducedMotion(true)
+    renderBoard(fixtureResult('completed', 3), {
+      travelIntent: { version: 1, intents: {} },
+    })
+
+    expect(screen.queryByTestId('result-travel-intent')).not.toBeInTheDocument()
   })
 
   it('shows the saving footer when no ranking exists and the board is a real match', () => {
@@ -228,6 +276,8 @@ function renderBoard(state: ResultState, extra: Partial<Parameters<typeof Result
     newlyUnlockedSecrets={extra.newlyUnlockedSecrets ?? []}
     previewMode={previewMode}
     currentAttemptId={extra.currentAttemptId ?? null}
+    travelIntent={extra.travelIntent}
+    onTravelIntentChange={extra.onTravelIntentChange}
     onReplay={vi.fn()}
     onCollection={vi.fn()}
     onHome={vi.fn()}

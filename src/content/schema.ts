@@ -2,6 +2,26 @@ import { z } from 'zod'
 
 const routeSchema = z.string().startsWith('/')
 
+export const travelProfileSchema = z.enum([
+  'aventura',
+  'artesanato',
+  'aguas',
+  'cafe',
+  'ciencia',
+  'cultura',
+  'esportes',
+  'familia',
+  'ferrovia',
+  'gastronomia',
+  'historia',
+  'montanha',
+  'musica',
+  'natureza',
+  'religiao',
+  'romantico',
+  'rural',
+])
+
 export const responsiveVariantSchema = z.object({
   width: z.number().int().positive(),
   avif: routeSchema,
@@ -33,6 +53,11 @@ export const contentCitySchema = z.object({
   name: z.string().min(1),
   question: z.string().min(1),
   curiosity: z.string().min(1),
+  reasonToVisit: z.string().min(1),
+  experiences: z.array(z.string().min(1)).min(2).max(3),
+  travelProfiles: z.array(travelProfileSchema).min(1).max(4),
+  idealStay: z.enum(['bate-volta', 'um-dia', 'fim-de-semana']),
+  nearbyCityIds: z.array(z.string().min(1)).min(2).max(4),
   options: z.array(z.string().min(1)).length(4),
   /** Curated active-city candidates; runtime samples three per round. */
   distractorCityIds: z.array(z.string().min(1)).min(4).max(10),
@@ -42,7 +67,7 @@ export const contentCitySchema = z.object({
 }).strict()
 
 export const contentManifestSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
   cities: z.array(contentCitySchema).length(50),
   assets: z.array(contentAssetSchema).min(100).max(200),

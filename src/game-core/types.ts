@@ -21,6 +21,8 @@ export type ActiveRoundState = Readonly<{
   phase: 'active-round'
   mode: GameMode
   rules: MatchRules
+  /** Optional ordered pool selected by a Personalizado thematic route. */
+  cityPool?: readonly string[]
   cityOrder: readonly string[]
   roundPlans: readonly RoundPlan[]
   roundIndex: number
@@ -51,6 +53,8 @@ export type AnsweredFeedbackState = Omit<ActiveRoundState, 'phase'> & Readonly<{
 export type GameResult = Readonly<{
   mode: GameMode
   rules: MatchRules
+  /** Optional ordered pool selected by a Personalizado thematic route. */
+  cityPool?: readonly string[]
   status: 'completed' | 'timeout'
   cityOrder: readonly string[]
   score: number
@@ -77,7 +81,7 @@ export type GameState =
 
 export type GameEvent =
   | Readonly<{ type: 'open-mode-selection' }>
-  | Readonly<{ type: 'start'; mode: GameMode; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules }>
+  | Readonly<{ type: 'start'; mode: GameMode; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules; cityPool?: readonly string[] }>
   | Readonly<{ type: 'tick'; deltaMs: number; atMs?: number }>
   | Readonly<{ type: 'answer'; optionIndex: number; atMs: number }>
   | Readonly<{ type: 'hint' }>
@@ -86,7 +90,7 @@ export type GameEvent =
   | Readonly<{ type: 'navigate-image'; direction: -1 | 1; atMs: number }>
   | Readonly<{ type: 'continue'; atMs: number }>
   | Readonly<{ type: 'finish'; atMs: number }>
-  | Readonly<{ type: 'replay'; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules }>
+  | Readonly<{ type: 'replay'; cityOrder: readonly string[]; roundPlans?: readonly RoundPlan[]; atMs: number; rules?: MatchRules; cityPool?: readonly string[] }>
   | Readonly<{ type: 'home' }>
 
 export type GameClock = Readonly<{ nowMs(): number }>

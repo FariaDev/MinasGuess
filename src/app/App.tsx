@@ -7,14 +7,16 @@ import { shouldGrantFetimonFreeHint } from '../collectibles/fetimon-reward'
 import {
   type CompetitionSetup as CompetitionSetupValue,
 } from '../competition'
-import { canApplyFetimonFreeHint, currentCity } from '../game-core'
+import { canApplyFetimonFreeHint, currentCity, THEMATIC_ROUTES, thematicRouteById, type ThematicRouteId } from '../game-core'
 import type { GameEvent, GameMode, GameState } from '../game-core'
 import { createProgressBackupCommands } from './commands/progress-backup'
 import { createBackupReminderRepository } from '../persistence/backup-reminder'
 import { customRankingStorageKey } from '../persistence/ranking'
 import { createReviewResult } from './session'
+import type { CityTravelIntent } from '../persistence/travel-intent'
 import type { CustomSetupValue } from '../screens/CustomSetup'
-import { Home } from '../screens/Home'
+import { Home, type HomeRoutePreviews } from '../screens/Home'
+import type { HomeRoutePrototypeRoute } from '../screens/home-route-prototype/HomeRoutePrototype'
 import { ModeSelection } from '../screens/ModeSelection'
 import type { ModeSelectionChoice } from '../screens/mode-copy'
 import { Quiz } from '../screens/Quiz'
@@ -60,6 +62,12 @@ export type CollectionPrototypeRoute = Readonly<{
   state: 'vazio' | 'em-rota' | 'avancado' | 'real'
 }>
 
+const LazyHomeRoutePrototype = import.meta.env.DEV
+  ? lazy(async () => ({
+    default: (await import('../screens/home-route-prototype/HomeRoutePrototype')).HomeRoutePrototype,
+  }))
+  : null
+
 const LazySetupPrototype = import.meta.env.DEV
   ? lazy(async () => ({
     default: (await import('../screens/setup-prototype/SetupPrototype')).SetupPrototype,
@@ -87,6 +95,30 @@ const featureClueSelection = [
 ] as const
 const featureClues = featureClueSelection.map(([cityId, imageIndex]) => currentClueMedia(content, cityId, imageIndex))
 
+function buildRoutePreview(routeId: ThematicRouteId, featuredCityId: string, imageIndex: number) {
+  const route = thematicRouteById(routeId)
+  const featuredCity = content.cities.find((city) => city.id === featuredCityId)
+  if (!route || !featuredCity) throw new Error(`Invalid Home route preview: ${routeId}/${featuredCityId}`)
+
+  const cityNames = [featuredCityId, ...route.cityIds.filter((cityId) => cityId !== featuredCityId)]
+    .slice(0, 4)
+    .map((cityId) => content.cities.find((city) => city.id === cityId)?.name ?? cityId)
+
+  return {
+    media: currentClueMedia(content, featuredCityId, imageIndex),
+    featuredCity: featuredCity.name,
+    cityNames,
+  }
+}
+
+const featureRoutePreviews = {
+  aguas: buildRoutePreview('aguas', 'caxambu', 0),
+  'serras-e-cachoeiras': buildRoutePreview('serras-e-cachoeiras', 'goncalves', 0),
+  historia: buildRoutePreview('historia', 'passa-quatro', 0),
+  'sabores-e-cafe': buildRoutePreview('sabores-e-cafe', 'conceicao-dos-ouros', 1),
+  furnas: buildRoutePreview('furnas', 'capitolio', 0),
+} satisfies HomeRoutePreviews
+
 export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
   const [runtime] = useState(() => createAppRuntime(dependencies))
   const [initialResultRoute] = useState(() => ({
@@ -109,6 +141,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   })
   const [fetimonProgress, setFetimonProgress] = useState(() => runtime.fetimons.read())
   const [travelProgress, setTravelProgress] = useState(() => runtime.travel.read())
+  const [travelIntentProgress, setTravelIntentProgress] = useState(() => runtime.travelIntent.read())
   const [replayProgress, setReplayProgress] = useState(() => runtime.replayProfile.read())
   const [achievementProgress, setAchievementProgress] = useState(() => runtime.achievements.read())
   const [secretsProgress, setSecretsProgress] = useState(() => {
@@ -137,6 +170,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   /** Bumps only when a free hint is actually applied — opens the hint sheet in Quiz. */
   const [hintGiftToken, setHintGiftToken] = useState(0)
   const [customUi, setCustomUi] = useState<CustomUi>(null)
+  const [customRouteId, setCustomRouteId] = useState<ThematicRouteId | null>(null)
   /** Ranking stays off only for competition legs. */
   const skipRankingRef = useRef(false)
   /** Personalizado solo ranks only against matches with the same rules. */
@@ -156,6 +190,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const setupPrototype = setupPrototypeFromSearch(window.location.search)
   const resultPrototype = resultPrototypeFromSearch(window.location.search)
   const collectionPrototype = collectionPrototypeFromSearch(window.location.search)
+  const homeRoutePrototype = homeRoutePrototypeFromSearch(window.location.search)
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
@@ -231,7 +266,10 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setCinematicResult(policy.cinematicResult)
   }, [])
 
-  const closeCustomSetup = useCallback(() => setCustomUi(null), [])
+  const closeCustomSetup = useCallback(() => {
+    setCustomUi(null)
+    setCustomRouteId(null)
+  }, [])
 
   const competitionFlow = useCompetitionFlow({
     runtime,
@@ -289,6 +327,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     skipRanking?: boolean
     cinematicResult?: boolean
     rankingStorageKey?: string
+    cityPool?: readonly string[]
   }>) => {
     enablePersistence()
     resetResultTracking()
@@ -300,7 +339,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     })
     setCustomUi(null)
     userCue('transition', `start:${mode}`)
-    const next = runtime.session.start(mode, rules)
+    const next = runtime.session.start(mode, rules, options?.cityPool)
     prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
@@ -310,6 +349,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setInformationalScreen(null)
     competitionFlow.clear()
     setCustomUi(null)
+    setCustomRouteId(null)
     configureResult({ skipRanking: false, rankingStorageKey: null, cinematicResult: true })
     enablePersistence()
     resetResultTracking()
@@ -326,7 +366,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     userCue('click', 'result:replay')
     const resumedState = resumedResultStateRef.current
     const next = resumedState
-      ? runtime.session.start(resumedState.result.mode, resumedState.result.rules)
+      ? runtime.session.start(resumedState.result.mode, resumedState.result.rules, resumedState.result.cityPool)
       : runtime.session.replay()
     resumedResultStateRef.current = null
     prefetchFirstPlannedClue(runtime.content, next)
@@ -345,11 +385,17 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     setFetimonProgress(fetimons)
     setAchievementProgress(runtime.achievements.read())
     setTravelProgress(travel)
+    setTravelIntentProgress(runtime.travelIntent.read())
     setReplayProgress(runtime.replayProfile.read())
     setSecretsProgress(synced.progress)
     setBackupReminderDue(backupReminder?.isDue(travel.partidasJogadas) ?? false)
     return travel
   }, [backupReminder, runtime])
+
+  const updateTravelIntent = useCallback((cityId: string, intent: CityTravelIntent | null) => {
+    if (suppressPersistence) return
+    setTravelIntentProgress(runtime.travelIntent.set(cityId, intent))
+  }, [runtime, suppressPersistence])
 
   const handleBackupExport = useCallback(() => {
     const succeeded = backupCommands.downloadBackup()
@@ -385,6 +431,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     resetResultTracking()
     competitionFlow.clear()
     setCustomUi(null)
+    setCustomRouteId(null)
     configureResult({ skipRanking: false, rankingStorageKey: null, cinematicResult: true })
     userCue('click', 'navigation:mode-selection')
     dispatch({ type: 'open-mode-selection' })
@@ -398,6 +445,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
       enablePersistence()
       competitionFlow.clear()
       userCue('click', 'navigation:custom-setup')
+      setCustomRouteId(null)
       setCustomUi('setup')
       return
     }
@@ -408,15 +456,27 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }
   const confirmCustomSetup = (setup: CustomSetupValue) => {
     enablePersistence()
+    setCustomRouteId(null)
     if (setup.playMode === 'solo') {
       setCustomUi(null)
+      const thematicRoute = thematicRouteById(setup.thematicRouteId)
       startMode(setup.rulesMode, setup.rules, {
-        rankingStorageKey: customRankingStorageKey(setup.rulesMode, setup.rules),
+        rankingStorageKey: customRankingStorageKey(setup.rulesMode, setup.rules, thematicRoute?.id),
+        cityPool: setup.cityPool ?? thematicRoute?.cityIds,
       })
       return
     }
     setCustomUi(null)
     confirmCompetitionSetup(setup.competition)
+  }
+  const openThematicRoute = (routeId: ThematicRouteId) => {
+    enablePersistence()
+    competitionFlow.clear()
+    resetResultTracking()
+    configureResult({ skipRanking: false, rankingStorageKey: null, cinematicResult: true })
+    userCue('click', `navigation:thematic-route:${routeId}`)
+    setCustomRouteId(routeId)
+    setCustomUi('setup')
   }
   const openInformational = (screen: Exclude<InformationalScreen, null>) => {
     if (screen === 'collection') refreshCollectionState()
@@ -577,15 +637,26 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
           onBack={closeInformational}
           onPlay={playFromCollection}
         />
-        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} replayProfile={replayProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} />}
+        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} travelIntent={travelIntentProgress} replayProfile={replayProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} onTravelIntentChange={updateTravelIntent} />}
     </DeferredScreen> : null}
-    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu' ? <Home clues={featureClues} onChooseMode={openModeSelection} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} /> : null}
+    {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu'
+      ? homeRoutePrototype && LazyHomeRoutePrototype
+        ? <DeferredScreen><LazyHomeRoutePrototype
+          prototype={homeRoutePrototype}
+          clues={featureClues}
+          routePreviews={featureRoutePreviews}
+          onChooseMode={openModeSelection}
+          onCollection={() => openInformational('collection')}
+          onCredits={() => openInformational('credits')}
+        /></DeferredScreen>
+        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} />
+      : null}
     {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
     {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={competitionFlow.closeSetup} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
-    {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup onBack={() => setCustomUi(null)} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
+    {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup initialThematicRouteId={customRouteId ?? undefined} onBack={closeCustomSetup} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={competitionFlow.startTurn} onAbort={goHome} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={competitionFlow.continueSummary} onHome={goHome} onPlayAgain={competitionFlow.replay} /></DeferredScreen> : null}
-    {showQuiz ? <Quiz content={content} state={gameState} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
+    {showQuiz ? <Quiz content={content} state={gameState} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
     {showSoloResult ? <DeferredScreen>
       {resultPrototype && LazyResultPrototype
         ? <LazyResultPrototype
@@ -631,12 +702,14 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
           })) ?? []}
           newlyUnlockedSecrets={matchUnlockedSecrets}
           previewMode={suppressPersistence}
+          travelIntent={travelIntentProgress}
           cinematic={cinematicResult && !resultBoardShown}
           onJourneyContinue={consumePendingResultCue}
           onResultBoardShown={playDeferredResultCue}
           onReplay={replay}
           onCollection={() => openInformational('collection')}
           onHome={goHome}
+          onTravelIntentChange={updateTravelIntent}
         />}
     </DeferredScreen> : null}
   </ScreenShell>
@@ -670,6 +743,19 @@ function resultPreviewFromSearch(search: string): boolean {
   if (!import.meta.env.DEV) return false
   const params = new URLSearchParams(search)
   return params.get('screen') === 'result' && params.get('preview') === 'board'
+}
+
+function homeRoutePrototypeFromSearch(search: string): HomeRoutePrototypeRoute | null {
+  if (!import.meta.env.DEV) return null
+  const params = new URLSearchParams(search)
+  if (params.get('screen') !== 'home' || params.get('prototype') !== 'routes') return null
+  const rawVariant = params.get('variant')
+  const variant = rawVariant === 'galeria' || rawVariant === 'caderno' ? rawVariant : 'continuidade'
+  const rawRouteId = params.get('route')
+  const routeId = THEMATIC_ROUTES.some((route) => route.id === rawRouteId)
+    ? rawRouteId as ThematicRouteId
+    : THEMATIC_ROUTES[0].id
+  return { variant, routeId }
 }
 
 function setupPrototypeFromSearch(search: string): SetupPrototypeRoute | null {

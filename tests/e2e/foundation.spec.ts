@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('loads the Home visual prototype', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: /Reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
 })
 
 test('keeps review navigation hidden and assigns scroll intentionally', async ({ page }, testInfo) => {
@@ -48,6 +48,23 @@ test('keeps compact mobile screens unclipped and removes repeated Quiz metadata'
   await expect(page.getByTestId('quiz-neutral-status')).toBeVisible()
   await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => card.scrollHeight - card.clientHeight)).toBeLessThanOrEqual(1)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeGreaterThan(8)
+})
+
+test('uses page scroll instead of a nested card on short landscape Quiz feedback', async ({ page }) => {
+  await page.setViewportSize({ width: 873, height: 536 })
+  await page.addInitScript(() => { Math.random = () => 0.999 })
+  await page.goto('/?screen=quiz')
+
+  await page.locator('[data-testid^="answer-option-"]').first().click()
+  await expect(page.getByTestId('quiz-tourism-card')).toBeVisible()
+  await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => ({
+    nestedOverflow: card.scrollHeight - card.clientHeight,
+    overflowY: getComputedStyle(card).overflowY,
+  }))).toEqual({ nestedOverflow: 0, overflowY: 'visible' })
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBeGreaterThan(8)
+
+  await page.getByTestId('quiz-continuation').scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('quiz-continue')).toBeVisible()
 })
 
 test('honors reduced motion without hiding Quiz feedback', async ({ page }, testInfo) => {

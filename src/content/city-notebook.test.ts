@@ -23,7 +23,15 @@ describe('cityNotebookEntry', () => {
       id: city.id,
       name: city.name,
       curiosity: city.curiosity,
+      reasonToVisit: city.reasonToVisit,
+      experiences: city.experiences,
+      travelProfiles: city.travelProfiles,
+      idealStay: city.idealStay,
     })
+    expect(entry.nearbyCities).toEqual(city.nearbyCityIds.map((id) => {
+      const nearby = content.cities.find((candidate) => candidate.id === id)
+      return { id, name: nearby?.name }
+    }))
     expect(entry.images.map((image) => image.order)).toEqual([0, 1])
     expect(entry.images.map((image) => image.media.assetId)).toEqual(city.imageIds)
     expect(entry.images.every((image) => image.media.sources.length === 6)).toBe(true)
@@ -98,7 +106,17 @@ describe('cityNotebookEntry', () => {
   it('does not expose questions, answers, hints, or other cities', () => {
     const entry = cityNotebookEntry(content, attributions, 'santa-rita-do-sapucai')
 
-    expect(Object.keys(entry)).toEqual(['id', 'name', 'curiosity', 'images'])
+    expect(Object.keys(entry)).toEqual([
+      'id',
+      'name',
+      'curiosity',
+      'reasonToVisit',
+      'experiences',
+      'travelProfiles',
+      'idealStay',
+      'nearbyCities',
+      'images',
+    ])
     expect(JSON.stringify(entry)).not.toContain('"question"')
     expect(JSON.stringify(entry)).not.toContain('"options"')
     expect(JSON.stringify(entry)).not.toContain('"hints"')

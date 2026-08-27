@@ -84,6 +84,196 @@
   text-wrap: pretty;
 }
 
+.travelSection {
+  display: grid;
+  gap: 1.2rem;
+  padding-block: 1.3rem 0.9rem;
+  border-block: 1px solid color-mix(in oklch, var(--color-mata) 28%, transparent);
+}
+
+.travelHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1.25rem;
+}
+
+.travelLead {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+}
+
+.travelLead h3 {
+  max-width: 43rem;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+
+.stayMeta {
+  display: grid;
+  align-content: end;
+  justify-items: end;
+  gap: 0.2rem;
+  padding-block-end: 0.1rem;
+  text-align: end;
+}
+
+.stayMeta span,
+.metaLabel {
+  color: var(--color-folha);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.stayMeta strong {
+  color: var(--color-barro);
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.travelDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 4vw, 2.25rem);
+  padding-block: 1.1rem;
+  border-block: 1px solid color-mix(in oklch, var(--color-mata) 16%, transparent);
+}
+
+.detailBlock {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+  padding-inline-start: 0.95rem;
+  border-inline-start: 3px solid var(--color-latao);
+}
+
+.detailBlock:nth-child(2) { border-inline-start-color: var(--color-folha); }
+
+.detailBlock h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.detailBlock h4 span {
+  color: var(--color-barro);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.detailBlock:nth-child(2) h4 span { color: var(--color-folha); }
+
+.detailBlock ul {
+  display: grid;
+  gap: 0.42rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-ink);
+  font-size: 0.88rem;
+  line-height: 1.38;
+  list-style: none;
+}
+
+.detailBlock li {
+  position: relative;
+  padding-inline-start: 0.92rem;
+}
+
+.detailBlock li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: var(--color-latao);
+  content: '';
+}
+
+.detailBlock:nth-child(2) li::before { background: var(--color-folha); }
+
+.travelMeta {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 1.3rem;
+}
+
+.profileBlock {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+}
+
+.profileTags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.profileTags span {
+  padding: 0.25rem 0.58rem;
+  border: 1px solid color-mix(in oklch, var(--color-folha) 56%, transparent);
+  border-radius: 999px;
+  color: var(--color-folha);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.intentBlock {
+  min-width: 0;
+  padding-inline-start: 1.3rem;
+  border-inline-start: 1px solid color-mix(in oklch, var(--color-mata) 20%, transparent);
+}
+
+.planningBlock {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding-block-start: 0.15rem;
+  border-block-start: 1px dashed color-mix(in oklch, var(--color-mata) 20%, transparent);
+}
+
+.planningLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--color-barro);
+  font-size: 0.84rem;
+  font-weight: 900;
+  text-underline-offset: 0.2rem;
+}
+
+.planningBlock small {
+  max-width: 42rem;
+  color: var(--color-folha);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.stampLockedNote {
+  margin: 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--color-barro);
+  color: var(--color-barro) !important;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
 .shareFeedback { display: grid; gap: 0.5rem; }
 .shareFeedback p {
   margin: 0;
@@ -248,6 +438,7 @@
   outline: 3px solid var(--color-latao);
   outline-offset: 3px;
 }
+.planningLink:focus-visible { outline: 3px solid var(--color-latao); outline-offset: 3px; }
 
 @media (max-width: 42rem) {
   .dialog {
@@ -259,6 +450,17 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  .travelHeader { grid-template-columns: 1fr; align-items: start; gap: 0.65rem; }
+  .stayMeta { justify-items: start; text-align: start; }
+  .travelDetails { grid-template-columns: 1fr; gap: 1rem; }
+  .travelMeta { grid-template-columns: 1fr; gap: 1rem; }
+  .intentBlock {
+    padding-block-start: 1rem;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid color-mix(in oklch, var(--color-mata) 20%, transparent);
   }
   .sheet {
     min-height: 100%;

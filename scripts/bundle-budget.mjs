@@ -2,7 +2,9 @@ import { readFile, readdir, stat } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 
 export const BUNDLE_BUDGETS = Object.freeze({
-  total: 600_000,
+  // Routes, tourism planning, the city notebook and Pablo's Home/mode/journey
+  // overlays add useful surfaces while entry and largest-chunk ceilings stay put.
+  total: 615_000,
   entry: 500_000,
   largest: 500_000,
 })

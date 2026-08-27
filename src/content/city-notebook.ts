@@ -20,6 +20,14 @@ export type CityNotebookEntry = Readonly<{
   id: string
   name: string
   curiosity: string
+  reasonToVisit: string
+  experiences: readonly string[]
+  travelProfiles: readonly string[]
+  idealStay: 'bate-volta' | 'um-dia' | 'fim-de-semana'
+  nearbyCities: readonly Readonly<{
+    id: string
+    name: string
+  }>[]
   images: readonly CityNotebookImage[]
 }>
 
@@ -33,6 +41,12 @@ export function cityNotebookEntry(
   if (city.imageIds.length < 2 || city.imageIds.length > 4) {
     throw new Error(`City notebook requires two to four images: city=${cityId}, found=${city.imageIds.length}`)
   }
+
+  const nearbyCities = city.nearbyCityIds.map((nearbyCityId) => {
+    const nearbyCity = content.cities.find((candidate) => candidate.id === nearbyCityId)
+    if (!nearbyCity) throw new Error(`City notebook nearby city not found: city=${cityId}, nearby=${nearbyCityId}`)
+    return { id: nearbyCity.id, name: nearbyCity.name }
+  })
 
   const images = city.imageIds.map((imageId, order) => {
     const asset = content.assets.find((candidate) => candidate.id === imageId)
@@ -69,6 +83,11 @@ export function cityNotebookEntry(
     id: city.id,
     name: city.name,
     curiosity: city.curiosity,
+    reasonToVisit: city.reasonToVisit,
+    experiences: [...city.experiences],
+    travelProfiles: [...city.travelProfiles],
+    idealStay: city.idealStay,
+    nearbyCities,
     images,
   }
 }

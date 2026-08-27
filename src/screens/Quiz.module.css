@@ -456,6 +456,128 @@
 
 .questionBlock { display: grid; gap: 0.2rem; }
 
+.tourismReveal {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.9rem 0.1rem;
+  border-block-start: 1px solid color-mix(in oklch, var(--quiz-green) 32%, transparent);
+}
+
+.tourismIntro {
+  display: grid;
+  gap: 0.28rem;
+  max-width: 40rem;
+}
+
+.tourismIntro > span {
+  color: var(--quiz-clay-text);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tourismIntro h2 {
+  margin: 0;
+  color: var(--quiz-green);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  font-weight: 760;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.tourismMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+}
+
+.tourismStay {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-height: 1.8rem;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--quiz-sun) 22%, var(--quiz-cream));
+  color: var(--quiz-green);
+}
+.tourismStay span {
+  font-size: 0.62rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tourismStay strong {
+  font-size: 0.74rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.tourismExperiences {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.32fr) minmax(0, 1fr);
+  gap: 0.55rem 1rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.8rem;
+  background: color-mix(in oklch, var(--quiz-green) 6%, transparent);
+}
+.tourismExperiences h3 {
+  margin: 0;
+  color: var(--quiz-green);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.tourismExperiences ul {
+  display: grid;
+  gap: 0.28rem;
+  margin: 0;
+  padding-inline-start: 1rem;
+  color: var(--quiz-ink);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+.profileTags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.profileTags span {
+  padding: 0.14rem 0.15rem;
+  border-block-end: 1px solid color-mix(in oklch, var(--quiz-green) 38%, transparent);
+  color: var(--quiz-green);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.planningLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.05rem 1rem;
+}
+.officialPlanningLink {
+  width: fit-content;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--quiz-clay-text);
+  font-size: 0.78rem;
+  font-weight: 850;
+  text-underline-offset: 0.2rem;
+}
+.officialPlanningLink span { font-size: 1rem; line-height: 1; }
+.officialPlanningLink:focus-visible { outline: 3px solid var(--quiz-clay); outline-offset: 3px; }
+.planningLink small {
+  color: color-mix(in oklch, var(--quiz-green) 84%, var(--quiz-paper));
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+.tourismReveal > :global([data-testid="travel-intent-controls"]) {
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid color-mix(in oklch, var(--quiz-ink) 18%, transparent);
+}
+
 .questionLabel {
   margin: 0;
   font-size: 0.875rem;
@@ -685,6 +807,11 @@
   display: none;
 }
 
+/* The city name and feedback panel already confirm the answer. Once tourism
+   opens, reclaim this space for planning instead of repeating disabled
+   alternatives underneath it. */
+.screen[data-phase="answered-feedback"] .options { display: none; }
+
 .screen[data-phase="answered-feedback"] .options :global([data-answer-state="correct"]),
 .screen[data-phase="answered-feedback"] .options :global([data-answer-state="wrong"]) {
   min-height: 3.75rem;
@@ -739,11 +866,8 @@
 .roundNotes {
   display: grid;
   gap: 0.45rem;
-  padding: 0.65rem 0.8rem 0.7rem;
-  border: 2px solid var(--quiz-ink);
-  border-radius: 0.85rem;
-  background: var(--quiz-cream);
-  box-shadow: 3px 3px 0 var(--quiz-ink);
+  padding-block: 0.7rem 0.2rem;
+  border-block-start: 1px dashed color-mix(in oklch, var(--quiz-ink) 28%, transparent);
 }
 
 .rareLine {
@@ -934,6 +1058,14 @@
 
 @media (min-width: 62rem) {
   .decisionCard { overflow: hidden; }
+
+  /* The tourism card deliberately adds depth after the guess. Keep the
+     desktop board stable, but let that richer answer state scroll instead of
+     clipping its planning actions on shorter viewports. */
+  .screen[data-phase="answered-feedback"] .decisionCard {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 61.999rem) {
@@ -1081,6 +1213,23 @@
   .questionLabel { font-size: 0.875rem; }
   .question { font-size: clamp(2.35rem, 11vw, 3rem); }
 
+  .tourismReveal {
+    gap: 0.65rem;
+    padding-block: 0.8rem 0.05rem;
+  }
+  .tourismIntro h2 { font-size: 0.96rem; line-height: 1.4; }
+  .tourismStay span { font-size: 0.56rem; }
+  .tourismStay strong { font-size: 0.68rem; }
+  .tourismExperiences {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding: 0.65rem 0.7rem;
+  }
+  .tourismExperiences ul { gap: 0.22rem; font-size: 0.78rem; }
+  .tourismExperiences h3 { font-size: 0.62rem; }
+  .planningLink { display: grid; }
+  .planningLink small { font-size: 0.68rem; }
+
   .modeNote,
   .hint { font-size: 0.875rem; line-height: 1.2; }
 
@@ -1168,11 +1317,24 @@
   }
 }
 
-@media (min-width: 43rem) and (max-height: 48rem) {
-  .screen { gap: 0.45rem; }
+@media (min-width: 43rem) and (max-width: 61.999rem) and (max-height: 48rem) {
+  .screen {
+    gap: 0.45rem;
+    min-height: calc(100dvh - 0.75rem);
+  }
   .header { min-height: 2.75rem; gap: 0.75rem; }
-  .board { gap: 1rem; }
-  .decisionCard { align-content: start; gap: 0.25rem; }
+  .board {
+    grid-template-rows: minmax(12rem, 28dvh) auto;
+    align-items: start;
+    gap: 1rem;
+  }
+  .decisionCard,
+  .screen[data-phase="answered-feedback"] .decisionCard {
+    align-content: start;
+    max-height: none;
+    overflow: visible;
+    gap: 0.4rem;
+  }
   .question { font-size: clamp(2.4rem, 5.5vh, 3.25rem); }
   .modeNote,
   .hint { font-size: 0.875rem; line-height: 1.15; }
@@ -1183,6 +1345,15 @@
   .rareLine span { font-size: 0.85rem; line-height: 1.25; }
   .neutralStatus,
   .continueStatus { min-height: 44px; font-size: 0.875rem; }
+}
+
+@media (min-width: 52rem) and (max-width: 61.999rem) and (max-height: 48rem) {
+  .board {
+    grid-template-columns: minmax(0, 0.9fr) minmax(28rem, 1.1fr);
+    grid-template-rows: auto;
+  }
+  .tourismExperiences { grid-template-columns: 1fr; }
+  .planningLink { display: grid; }
 }
 
 @media (prefers-contrast: more) {

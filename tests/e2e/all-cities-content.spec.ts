@@ -62,10 +62,11 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
           await expect(page.getByText('Curiosidade')).toBeVisible()
         }
         await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => card.scrollWidth <= card.clientWidth + 1)).toBe(true)
-        await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => card.scrollHeight <= card.clientHeight + 1)).toBe(true)
 
         const continueButton = page.getByTestId('quiz-continue')
         await expect(continueButton).toBeEnabled({ timeout: 2_000 })
+        await expect(page.getByTestId('quiz-tourism-card')).toBeVisible()
+        await continueButton.scrollIntoViewIfNeeded()
         await expect.poll(() => continueButton.evaluate((button) => {
           const buttonRect = button.getBoundingClientRect()
           const cardRect = button.closest('[data-testid="quiz-decision-card"]')?.getBoundingClientRect()

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ClueMedia } from '../content/asset-loader'
-import { Home } from './Home'
+import { Home, type HomeRoutePreviews } from './Home'
 
 const preview = (index: number): ClueMedia => ({
   assetId: `preview-${index}`,
@@ -9,8 +9,19 @@ const preview = (index: number): ClueMedia => ({
   fallback: `/content/images/pocos-de-caldas-${index}/fallback.jpg`,
   width: 960,
   height: 750,
-  sources: [],
+  sources: [
+    { src: `/content/images/pocos-de-caldas-${index}/480.avif`, type: 'image/avif', width: 480 },
+    { src: `/content/images/pocos-de-caldas-${index}/480.webp`, type: 'image/webp', width: 480 },
+  ],
 })
+
+const routePreviews = {
+  aguas: { media: preview(10), featuredCity: 'Caxambu', cityNames: ['Caxambu', 'Poços de Caldas', 'Lambari', 'São Lourenço'] },
+  'serras-e-cachoeiras': { media: preview(11), featuredCity: 'Gonçalves', cityNames: ['Gonçalves', 'Itamonte', 'Extrema', 'Passa Quatro'] },
+  historia: { media: preview(12), featuredCity: 'Passa Quatro', cityNames: ['Passa Quatro', 'Campanha', 'Cruzília', 'Baependi'] },
+  'sabores-e-cafe': { media: preview(13), featuredCity: 'Conceição dos Ouros', cityNames: ['Conceição dos Ouros', 'Três Pontas', 'Machado', 'Carmo de Minas'] },
+  furnas: { media: preview(14), featuredCity: 'Capitólio', cityNames: ['Capitólio', 'Guapé', 'Alfenas', 'Passos'] },
+} satisfies HomeRoutePreviews
 
 afterEach(() => {
   cleanup()
@@ -19,9 +30,27 @@ afterEach(() => {
 })
 
 describe('Home manifesto', () => {
+  it('ships the refined photographic gallery on the official Home route', () => {
+    render(<Home
+      clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
+      onChooseMode={vi.fn()}
+      onChooseRoute={vi.fn()}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    expect(screen.getByTestId('home-route-gallery')).toHaveAttribute('id', 'atlas-rotas')
+    expect(screen.getByTestId('home-observation-eye')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Passe os olhos. Pare onde der vontade.' })).toBeVisible()
+    expect(screen.queryByTestId('home-thematic-routes')).toBeNull()
+    expect(screen.queryByText('Escolha o que quer descobrir.')).toBeNull()
+  })
+
   it('closes the photographic landing with one editorial manifesto', () => {
     render(<Home
       clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
       onChooseMode={vi.fn()}
       onCollection={vi.fn()}
       onCredits={vi.fn()}
@@ -34,6 +63,7 @@ describe('Home manifesto', () => {
     expect(manifesto).toHaveTextContent('Elas estão na arquitetura, no relevo, na vegetação e naquele detalhe que quase passa despercebido.')
     expect(manifesto.querySelectorAll('picture')).toHaveLength(1)
     expect(screen.getByRole('link', { name: 'O jogo' })).toHaveAttribute('href', '#atlas-manifesto')
+    expect(screen.getByRole('link', { name: 'Rotas' })).toHaveAttribute('href', '#atlas-rotas')
     expect(screen.queryByRole('link', { name: 'Como jogar' })).toBeNull()
     expect(screen.queryByTestId('home-mechanics-rail')).toBeNull()
     expect(screen.queryByTestId('home-final-cta')).toBeNull()
@@ -46,6 +76,7 @@ describe('Home manifesto', () => {
     const onChooseMode = vi.fn()
     render(<Home
       clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
       onChooseMode={onChooseMode}
       onCollection={vi.fn()}
       onCredits={vi.fn()}
@@ -59,9 +90,52 @@ describe('Home manifesto', () => {
     expect(screen.queryByRole('button', { name: 'Jogar Clássico' })).toBeNull()
   })
 
+  it('turns the refined destination gallery into a playable thematic route entry', () => {
+    const onChooseRoute = vi.fn()
+    render(<Home
+      clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
+      onChooseMode={vi.fn()}
+      onChooseRoute={onChooseRoute}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    const routes = screen.getByTestId('home-route-gallery')
+    expect(routes).toHaveAttribute('id', 'atlas-rotas')
+    expect(routes).toHaveTextContent('Passe os olhos. Pare onde der vontade.')
+    expect(screen.getByRole('link', { name: /Explorar rotas/ })).toHaveAttribute('href', '#atlas-rotas')
+    expect(routes).toHaveTextContent('Águas')
+    expect(routes).toHaveTextContent('Serras e cachoeiras')
+    expect(routes).toHaveTextContent('História')
+    expect(routes).toHaveTextContent('Sabores e café')
+    expect(routes).toHaveTextContent('Furnas')
+    for (const routeName of ['Águas', 'Serras e cachoeiras', 'História', 'Sabores e café', 'Furnas']) {
+      expect(screen.getByRole('button', { name: routeName })).toBeEnabled()
+    }
+    expect(screen.queryByText('Clássico')).toBeNull()
+
+    expect(screen.getByRole('button', { name: 'Águas' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('home-route-gallery-story')).toHaveTextContent('Poços de Caldas')
+    expect([...screen.getByTestId('home-route-gallery-aguas').querySelectorAll('source')].map((source) => source.type))
+      .toEqual(['image/webp', 'image/avif'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'História' }))
+    expect(screen.getByRole('button', { name: 'História' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('home-route-gallery-story')).toHaveTextContent('Passa Quatro')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Furnas' }))
+    expect(screen.getByRole('button', { name: 'Furnas' })).toHaveAttribute('aria-pressed', 'true')
+    expect(onChooseRoute).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Explorar esta rota' }))
+    expect(onChooseRoute).toHaveBeenCalledWith('furnas')
+  })
+
   it('cycles a photo stack of any supported size by clicking the photograph', () => {
     render(<Home
       clues={[preview(1), preview(2), preview(3)]}
+      routePreviews={routePreviews}
       onChooseMode={vi.fn()}
       onCollection={vi.fn()}
       onCredits={vi.fn()}
@@ -70,6 +144,8 @@ describe('Home manifesto', () => {
     const viewer = screen.getByTestId('atlas-clue-viewer')
     expect(viewer).toHaveTextContent('Pista 1 de 3')
     expect(viewer.querySelectorAll('picture')).toHaveLength(1)
+    expect([...viewer.querySelectorAll('source')].map((source) => source.type))
+      .toEqual(['image/webp', 'image/avif'])
     const interactionCue = screen.getByTestId('home-photo-interaction-cue')
     expect(interactionCue).toHaveAttribute('aria-hidden', 'true')
     expect(interactionCue.textContent).toBe('')
@@ -88,6 +164,7 @@ describe('Home manifesto', () => {
     vi.useFakeTimers()
     render(<Home
       clues={[preview(1), preview(2), preview(3)]}
+      routePreviews={routePreviews}
       onChooseMode={vi.fn()}
       onCollection={vi.fn()}
       onCredits={vi.fn()}
@@ -118,6 +195,7 @@ describe('Home manifesto', () => {
     vi.useFakeTimers()
     render(<Home
       clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
       onChooseMode={vi.fn()}
       onCollection={vi.fn()}
       onCredits={vi.fn()}
@@ -142,6 +220,7 @@ describe('Home manifesto', () => {
     vi.useFakeTimers()
     render(<Home
       clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
       onChooseMode={vi.fn()}
       onCollection={vi.fn()}
       onCredits={vi.fn()}
@@ -162,6 +241,7 @@ describe('Home manifesto', () => {
     vi.useFakeTimers()
     const props = {
       clues: [preview(1), preview(2)],
+      routePreviews,
       onChooseMode: vi.fn(),
       onCollection: vi.fn(),
       onCredits: vi.fn(),

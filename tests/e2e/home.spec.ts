@@ -60,7 +60,7 @@ test('shows a ghost touch on every Home visit until manual interaction', async (
 test('keeps the photographic Home functional and responsive', async ({ page }, testInfo) => {
   await page.goto('/?screen=home')
 
-  await expect(page.getByRole('heading', { name: 'Reconhece Minas só de olhar?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Reconheça a cidade. Encontre o próximo lugar.' })).toBeVisible()
   const previewNavigation = page.getByRole('navigation', { name: 'Navegação principal' })
   if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') await expect(previewNavigation).toHaveCount(0)
   else {
@@ -72,7 +72,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
       await expect.poll(() => item.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(15)
     }
   }
-  await expect(page.locator('svg')).toHaveCount(0)
+  await expect(page.getByTestId('home-observation-eye')).toBeVisible()
   const heroImages = page.getByTestId('atlas-clue-viewer').locator('img')
   await expect(heroImages).toHaveCount(1)
   const photoCards = page.getByTestId('atlas-clue-viewer').locator('figure')
@@ -131,6 +131,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-dial')).toBeVisible()
+  await expect(page.getByTestId('mode-compass')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Escolha o modo' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Clássico' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: 'Desafio' })).toBeVisible()
@@ -150,4 +151,30 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
   await expect(page.getByRole('button', { name: 'Jogar Desafio' })).toBeVisible()
+})
+
+test('explores one photographic route at a time and carries the choice into setup', async ({ page }) => {
+  await page.goto('/?screen=home')
+
+  const routes = page.getByTestId('home-route-gallery')
+  const story = page.getByTestId('home-route-gallery-story')
+  const gallery = routes.getByRole('list', { name: 'Rotas temáticas em fotografias' })
+  await routes.scrollIntoViewIfNeeded()
+  await expect(gallery.getByRole('listitem')).toHaveCount(5)
+  await expect(gallery.getByRole('button')).toHaveCount(5)
+  await expect(gallery.getByRole('button', { name: 'Águas', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(routes.getByTestId('home-route-gallery-aguas').locator('img')).toHaveAttribute('loading', 'lazy')
+  await expect.poll(() => routes.getByTestId('home-route-gallery-aguas').locator('img').evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true)
+  await expect(story.getByRole('heading', { name: 'Águas' })).toBeVisible()
+
+  await routes.getByRole('button', { name: 'Serras e cachoeiras', exact: true }).click()
+  await expect(routes.getByRole('button', { name: 'Serras e cachoeiras', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(story.getByRole('heading', { name: 'Serras e cachoeiras' })).toBeVisible()
+  await expect(story).toContainText('Gonçalves, Itamonte, Extrema e Passa Quatro')
+
+  await routes.getByRole('button', { name: 'Furnas', exact: true }).click()
+  await story.getByRole('button', { name: 'Explorar esta rota' }).click()
+  await expect(page.getByRole('heading', { name: 'Montar rota' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Furnas/ })).toHaveAttribute('data-active', 'true')
+  await expect(page.getByText(/Clássico · Furnas · 6 paradas/)).toBeVisible()
 })

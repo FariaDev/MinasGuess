@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT_EMAIL, cityLearnMoreUrl, contactMailto } from './external-links'
+import { CONTACT_EMAIL, cityLearnMoreUrl, cityPlanningUrl, contactMailto } from './external-links'
 
 describe('contactMailto', () => {
   it('uses the public contact address with a default subject', () => {
@@ -27,5 +27,17 @@ describe('cityLearnMoreUrl', () => {
   it('normalizes extra whitespace in the city name', () => {
     const url = cityLearnMoreUrl('  São  Lourenço  ')
     expect(new URL(url).searchParams.get('search')).toBe('São Lourenço Minas Gerais')
+  })
+})
+
+describe('cityPlanningUrl', () => {
+  it('links a content city id to the official Minas Gerais tourism portal', () => {
+    expect(cityPlanningUrl('pocos-de-caldas')).toBe(
+      'https://www.minasgerais.com.br/pt/destinos/pocos-de-caldas',
+    )
+  })
+
+  it('falls back to the official destination index for an unsafe slug', () => {
+    expect(cityPlanningUrl('Poços de Caldas')).toBe('https://www.minasgerais.com.br/pt/destinos')
   })
 })

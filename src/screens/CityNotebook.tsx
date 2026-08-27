@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CityNotebookEntry, CityNotebookImage } from '../content/city-notebook'
-import { cityLearnMoreUrl } from '../util/external-links'
+import type { CityTravelIntent } from '../persistence/travel-intent'
+import { cityLearnMoreUrl, cityPlanningUrl, PLANNING_ACCESS_WARNING, PLANNING_LINK_LABEL } from '../util/external-links'
 import { renderCityShareCardFile } from './city-share-card'
 import { buildCitySharePayload, deliverCityShare } from './city-share'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
 import { ResponsiveImage } from './ResponsiveImage'
+import { TravelIntentControls } from './TravelIntentControls'
 import styles from './CityNotebook.module.css'
 
-export function CityNotebook({ entry, onClose }: Readonly<{
+export function CityNotebook({ entry, intent = null, stampUnlocked = true, onIntentChange, onClose }: Readonly<{
   entry: CityNotebookEntry
+  intent?: CityTravelIntent | null
+  stampUnlocked?: boolean
+  onIntentChange?: (intent: CityTravelIntent | null) => void
   onClose: () => void
 }>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -80,7 +85,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
       <div className={styles.sheet}>
         <header className={styles.header}>
           <div className={styles.titleBlock}>
-            <p className={styles.eyebrow}>Caderno da cidade</p>
+            <p className={styles.eyebrow}>{stampUnlocked ? 'Caderno da cidade' : 'Anotação de passagem'}</p>
             <h2 id="city-notebook-title">{entry.name}</h2>
           </div>
           <button
@@ -95,6 +100,52 @@ export function CityNotebook({ entry, onClose }: Readonly<{
         </header>
 
         <p className={styles.curiosity}>{entry.curiosity}</p>
+
+        <section className={styles.travelSection} aria-labelledby="city-notebook-travel-title" data-testid="city-notebook-travel-card">
+          <header className={styles.travelHeader}>
+            <div className={styles.travelLead}>
+              <p className={styles.eyebrow}>Por que conhecer</p>
+              <h3 id="city-notebook-travel-title">{entry.reasonToVisit}</h3>
+            </div>
+            <div className={styles.stayMeta}>
+              <span>Ritmo ideal</span>
+              <strong>{idealStayLabel(entry.idealStay)}</strong>
+            </div>
+          </header>
+
+          <div className={styles.travelDetails}>
+            <section className={styles.detailBlock} aria-labelledby="city-notebook-experiences-title">
+              <h4 id="city-notebook-experiences-title"><span aria-hidden="true">01</span>Experiências</h4>
+              <ul>{entry.experiences.map((experience) => <li key={experience}>{experience}</li>)}</ul>
+            </section>
+            <section className={styles.detailBlock} aria-labelledby="city-notebook-nearby-title">
+              <h4 id="city-notebook-nearby-title"><span aria-hidden="true">02</span>Combine com</h4>
+              <ul>{entry.nearbyCities.map((city) => <li key={city.id}>{city.name}</li>)}</ul>
+            </section>
+          </div>
+
+          <div className={styles.travelMeta}>
+            <div className={styles.profileBlock} aria-label="Perfil da viagem">
+              <span className={styles.metaLabel}>Perfil da viagem</span>
+              <div className={styles.profileTags}>
+                {entry.travelProfiles.map((profile) => <span key={profile}>{profile}</span>)}
+              </div>
+            </div>
+            {onIntentChange ? <div className={styles.intentBlock}>
+              <TravelIntentControls cityName={entry.name} value={intent} onChange={onIntentChange} />
+            </div> : null}
+          </div>
+
+          <div className={styles.planningBlock}>
+            <a className={styles.planningLink} href={cityPlanningUrl(entry.id)} rel="noreferrer" target="_blank">
+              {PLANNING_LINK_LABEL}
+            </a>
+            <small>{PLANNING_ACCESS_WARNING}</small>
+          </div>
+          {!stampUnlocked ? <p className={styles.stampLockedNote} data-testid="city-notebook-stamp-locked">
+            Você conheceu a cidade nesta parada. Acerte-a em outra rota para conquistar o carimbo e compartilhá-lo.
+          </p> : null}
+        </section>
 
         {shareState === 'shared' || shareState === 'copied' || shareState === 'manual' ? <div className={styles.shareFeedback}>
           <p
@@ -149,7 +200,7 @@ export function CityNotebook({ entry, onClose }: Readonly<{
 
         <footer className={styles.footer}>
           <div className={styles.actions}>
-            <button
+            {stampUnlocked ? <button
               aria-label={`Compartilhar carimbo de ${entry.name}`}
               className={styles.shareButton}
               data-testid="city-notebook-share"
@@ -158,13 +209,13 @@ export function CityNotebook({ entry, onClose }: Readonly<{
               type="button"
             >
               {shareState === 'pending' ? 'Compartilhando…' : 'Compartilhar'}
-            </button>
+            </button> : null}
             <a
               className={styles.secondaryAction}
               href={cityLearnMoreUrl(entry.name)}
               rel="noreferrer"
               target="_blank"
-            >Saiba mais</a>
+            >Contexto da cidade</a>
             <button
               aria-expanded={sourcesOpen}
               className={styles.secondaryAction}
@@ -212,6 +263,12 @@ export function CityNotebook({ entry, onClose }: Readonly<{
       onClose={closeViewer}
     /> : null}
   </>
+}
+
+function idealStayLabel(value: CityNotebookEntry['idealStay']): string {
+  if (value === 'bate-volta') return 'Bate-volta'
+  if (value === 'um-dia') return 'Um dia'
+  return 'Fim de semana'
 }
 
 function viewerCredit(image: CityNotebookImage): ImageCredit {

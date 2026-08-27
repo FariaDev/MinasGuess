@@ -181,4 +181,35 @@ describe('Quiz keyboard access', () => {
     expect(onContinue).not.toHaveBeenCalled()
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
   })
+
+  it('turns answered feedback into a tourism card with a persistent travel choice', () => {
+    const onTravelIntentChange = vi.fn()
+    render(<Quiz
+      content={content}
+      state={feedbackState({ outcome: false })}
+      travelIntent={{}}
+      onTravelIntentChange={onTravelIntentChange}
+      onAnswer={vi.fn()}
+      onContinue={vi.fn()}
+      onDiscoverFetimon={vi.fn()}
+      onHint={vi.fn()}
+      onHome={vi.fn()}
+      onNavigateImage={vi.fn()}
+    />)
+
+    const card = screen.getByTestId('quiz-tourism-card')
+    expect(card).toHaveTextContent(city.reasonToVisit)
+    expect(card).toHaveTextContent(city.experiences[0]!)
+    expect(screen.getByRole('heading', { level: 2, name: city.reasonToVisit })).toBeInTheDocument()
+    expect(card).toHaveTextContent('Por que colocar na rota')
+    expect(card).toHaveTextContent('O que fazer por lá')
+    expect(card).not.toHaveTextContent('Uma parada para guardar')
+    expect(card).not.toHaveTextContent('Combina com')
+    expect(screen.getByRole('link', { name: /Planejar no portal oficial/i })).toHaveAttribute(
+      'href',
+      `https://www.minasgerais.com.br/pt/destinos/${city.id}`,
+    )
+    fireEvent.click(screen.getByRole('button', { name: `Quero conhecer: ${city.name}` }))
+    expect(onTravelIntentChange).toHaveBeenCalledWith(city.id, 'want-to-visit')
+  })
 })

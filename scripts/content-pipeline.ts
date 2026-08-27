@@ -6,6 +6,7 @@ import sharp, { type Metadata } from 'sharp'
 import {
   attributionBundleSchema,
   contentManifestSchema,
+  travelProfileSchema,
   type AttributionBundle,
   type AttributionPreviews,
   type ContentManifest,
@@ -51,6 +52,11 @@ type RawRound = {
   id?: unknown
   cidadeCorreta?: unknown
   curiosidade?: unknown
+  reasonToVisit?: unknown
+  experiences?: unknown
+  travelProfiles?: unknown
+  idealStay?: unknown
+  nearbyCityIds?: unknown
   pergunta?: unknown
   opcoes?: unknown
   distractorCityIds?: unknown
@@ -193,11 +199,23 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
     assertEditorialRound(cityId, cityName, options, correctOptionIndex, hints)
     assertDistractorPool(cityId, distractorCityIds, activeCityIds)
 
+    const reasonToVisit = requiredString(rawRound.reasonToVisit, `reason to visit for ${cityId}`)
+    const experiences = requiredStringArray(rawRound.experiences, `experiences for ${cityId}`)
+    const travelProfiles = travelProfileSchema.array().parse(requiredStringArray(rawRound.travelProfiles, `travel profiles for ${cityId}`))
+    const idealStay = requiredString(rawRound.idealStay, `ideal stay for ${cityId}`)
+    const nearbyCityIds = requiredStringArray(rawRound.nearbyCityIds, `nearby cities for ${cityId}`)
+    assertTourismMetadata(cityId, reasonToVisit, experiences, travelProfiles, idealStay, nearbyCityIds, activeCityIds)
+
     cities.push({
       id: cityId,
       name: cityName,
       question: requiredString(rawRound.pergunta, `question for ${cityId}`),
       curiosity: requiredString(rawRound.curiosidade, `curiosity for ${cityId}`),
+      reasonToVisit,
+      experiences,
+      travelProfiles,
+      idealStay: idealStay as 'bate-volta' | 'um-dia' | 'fim-de-semana',
+      nearbyCityIds,
       options,
       distractorCityIds,
       correctOptionIndex,
@@ -206,7 +224,7 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
     })
   }
 
-  const manifest = contentManifestSchema.parse({ schemaVersion: 1, sourceDigest: input.sourceDigest, cities, assets })
+  const manifest = contentManifestSchema.parse({ schemaVersion: 2, sourceDigest: input.sourceDigest, cities, assets })
   const attributionBundle = attributionBundleSchema.parse({ schemaVersion: 1, sourceDigest: input.sourceDigest, attributions })
   assertRuntimeContract(manifest, attributionBundle)
   const attributionPreviews = createAttributionPreviews(attributionBundle)
@@ -397,6 +415,12 @@ function assertRuntimeContract(manifest: ContentManifest, attributions: Attribut
   if (manifest.cities.some((city) => city.distractorCityIds.length < 4 || new Set(city.distractorCityIds).size !== city.distractorCityIds.length)) throw new Error('Every city must have a varied, unique distractor pool')
   if (manifest.cities.some((city) => city.options[city.correctOptionIndex - 1] !== city.name)) throw new Error('Every city must align the correct answer index with its name')
   if (manifest.cities.some((city) => city.hints.length !== HINT_COUNT)) throw new Error(`Every city must have exactly ${HINT_COUNT} progressive hints`)
+  if (manifest.cities.some((city) => city.experiences.length < 2 || city.experiences.length > 3 || city.travelProfiles.length < 1 || city.travelProfiles.length > 4)) {
+    throw new Error('Every city must have two to three experiences and one to four travel profiles')
+  }
+  if (manifest.cities.some((city) => city.nearbyCityIds.length < 2 || city.nearbyCityIds.length > 4 || new Set(city.nearbyCityIds).size !== city.nearbyCityIds.length || city.nearbyCityIds.includes(city.id) || city.nearbyCityIds.some((nearbyId) => !manifest.cities.some((candidate) => candidate.id === nearbyId)))) {
+    throw new Error('Every city must have two to four unique nearby active cities without self references')
+  }
   if (manifest.cities.some((city) => city.imageIds.some((imageId, order) => {
     const asset = manifest.assets.find((candidate) => candidate.id === imageId)
     return !asset || asset.cityId !== city.id || asset.order !== order
@@ -567,6 +591,30 @@ function assertDistractorPool(cityId: string, distractorCityIds: string[], activ
   if (distractorCityIds.includes(cityId)) throw new Error(`Distractor pool cannot contain its answer for ${cityId}`)
   const unknown = distractorCityIds.find((candidateId) => !activeCityIds.has(candidateId))
   if (unknown) throw new Error(`Unknown distractor city for ${cityId}: ${unknown}`)
+}
+
+function assertTourismMetadata(
+  cityId: string,
+  reasonToVisit: string,
+  experiences: string[],
+  travelProfiles: string[],
+  idealStay: string,
+  nearbyCityIds: string[],
+  activeCityIds: ReadonlySet<string>,
+): void {
+  if (reasonToVisit.length < 12 || !/[.!?]$/.test(reasonToVisit.trim())) {
+    throw new Error(`Reason to visit must be a concise sentence for ${cityId}`)
+  }
+  if (experiences.length < 2 || experiences.length > 3) throw new Error(`Experiences for ${cityId} must contain two to three items`)
+  if (new Set(experiences).size !== experiences.length) throw new Error(`Experiences for ${cityId} must be unique`)
+  if (travelProfiles.length < 1 || travelProfiles.length > 4) throw new Error(`Travel profiles for ${cityId} must contain one to four tags`)
+  if (new Set(travelProfiles).size !== travelProfiles.length) throw new Error(`Travel profiles for ${cityId} must be unique`)
+  if (!['bate-volta', 'um-dia', 'fim-de-semana'].includes(idealStay)) throw new Error(`Unsupported ideal stay for ${cityId}: ${idealStay}`)
+  if (nearbyCityIds.length < 2 || nearbyCityIds.length > 4) throw new Error(`Nearby cities for ${cityId} must contain two to four cities`)
+  if (new Set(nearbyCityIds).size !== nearbyCityIds.length) throw new Error(`Nearby cities for ${cityId} must be unique`)
+  if (nearbyCityIds.includes(cityId)) throw new Error(`Nearby cities cannot include the answer city for ${cityId}`)
+  const unknown = nearbyCityIds.find((nearbyId) => !activeCityIds.has(nearbyId))
+  if (unknown) throw new Error(`Unknown nearby city for ${cityId}: ${unknown}`)
 }
 
 function requiredPositiveInteger(value: unknown, label: string): number {

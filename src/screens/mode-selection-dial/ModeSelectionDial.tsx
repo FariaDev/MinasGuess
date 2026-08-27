@@ -5,6 +5,7 @@ import {
   type ModeSelectionChoice,
   type SelectionCardCopy,
 } from '../mode-copy'
+import { ModeCompass } from '../ModeCompass'
 import styles from './ModeSelectionDial.module.css'
 
 // Promoted from the tactile prototype to the official ModeSelection on 2026-08-20.
@@ -70,7 +71,7 @@ export function ModeSelectionDial({
               data-mode={selectedId}
             >
               <div className={styles.dialFace} aria-hidden="true">
-                <div className={styles.pointer} />
+                <ModeCompass className={styles.compass} />
                 <div className={styles.hub}><span>MG</span></div>
               </div>
               <div className={styles.lowerStops} aria-hidden="true" />

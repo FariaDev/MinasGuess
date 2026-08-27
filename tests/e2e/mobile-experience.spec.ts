@@ -23,6 +23,13 @@ test('keeps Home compact, ordered, and horizontally contained across phone viewp
     expect(orderedTops[0]).toBeLessThan(orderedTops[1]!)
 
     const manifesto = page.getByTestId('home-manifesto')
+    const routes = page.getByTestId('home-route-gallery')
+    const routeStory = page.getByTestId('home-route-gallery-story')
+    const gallery = routes.getByRole('list', { name: 'Rotas temáticas em fotografias' })
+    await expect(routes).toBeVisible()
+    await expect(gallery.locator('picture')).toHaveCount(5)
+    await expect.poll(() => gallery.evaluate((rail) => rail.scrollWidth > rail.clientWidth)).toBe(true)
+    await expect.poll(() => routeStory.evaluate((story) => story.scrollWidth <= story.clientWidth + 1)).toBe(true)
     await expect(manifesto).toBeVisible()
     await expect(manifesto.getByRole('heading', { name: 'Toda cidade deixa pistas.' })).toBeVisible()
     await expect(manifesto.locator('picture')).toHaveCount(1)
@@ -34,6 +41,27 @@ test('keeps Home compact, ordered, and horizontally contained across phone viewp
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/?screen=home')
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3_800)
+})
+
+test('keeps the active route name visible when the Cinco caminhos section enters the viewport', async ({ page }) => {
+  for (const viewport of [{ width: 360, height: 740 }, { width: 873, height: 536 }]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/?screen=home#atlas-rotas')
+    await page.evaluate(() => {
+      const section = document.querySelector<HTMLElement>('[data-testid="home-route-gallery"]')
+      const header = document.querySelector<HTMLElement>('header')
+      document.documentElement.style.scrollBehavior = 'auto'
+      if (section) {
+        section.scrollIntoView({ block: 'start' })
+        window.scrollBy(0, -(header?.offsetHeight ?? 0))
+      }
+    })
+
+    await expect.poll(() => page.getByTestId('home-route-gallery-aguas').evaluate((card) => {
+      const routeName = card.querySelector('strong')
+      return Boolean(routeName && routeName.getBoundingClientRect().bottom <= window.innerHeight - 8)
+    })).toBe(true)
+  }
 })
 
 test('keeps low screens usable and gives the mobile Quiz a sticky, large-photo flow', async ({ page }) => {

@@ -70,9 +70,9 @@ export const CUSTOM_CARD: SelectionCardCopy = {
   label: 'Personalizado',
   eyebrow: 'Modo Personalizado',
   cardTitle: 'Você monta as regras',
-  cardSummary: 'Solo ou 1 vs 1: escolha rodadas, tempo, dicas e fotos.',
-  shortFacts: ['solo ou 1v1', 'rodadas e tempo', 'até melhor de 7'],
-  playLabel: 'Montar partida',
+  cardSummary: 'Solo ou 1 vs 1: escolha uma rota, paradas, tempo, dicas e fotos.',
+  shortFacts: ['solo ou 1v1', 'rotas e paradas', 'até melhor de 7'],
+  playLabel: 'Montar rota',
   tier: 'secondary',
 }
 

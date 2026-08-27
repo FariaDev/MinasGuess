@@ -1,0 +1,291 @@
+.routeSection {
+  --paper: var(--color-limestone);
+  --ink: var(--color-ink);
+  --green: var(--color-folha);
+  --sun: var(--color-latao);
+  --clay: var(--color-barro);
+  --cream: var(--color-papel);
+  position: relative;
+  display: grid;
+  gap: clamp(2.2rem, 4vw, 3.75rem);
+  width: min(96rem, 100%);
+  margin-inline: auto;
+  padding: clamp(4rem, 8vw, 7rem) max(1rem, 5vw) clamp(5.5rem, 10vw, 8rem);
+  overflow: hidden;
+  scroll-margin-block-start: 5.15rem;
+  border-block-start: 1px solid color-mix(in oklch, var(--ink) 18%, transparent);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.eyebrow,
+.routeKicker {
+  color: var(--color-content-secondary);
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.galleryIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 0.55fr);
+  align-items: end;
+  gap: clamp(2rem, 8vw, 8rem);
+}
+
+.galleryIntro > div {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.galleryIntro h2,
+.galleryStory h3 {
+  margin: 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-weight: 400;
+}
+
+.galleryIntro h2 {
+  max-width: 49rem;
+  font-size: clamp(3.2rem, 6vw, 5.6rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.galleryIntro > p {
+  max-width: 32rem;
+  margin: 0 0 0.4rem;
+  color: var(--green);
+  font-size: 1.04rem;
+  line-height: 1.55;
+}
+
+.destinationGallery {
+  display: flex;
+  align-items: start;
+  gap: clamp(0.9rem, 1.5vw, 1.35rem);
+  margin-inline-end: calc(-1 * max(1rem, 5vw));
+  margin-block: 0;
+  padding: 0.35rem max(1rem, 5vw) 0.8rem 0.25rem;
+  overflow-x: auto;
+  scroll-padding-inline: 0.25rem max(1rem, 5vw);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.destinationGallery::-webkit-scrollbar { display: none; }
+
+.destinationItem {
+  flex: 0 0 clamp(10.5rem, 13.5vw, 13rem);
+  min-width: 0;
+  scroll-snap-align: center;
+  transition: flex-basis 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.destinationItem[data-active="true"] { flex-basis: clamp(23rem, 31vw, 29rem); }
+
+.destination {
+  display: grid;
+  width: 100%;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.destinationPhoto {
+  display: block;
+  height: clamp(22rem, 35vw, 31rem);
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--cream);
+  box-shadow: 3px 3px 0 color-mix(in oklch, var(--ink) 88%, transparent);
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out;
+}
+
+.destinationPhoto picture,
+.destinationPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.destinationPhoto img {
+  object-fit: cover;
+  object-position: var(--object-position);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.destination:hover .destinationPhoto {
+  box-shadow: 5px 5px 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+.destination:hover img { transform: scale(1.018); }
+
+.destinationCaption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding-inline: 0.15rem;
+}
+
+.destinationCaption > span:first-child {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.destinationCaption strong {
+  color: var(--ink);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.destinationCaption small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.destinationArrow {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--ink) 28%, transparent);
+  border-radius: 50%;
+  color: var(--green);
+  font-size: 0.9rem;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.destinationItem[data-active="true"] .destinationCaption strong { color: var(--ink); }
+.destinationItem[data-active="true"] .destinationArrow { border-color: var(--sun); background: var(--sun); color: var(--ink); }
+.destination:focus-visible { outline: none; }
+.destination:focus-visible .destinationArrow { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.galleryStory {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.55fr) minmax(20rem, 1fr) auto;
+  align-items: end;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  padding-block-start: clamp(1.1rem, 2.5vw, 2rem);
+  border-block-start: 1px solid color-mix(in oklch, var(--ink) 18%, transparent);
+  animation: gallery-reveal 220ms ease-out both;
+}
+
+.galleryStoryTitle,
+.galleryStoryCopy { display: grid; }
+.galleryStoryTitle { gap: 0.35rem; }
+.galleryStoryCopy { gap: 0.4rem; }
+.galleryStoryTitle h3 { font-size: clamp(2.5rem, 4.5vw, 4rem); line-height: 0.9; }
+.galleryStoryCopy p,
+.galleryStoryCopy span { margin: 0; line-height: 1.5; }
+.galleryStoryCopy p { color: var(--ink); font-size: 1.02rem; font-weight: 750; }
+.galleryStoryCopy span { color: var(--color-content-secondary); font-size: 0.86rem; }
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 52px;
+  padding-inline: 1.25rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sun);
+  box-shadow: 5px 5px 0 var(--ink);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 850;
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out, transform 180ms ease-out;
+}
+
+.primaryButton:hover {
+  background: color-mix(in oklch, var(--sun) 72%, var(--cream));
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(3px, 3px);
+}
+
+.primaryButton:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+
+@keyframes gallery-reveal {
+  from { transform: translateY(0.45rem); }
+  to { transform: translateY(0); }
+}
+
+@media (max-width: 68rem) {
+  .galleryStory { grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1fr); }
+  .galleryStory .primaryButton { grid-column: 1 / -1; justify-self: start; }
+}
+
+@media (max-width: 50rem) {
+  .routeSection {
+    gap: clamp(1.5rem, 4vw, 2.2rem);
+    padding-block-start: clamp(2.6rem, 8vw, 3.75rem);
+  }
+  .galleryIntro { grid-template-columns: 1fr; align-items: start; gap: 0.9rem; }
+  .galleryIntro > p { max-width: 34rem; }
+  .destinationGallery {
+    gap: 0.8rem;
+    margin-inline: calc(-1 * max(1rem, 5vw));
+    padding: 0.4rem max(1rem, 5vw) 1rem;
+    scroll-snap-type: x mandatory;
+  }
+  .destinationItem,
+  .destinationItem[data-active="true"] { flex: 0 0 min(76vw, 23rem); }
+  .destinationItem[data-active="true"] { order: -1; }
+  .destinationPhoto { height: clamp(15rem, 78vw, 22rem); }
+  .destinationCaption strong { font-size: 1.75rem; }
+  .galleryStory { grid-template-columns: 1fr; align-items: start; gap: 1.25rem; }
+  .galleryStory .primaryButton { grid-column: auto; width: 100%; }
+}
+
+@media (max-width: 34rem) {
+  .routeSection {
+    gap: 1.1rem;
+    padding-block: 2.5rem 4rem;
+  }
+  .galleryIntro h2 { font-size: clamp(2.65rem, 12vw, 3.45rem); }
+  .galleryIntro > p { font-size: 0.95rem; line-height: 1.45; }
+  .destinationItem,
+  .destinationItem[data-active="true"] { flex-basis: min(74vw, 20rem); }
+  .destinationPhoto { height: clamp(13.75rem, 67vw, 17rem); }
+  .destinationCaption strong { font-size: 1.55rem; }
+}
+
+@media (min-width: 43rem) and (max-height: 48rem) {
+  .routeSection { gap: 0.75rem; padding-block: 1.25rem 2.5rem; }
+  .galleryIntro h2 { font-size: clamp(2.5rem, 5vw, 3.4rem); }
+  .galleryIntro > p { font-size: 0.92rem; line-height: 1.4; }
+  .destinationPhoto { height: clamp(10.5rem, 33vh, 13rem); }
+  .destinationCaption strong { font-size: 1.45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galleryStory { animation: none; }
+  .primaryButton,
+  .destinationItem,
+  .destinationPhoto,
+  .destination img { transition: none; }
+  .primaryButton:hover,
+  .destination:hover .destinationPhoto { transform: none; }
+}

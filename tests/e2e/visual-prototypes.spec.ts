@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 
 const screens = [
-  { id: 'home', heading: /Reconhece Minas só de olhar/i },
+  { id: 'home', heading: /Reconheça a cidade\. encontre o próximo lugar/i },
   { id: 'quiz', heading: /Onde é esse lugar/i },
   { id: 'result', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },
 ] as const

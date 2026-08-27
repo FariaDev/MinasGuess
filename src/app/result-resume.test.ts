@@ -58,4 +58,13 @@ describe('result resume history', () => {
       minasguessResult: { version: 1, result, resultId: 'attempt-42' },
     }, appContent)).toBeNull()
   })
+
+  it('preserves a valid thematic pool for replay after a result deep-link', () => {
+    const cityPool = appContent.cities.slice(0, 9).map((city) => city.id)
+    const resumed = readResumableResult('?screen=result', {
+      minasguessResult: { version: 1, result: { ...result, cityPool }, resultId: 'attempt-route' },
+    }, appContent)
+
+    expect(resumed?.state.result.cityPool).toEqual(cityPool)
+  })
 })

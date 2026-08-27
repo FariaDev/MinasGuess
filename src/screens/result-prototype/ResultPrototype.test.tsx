@@ -52,7 +52,7 @@ describe('Result prototype board', () => {
     expect(scoreNode()).toHaveTextContent(String(preview.score))
     expect(screen.getByTestId('result-prototype-seal')).toHaveTextContent('MG')
     if (cityInitials !== 'MG') expect(screen.getByTestId('result-prototype-seal')).not.toHaveTextContent(cityInitials)
-    expect(screen.getByRole('button', { name: 'Jogar novamente' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Refazer rota' })).toBeVisible()
     expect(screen.getByTestId('result-prototype-route').querySelectorAll('li')).toHaveLength(preview.cityOrder.length)
     expect(screen.queryByRole('link', { name: 'Saiba mais' })).not.toBeInTheDocument()
     for (const city of routeCities) {
@@ -123,7 +123,7 @@ describe('Result prototype board', () => {
 
     expect(screen.getByTestId('result-prototype-celebration').querySelectorAll('i')).toHaveLength(14)
     const actions = within(screen.getByTestId('result-prototype-actions'))
-    expect(actions.getByRole('button', { name: 'Jogar novamente' })).toBeVisible()
+    expect(actions.getByRole('button', { name: 'Refazer rota' })).toBeVisible()
     expect(actions.getByRole('button', { name: 'Ver coleção' })).toBeVisible()
   })
 

@@ -1,5 +1,7 @@
 /** Public contact address for MinasGuess (mailto links in Home / Credits). */
 export const CONTACT_EMAIL = 'fariadev147@hotmail.com'
+export const PLANNING_LINK_LABEL = 'Planejar no portal oficial de Minas Gerais'
+export const PLANNING_ACCESS_WARNING = 'Consulte acesso, horários e condições antes de sair.'
 
 const DEFAULT_CONTACT_SUBJECT = 'MinasGuess — contato'
 
@@ -25,4 +27,16 @@ export function cityLearnMoreUrl(cityName: string): string {
     go: 'Go',
   })
   return `https://pt.wikipedia.org/wiki/Special:Search?${params.toString()}`
+}
+
+/**
+ * Official Minas Gerais tourism portal destination page.
+ * Content ids already use the same stable, accent-free slugs as the portal.
+ */
+export function cityPlanningUrl(cityId: string): string {
+  const slug = cityId.trim().toLowerCase()
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    return 'https://www.minasgerais.com.br/pt/destinos'
+  }
+  return `https://www.minasgerais.com.br/pt/destinos/${slug}`
 }

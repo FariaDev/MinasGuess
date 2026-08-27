@@ -19,7 +19,7 @@ describe('generated MinasGuess content', () => {
     expect(manifest.assets).toHaveLength(100)
     expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(50)
     expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(manifest.assets.length)
-    expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length >= 2 && city.imageIds.length <= 4 && city.curiosity.length > 0)).toBe(true)
+    expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length >= 2 && city.imageIds.length <= 4 && city.curiosity.length > 0 && city.reasonToVisit.endsWith('.') && city.experiences.length >= 2 && city.experiences.length <= 3 && city.travelProfiles.length >= 1 && city.travelProfiles.length <= 4 && ['bate-volta', 'um-dia', 'fim-de-semana'].includes(city.idealStay) && city.nearbyCityIds.length >= 2 && city.nearbyCityIds.length <= 4 && new Set(city.nearbyCityIds).size === city.nearbyCityIds.length && !city.nearbyCityIds.includes(city.id) && city.nearbyCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)))).toBe(true)
     expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)
     expect(manifest.assets.every((asset) => asset.width === 1290 && asset.height === 1006)).toBe(true)
   })
@@ -37,6 +37,15 @@ describe('generated MinasGuess content', () => {
   it('carries the oracle curiosity into the derived editorial manifest', () => {
     expect(manifest.cities.find((city) => city.id === 'santa-rita-do-sapucai')?.curiosity).toContain('Santuário de Santa Rita de Cássia')
     expect(manifest.cities.every((city) => city.curiosity.trim().length > 0)).toBe(true)
+  })
+
+  it('carries concise tourism metadata for every city', () => {
+    expect(manifest.schemaVersion).toBe(2)
+    expect(manifest.cities.every((city) => city.reasonToVisit.trim().length > 0 && city.experiences.every((experience) => experience.trim().length > 0) && city.travelProfiles.every((profile) => profile.trim().length > 0))).toBe(true)
+    expect(manifest.cities.find((city) => city.id === 'capitolio')).toMatchObject({
+      idealStay: 'fim-de-semana',
+      nearbyCityIds: expect.arrayContaining(['guape', 'passos']),
+    })
   })
 
   it('keeps a reviewable attribution entry for every published asset', () => {

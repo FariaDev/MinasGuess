@@ -10,6 +10,7 @@ import type { BackupImportResult } from '../persistence/backup'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
 import { SECRET_CATALOG, type SecretsProgress } from '../persistence/secrets'
 import type { TravelProgress } from '../persistence/travel-stamp'
+import type { CityTravelIntent, TravelIntentProgress } from '../persistence/travel-intent'
 import { selectReviewCities, type ReviewCity } from '../persistence/review-cities'
 import type { ReplayProfile } from '../persistence/replay-profile'
 import { CityNotebook } from './CityNotebook'
@@ -33,11 +34,14 @@ const STAMP_FILTERS: readonly { id: StampFilter; label: string }[] = [
   { id: 'bloqueadas', label: 'Bloqueadas' },
 ]
 
+const EMPTY_TRAVEL_INTENT: TravelIntentProgress = { version: 1, intents: {} }
+
 /** The approved Album direction, backed by this browser's real progress. */
 export function Collection({
   content,
   fetimons,
   travel,
+  travelIntent = EMPTY_TRAVEL_INTENT,
   achievements,
   secrets,
   replayProfile,
@@ -45,10 +49,12 @@ export function Collection({
   backup,
   onBack,
   onPlay,
+  onTravelIntentChange = () => undefined,
 }: Readonly<{
   content: ContentManifest
   fetimons: FetimonCollectionProgress
   travel: TravelProgress
+  travelIntent?: TravelIntentProgress
   achievements: AchievementProgress
   secrets: SecretsProgress
   replayProfile?: ReplayProfile
@@ -56,6 +62,7 @@ export function Collection({
   backup?: CollectionBackupPort
   onBack: () => void
   onPlay: () => void
+  onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
 }>) {
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
   const [stampFilter, setStampFilter] = useState<StampFilter>('todas')
@@ -116,6 +123,11 @@ export function Collection({
       onFilter={setStampFilter}
       onOpen={openCity}
     />
+    <MyRouteChapter
+      content={content}
+      travelIntent={travelIntent}
+      onOpen={openCity}
+    />
     {reviewCities.length > 0 ? <ReviewChapter
       content={content}
       reviewCities={reviewCities}
@@ -133,7 +145,65 @@ export function Collection({
       onCancel={() => { setPendingRestoreFile(null); setBackupStatus(null) }}
       onChooseFile={handleRestoreFileChosen}
     /> : null}
-    {selectedEntry ? <CityNotebook entry={selectedEntry} onClose={closeNotebook} /> : null}
+    {selectedEntry ? <CityNotebook
+      entry={selectedEntry}
+      intent={travelIntent.intents[selectedEntry.id] ?? null}
+      stampUnlocked={Boolean(travel.discoveredCities[selectedEntry.id])}
+      onIntentChange={(intent) => onTravelIntentChange(selectedEntry.id, intent)}
+      onClose={closeNotebook}
+    /> : null}
+  </section>
+}
+
+export function MyRouteChapter({
+  content,
+  travelIntent,
+  onOpen,
+}: Readonly<{
+  content: ContentManifest
+  travelIntent: TravelIntentProgress
+  onOpen: (cityId: string, trigger: HTMLButtonElement) => void
+}>) {
+  const planned = content.cities.filter((city) => travelIntent.intents[city.id] === 'want-to-visit')
+  const visited = content.cities.filter((city) => travelIntent.intents[city.id] === 'visited')
+  const marked = [...planned, ...visited]
+
+  return <section className={styles.reviewSection} aria-labelledby="collection-my-route-title" data-testid="collection-my-route">
+    <div className={styles.sectionHeading}>
+      <div>
+        <p className={styles.eyebrow}>Planos que nasceram no jogo</p>
+        <h2 id="collection-my-route-title">Minha rota</h2>
+      </div>
+      <strong aria-label={`${marked.length} cidades marcadas na sua rota`}>{marked.length}</strong>
+    </div>
+    <p className={styles.myRouteSummary}>
+      {marked.length > 0
+        ? `${planned.length} ${planned.length === 1 ? 'cidade entrou' : 'cidades entraram'} nos seus planos · ${visited.length} ${visited.length === 1 ? 'já conhecida' : 'já conhecidas'}.`
+        : 'Marque “Quero conhecer” ou “Já conheço” depois de uma parada para montar sua rota pessoal.'}
+    </p>
+    {marked.length > 0 ? <ul className={styles.reviewGrid} data-testid="collection-my-route-list">
+      {marked.map((city) => {
+        const intent = travelIntent.intents[city.id]
+        const intentLabel = intent === 'visited' ? 'Já conheço' : 'Quero conhecer'
+        const media = currentClueMedia(content, city.id)
+        return <li key={city.id} data-route-city={city.id} data-travel-intent={intent}>
+          <button
+            aria-haspopup="dialog"
+            aria-label={`Abrir planejamento de ${city.name}, ${intentLabel}`}
+            className={styles.reviewCard}
+            onClick={(event) => onOpen(city.id, event.currentTarget)}
+            type="button"
+          >
+            <span className={styles.reviewPhoto}><ResponsiveImage alt="" media={media} sizes="(max-width: 42rem) 78vw, 18rem" /></span>
+            <span className={styles.reviewCopy}>
+              <strong>{city.name}</strong>
+              <small>{city.reasonToVisit}</small>
+              <span>{intentLabel} · Abrir planejamento</span>
+            </span>
+          </button>
+        </li>
+      })}
+    </ul> : null}
   </section>
 }
 
@@ -286,7 +356,7 @@ export function ReviewChapter({
   return <section className={styles.reviewSection} aria-labelledby="collection-review-title" data-testid="collection-review-cities">
     <div className={styles.sectionHeading}>
       <div>
-        <p className={styles.eyebrow}>Aprenda com suas rodadas</p>
+        <p className={styles.eyebrow}>Aprenda com suas rotas</p>
         <h2 id="collection-review-title">Cidades para revisar</h2>
       </div>
       <span className={styles.reviewCount}>{visibleReviewCities.length}</span>

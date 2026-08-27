@@ -7,6 +7,7 @@ import { createReplayProfileRepository } from '../persistence/replay-profile'
 import { createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
 import { createTravelStampRepository } from '../persistence/travel-stamp'
+import { createTravelIntentRepository } from '../persistence/travel-intent'
 import type { GameClock, GameRng } from '../game-core'
 import { createGameSession, type GameSession } from './session'
 
@@ -35,6 +36,7 @@ export type AppRuntime = Readonly<{
   date: () => string
   fetimons: ReturnType<typeof createFetimonCollectionRepository>
   travel: ReturnType<typeof createTravelStampRepository>
+  travelIntent: ReturnType<typeof createTravelIntentRepository>
   achievements: ReturnType<typeof createAchievementRepository>
   replayProfile: ReturnType<typeof createReplayProfileRepository>
   secrets: ReturnType<typeof createSecretsRepository>
@@ -60,6 +62,7 @@ export function createAppRuntime(overrides: AppDependencies): AppRuntime {
     // Collection repos always use real storage; preview routes suppress writes via suppressPersistence.
     fetimons: createFetimonCollectionRepository(storage),
     travel: createTravelStampRepository(storage, appContent.cities.length),
+    travelIntent: createTravelIntentRepository(storage),
     achievements: createAchievementRepository(storage),
     replayProfile,
     secrets: createSecretsRepository(storage),

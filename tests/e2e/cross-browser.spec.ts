@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('runs the public Home, Credits and first Classic answer flow', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: /Reconhece Minas só de olhar/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
   await expect(page.locator('[data-testid="atlas-clue-viewer"] [data-active="true"] img')).toHaveJSProperty('complete', true)
 
   await page.getByRole('button', { name: 'Créditos, fontes e licenças' }).click()

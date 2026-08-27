@@ -26,12 +26,15 @@ export function reduceGame(state: GameState, event: GameEvent, content: ContentM
       // Allow from result so multi-leg flows (competition) can boot the next match
       // without an intermediate home — mid-round start stays rejected.
       const rules = resolveStartRules(event.mode, event.rules)
+      const cityPool = resolveCityPool(event.cityPool, content, rules?.cityCount ?? 0)
       if (!canStartMatch(state)
         || (event.mode !== 'classic' && event.mode !== 'challenge')
         || rules === null
+        || (event.cityPool !== undefined && cityPool === null)
+        || (cityPool !== undefined && cityPool !== null && !event.cityOrder.every((cityId, index) => cityPool[index] === cityId))
         || !validCityOrder(event.cityOrder, content, rules.cityCount)) return state
       const roundPlans = resolveRoundPlans(event.roundPlans, content, event.cityOrder, rules)
-      return roundPlans ? activeRound(event.mode, rules, event.cityOrder, roundPlans, event.atMs) : state
+      return roundPlans ? activeRound(event.mode, rules, event.cityOrder, roundPlans, event.atMs, cityPool ?? undefined) : state
     }
     case 'tick':
       return state.phase === 'active-round' || state.phase === 'answered-feedback' ? tick(state, event.deltaMs, event.atMs) : state
@@ -50,9 +53,12 @@ export function reduceGame(state: GameState, event: GameEvent, content: ContentM
     case 'replay': {
       if (!isResult(state)) return state
       const rules = event.rules && isValidMatchRules(event.rules) ? event.rules : state.result.rules
-      if (!validCityOrder(event.cityOrder, content, rules.cityCount)) return state
+      const cityPool = resolveCityPool(event.cityPool, content, rules.cityCount)
+      if (!validCityOrder(event.cityOrder, content, rules.cityCount)
+        || (event.cityPool !== undefined && cityPool === null)
+        || (cityPool !== undefined && cityPool !== null && !event.cityOrder.every((cityId, index) => cityPool[index] === cityId))) return state
       const roundPlans = resolveRoundPlans(event.roundPlans, content, event.cityOrder, rules)
-      return roundPlans ? activeRound(state.result.mode, rules, event.cityOrder, roundPlans, event.atMs) : state
+      return roundPlans ? activeRound(state.result.mode, rules, event.cityOrder, roundPlans, event.atMs, cityPool ?? undefined) : state
     }
     case 'home':
       return { phase: 'menu' }
@@ -80,11 +86,13 @@ function activeRound(
   cityOrder: readonly string[],
   roundPlans: readonly RoundPlan[],
   nowMs: number,
+  cityPool?: readonly string[],
 ): ActiveRoundState {
   return {
     phase: 'active-round',
     mode,
     rules,
+    ...(cityPool === undefined ? {} : { cityPool: [...cityPool] }),
     cityOrder: [...cityOrder],
     roundPlans: roundPlans.map((plan) => ({ ...plan, options: [...plan.options] })),
     roundIndex: 0,
@@ -212,6 +220,7 @@ function result(state: ActiveRoundState | AnsweredFeedbackState, status: GameRes
   const gameResult: GameResult = {
     mode: state.mode,
     rules: state.rules,
+    ...(state.cityPool === undefined ? {} : { cityPool: [...state.cityPool] }),
     status,
     cityOrder: [...state.cityOrder],
     score: state.score + bonus,
@@ -241,6 +250,20 @@ function validCityOrder(cityOrder: readonly string[], content: ContentManifest, 
   return cityOrder.length === cityCount
     && new Set(cityOrder).size === cityCount
     && cityOrder.every((cityId) => content.cities.some((city) => city.id === cityId))
+}
+
+function resolveCityPool(
+  cityPool: readonly string[] | undefined,
+  content: ContentManifest,
+  cityCount: number,
+): readonly string[] | null | undefined {
+  if (cityPool === undefined) return undefined
+  const catalogIds = new Set(content.cities.map((city) => city.id))
+  return cityPool.length >= cityCount
+    && new Set(cityPool).size === cityPool.length
+    && cityPool.every((cityId) => catalogIds.has(cityId))
+    ? [...cityPool]
+    : null
 }
 
 function isResult(state: GameState): state is Extract<GameState, { result: GameResult }> {
