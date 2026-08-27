@@ -72,7 +72,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
       await expect.poll(() => item.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(15)
     }
   }
-  await expect(page.getByTestId('home-observation-eye')).toBeVisible()
+  await expect(page.getByTestId('home-observation-eye')).toHaveCount(0)
   const heroImages = page.getByTestId('atlas-clue-viewer').locator('img')
   await expect(heroImages).toHaveCount(1)
   const photoCards = page.getByTestId('atlas-clue-viewer').locator('figure')

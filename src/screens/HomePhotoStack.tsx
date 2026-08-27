@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { ClueMedia } from '../content/asset-loader'
-import { HomeObservationEye } from './HomeObservationEye'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './HomePhotoStack.module.css'
 
@@ -122,7 +121,6 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     onMouseEnter={() => setPointerInside(true)}
     onMouseLeave={() => setPointerInside(false)}
   >
-    <HomeObservationEye className={styles.observationEye} pupilClassName={styles.observationPupil} />
     <div className={styles.stackCards} data-cycling={cycling !== null}>
       {clues.map((clue, index) => {
         const isActive = safeActiveIndex === index
@@ -146,11 +144,11 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
           >
             {shouldRenderPhoto ? <ResponsiveImage
               alt={isActive ? clue.alt : ''}
-              fetchPriority={index === 0 ? 'high' : 'auto'}
+              decoding={isActive ? 'sync' : 'async'}
+              fetchPriority={isActive ? 'high' : 'auto'}
               loading={isActive ? 'eager' : 'lazy'}
               media={clue}
               objectPosition={index === 0 ? '56% 44%' : '50% 50%'}
-              preferredFormat="webp"
               sizes="(max-width: 48rem) 100vw, 54vw"
             /> : <span aria-hidden="true" className={styles.photoPlaceholder} />}
             {isActive && showInteractionCue ? <span

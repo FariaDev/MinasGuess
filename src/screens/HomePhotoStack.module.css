@@ -3,28 +3,6 @@
   min-height: min(67vh, 43rem);
 }
 
-.observationEye {
-  position: absolute;
-  z-index: 12;
-  inset: -2.25rem 1rem auto auto;
-  width: clamp(6rem, 12vw, 8.5rem);
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(0 0.45rem 0.45rem color-mix(in oklch, var(--ink) 18%, transparent));
-}
-
-.observationPupil {
-  transform-origin: 90px 56px;
-  animation: observation-glance 3.2s cubic-bezier(0.77, 0, 0.175, 1) 800ms infinite;
-}
-
-@keyframes observation-glance {
-  0%, 18%, 100% { transform: translateX(0); }
-  7% { transform: translateX(-7px); }
-  13% { transform: translateX(7px); }
-}
-
 .stackCards {
   position: relative;
   height: 100%;
@@ -227,11 +205,6 @@
     width: 3.125rem;
     height: 3.125rem;
   }
-
-  .observationEye {
-    inset: -1.1rem 0.55rem auto auto;
-    width: 5.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -240,5 +213,4 @@
   }
 
   .photoInteractionCue { display: none; }
-  .observationPupil { animation: none; }
 }
