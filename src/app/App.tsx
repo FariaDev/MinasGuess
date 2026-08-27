@@ -7,8 +7,8 @@ import { shouldGrantFetimonFreeHint } from '../collectibles/fetimon-reward'
 import {
   type CompetitionSetup as CompetitionSetupValue,
 } from '../competition'
-import { canApplyFetimonFreeHint, currentCity, THEMATIC_ROUTES, thematicRouteById, type ThematicRouteId } from '../game-core'
-import type { GameEvent, GameMode, GameState } from '../game-core'
+import { canApplyFetimonFreeHint, currentCity, THEMATIC_ROUTES, thematicRouteById, thematicRouteForCityPool, type ThematicRouteId } from '../game-core'
+import type { GameEvent, GameMode, GameResult, GameState } from '../game-core'
 import { createProgressBackupCommands } from './commands/progress-backup'
 import { createBackupReminderRepository } from '../persistence/backup-reminder'
 import { customRankingStorageKey } from '../persistence/ranking'
@@ -174,7 +174,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   /** Ranking stays off only for competition legs. */
   const skipRankingRef = useRef(false)
   /** Personalizado solo ranks only against matches with the same rules. */
-  const rankingStorageKeyRef = useRef<string | null>(null)
+  const rankingStorageKeyRef = useRef<string | null>(rankingStorageKeyForResumedResult(initialResultRoute.resume?.state.result))
   /** Competition legs bypass the cinematic result; solo matches keep the journey. */
   const [cinematicResult, setCinematicResult] = useState(() => initialResultRoute.resume === null)
   const resultPreviewRef = useRef(initialResultRoute.preview || initialResultRoute.prototype !== null)
@@ -713,6 +713,12 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
         />}
     </DeferredScreen> : null}
   </ScreenShell>
+}
+
+function rankingStorageKeyForResumedResult(result: GameResult | undefined): string | null {
+  if (!result?.cityPool) return null
+  const thematicRoute = thematicRouteForCityPool(result.cityPool)
+  return customRankingStorageKey(result.mode, result.rules, thematicRoute?.id)
 }
 
 function DeferredScreen({ children }: Readonly<{ children: ReactNode }>) {

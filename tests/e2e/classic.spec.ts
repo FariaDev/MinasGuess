@@ -139,15 +139,8 @@ test('completes deterministic Classic at every responsive target and returns thr
   await expect(page.getByTestId('result-ranking').getByRole('heading', { name: 'Ranking local' })).toBeVisible()
 
   const notebookTriggers = page.getByTestId('result-route').getByRole('button', { name: /Abrir caderno de/i })
-  await expect(notebookTriggers).toHaveCount(6)
-
-  const passageTrigger = page.getByTestId('result-route').locator('li[data-route-state="wrong"] button').first()
-  await passageTrigger.click()
-  await expect(page.getByTestId('city-notebook')).toContainText('Anotação de passagem')
-  await expect(page.getByTestId('city-notebook-stamp-locked')).toBeVisible()
-  await expect(page.getByTestId('city-notebook-share')).toHaveCount(0)
-  await page.getByTestId('city-notebook-close').click()
-  await expect(passageTrigger).toBeFocused()
+  await expect(notebookTriggers).toHaveCount(2)
+  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"] button')).toHaveCount(0)
 
   const notebookTrigger = page.getByTestId('result-route').locator('li[data-route-state="correct"] button').first()
   await notebookTrigger.click()

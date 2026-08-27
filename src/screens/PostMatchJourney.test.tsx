@@ -186,6 +186,45 @@ describe('PostMatchJourney', () => {
     expect(onContinue).toHaveBeenCalledOnce()
   })
 
+  it('boosts the route when the player touches the final city list', async () => {
+    setReducedMotion(false)
+    let timestamp = 0
+    const frames: FrameRequestCallback[] = []
+    const requestFrame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      timestamp += 1_000
+      callback(timestamp)
+      return timestamp
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
+    render(<PostMatchJourney model={buildJourney()} onContinue={vi.fn()} />)
+
+    const viewport = screen.getByTestId('journey-viewport')
+    for (const postId of ['hits', 'ranking', 'summary', 'missed-cities']) {
+      await act(async () => {
+        fireEvent.pointerDown(viewport, { button: 0 })
+        await flushMicrotasks()
+      })
+      expect(screen.getByTestId(`journey-post-${postId}`)).not.toHaveAttribute('aria-hidden')
+    }
+
+    requestFrame.mockImplementation((callback) => {
+      frames.push(callback)
+      return frames.length
+    })
+    const missedList = screen.getByRole('list', { name: 'Cidades erradas ou sem resposta' })
+    Object.defineProperty(missedList, 'scrollHeight', { configurable: true, value: 1_000 })
+    Object.defineProperty(missedList, 'clientHeight', { configurable: true, value: 240 })
+    await act(async () => {
+      fireEvent.pointerDown(viewport, { button: 0 })
+      await flushMicrotasks()
+    })
+    expect(viewport).toHaveAttribute('data-journey-interaction', 'scrolling')
+
+    fireEvent.pointerDown(missedList, { button: 0 })
+    expect(viewport).toHaveAttribute('data-journey-speed', 'boosted')
+  })
+
   it('can skip the presentation immediately and remains idempotent', () => {
     setReducedMotion(false)
     const onContinue = vi.fn()
