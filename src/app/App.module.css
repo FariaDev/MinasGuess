@@ -73,7 +73,7 @@
   font-weight: 700;
 }
 
-@media (min-width: 43rem) and (max-height: 48rem) {
+@media (min-width: 43rem) and (max-width: 61.999rem) and (max-height: 48rem) {
   .appShell[data-screen="quiz"] {
     block-size: auto;
     min-block-size: 100dvh;

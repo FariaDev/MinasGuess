@@ -72,7 +72,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
       await expect.poll(() => item.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(15)
     }
   }
-  await expect(page.locator('svg')).toHaveCount(0)
+  await expect(page.getByTestId('home-observation-eye')).toBeVisible()
   const heroImages = page.getByTestId('atlas-clue-viewer').locator('img')
   await expect(heroImages).toHaveCount(1)
   const photoCards = page.getByTestId('atlas-clue-viewer').locator('figure')
@@ -131,6 +131,7 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await page.getByRole('button', { name: 'Jogar agora' }).first().click()
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-dial')).toBeVisible()
+  await expect(page.getByTestId('mode-compass')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Escolha o modo' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Clássico' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('tab', { name: 'Desafio' })).toBeVisible()

@@ -8,6 +8,7 @@ describe('ModeSelection', () => {
   it('shows an index of four modes and a Classic sheet by default', () => {
     render(<ModeSelection onSelect={vi.fn()} onBack={vi.fn()} />)
     expect(screen.getByTestId('mode-dial')).toBeInTheDocument()
+    expect(screen.getByTestId('mode-compass')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Clássico' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Desafio' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tab', { name: 'Competição' })).toBeInTheDocument()

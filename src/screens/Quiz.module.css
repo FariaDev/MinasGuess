@@ -1317,7 +1317,7 @@
   }
 }
 
-@media (min-width: 43rem) and (max-height: 48rem) {
+@media (min-width: 43rem) and (max-width: 61.999rem) and (max-height: 48rem) {
   .screen {
     gap: 0.45rem;
     min-height: calc(100dvh - 0.75rem);
@@ -1347,7 +1347,7 @@
   .continueStatus { min-height: 44px; font-size: 0.875rem; }
 }
 
-@media (min-width: 52rem) and (max-height: 48rem) {
+@media (min-width: 52rem) and (max-width: 61.999rem) and (max-height: 48rem) {
   .board {
     grid-template-columns: minmax(0, 0.9fr) minmax(28rem, 1.1fr);
     grid-template-rows: auto;

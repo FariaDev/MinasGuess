@@ -20,7 +20,7 @@
 
 .eyebrow,
 .routeKicker {
-  color: var(--clay);
+  color: var(--color-content-secondary);
   font-size: 0.76rem;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -145,6 +145,7 @@
 }
 
 .destinationCaption strong {
+  color: var(--ink);
   font-family: "Londrina Solid", sans-serif;
   font-size: clamp(1.35rem, 2vw, 1.8rem);
   font-weight: 400;
@@ -175,7 +176,7 @@
   transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
-.destinationItem[data-active="true"] .destinationCaption strong { color: var(--clay); }
+.destinationItem[data-active="true"] .destinationCaption strong { color: var(--ink); }
 .destinationItem[data-active="true"] .destinationArrow { border-color: var(--sun); background: var(--sun); color: var(--ink); }
 .destination:focus-visible { outline: none; }
 .destination:focus-visible .destinationArrow { outline: 3px solid var(--clay); outline-offset: 3px; }
@@ -196,9 +197,9 @@
 .galleryStoryCopy { gap: 0.4rem; }
 .galleryStoryTitle h3 { font-size: clamp(2.5rem, 4.5vw, 4rem); line-height: 0.9; }
 .galleryStoryCopy p,
-.galleryStoryCopy span { margin: 0; color: var(--green); line-height: 1.5; }
+.galleryStoryCopy span { margin: 0; line-height: 1.5; }
 .galleryStoryCopy p { color: var(--ink); font-size: 1.02rem; font-weight: 750; }
-.galleryStoryCopy span { font-size: 0.86rem; }
+.galleryStoryCopy span { color: var(--color-content-secondary); font-size: 0.86rem; }
 
 .primaryButton {
   display: inline-flex;
@@ -211,7 +212,7 @@
   border-radius: 16px;
   background: var(--sun);
   box-shadow: 5px 5px 0 var(--ink);
-  color: var(--ink);
+  color: var(--color-ink);
   cursor: pointer;
   font: inherit;
   font-weight: 850;
@@ -227,8 +228,8 @@
 .primaryButton:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
 
 @keyframes gallery-reveal {
-  from { opacity: 0; transform: translateY(0.45rem); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(0.45rem); }
+  to { transform: translateY(0); }
 }
 
 @media (max-width: 68rem) {

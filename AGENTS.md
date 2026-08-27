@@ -75,14 +75,12 @@ Preserve worktrees sujas e mudanças não relacionadas.
 
 - Home é landing fotográfica. **Não lista** os quatro modos. “Jogar agora”
   (hero, fecho do manifesto, navbar Modos) abre `?screen=modes`. A pilha do
-  hero tem quatro fotos do catálogo (duas de Poços, Capitólio, São Thomé);
-  sinaliza a interação sobre a própria foto uma vez a cada entrada na Home e
-  troca automaticamente a cada 4 s usando o mesmo gesto da troca manual; pausa
-  em hover, foco, aba oculta e movimento reduzido; clique ou teclado avança,
-  reinicia o intervalo e a última volta à primeira.
-- ModeSelection = disco tátil com quatro tabs permanentes + **uma** ficha.
-  Clássico pré-selecionado. O nome só inspeciona; o CTA da ficha começa ou
-  abre o setup.
+  hero preserva as quatro fotos do catálogo, troca a cada 4 s e pausa em hover,
+  foco, aba oculta e movimento reduzido. O olho vetorial do Pablo foi encaixado
+  como guia sobre a pilha, sem substituir as fotos nem sua interação.
+- ModeSelection preserva o disco tátil com quatro tabs permanentes + **uma**
+  ficha. A rosa dos ventos e a agulha do Pablo ocupam o centro do disco.
+  Clássico vem pré-selecionado; o nome só inspeciona e o CTA começa ou abre o setup.
 - Quiz: ficha tátil de palpite. Depois de responder, o h1 vira o nome da
   cidade. A curiosidade fica na foto. O painel só confirma. “Saiba mais” não
   repete o nome.
@@ -124,10 +122,14 @@ Preserve worktrees sujas e mudanças não relacionadas.
   `url` separado (WhatsApp puxava a imagem OG).
 - Share do **carimbo** (Caderno, cidade descoberta): nomeia **essa** cidade.
   Bloqueada continua sem nome e sem Caderno.
-- Jornada pós-partida (~22–27 s) é do **Pablo**. Outro agente não enxuga, não
-  redesenha e não troca os assets em `public/result-journey/`.
+- Jornada pós-partida é do **Pablo** e usa o novo mapa fornecido pelo owner.
+  Cada post focalizado espera toque/clique ou Enter/Espaço. Durante o percurso,
+  outro toque acelera câmera e corda de 1× para 2× sem teleporte; o último post
+  aplica a mesma aceleração à rolagem. “Pular animação” abre diretamente o
+  Carimbo. Outro agente não enxuga nem redesenha este fluxo por iniciativa própria.
 - Movimento: uma ação, no máximo um gesto expressivo. A pilha só se move na
-  troca de foto; seleção e Quiz usam transições funcionais. Voltar da Coleção
+  troca de foto e o olho repete apenas o movimento sutil da pupila; seleção e
+  Quiz usam transições funcionais. Voltar da Coleção
   **não** pode reiniciar a jornada. Competição e preview explícito
   `?screen=result&preview=board` não usam a jornada.
 - Logo / favicon / wordmark: navbar é o lockup em imagem (wordmark + queijim).
@@ -165,3 +167,18 @@ igrejas e praças.
 Arquivos: `src/screens/PostMatchJourney*.tsx`, `post-match-journey-*.ts`,
 `public/result-journey/`. Voltar da Coleção **não** pode reiniciar a jornada.
 Competição e preview explícito `?screen=result&preview=board` não usam a jornada.
+
+## Registro 2026-08-27 — Integração seletiva do PR #15
+
+- Home: olho guiado encaixado na pilha fotográfica oficial; manifesto e galeria
+  de cinco rotas turísticas permanecem.
+- Modos: rosa/agulha cardinal encaixada no disco tátil oficial, preservando as
+  quatro tabs e a ficha única.
+- Resultado: somente a jornada interativa e seus controles foram migrados. O
+  `ResultCarimbo`, sua fanfarra, persistência, rota e cadernos continuam sendo
+  a tela final oficial da 0.4.
+- Assets: `mapa-sul-minas.png` substituído pela ilustração fornecida em
+  2026-08-25; poses do mascote e demais recursos não mudaram.
+- Validação local 2026-08-27: `content:check`, `audio:check`, `brand:check`,
+  `lint`, `test:run` (58 arquivos / 362 testes), `build`, `sw:check`,
+  `budget` (teto total 615 kB) e `test:e2e`.

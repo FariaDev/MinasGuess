@@ -41,6 +41,7 @@ describe('Home manifesto', () => {
     />)
 
     expect(screen.getByTestId('home-route-gallery')).toHaveAttribute('id', 'atlas-rotas')
+    expect(screen.getByTestId('home-observation-eye')).toBeVisible()
     expect(screen.getByRole('heading', { name: 'Passe os olhos. Pare onde der vontade.' })).toBeVisible()
     expect(screen.queryByTestId('home-thematic-routes')).toBeNull()
     expect(screen.queryByText('Escolha o que quer descobrir.')).toBeNull()
