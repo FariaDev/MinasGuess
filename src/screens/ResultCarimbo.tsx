@@ -176,7 +176,7 @@ export function CarimboLayout({
               {stop.media ? <ResponsiveImage alt="" media={stop.media} sizes="12rem" /> : <span className={styles.thumbFallback}>{stop.sealLabel}</span>}
               <strong>{stop.cityName}</strong>
             </>
-            const canOpenNotebook = onOpenCity
+            const canOpenNotebook = stop.outcome === true ? onOpenCity : undefined
             return <li key={stop.cityId} data-route-state={stop.state}>
               <span className={styles.houseIndex} aria-hidden="true">{String(stop.index + 1).padStart(2, '0')}</span>
               {canOpenNotebook ? <button

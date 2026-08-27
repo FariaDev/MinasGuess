@@ -36,14 +36,14 @@ describe('ResultCarimbo', () => {
     expect(route.querySelector('li[data-route-state="correct"]')).not.toBeNull()
   })
 
-  it('opens the City Notebook from every route card and restores focus on close', async () => {
+  it('opens the City Notebook only from correct route cards and restores focus on close', async () => {
     setReducedMotion(true)
     renderBoard(fixtureResult('completed', 3))
 
     const route = screen.getByTestId('result-route')
     const notebookTriggers = screen.getAllByRole('button', { name: /Abrir caderno de/i })
-    expect(notebookTriggers).toHaveLength(6)
-    expect(route.querySelector('li[data-route-state="wrong"] button')).not.toBeNull()
+    expect(notebookTriggers).toHaveLength(3)
+    expect(route.querySelector('li[data-route-state="wrong"] button')).toBeNull()
 
     const trigger = notebookTriggers[0]!
     fireEvent.click(trigger)
@@ -53,11 +53,6 @@ describe('ResultCarimbo', () => {
 
     fireEvent.click(screen.getByTestId('city-notebook-close'))
     await waitFor(() => expect(trigger).toHaveFocus())
-
-    const wrongTrigger = route.querySelector<HTMLButtonElement>('li[data-route-state="wrong"] button')!
-    fireEvent.click(wrongTrigger)
-    expect(screen.getByTestId('city-notebook-stamp-locked')).toBeVisible()
-    expect(screen.queryByTestId('city-notebook-share')).not.toBeInTheDocument()
   })
 
   it('celebrates a perfect completed route with the count-up reaching the final score', async () => {
@@ -110,7 +105,7 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'triste')
     const route = screen.getByTestId('result-route')
     expect(route.querySelector('li[data-route-state="timeout"]')).not.toBeNull()
-    expect(screen.getAllByRole('button', { name: /Abrir caderno de/i })).toHaveLength(6)
+    expect(screen.queryByRole('button', { name: /Abrir caderno de/i })).not.toBeInTheDocument()
   })
 
   it('shows match discoveries on the find strip', () => {

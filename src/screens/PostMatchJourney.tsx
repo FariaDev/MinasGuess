@@ -467,7 +467,6 @@ function PostContent({ post, missedListRef }: Readonly<{ post: JourneyPost; miss
       aria-label="Cidades erradas ou sem resposta"
       onWheel={(event) => event.preventDefault()}
       onTouchMove={(event) => event.preventDefault()}
-      onPointerDown={(event) => event.preventDefault()}
     >
       {post.missedCities.map((city) => <li key={city.id} data-outcome={city.outcome}>
         <ResponsiveImage media={city.media} sizes="(max-width: 42rem) 15rem, 18rem" />

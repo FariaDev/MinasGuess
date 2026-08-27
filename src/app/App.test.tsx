@@ -4,9 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { FetimonPlacement } from '../collectibles/catalog'
 import * as fetimonReward from '../collectibles/fetimon-reward'
 import * as fetimonSpawn from '../collectibles/fetimon-spawn'
+import { THEMATIC_ROUTES } from '../game-core'
+import { rulesForMode } from '../game-core/rules'
 import * as quizRareLine from '../screens/quiz-rare-line'
 import { App, type AppDependencies } from './App'
 import type { BrowserAudioAdapter } from '../audio'
+import { customRankingStorageKey } from '../persistence/ranking'
 import type { StorageLike } from '../persistence/storage'
 import type { EnumerableStorage } from '../persistence/backup'
 
@@ -552,6 +555,40 @@ describe('web application slice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refazer rota' }))
     await settleDynamicImports()
     expect(screen.getByTestId('quiz-screen')).toBeVisible()
+  })
+
+  it('restores a thematic result into its route ranking instead of the Classic ranking', async () => {
+    const route = THEMATIC_ROUTES[0]
+    const rules = rulesForMode('classic')
+    const cityOrder = route.cityIds.slice(0, rules.cityCount)
+    const result = {
+      mode: 'classic' as const,
+      rules,
+      cityPool: route.cityIds,
+      status: 'completed' as const,
+      cityOrder,
+      score: 500,
+      hits: 5,
+      elapsedMs: 12_000,
+      remainingMs: null,
+      speedBonus: 0,
+      history: [true, true, false, true, true, true] as const,
+    }
+    window.history.replaceState({
+      minasguessResult: { version: 1, result, resultId: 'resumed-route' },
+    }, '', '/?screen=result')
+    const storage = memory()
+
+    render(<App dependencies={{
+      storage,
+      resultId: () => 'resumed-route',
+      date: () => '2026-08-27T00:00:00.000Z',
+    }} />)
+    await settleDynamicImports()
+
+    const routeRankingKey = customRankingStorageKey('classic', rules, route.id)
+    expect(storage.getItem(routeRankingKey)).not.toBeNull()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
   })
 
   it('suppresses explicit review-route persistence until the player leaves preview', async () => {
