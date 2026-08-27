@@ -24,9 +24,9 @@ Home (fotos + 5 rotas) → Jogar agora / Explorar rota → Modos (bússola + fic
                        ↘ Coleção (Passaporte, Fetimons, Caderno + share do carimbo)
 ```
 
-Não há tela de Instruções. A Home não lista os quatro modos: a abertura preserva
-a pilha de quatro pistas fotográficas e usa o olho vetorial como guia visual.
-Abaixo do hero, cinco rotas temáticas aparecem em fotografias; escolher uma leva
+Não há tela de Instruções. A Home não lista os quatro modos: a abertura é a
+pilha de quatro pistas fotográficas. Abaixo do hero, cinco rotas temáticas
+aparecem em fotografias; escolher uma leva
 esse caminho para o setup. Na seleção, a rosa dos ventos ocupa o disco tátil de
 quatro tabs; a ficha lateral apresenta as regras e o CTA correspondente sem mudar
 de lugar.

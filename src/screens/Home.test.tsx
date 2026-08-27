@@ -41,7 +41,7 @@ describe('Home manifesto', () => {
     />)
 
     expect(screen.getByTestId('home-route-gallery')).toHaveAttribute('id', 'atlas-rotas')
-    expect(screen.getByTestId('home-observation-eye')).toBeVisible()
+    expect(screen.queryByTestId('home-observation-eye')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Passe os olhos. Pare onde der vontade.' })).toBeVisible()
     expect(screen.queryByTestId('home-thematic-routes')).toBeNull()
     expect(screen.queryByText('Escolha o que quer descobrir.')).toBeNull()
@@ -145,7 +145,7 @@ describe('Home manifesto', () => {
     expect(viewer).toHaveTextContent('Pista 1 de 3')
     expect(viewer.querySelectorAll('picture')).toHaveLength(1)
     expect([...viewer.querySelectorAll('source')].map((source) => source.type))
-      .toEqual(['image/webp', 'image/avif'])
+      .toEqual(['image/avif', 'image/webp'])
     const interactionCue = screen.getByTestId('home-photo-interaction-cue')
     expect(interactionCue).toHaveAttribute('aria-hidden', 'true')
     expect(interactionCue.textContent).toBe('')

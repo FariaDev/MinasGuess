@@ -76,8 +76,8 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - Home é landing fotográfica. **Não lista** os quatro modos. “Jogar agora”
   (hero, fecho do manifesto, navbar Modos) abre `?screen=modes`. A pilha do
   hero preserva as quatro fotos do catálogo, troca a cada 4 s e pausa em hover,
-  foco, aba oculta e movimento reduzido. O olho vetorial do Pablo foi encaixado
-  como guia sobre a pilha, sem substituir as fotos nem sua interação.
+  foco, aba oculta e movimento reduzido. O olho vetorial do Pablo **não** entra
+  na Home: a pilha fotográfica é o único guia visual da abertura.
 - ModeSelection preserva o disco tátil com quatro tabs permanentes + **uma**
   ficha. A rosa dos ventos e a agulha do Pablo ocupam o centro do disco.
   Clássico vem pré-selecionado; o nome só inspeciona e o CTA começa ou abre o setup.
@@ -128,8 +128,7 @@ Preserve worktrees sujas e mudanças não relacionadas.
   aplica a mesma aceleração à rolagem. “Pular animação” abre diretamente o
   Carimbo. Outro agente não enxuga nem redesenha este fluxo por iniciativa própria.
 - Movimento: uma ação, no máximo um gesto expressivo. A pilha só se move na
-  troca de foto e o olho repete apenas o movimento sutil da pupila; seleção e
-  Quiz usam transições funcionais. Voltar da Coleção
+  troca de foto; seleção e Quiz usam transições funcionais. Voltar da Coleção
   **não** pode reiniciar a jornada. Competição e preview explícito
   `?screen=result&preview=board` não usam a jornada.
 - Logo / favicon / wordmark: navbar é o lockup em imagem (wordmark + queijim).
@@ -170,8 +169,8 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 
 ## Registro 2026-08-27 — Integração seletiva do PR #15
 
-- Home: olho guiado encaixado na pilha fotográfica oficial; manifesto e galeria
-  de cinco rotas turísticas permanecem.
+- Home: manifesto e galeria de cinco rotas turísticas permanecem. O olho
+  vetorial do Pablo não entra na Home oficial.
 - Modos: rosa/agulha cardinal encaixada no disco tátil oficial, preservando as
   quatro tabs e a ficha única.
 - Resultado: somente a jornada interativa e seus controles foram migrados. O
