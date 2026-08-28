@@ -633,6 +633,28 @@ describe('web application slice', () => {
     const storage = memory()
     window.history.replaceState({}, '', '/?screen=result&preview=journey')
 
+    render(<StrictMode><App dependencies={{
+      storage,
+      rng: { next: () => 0.999 },
+      clock: { nowMs: () => 0 },
+    }} /></StrictMode>)
+
+    await settleDynamicImports()
+    expect(screen.getByTestId('post-match-journey')).toBeVisible()
+    expect(screen.getByTestId('journey-post-missed-cities')).not.toHaveTextContent('Rota perfeita')
+    expect(screen.getByTestId('journey-post-missed-cities').querySelectorAll('li')).toHaveLength(3)
+    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('journey-skip'))
+    expect(screen.getByTestId('result-screen')).toBeVisible()
+  })
+
+  it('opens the DEV tourism prototype directly on Carmo de Minas without persistence', async () => {
+    const storage = memory()
+    window.history.replaceState({}, '', '/?screen=quiz&prototype=tourism&variant=postal')
+
     render(<App dependencies={{
       storage,
       rng: { next: () => 0.999 },
@@ -640,13 +662,16 @@ describe('web application slice', () => {
     }} />)
 
     await settleDynamicImports()
-    expect(screen.getByTestId('post-match-journey')).toBeVisible()
-    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
-    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
-    expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+    expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
+    expect(screen.getByTestId('quiz-question')).toHaveTextContent('Carmo de Minas')
+    expect(screen.getByTestId('quiz-tourism-prototype')).toHaveAttribute('data-prototype-variant', 'postal')
+    expect(screen.queryByTestId('quiz-tourism-card')).not.toBeInTheDocument()
+    expect(window.location.search).toBe('?screen=quiz&prototype=tourism&variant=postal')
 
-    fireEvent.click(screen.getByTestId('journey-skip'))
-    expect(screen.getByTestId('result-screen')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Quero conhecer: Carmo de Minas' }))
+    expect(screen.getByRole('button', { name: 'Quero conhecer: Carmo de Minas' })).toHaveAttribute('aria-pressed', 'true')
+    expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
   })
 
   it('mounts the throwaway result board only when its dev prototype query is present', async () => {

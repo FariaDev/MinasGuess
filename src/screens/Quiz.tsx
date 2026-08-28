@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import type { FetimonId } from '../collectibles/catalog'
 import type { DiscoverFetimon, FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
@@ -18,6 +18,7 @@ import { pickFeedbackCopy } from './quiz-feedback-copy'
 import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
 import { TravelIntentControls } from './TravelIntentControls'
+import type { QuizTourismPrototypeRoute } from './quiz-tourism-prototype/QuizTourismPrototype'
 
 type AttributionPreview = Readonly<{
   sourceUrl: string
@@ -29,9 +30,16 @@ type AttributionPreview = Readonly<{
 // these three fields; full editorial records stay lazy in Credits/Caderno.
 const attributionBundle = attributionPreviewBundleJson as Readonly<Record<string, AttributionPreview>>
 
-export function Quiz({ content, state, travelIntent = {}, interactionLocked = false, hintGiftToken = 0, onTravelIntentChange, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
+const LazyQuizTourismPrototype = import.meta.env.DEV
+  ? lazy(async () => ({
+    default: (await import('./quiz-tourism-prototype/QuizTourismPrototype')).QuizTourismPrototype,
+  }))
+  : null
+
+export function Quiz({ content, state, tourismPrototype = null, travelIntent = {}, interactionLocked = false, hintGiftToken = 0, onTravelIntentChange, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
   state: RoundState
+  tourismPrototype?: QuizTourismPrototypeRoute | null
   travelIntent?: Readonly<Record<string, TravelIntent>>
   /** True when the Fetimon on the current image was already caught this match (hide until the round advances). */
   interactionLocked?: boolean
@@ -417,43 +425,47 @@ export function Quiz({ content, state, travelIntent = {}, interactionLocked = fa
           </aside>
         </> : null}
 
-        {answered && !answerSettling ? <aside
-          aria-labelledby="quiz-tourism-title"
-          className={styles.tourismReveal}
-          data-testid="quiz-tourism-card"
-        >
-          <div className={styles.tourismIntro}>
-            <span>Por que colocar na rota</span>
-            <h2 id="quiz-tourism-title">{city.reasonToVisit}</h2>
-          </div>
-          <div className={styles.tourismMeta}>
-            <div className={styles.tourismStay}>
-              <span>Tempo ideal</span>
-              <strong>{idealStayLabel(city.idealStay)}</strong>
+        {answered && !answerSettling ? (tourismPrototype && LazyQuizTourismPrototype
+          ? <Suspense fallback={<p role="status">Carregando protótipo turístico…</p>}>
+            <LazyQuizTourismPrototype city={city} initialVariant={tourismPrototype.variant} />
+          </Suspense>
+          : <aside
+            aria-labelledby="quiz-tourism-title"
+            className={styles.tourismReveal}
+            data-testid="quiz-tourism-card"
+          >
+            <div className={styles.tourismIntro}>
+              <span>Por que colocar na rota</span>
+              <h2 id="quiz-tourism-title">{city.reasonToVisit}</h2>
             </div>
-            <div className={styles.profileTags} aria-label="Perfil da viagem">
-              {city.travelProfiles.map((profile) => <span key={profile}>{profile}</span>)}
+            <div className={styles.tourismMeta}>
+              <div className={styles.tourismStay}>
+                <span>Tempo ideal</span>
+                <strong>{idealStayLabel(city.idealStay)}</strong>
+              </div>
+              <div className={styles.profileTags} aria-label="Perfil da viagem">
+                {city.travelProfiles.map((profile) => <span key={profile}>{profile}</span>)}
+              </div>
             </div>
-          </div>
-          <div className={styles.tourismExperiences}>
-            <h3>O que fazer por lá</h3>
-            <ul aria-label={`Experiências em ${city.name}`}>
-              {city.experiences.map((experience) => <li key={experience}>{experience}</li>)}
-            </ul>
-          </div>
-          {onTravelIntentChange ? <TravelIntentControls
-            cityName={city.name}
-            compact
-            value={travelIntent[city.id] ?? null}
-            onChange={(intent) => onTravelIntentChange(city.id, intent)}
-          /> : null}
-          <div className={styles.planningLink}>
-            <a className={styles.officialPlanningLink} href={cityPlanningUrl(city.id)} rel="noreferrer" target="_blank">
-              {PLANNING_LINK_LABEL} <span aria-hidden="true">↗</span>
-            </a>
-            <small>{PLANNING_ACCESS_WARNING}</small>
-          </div>
-        </aside> : null}
+            <div className={styles.tourismExperiences}>
+              <h3>O que fazer por lá</h3>
+              <ul aria-label={`Experiências em ${city.name}`}>
+                {city.experiences.map((experience) => <li key={experience}>{experience}</li>)}
+              </ul>
+            </div>
+            {onTravelIntentChange ? <TravelIntentControls
+              cityName={city.name}
+              compact
+              value={travelIntent[city.id] ?? null}
+              onChange={(intent) => onTravelIntentChange(city.id, intent)}
+            /> : null}
+            <div className={styles.planningLink}>
+              <a className={styles.officialPlanningLink} href={cityPlanningUrl(city.id)} rel="noreferrer" target="_blank">
+                {PLANNING_LINK_LABEL} <span aria-hidden="true">↗</span>
+              </a>
+              <small>{PLANNING_ACCESS_WARNING}</small>
+            </div>
+          </aside>) : null}
 
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">
           {city.options.map((option, index) => {

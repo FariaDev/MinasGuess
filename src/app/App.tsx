@@ -12,7 +12,7 @@ import type { GameEvent, GameMode, GameResult, GameState } from '../game-core'
 import { createProgressBackupCommands } from './commands/progress-backup'
 import { createBackupReminderRepository } from '../persistence/backup-reminder'
 import { customRankingStorageKey } from '../persistence/ranking'
-import { createReviewResult } from './session'
+import { createReviewJourneyResult, createReviewQuizFeedback, createReviewResult } from './session'
 import type { CityTravelIntent } from '../persistence/travel-intent'
 import type { CustomSetupValue } from '../screens/CustomSetup'
 import { Home, type HomeRoutePreviews } from '../screens/Home'
@@ -20,6 +20,7 @@ import type { HomeRoutePrototypeRoute } from '../screens/home-route-prototype/Ho
 import { ModeSelection } from '../screens/ModeSelection'
 import type { ModeSelectionChoice } from '../screens/mode-copy'
 import { Quiz } from '../screens/Quiz'
+import type { QuizTourismPrototypeRoute } from '../screens/quiz-tourism-prototype/QuizTourismPrototype'
 import { ScreenShell } from '../screens/ScreenShell'
 import type { MatchRules } from '../game-core'
 import { isResultState, isRoundState, screenForGameState, screenFromSearch } from './routes'
@@ -123,6 +124,7 @@ const featureRoutePreviews = {
 
 export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
   const [runtime] = useState(() => createAppRuntime(dependencies))
+  const [quizTourismPrototype] = useState(() => quizTourismPrototypeFromSearch(window.location.search))
   const [initialResultRoute] = useState(() => {
     const previewKind = resultPreviewFromSearch(window.location.search)
     return {
@@ -134,7 +136,9 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   })
   const [gameState, setGameState] = useState<GameState>(() => initialState(runtime, {
     preview: initialResultRoute.preview || initialResultRoute.prototype !== null,
+    journeyPreview: initialResultRoute.journeyPreview,
     resume: initialResultRoute.resume,
+    quizTourismPrototype,
   }))
   const [informationalScreen, setInformationalScreen] = useState<InformationalScreen>(() => {
     const route = screenFromSearch(window.location.search)
@@ -200,6 +204,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
+    if (quizTourismPrototype && isRoundState(state)) return
     if (isResultState(state)) {
       if (resultPreviewRef.current) {
         window.history.replaceState({}, '', resultPreviewUrlRef.current)
@@ -211,7 +216,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     resultAttemptIdRef.current = null
     resumedResultStateRef.current = null
     window.history.replaceState({}, '', `?screen=${screen}`)
-  }, [])
+  }, [quizTourismPrototype])
 
   useEffect(() => {
     if (screenFromSearch(window.location.search) !== 'result'
@@ -662,7 +667,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup initialThematicRouteId={customRouteId ?? undefined} onBack={closeCustomSetup} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={competitionFlow.startTurn} onAbort={goHome} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={competitionFlow.continueSummary} onHome={goHome} onPlayAgain={competitionFlow.replay} /></DeferredScreen> : null}
-    {showQuiz ? <Quiz content={content} state={gameState} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
+    {showQuiz ? <Quiz content={content} state={gameState} tourismPrototype={quizTourismPrototype} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
     {showSoloResult ? <DeferredScreen>
       {resultPrototype && LazyResultPrototype
         ? <LazyResultPrototype
@@ -736,20 +741,34 @@ function DeferredScreen({ children }: Readonly<{ children: ReactNode }>) {
 
 function initialState(runtime: AppRuntime, resultRoute: Readonly<{
   preview: boolean
+  journeyPreview: boolean
   resume: ReturnType<typeof readResumableResult>
+  quizTourismPrototype: QuizTourismPrototypeRoute | null
 }>): GameState {
   const route = screenFromSearch(window.location.search)
   if (route === 'modes') return runtime.session.dispatch({ type: 'open-mode-selection' })
   // Legacy deep-link: old instructions URL now starts that mode immediately.
   if (route === 'quiz' || route === 'instructions') {
+    if (resultRoute.quizTourismPrototype) return createReviewQuizFeedback(runtime.session, runtime.content)
     const mode = new URLSearchParams(window.location.search).get('mode') === 'challenge' ? 'challenge' : 'classic'
     return runtime.session.start(mode)
   }
   if (route === 'result') {
     if (resultRoute.resume) return resultRoute.resume.state
-    if (resultRoute.preview) return createReviewResult(runtime.session, runtime.content)
+    if (resultRoute.preview) return resultRoute.journeyPreview
+      ? createReviewJourneyResult(runtime.session, runtime.content)
+      : createReviewResult(runtime.session, runtime.content)
   }
   return runtime.session.getState()
+}
+
+function quizTourismPrototypeFromSearch(search: string): QuizTourismPrototypeRoute | null {
+  if (!import.meta.env.DEV) return null
+  const params = new URLSearchParams(search)
+  if (params.get('screen') !== 'quiz' || params.get('prototype') !== 'tourism') return null
+  const rawVariant = params.get('variant')
+  const variant = rawVariant === 'roteiro' || rawVariant === 'postal' ? rawVariant : 'passaporte'
+  return { variant }
 }
 
 function resultPreviewFromSearch(search: string): ResultPreviewKind | null {

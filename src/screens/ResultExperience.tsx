@@ -49,6 +49,7 @@ export function ResultExperience({
         content: resultProps.content,
         currentAttemptId: currentAttemptId ?? null,
       })}
+      overviewHoldMs={journeyPreview ? 6_000 : undefined}
       onContinue={showStandardResult}
     />
   }

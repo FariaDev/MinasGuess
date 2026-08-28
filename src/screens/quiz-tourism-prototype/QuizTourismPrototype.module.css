@@ -1,0 +1,316 @@
+.prototype {
+  --prototype-line: color-mix(in oklch, var(--quiz-ink) 22%, transparent);
+  display: grid;
+  min-width: 0;
+  margin-block-start: 0.1rem;
+  color: var(--quiz-ink);
+}
+
+.prototype h2,
+.prototype h3,
+.prototype p { margin: 0; }
+
+.eyebrow {
+  color: var(--quiz-clay-text);
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.intent {
+  display: grid;
+  min-width: 0;
+  gap: 0.42rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.intent legend {
+  margin-block-end: 0.35rem;
+  color: var(--quiz-green);
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.035em;
+}
+
+.intent > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.38rem;
+}
+
+.intent button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.5rem;
+  border: 1.5px solid color-mix(in oklch, var(--quiz-ink) 58%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--quiz-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 850;
+  line-height: 1.15;
+}
+
+.intent button[aria-pressed='true'][data-intent='want-to-visit'] { border-color: var(--quiz-ink); background: var(--quiz-sun); }
+.intent button[aria-pressed='true'][data-intent='visited'] { border-color: var(--quiz-forest); background: var(--quiz-forest); color: var(--quiz-cream); }
+.intent button[aria-pressed='true'][data-intent='none'] { background: color-mix(in oklch, var(--quiz-green) 10%, var(--quiz-cream)); }
+.intent button:focus-visible { outline: 3px solid var(--quiz-clay); outline-offset: 2px; }
+
+.planning {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.planning a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--quiz-clay-text);
+  font-size: 0.72rem;
+  font-weight: 850;
+  text-underline-offset: 0.2rem;
+}
+
+.planning small { color: var(--quiz-green); font-size: 0.65rem; line-height: 1.3; }
+
+/* 1 — an orderly passport page: headline, stamps, numbered entries, decision footer. */
+.passaporte {
+  gap: 0.65rem;
+  padding-block: 0.85rem 0.1rem;
+  border-block-start: 1px solid var(--prototype-line);
+}
+
+.passaporteHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.85rem;
+}
+
+.passaporteHeader > div { display: grid; gap: 0.28rem; }
+.passaporteHeader h2 {
+  color: var(--quiz-green);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.7vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+
+.passaporteStamp {
+  display: grid;
+  justify-items: center;
+  gap: 0.12rem;
+  min-width: 5.6rem;
+  padding: 0.55rem 0.65rem;
+  transform: rotate(2deg);
+  border: 2px solid var(--quiz-clay-text);
+  border-radius: 50%;
+  color: var(--quiz-clay-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.passaporteStamp small { font-size: 0.52rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.passaporteProfiles { display: flex; flex-wrap: wrap; gap: 0.32rem; }
+.passaporteProfiles span {
+  padding: 0.18rem 0.45rem;
+  border: 1px solid color-mix(in oklch, var(--quiz-green) 44%, transparent);
+  border-radius: 999px;
+  color: var(--quiz-green);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.passaporteExperiences {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--prototype-line);
+  list-style: none;
+}
+
+.passaporteExperiences li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0.42rem;
+  min-width: 0;
+  padding: 0.65rem 0.55rem;
+  border-inline-end: 1px solid var(--prototype-line);
+}
+.passaporteExperiences li:last-child { border-inline-end: 0; }
+.passaporteExperiences li > span { color: var(--quiz-clay-text); font-size: 0.58rem; font-weight: 900; }
+.passaporteExperiences p { font-size: 0.72rem; line-height: 1.3; text-wrap: pretty; }
+.passaporteFooter { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(10rem, 0.75fr); align-items: end; gap: 1rem; }
+
+/* 2 — a literal route: the three experiences become connected stops. */
+.roteiro {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.8rem 1rem;
+  padding-block: 0.85rem 0.1rem;
+  border-block-start: 1px solid var(--prototype-line);
+}
+
+.roteiroHeader { display: grid; align-content: start; gap: 0.3rem; }
+.roteiroHeader h2 {
+  color: var(--quiz-green);
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+.roteiroLegend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.28rem 0.45rem; margin-block-start: 0.35rem; }
+.roteiroLegend strong { padding: 0.24rem 0.48rem; border-radius: 999px; background: color-mix(in oklch, var(--quiz-sun) 25%, var(--quiz-cream)); color: var(--quiz-green); font-size: 0.68rem; }
+.roteiroLegend span { color: var(--quiz-green); font-size: 0.62rem; font-weight: 800; border-block-end: 1px solid var(--prototype-line); }
+
+.roteiroStops { position: relative; display: grid; gap: 0.38rem; margin: 0; padding: 0; list-style: none; }
+.roteiroStops::before { position: absolute; inset: 1rem auto 1rem 0.85rem; width: 2px; background: var(--quiz-green); content: ''; }
+.roteiroStops li { position: relative; display: grid; grid-template-columns: 1.8rem 1fr; align-items: start; gap: 0.55rem; min-width: 0; }
+.stopMarker {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 2px solid var(--quiz-green);
+  border-radius: 50%;
+  background: var(--quiz-cream);
+  color: var(--quiz-green);
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+.roteiroStops li > div { min-width: 0; padding: 0.28rem 0.55rem 0.48rem; border-block-end: 1px solid var(--prototype-line); }
+.roteiroStops small { color: var(--quiz-clay-text); font-size: 0.55rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.roteiroStops p { font-size: 0.75rem; line-height: 1.3; }
+.roteiroFinish { grid-column: 1 / -1; display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: 0.55rem; align-items: start; padding-block-start: 0.2rem; }
+.finishMarker { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; color: var(--quiz-clay-text); }
+.roteiroFinish > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+.roteiroFinish > div > strong { color: var(--quiz-green); font-family: var(--font-display); font-size: 1rem; font-weight: 500; line-height: 1.1; }
+.roteiro > .planning { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; gap: 0.6rem; border-block-start: 1px dashed var(--prototype-line); }
+
+/* 3 — a postcard: expressive front, ruled back, and a detachable footer. */
+.postal {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--quiz-ink) 42%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in oklch, var(--quiz-sun) 7%, var(--quiz-cream));
+}
+
+.postalFace {
+  position: relative;
+  display: grid;
+  gap: 0.28rem;
+  min-height: 7rem;
+  padding: 0.8rem 7rem 0.8rem 0.9rem;
+  background: color-mix(in oklch, var(--quiz-green) 8%, var(--quiz-cream));
+}
+.postalFace h2 {
+  color: var(--quiz-green);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+.postmark {
+  position: absolute;
+  inset: 0.8rem 0.8rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  aspect-ratio: 1;
+  transform: rotate(7deg);
+  border: 2px solid color-mix(in oklch, var(--quiz-clay-text) 72%, transparent);
+  border-radius: 50%;
+  color: var(--quiz-clay-text);
+  text-align: center;
+}
+.postmark span { font-size: 0.68rem; font-weight: 900; }
+.postmark small { font-size: 0.5rem; letter-spacing: 0.07em; text-transform: uppercase; }
+
+.postalBack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); border-block-start: 1px dashed var(--prototype-line); }
+.postalBack > section,
+.postalBack > aside { min-width: 0; padding: 0.75rem 0.85rem; }
+.postalBack > section { border-inline-end: 1px solid var(--prototype-line); }
+.postalBack h3,
+.postalLabel { color: var(--quiz-green); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.postalBack ul { display: grid; gap: 0.25rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.postalBack li { padding-block-end: 0.22rem; border-block-end: 1px solid color-mix(in oklch, var(--quiz-green) 16%, transparent); font-size: 0.72rem; line-height: 1.25; }
+.postalBack > aside { display: grid; align-content: start; gap: 0.45rem; }
+.postalProfiles { display: flex; flex-wrap: wrap; gap: 0.28rem; }
+.postalProfiles span { color: var(--quiz-green); font-size: 0.62rem; font-weight: 800; }
+.postal .intent legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.postalFooter { padding: 0.45rem 0.85rem 0.55rem; border-block-start: 1px dashed var(--prototype-line); }
+.postalFooter .planning { grid-template-columns: auto 1fr; align-items: center; gap: 0.6rem; }
+
+@media (max-width: 61.999rem) {
+  .passaporteFooter { grid-template-columns: 1fr; gap: 0.55rem; }
+  .roteiro { grid-template-columns: 1fr; }
+  .roteiroFinish,
+  .roteiro > .planning { grid-column: auto; }
+  .roteiroFinish > div { grid-template-columns: 1fr; gap: 0.35rem; }
+}
+
+/* On wide screens Quiz becomes a split layout, leaving a deliberately narrow
+   decision column. Keep the route and postcard editorial instead of forcing
+   their internal desktop columns into that 340–430 px rail. */
+@media (min-width: 62rem) {
+  .roteiro {
+    grid-template-columns: 1fr;
+    gap: 0.52rem;
+    padding-block-start: 0.65rem;
+  }
+
+  .roteiroHeader h2 { font-size: clamp(1.2rem, 1.55vw, 1.48rem); }
+  .roteiroLegend { margin-block-start: 0.15rem; }
+  .roteiroStops { gap: 0.18rem; }
+  .roteiroStops li > div { padding-block: 0.18rem 0.32rem; }
+  .roteiroFinish,
+  .roteiro > .planning { grid-column: auto; }
+  .roteiroFinish > div { grid-template-columns: 1fr; gap: 0.28rem; }
+  .roteiroFinish > div > strong { font-size: 0.9rem; }
+  .roteiro > .planning { grid-template-columns: 1fr; gap: 0; }
+
+  .postalFace { min-height: 0; padding-block: 0.7rem; }
+  .postalFace h2 { font-size: clamp(1.22rem, 1.65vw, 1.52rem); }
+  .postalBack { grid-template-columns: 1fr; }
+  .postalBack > section { border-inline-end: 0; border-block-end: 1px solid var(--prototype-line); }
+  .postalBack > section,
+  .postalBack > aside { padding-block: 0.58rem; }
+  .postalFooter .planning { grid-template-columns: 1fr; gap: 0; }
+}
+
+@media (max-width: 42rem) {
+  .prototype { margin-block-start: 0.15rem; }
+  .passaporteHeader { grid-template-columns: 1fr; }
+  .passaporteStamp { justify-self: start; min-width: 0; border-radius: 999px; transform: none; grid-auto-flow: column; align-items: baseline; gap: 0.3rem; padding: 0.35rem 0.6rem; }
+  .passaporteExperiences { grid-template-columns: 1fr; }
+  .passaporteExperiences li { padding: 0.48rem 0.35rem; border-inline-end: 0; border-block-end: 1px solid var(--prototype-line); }
+  .passaporteExperiences li:last-child { border-block-end: 0; }
+  .roteiro > .planning,
+  .postalFooter .planning { grid-template-columns: 1fr; gap: 0; }
+  .postalFace { min-height: 0; padding: 0.75rem 5.7rem 0.75rem 0.75rem; }
+  .postmark { inset: 0.7rem 0.65rem auto auto; width: 4.7rem; }
+  .postalBack { grid-template-columns: 1fr; }
+  .postalBack > section { border-inline-end: 0; border-block-end: 1px solid var(--prototype-line); }
+  .postalBack > section,
+  .postalBack > aside { padding: 0.65rem 0.75rem; }
+  .intent button { padding-inline: 0.32rem; font-size: 0.66rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passaporteStamp,
+  .postmark { transform: none; }
+}

@@ -87,7 +87,11 @@ const JOURNEY_MASCOTS = {
   },
 } as const
 
-export function PostMatchJourney({ model, onContinue }: Readonly<{ model: JourneyModel; onContinue: () => void }>) {
+export function PostMatchJourney({ model, onContinue, overviewHoldMs = POST_MATCH_TIMING.overviewMs }: Readonly<{
+  model: JourneyModel
+  onContinue: () => void
+  overviewHoldMs?: number
+}>) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
@@ -240,6 +244,7 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
         frameIdsRef,
         frameResolversRef,
         timerResolversRef,
+        overviewHoldMs,
         interaction: {
           phaseRef: interactionPhaseRef,
           advanceResolverRef,
@@ -261,7 +266,7 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
       reveal.clear()
       revealRef.current = null
     }
-  }, [camera, cancelAnimation, finishToResult])
+  }, [camera, cancelAnimation, finishToResult, overviewHoldMs])
 
   const interactionHint = interactionPhase === 'focused'
     || interactionPhase === 'traveling'
@@ -291,7 +296,7 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
       onPointerDown={handleJourneyPointerDown}
       onKeyDown={handleJourneyKeyDown}
     >
-      <div className={styles.mapBackdrop} aria-hidden="true" />
+      <div className={styles.mapBackdrop} data-testid="journey-map-backdrop" aria-hidden="true" />
       <div
         className={styles.world}
         data-testid="journey-world"
@@ -641,6 +646,7 @@ async function playPresentation({
   frameIdsRef,
   frameResolversRef,
   timerResolversRef,
+  overviewHoldMs,
   interaction,
 }: Readonly<{
   isCurrent: () => boolean
@@ -656,6 +662,7 @@ async function playPresentation({
   frameIdsRef: MutableRefObject<Set<number>>
   frameResolversRef: MutableRefObject<Set<() => void>>
   timerResolversRef: MutableRefObject<Map<number, () => void>>
+  overviewHoldMs: number
   interaction: JourneyInteractionRuntime
 }>) {
   setStage('revealing')
@@ -722,7 +729,7 @@ async function playPresentation({
   if (!(await animateRevealAll(reveal, frameIdsRef, frameResolversRef, isCurrent))) return
   if (!isCurrent()) return
   setStatus('Mural completo · abrindo o resultado…')
-  if (!(await waitForPresentation(POST_MATCH_TIMING.overviewMs, isCurrent, timerResolversRef))) return
+  if (!(await waitForPresentation(overviewHoldMs, isCurrent, timerResolversRef))) return
   if (isCurrent()) finishToResult()
 }
 
