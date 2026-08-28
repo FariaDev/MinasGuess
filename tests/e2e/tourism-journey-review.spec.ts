@@ -30,6 +30,16 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
     await expect(transition).not.toContainText('Um dia')
     await expect(transition).not.toContainText('Ver o Coreto Chico Cascateiro')
 
+    const markerOffset = await transition.evaluate((element) => {
+      const marker = element.querySelector<HTMLElement>('[data-testid="tourism-transition-marker"]')
+      const currentStop = element.querySelector<HTMLElement>('[data-stop-state="current"] > span')
+      if (!marker || !currentStop) return Number.POSITIVE_INFINITY
+      const markerBox = marker.getBoundingClientRect()
+      const stopBox = currentStop.getBoundingClientRect()
+      return Math.abs((markerBox.left + markerBox.width / 2) - (stopBox.left + stopBox.width / 2))
+    })
+    expect(markerOffset).toBeLessThanOrEqual(1)
+
     const transitionBox = await transition.evaluate((element) => element.getBoundingClientRect().toJSON())
     expect(transitionBox.x).toBe(0)
     expect(transitionBox.y).toBe(0)
@@ -49,9 +59,12 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
   await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')
   await page.getByTestId('quiz-continue').click()
   await expect(page.getByTestId('quiz-tourism-transition')).toBeVisible()
-  await page.waitForTimeout(2_000)
+  await page.waitForTimeout(6_000)
   await expect(page.getByTestId('quiz-tourism-transition')).toBeVisible()
-  await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0, { timeout: 4_000 })
+  await expect(page.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
+  await page.getByTestId('tourism-transition-continue').click()
+  await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0)
+  await expect(page.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'active-round')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')

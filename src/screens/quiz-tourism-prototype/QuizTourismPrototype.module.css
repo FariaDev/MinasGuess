@@ -13,10 +13,7 @@
   background: var(--color-limestone);
   color: var(--color-ink);
   font-family: Inter, system-ui, sans-serif;
-  transition: opacity 190ms ease-out;
 }
-
-.transition[data-stage='leaving'] { opacity: 0; }
 
 .map {
   position: absolute;
@@ -138,7 +135,7 @@
 
 .routeRail {
   position: absolute;
-  inset: 1.65rem 1rem auto;
+  inset: 1.65rem 1.875rem auto;
   height: 3px;
   border-radius: 999px;
   background: color-mix(in oklch, var(--color-mata) 28%, transparent);
@@ -292,9 +289,7 @@
   .arrival h2 > small { font-size: clamp(1.45rem, 7vw, 2rem); }
   .reason { max-width: 31rem; font-size: 1rem; }
   .route { width: 100%; margin-block-start: 0.35rem; }
-  .routeRail { inset-inline: 0.9rem; }
   .routeMarker { width: 2.25rem; height: 2.25rem; }
-  .route li > span { width: 1.65rem; height: 1.65rem; }
   .transitionFooter { align-items: start; }
 }
 
@@ -309,7 +304,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .transition { transition-duration: 80ms; }
   .routeProgress,
   .routeMarker { animation: none; }
 }

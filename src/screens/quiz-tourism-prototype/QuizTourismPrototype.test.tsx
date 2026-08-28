@@ -2,11 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../../content/schema'
-import {
-  QUIZ_TOURISM_REDUCED_TRANSITION_MS,
-  QUIZ_TOURISM_TRANSITION_MS,
-  QuizTourismPrototype,
-} from './QuizTourismPrototype'
+import { QuizTourismPrototype } from './QuizTourismPrototype'
 
 const content = contentManifestSchema.parse(manifestJson)
 const city = content.cities.find((candidate) => candidate.id === 'carmo-de-minas')!
@@ -18,7 +14,7 @@ afterEach(() => {
 })
 
 describe('QuizTourismPrototype', () => {
-  it('turns the discovered city into a brief journey transition', () => {
+  it('turns the discovered city into a journey transition that waits for the reader', () => {
     vi.useFakeTimers()
     const onComplete = vi.fn()
     renderPrototype({ onComplete, savedToNotebook: true })
@@ -26,7 +22,7 @@ describe('QuizTourismPrototype', () => {
     const transition = screen.getByTestId('quiz-tourism-transition')
     expect(document.documentElement).toHaveStyle({ overflow: 'hidden' })
     expect(transition).toHaveAttribute('data-prototype-variant', 'entre-paradas')
-    expect(transition).toHaveAttribute('data-stage', 'traveling')
+    expect(transition).toHaveAttribute('data-stage', 'waiting')
     expect(transition).toHaveTextContent(city.name)
     expect(transition).toHaveTextContent('entrou no seu Caderno')
     expect(transition).toHaveTextContent(city.reasonToVisit)
@@ -45,11 +41,9 @@ describe('QuizTourismPrototype', () => {
     for (const experience of city.experiences) expect(transition).not.toHaveTextContent(experience)
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
 
-    act(() => { vi.advanceTimersByTime(QUIZ_TOURISM_TRANSITION_MS - 190) })
-    expect(transition).toHaveAttribute('data-stage', 'leaving')
+    act(() => { vi.advanceTimersByTime(60_000) })
+    expect(transition).toHaveAttribute('data-stage', 'waiting')
     expect(onComplete).not.toHaveBeenCalled()
-    act(() => { vi.advanceTimersByTime(190) })
-    expect(onComplete).toHaveBeenCalledOnce()
   })
 
   it('describes a missed city without claiming it was saved', () => {
@@ -61,14 +55,15 @@ describe('QuizTourismPrototype', () => {
     expect(screen.queryByText('entrou no seu Caderno.')).not.toBeInTheDocument()
   })
 
-  it('lets a fast reader continue immediately without double completion', () => {
+  it('continues only through the explicit action and prevents double completion', () => {
     vi.useFakeTimers()
     const onComplete = vi.fn()
     renderPrototype({ onComplete })
 
     fireEvent.click(screen.getByTestId('tourism-transition-continue'))
     expect(onComplete).toHaveBeenCalledOnce()
-    act(() => { vi.advanceTimersByTime(QUIZ_TOURISM_TRANSITION_MS) })
+    fireEvent.click(screen.getByTestId('tourism-transition-continue'))
+    act(() => { vi.advanceTimersByTime(60_000) })
     expect(onComplete).toHaveBeenCalledOnce()
   })
 
@@ -79,7 +74,9 @@ describe('QuizTourismPrototype', () => {
     renderPrototype({ onComplete })
 
     expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-reduced-motion', 'true')
-    act(() => { vi.advanceTimersByTime(QUIZ_TOURISM_REDUCED_TRANSITION_MS) })
+    act(() => { vi.advanceTimersByTime(60_000) })
+    expect(onComplete).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('tourism-transition-continue'))
     expect(onComplete).toHaveBeenCalledOnce()
   })
 })

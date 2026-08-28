@@ -9,9 +9,6 @@ export type QuizTourismPrototypeRoute = Readonly<{
   variant: QuizTourismPrototypeVariant
 }>
 
-export const QUIZ_TOURISM_TRANSITION_MS = 5_200
-export const QUIZ_TOURISM_REDUCED_TRANSITION_MS = 4_200
-
 /** DEV-only answer-to-next-clue transition. */
 export function QuizTourismPrototype({
   city,
@@ -26,16 +23,14 @@ export function QuizTourismPrototype({
   savedToNotebook: boolean
   onComplete: () => void
 }>) {
-  const [stage, setStage] = useState<'traveling' | 'leaving'>('traveling')
   const [reducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const onCompleteRef = useRef(onComplete)
   const completedRef = useRef(false)
   const routeFrom = currentStop <= 1 ? 0 : ((currentStop - 2) / Math.max(1, totalStops - 1)) * 100
   const routeTo = ((currentStop - 1) / Math.max(1, totalStops - 1)) * 100
-  const markerFrom = currentStop <= 1 ? -4 : routeFrom
   const routeStyle = {
     '--route-from': `${routeFrom}%`,
-    '--route-marker-from': `${markerFrom}%`,
+    '--route-marker-from': `${routeFrom}%`,
     '--route-to': `${routeTo}%`,
   } as CSSProperties
 
@@ -55,22 +50,12 @@ export function QuizTourismPrototype({
     return () => { document.documentElement.style.overflow = previousOverflow }
   }, [])
 
-  useEffect(() => {
-    const duration = reducedMotion ? QUIZ_TOURISM_REDUCED_TRANSITION_MS : QUIZ_TOURISM_TRANSITION_MS
-    const leaveTimer = window.setTimeout(() => setStage('leaving'), Math.max(80, duration - 190))
-    const completeTimer = window.setTimeout(completeNow, duration)
-    return () => {
-      window.clearTimeout(leaveTimer)
-      window.clearTimeout(completeTimer)
-    }
-  }, [completeNow, reducedMotion])
-
   return <section
     aria-labelledby="quiz-tourism-transition-title"
     className={styles.transition}
     data-prototype-variant="entre-paradas"
     data-reduced-motion={reducedMotion ? 'true' : 'false'}
-    data-stage={stage}
+    data-stage="waiting"
     data-testid="quiz-tourism-transition"
   >
     <p className={styles.visuallyHidden} role="status">{city.name} {savedToNotebook ? 'entrou no seu Caderno.' : 'marcou esta parada.'}</p>
@@ -94,7 +79,7 @@ export function QuizTourismPrototype({
       <div className={styles.route} style={routeStyle}>
         <div className={styles.routeRail} aria-hidden="true">
           <span className={styles.routeProgress} />
-          <span className={styles.routeMarker}>→</span>
+          <span className={styles.routeMarker} data-testid="tourism-transition-marker">→</span>
         </div>
         <ol aria-label={`Caminho da viagem: parada ${currentStop} de ${totalStops}`} data-testid="tourism-transition-stops">
           {Array.from({ length: totalStops }, (_, index) => {
@@ -110,7 +95,7 @@ export function QuizTourismPrototype({
       </div>
 
       <div className={styles.transitionFooter}>
-        <p className={styles.nextStop}>Próxima parada em instantes…</p>
+        <p className={styles.nextStop}>Leia no seu tempo.</p>
         <button data-testid="tourism-transition-continue" onClick={completeNow} type="button">Seguir agora <span aria-hidden="true">→</span></button>
       </div>
     </div>
