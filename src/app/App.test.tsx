@@ -677,8 +677,8 @@ describe('web application slice', () => {
     expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-prototype-variant', 'entre-paradas')
     expect(screen.getByTestId('quiz-tourism-transition')).toHaveTextContent('Carmo de Minas')
 
-    nowMs += 1_400
-    act(() => { vi.advanceTimersByTime(1_400) })
+    nowMs += 5_200
+    act(() => { vi.advanceTimersByTime(5_200) })
     expect(screen.queryByTestId('quiz-tourism-transition')).not.toBeInTheDocument()
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'active-round')
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()

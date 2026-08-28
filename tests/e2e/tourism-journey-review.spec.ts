@@ -37,16 +37,30 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
     expect(transitionBox.height).toBeGreaterThanOrEqual(viewport.height)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
 
-    await expect(transition).toHaveCount(0, { timeout: 3_000 })
+    const continueNow = page.getByTestId('tourism-transition-continue')
+    const continueSize = await continueNow.evaluate((button) => button.getBoundingClientRect().toJSON())
+    expect(continueSize.height).toBeGreaterThanOrEqual(44)
+    await continueNow.click()
+    await expect(transition).toHaveCount(0)
     await expect(page.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'active-round')
   }
 
   await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')
+  await page.getByTestId('quiz-continue').click()
+  await expect(page.getByTestId('quiz-tourism-transition')).toBeVisible()
+  await page.waitForTimeout(2_000)
+  await expect(page.getByTestId('quiz-tourism-transition')).toBeVisible()
+  await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0, { timeout: 4_000 })
+
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')
   await page.getByTestId('quiz-continue').click()
   await expect(page.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-reduced-motion', 'true')
-  await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0, { timeout: 1_000 })
+  await page.waitForTimeout(1_000)
+  await expect(page.getByTestId('quiz-tourism-transition')).toBeVisible()
+  await page.getByTestId('tourism-transition-continue').click()
+  await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('minasguess_travel_progress_v1'))).toBeNull()
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })

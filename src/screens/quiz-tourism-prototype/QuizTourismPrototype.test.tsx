@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../../content/schema'
@@ -59,6 +59,17 @@ describe('QuizTourismPrototype', () => {
     expect(screen.getByText('Cidade revelada')).toBeVisible()
     expect(screen.getByText('marcou esta parada.')).toBeVisible()
     expect(screen.queryByText('entrou no seu Caderno.')).not.toBeInTheDocument()
+  })
+
+  it('lets a fast reader continue immediately without double completion', () => {
+    vi.useFakeTimers()
+    const onComplete = vi.fn()
+    renderPrototype({ onComplete })
+
+    fireEvent.click(screen.getByTestId('tourism-transition-continue'))
+    expect(onComplete).toHaveBeenCalledOnce()
+    act(() => { vi.advanceTimersByTime(QUIZ_TOURISM_TRANSITION_MS) })
+    expect(onComplete).toHaveBeenCalledOnce()
   })
 
   it('bypasses expressive movement when reduced motion is requested', () => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BrandNavbarMark } from '../../brand/Brand'
 import type { ContentCity } from '../../content/schema'
 import styles from './QuizTourismPrototype.module.css'
@@ -9,8 +9,8 @@ export type QuizTourismPrototypeRoute = Readonly<{
   variant: QuizTourismPrototypeVariant
 }>
 
-export const QUIZ_TOURISM_TRANSITION_MS = 1_400
-export const QUIZ_TOURISM_REDUCED_TRANSITION_MS = 240
+export const QUIZ_TOURISM_TRANSITION_MS = 5_200
+export const QUIZ_TOURISM_REDUCED_TRANSITION_MS = 4_200
 
 /** DEV-only answer-to-next-clue transition. */
 export function QuizTourismPrototype({
@@ -29,6 +29,7 @@ export function QuizTourismPrototype({
   const [stage, setStage] = useState<'traveling' | 'leaving'>('traveling')
   const [reducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const onCompleteRef = useRef(onComplete)
+  const completedRef = useRef(false)
   const routeFrom = currentStop <= 1 ? 0 : ((currentStop - 2) / Math.max(1, totalStops - 1)) * 100
   const routeTo = ((currentStop - 1) / Math.max(1, totalStops - 1)) * 100
   const markerFrom = currentStop <= 1 ? -4 : routeFrom
@@ -42,6 +43,12 @@ export function QuizTourismPrototype({
     onCompleteRef.current = onComplete
   }, [onComplete])
 
+  const completeNow = useCallback(() => {
+    if (completedRef.current) return
+    completedRef.current = true
+    onCompleteRef.current()
+  }, [])
+
   useEffect(() => {
     const previousOverflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = 'hidden'
@@ -51,23 +58,22 @@ export function QuizTourismPrototype({
   useEffect(() => {
     const duration = reducedMotion ? QUIZ_TOURISM_REDUCED_TRANSITION_MS : QUIZ_TOURISM_TRANSITION_MS
     const leaveTimer = window.setTimeout(() => setStage('leaving'), Math.max(80, duration - 190))
-    const completeTimer = window.setTimeout(() => onCompleteRef.current(), duration)
+    const completeTimer = window.setTimeout(completeNow, duration)
     return () => {
       window.clearTimeout(leaveTimer)
       window.clearTimeout(completeTimer)
     }
-  }, [reducedMotion])
+  }, [completeNow, reducedMotion])
 
   return <section
-    aria-atomic="true"
-    aria-live="polite"
+    aria-labelledby="quiz-tourism-transition-title"
     className={styles.transition}
     data-prototype-variant="entre-paradas"
     data-reduced-motion={reducedMotion ? 'true' : 'false'}
     data-stage={stage}
     data-testid="quiz-tourism-transition"
-    role="status"
   >
+    <p className={styles.visuallyHidden} role="status">{city.name} {savedToNotebook ? 'entrou no seu Caderno.' : 'marcou esta parada.'}</p>
     <div className={styles.map} aria-hidden="true" />
     <header className={styles.header}>
       <BrandNavbarMark />
@@ -79,7 +85,7 @@ export function QuizTourismPrototype({
 
     <div className={styles.arrival}>
       <p className={styles.eyebrow}>{savedToNotebook ? 'Cidade reconhecida' : 'Cidade revelada'}</p>
-      <h2>
+      <h2 id="quiz-tourism-transition-title">
         <span>{city.name}</span>
         <small>{savedToNotebook ? 'entrou no seu Caderno.' : 'marcou esta parada.'}</small>
       </h2>
@@ -103,7 +109,10 @@ export function QuizTourismPrototype({
         </ol>
       </div>
 
-      <p className={styles.nextStop}>Seguindo para a próxima parada…</p>
+      <div className={styles.transitionFooter}>
+        <p className={styles.nextStop}>Próxima parada em instantes…</p>
+        <button data-testid="tourism-transition-continue" onClick={completeNow} type="button">Seguir agora <span aria-hidden="true">→</span></button>
+      </div>
     </div>
   </section>
 }
