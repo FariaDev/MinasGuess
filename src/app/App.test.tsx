@@ -653,7 +653,7 @@ describe('web application slice', () => {
 
   it('opens the DEV tourism prototype directly on Carmo de Minas without persistence', async () => {
     const storage = memory()
-    window.history.replaceState({}, '', '/?screen=quiz&prototype=tourism&variant=postal')
+    window.history.replaceState({}, '', '/?screen=quiz&prototype=tourism&variant=roteiro')
 
     render(<App dependencies={{
       storage,
@@ -664,12 +664,12 @@ describe('web application slice', () => {
     await settleDynamicImports()
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
     expect(screen.getByTestId('quiz-question')).toHaveTextContent('Carmo de Minas')
-    expect(screen.getByTestId('quiz-tourism-prototype')).toHaveAttribute('data-prototype-variant', 'postal')
+    expect(screen.getByTestId('quiz-tourism-prototype')).toHaveAttribute('data-prototype-variant', 'parada-na-rota')
     expect(screen.queryByTestId('quiz-tourism-card')).not.toBeInTheDocument()
-    expect(window.location.search).toBe('?screen=quiz&prototype=tourism&variant=postal')
+    expect(window.location.search).toBe('?screen=quiz&prototype=tourism&variant=parada-na-rota')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Quero conhecer: Carmo de Minas' }))
-    expect(screen.getByRole('button', { name: 'Quero conhecer: Carmo de Minas' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar Carmo de Minas na rota' }))
+    expect(screen.getByRole('button', { name: 'Remover Carmo de Minas da rota' })).toHaveAttribute('aria-pressed', 'true')
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
   })

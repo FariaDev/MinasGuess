@@ -425,11 +425,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
           </aside>
         </> : null}
 
-        {answered && !answerSettling ? (tourismPrototype && LazyQuizTourismPrototype
-          ? <Suspense fallback={<p role="status">Carregando protótipo turístico…</p>}>
-            <LazyQuizTourismPrototype city={city} initialVariant={tourismPrototype.variant} />
-          </Suspense>
-          : <aside
+        {answered && !answerSettling && !tourismPrototype ? <aside
             aria-labelledby="quiz-tourism-title"
             className={styles.tourismReveal}
             data-testid="quiz-tourism-card"
@@ -465,7 +461,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
               </a>
               <small>{PLANNING_ACCESS_WARNING}</small>
             </div>
-          </aside>) : null}
+          </aside> : null}
 
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">
           {city.options.map((option, index) => {
@@ -493,6 +489,16 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
           {!continueReady ? <p className={styles.continueStatus} role="status" data-testid="quiz-continue-status">Resposta registrada. A próxima parada será liberada em instantes.</p> : null}
         </div> : !answered ? <p className={styles.neutralStatus} role="status" data-testid="quiz-neutral-status">Escolha uma cidade para responder.</p> : null}
       </section>
+
+      {answered && !answerSettling && tourismPrototype && LazyQuizTourismPrototype
+        ? <Suspense fallback={<p role="status">Carregando parada na rota…</p>}>
+          <LazyQuizTourismPrototype
+            city={city}
+            currentStop={state.roundIndex + 1}
+            totalStops={state.cityOrder.length}
+          />
+        </Suspense>
+        : null}
     </div>
 
     {!hintSheetOpen && !imageViewerOpen && (!answered || (!answerSettling && continueReady)) ? <p

@@ -766,9 +766,7 @@ function quizTourismPrototypeFromSearch(search: string): QuizTourismPrototypeRou
   if (!import.meta.env.DEV) return null
   const params = new URLSearchParams(search)
   if (params.get('screen') !== 'quiz' || params.get('prototype') !== 'tourism') return null
-  const rawVariant = params.get('variant')
-  const variant = rawVariant === 'roteiro' || rawVariant === 'postal' ? rawVariant : 'passaporte'
-  return { variant }
+  return { variant: 'parada-na-rota' }
 }
 
 function resultPreviewFromSearch(search: string): ResultPreviewKind | null {

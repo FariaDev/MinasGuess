@@ -1,54 +1,54 @@
 import { expect, test } from '@playwright/test'
 
-const variants = ['passaporte', 'roteiro', 'postal'] as const
 const viewports = [
   { width: 360, height: 740 },
   { width: 873, height: 536 },
   { width: 1280, height: 800 },
 ] as const
 
-test('keeps all tourism prototypes complete, responsive, and shareable', async ({ page }, testInfo) => {
+test('keeps the tourism stop concise and moves planning detail to the result notebook', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Exact review viewports run once in Chromium.')
 
   for (const viewport of viewports) {
     await page.setViewportSize(viewport)
-    for (const variant of variants) {
-      await page.goto(`/?screen=quiz&prototype=tourism&variant=${variant}`)
-      const prototype = page.getByTestId('quiz-tourism-prototype')
-      await expect(prototype).toHaveAttribute('data-prototype-variant', variant)
-      await expect(page.getByTestId('quiz-question')).toHaveText('Carmo de Minas')
-      await expect(prototype).toContainText('Para conhecer uma praça serrana com coreto e igreja e provar a identidade do café de altitude.')
-      await expect(prototype).toContainText('Um dia')
-      await expect(prototype).toContainText('Ver o Coreto Chico Cascateiro')
-      await expect(prototype).toContainText('Visitar a Igreja Matriz Nossa Senhora do Carmo')
-      await expect(prototype).toContainText('Conhecer a Rota do Café Especial')
-      await expect(prototype).toContainText('cafe')
-      await expect(prototype).toContainText('cultura')
-      await expect(prototype).toContainText('gastronomia')
-      await expect(page.getByRole('link', { name: /Planejar no portal oficial/i })).toBeVisible()
+    await page.goto('/?screen=quiz&prototype=tourism&variant=roteiro')
+    const prototype = page.getByTestId('quiz-tourism-prototype')
+    await expect(prototype).toHaveAttribute('data-prototype-variant', 'parada-na-rota')
+    await expect(page).toHaveURL(/variant=parada-na-rota/)
+    await expect(page.getByTestId('quiz-question')).toHaveText('Carmo de Minas')
+    await expect(prototype).toContainText('Para conhecer uma praça serrana com coreto e igreja e provar a identidade do café de altitude.')
+    await expect(page.getByTestId('tourism-route-stops').locator('li')).toHaveCount(6)
+    await expect(prototype).not.toContainText('Um dia')
+    await expect(prototype).not.toContainText('Ver o Coreto Chico Cascateiro')
+    await expect(prototype).not.toContainText('cafe')
+    await expect(page.getByRole('link', { name: /Planejar no portal oficial/i })).toHaveCount(0)
+    await expect(page.getByText('Esta cidade entrou nos seus planos?')).toHaveCount(0)
 
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
-      const smallTargets = await page.locator('[data-testid="quiz-tourism-prototype"] button, [data-testid="prototype-switcher"] button').evaluateAll((buttons) => (
-        buttons.filter((button) => {
-          const rect = button.getBoundingClientRect()
-          return rect.width < 44 || rect.height < 44
-        }).length
-      ))
-      expect(smallTargets).toBe(0)
-      await page.getByTestId('quiz-continue').scrollIntoViewIfNeeded()
-      await expect(page.getByTestId('quiz-continue')).toBeVisible()
-    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+    const smallTargets = await prototype.locator('button').evaluateAll((buttons) => (
+      buttons.filter((button) => {
+        const rect = button.getBoundingClientRect()
+        return rect.width < 44 || rect.height < 44
+      }).length
+    ))
+    expect(smallTargets).toBe(0)
+    await page.getByTestId('quiz-continue').scrollIntoViewIfNeeded()
+    await expect(page.getByTestId('quiz-continue')).toBeVisible()
   }
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/?screen=quiz&prototype=tourism&variant=passaporte')
-  await page.getByRole('button', { name: 'Ver protótipo anterior' }).click()
-  await expect(page).toHaveURL(/variant=postal/)
-  await page.keyboard.press('ArrowRight')
-  await expect(page).toHaveURL(/variant=passaporte/)
-  await page.getByRole('button', { name: 'Quero conhecer: Carmo de Minas' }).click()
-  await expect(page.getByRole('button', { name: 'Quero conhecer: Carmo de Minas' })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/?screen=quiz&prototype=tourism&variant=parada-na-rota')
+  await page.getByRole('button', { name: 'Guardar Carmo de Minas na rota' }).click()
+  await expect(page.getByRole('button', { name: 'Remover Carmo de Minas da rota' })).toHaveAttribute('aria-pressed', 'true')
   expect(await page.evaluate(() => localStorage.getItem('minasguess_travel_progress_v1'))).toBeNull()
+
+  await page.goto('/?screen=result&preview=board')
+  await page.locator('[data-testid^="result-route-notebook-"]').first().click()
+  const notebook = page.getByTestId('city-notebook-travel-card')
+  await expect(notebook).toContainText('Por que conhecer')
+  await expect(notebook).toContainText('Ritmo ideal')
+  await expect(notebook).toContainText('Experiências')
+  await expect(notebook.getByRole('link', { name: /Planejar no portal oficial/i })).toBeVisible()
 })
 
 test('expands the map behind the final Pablo journey overview', async ({ page }, testInfo) => {
