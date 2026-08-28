@@ -629,6 +629,26 @@ describe('web application slice', () => {
     expect(storage.getItem('minasguess_achievements_v1')).toBeTruthy()
   })
 
+  it('opens the DEV journey preview without writing progress', async () => {
+    const storage = memory()
+    window.history.replaceState({}, '', '/?screen=result&preview=journey')
+
+    render(<App dependencies={{
+      storage,
+      rng: { next: () => 0.999 },
+      clock: { nowMs: () => 0 },
+    }} />)
+
+    await settleDynamicImports()
+    expect(screen.getByTestId('post-match-journey')).toBeVisible()
+    expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
+    expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
+    expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('journey-skip'))
+    expect(screen.getByTestId('result-screen')).toBeVisible()
+  })
+
   it('mounts the throwaway result board only when its dev prototype query is present', async () => {
     window.history.replaceState({}, '', '/?screen=result&prototype=board&variant=folha&state=mixed')
     render(<App dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)

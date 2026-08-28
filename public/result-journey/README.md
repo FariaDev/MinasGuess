@@ -26,6 +26,9 @@ do colaborador de que os arquivos são originais ou derivados autorizados do
 mascote do MinasGuess e de que o mapa pode ser usado no jogo. A proveniência
 permanece um item explícito do `RELEASE_CHECKLIST.md`.
 
-Os PNGs são referenciados diretamente por `PostMatchJourney.tsx` e
-`PostMatchJourney.module.css`; não pertencem aos diretórios gerados de conteúdo
-ou áudio.
+Os PNGs originais permanecem como fallback e registro do material recebido.
+Derivados WebP das quatro poses e derivados AVIF/WebP do mapa foram produzidos
+localmente com `sharp`, sem recorte nem alteração editorial, para reduzir o
+download da jornada. `PostMatchJourney.tsx` e `PostMatchJourney.module.css`
+preferem esses derivados quando o navegador oferece suporte. Esses arquivos
+não pertencem aos diretórios gerados de conteúdo ou áudio.

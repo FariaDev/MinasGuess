@@ -31,8 +31,14 @@ type JourneyInteractionRuntime = Readonly<{
   setBoosted: Dispatch<SetStateAction<boolean>>
 }>
 
+type RouteProgressRefs = Readonly<{
+  segments: MutableRefObject<Array<SVGPathElement | null>>
+  knots: MutableRefObject<Array<SVGCircleElement | null>>
+}>
+
 const CURVES = buildJourneyCurves()
 const CAMERA_TRANSITIONS = buildJourneyCameraTransitions()
+const MAX_REVEAL_BITMAP_DIMENSION = 2_048
 const JOURNEY_ATTENTION_DELAY_MS = 1_500
 const JOURNEY_ATTENTION_CYCLE_MS = 840
 const PHOTO_POSITIONS = {
@@ -63,10 +69,22 @@ const PHOTO_POSITIONS = {
 } as const
 
 const JOURNEY_MASCOTS = {
-  score: '/result-journey/characters/mascot-compass-kneeling.png',
-  hits: '/result-journey/characters/mascot-thumbs-up.png',
-  ranking: '/result-journey/characters/mascot-compass-standing.png',
-  summary: '/result-journey/characters/mascot-jumping.png',
+  score: {
+    webp: '/result-journey/characters/mascot-compass-kneeling.webp',
+    png: '/result-journey/characters/mascot-compass-kneeling.png',
+  },
+  hits: {
+    webp: '/result-journey/characters/mascot-thumbs-up.webp',
+    png: '/result-journey/characters/mascot-thumbs-up.png',
+  },
+  ranking: {
+    webp: '/result-journey/characters/mascot-compass-standing.webp',
+    png: '/result-journey/characters/mascot-compass-standing.png',
+  },
+  summary: {
+    webp: '/result-journey/characters/mascot-jumping.webp',
+    png: '/result-journey/characters/mascot-jumping.png',
+  },
 } as const
 
 export function PostMatchJourney({ model, onContinue }: Readonly<{ model: JourneyModel; onContinue: () => void }>) {
@@ -74,13 +92,14 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
   const viewportRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const routeSegmentsRef = useRef<Array<SVGPathElement | null>>([])
+  const routeKnotsRef = useRef<Array<SVGCircleElement | null>>([])
   const missedListRef = useRef<HTMLUListElement>(null)
   const revealRef = useRef<RevealController | null>(null)
   const finishedRef = useRef(false)
   const camera = useJourneyCamera(viewportRef, worldRef, JOURNEY_WORLD)
   const [stage, setStage] = useState<JourneyStage>('preparing')
   const [visiblePosts, setVisiblePosts] = useState(0)
-  const [routeProgress, setRouteProgress] = useState<readonly number[]>(() => CURVES.map(() => 0))
   const [status, setStatus] = useState('O mural está se preparando…')
   const [interactionPhase, setInteractionPhase] = useState<JourneyInteractionPhase>('preparing')
   const [isBoosted, setIsBoosted] = useState(false)
@@ -195,6 +214,7 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
     const reveal = createRevealController(canvas)
     revealRef.current = reveal
     reveal.reset()
+    resetRouteProgress({ segments: routeSegmentsRef, knots: routeKnotsRef })
     const mediaQuery = typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)')
       : null
@@ -213,7 +233,7 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
         viewportRef,
         missedListRef,
         finishToResult,
-        setRouteProgress,
+        routeProgress: { segments: routeSegmentsRef, knots: routeKnotsRef },
         setStage,
         setStatus,
         setVisiblePosts,
@@ -271,8 +291,10 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
       onPointerDown={handleJourneyPointerDown}
       onKeyDown={handleJourneyKeyDown}
     >
+      <div className={styles.mapBackdrop} aria-hidden="true" />
       <div
         className={styles.world}
+        data-testid="journey-world"
         ref={worldRef}
         style={{ '--journey-world-width': `${JOURNEY_WORLD.width}px`, '--journey-world-height': `${JOURNEY_WORLD.height}px` } as CSSProperties}
       >
@@ -285,9 +307,17 @@ export function PostMatchJourney({ model, onContinue }: Readonly<{ model: Journe
                 className={styles.routeSegment}
                 d={curve.d}
                 pathLength={1}
-                style={{ strokeDashoffset: 1 - (routeProgress[index] ?? 0) }}
+                ref={(element) => { routeSegmentsRef.current[index] = element }}
+                style={{ strokeDashoffset: 1 }}
               />
-              <circle className={styles.routeKnot} cx={curve.b.x} cy={curve.b.y} r={8} style={{ opacity: (routeProgress[index] ?? 0) >= 1 ? 1 : 0 }} />
+              <circle
+                className={styles.routeKnot}
+                cx={curve.b.x}
+                cy={curve.b.y}
+                r={8}
+                ref={(element) => { routeKnotsRef.current[index] = element }}
+                style={{ opacity: 0 }}
+              />
             </g>)}
           </g>
         </svg>
@@ -476,8 +506,14 @@ function PostContent({ post, missedListRef }: Readonly<{ post: JourneyPost; miss
   </div>
 }
 
-function JourneyMascot({ src, className }: Readonly<{ src: string; className?: string }>) {
-  return <img className={[styles.postMascot, className].filter(Boolean).join(' ')} src={src} alt="" aria-hidden="true" draggable={false} data-journey-mascot />
+function JourneyMascot({ src, className }: Readonly<{
+  src: Readonly<{ webp: string; png: string }>
+  className?: string
+}>) {
+  return <picture aria-hidden="true">
+    <source srcSet={src.webp} type="image/webp" />
+    <img className={[styles.postMascot, className].filter(Boolean).join(' ')} src={src.png} alt="" draggable={false} data-journey-mascot />
+  </picture>
 }
 
 function SummaryRow({ label, value }: Readonly<{ label: string; value: string }>) {
@@ -514,11 +550,13 @@ function FeaturedPhoto({ photo }: Readonly<{ photo: JourneyRoundPhoto }>) {
 function createRevealController(canvas: HTMLCanvasElement): RevealController {
   const width = JOURNEY_WORLD.width
   const height = JOURNEY_WORLD.height
-  canvas.width = width
-  canvas.height = height
+  const bitmapScale = Math.min(1, MAX_REVEAL_BITMAP_DIMENSION / Math.max(width, height))
+  canvas.width = Math.max(1, Math.round(width * bitmapScale))
+  canvas.height = Math.max(1, Math.round(height * bitmapScale))
   let context: CanvasRenderingContext2D | null = null
   try { context = canvas.getContext('2d') } catch { context = null }
   if (!context) return { reset: () => undefined, clear: () => undefined, revealAt: () => undefined, revealCity: () => undefined, revealAllAt: () => undefined }
+  context.scale(bitmapScale, bitmapScale)
 
   let lastPoint: JourneyPoint | null = null
   const clear = () => {
@@ -596,7 +634,7 @@ async function playPresentation({
   viewportRef,
   missedListRef,
   finishToResult,
-  setRouteProgress,
+  routeProgress,
   setStage,
   setStatus,
   setVisiblePosts,
@@ -611,7 +649,7 @@ async function playPresentation({
   viewportRef: ElementRef<HTMLDivElement>
   missedListRef: ElementRef<HTMLUListElement>
   finishToResult: () => void
-  setRouteProgress: Dispatch<SetStateAction<readonly number[]>>
+  routeProgress: RouteProgressRefs
   setStage: Dispatch<SetStateAction<JourneyStage>>
   setStatus: Dispatch<SetStateAction<string>>
   setVisiblePosts: Dispatch<SetStateAction<number>>
@@ -649,7 +687,7 @@ async function playPresentation({
       interaction.speedStateRef,
     ))) return
     if (interaction.speedStateRef.current.targetRate === 1) setStatus('Acompanhando o fio · toque para acelerar.')
-    if (!(await animateCurve(index, curve, travelZoom, camera, reveal, setRouteProgress, frameIdsRef, frameResolversRef, isCurrent, interaction.speedStateRef))) return
+    if (!(await animateCurve(index, curve, travelZoom, camera, reveal, routeProgress, frameIdsRef, frameResolversRef, isCurrent, interaction.speedStateRef))) return
     const nextIndex = index + 1
     setVisiblePosts(nextIndex + 1)
     reveal.revealCity(curve.b)
@@ -679,10 +717,10 @@ async function playPresentation({
   setJourneyInteractionPhase(interaction, 'finishing')
   if (!(await waitForPresentation(POST_MATCH_TIMING.fifthAfterScrollMs, isCurrent, timerResolversRef))) return
   setStatus('Mural completo · ajustando o enquadramento…')
+  setStage('overview')
   camera.fit(POST_MATCH_TIMING.overviewFitMs)
   if (!(await animateRevealAll(reveal, frameIdsRef, frameResolversRef, isCurrent))) return
   if (!isCurrent()) return
-  setStage('overview')
   setStatus('Mural completo · abrindo o resultado…')
   if (!(await waitForPresentation(POST_MATCH_TIMING.overviewMs, isCurrent, timerResolversRef))) return
   if (isCurrent()) finishToResult()
@@ -694,7 +732,7 @@ async function animateCurve(
   travelZoom: number,
   camera: ReturnType<typeof useJourneyCamera>,
   reveal: RevealController,
-  setRouteProgress: Dispatch<SetStateAction<readonly number[]>>,
+  routeProgress: RouteProgressRefs,
   frameIdsRef: MutableRefObject<Set<number>>,
   frameResolversRef: MutableRefObject<Set<() => void>>,
   isCurrent: () => boolean,
@@ -726,7 +764,7 @@ async function animateCurve(
       const eased = easeInOut(progress)
       const point = cubicPoint(curve, eased)
       const cameraPose = cameraPoseAt(curve, progress, travelZoom, travelZoom)
-      setRouteProgress((current) => current.map((value, routeIndex) => routeIndex === index ? eased : value))
+      updateRouteProgress(routeProgress, index, eased)
       reveal.revealAt(point, 108)
       camera.follow(cameraPose.center, cameraPose.zoom)
       if (progress < 1) {
@@ -738,6 +776,22 @@ async function animateCurve(
     frameId = window.requestAnimationFrame(tick)
     frameIdsRef.current.add(frameId)
   })
+}
+
+function resetRouteProgress(routeProgress: RouteProgressRefs): void {
+  for (const segment of routeProgress.segments.current) {
+    if (segment) segment.style.strokeDashoffset = '1'
+  }
+  for (const knot of routeProgress.knots.current) {
+    if (knot) knot.style.opacity = '0'
+  }
+}
+
+function updateRouteProgress(routeProgress: RouteProgressRefs, index: number, progress: number): void {
+  const segment = routeProgress.segments.current[index]
+  if (segment) segment.style.strokeDashoffset = String(1 - progress)
+  const knot = routeProgress.knots.current[index]
+  if (knot) knot.style.opacity = progress >= 1 ? '1' : '0'
 }
 
 function animateCameraMove(

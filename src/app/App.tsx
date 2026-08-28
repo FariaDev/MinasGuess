@@ -62,6 +62,8 @@ export type CollectionPrototypeRoute = Readonly<{
   state: 'vazio' | 'em-rota' | 'avancado' | 'real'
 }>
 
+type ResultPreviewKind = 'board' | 'journey'
+
 const LazyHomeRoutePrototype = import.meta.env.DEV
   ? lazy(async () => ({
     default: (await import('../screens/home-route-prototype/HomeRoutePrototype')).HomeRoutePrototype,
@@ -121,11 +123,15 @@ const featureRoutePreviews = {
 
 export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
   const [runtime] = useState(() => createAppRuntime(dependencies))
-  const [initialResultRoute] = useState(() => ({
-    preview: resultPreviewFromSearch(window.location.search),
-    prototype: resultPrototypeFromSearch(window.location.search),
-    resume: readResumableResult(window.location.search, window.history.state, content),
-  }))
+  const [initialResultRoute] = useState(() => {
+    const previewKind = resultPreviewFromSearch(window.location.search)
+    return {
+      preview: previewKind !== null,
+      journeyPreview: previewKind === 'journey',
+      prototype: resultPrototypeFromSearch(window.location.search),
+      resume: readResumableResult(window.location.search, window.history.state, content),
+    }
+  })
   const [gameState, setGameState] = useState<GameState>(() => initialState(runtime, {
     preview: initialResultRoute.preview || initialResultRoute.prototype !== null,
     resume: initialResultRoute.resume,
@@ -704,6 +710,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
           previewMode={suppressPersistence}
           travelIntent={travelIntentProgress}
           cinematic={cinematicResult && !resultBoardShown}
+          journeyPreview={initialResultRoute.journeyPreview}
           onJourneyContinue={consumePendingResultCue}
           onResultBoardShown={playDeferredResultCue}
           onReplay={replay}
@@ -745,10 +752,12 @@ function initialState(runtime: AppRuntime, resultRoute: Readonly<{
   return runtime.session.getState()
 }
 
-function resultPreviewFromSearch(search: string): boolean {
-  if (!import.meta.env.DEV) return false
+function resultPreviewFromSearch(search: string): ResultPreviewKind | null {
+  if (!import.meta.env.DEV) return null
   const params = new URLSearchParams(search)
-  return params.get('screen') === 'result' && params.get('preview') === 'board'
+  if (params.get('screen') !== 'result') return null
+  const preview = params.get('preview')
+  return preview === 'board' || preview === 'journey' ? preview : null
 }
 
 function homeRoutePrototypeFromSearch(search: string): HomeRoutePrototypeRoute | null {

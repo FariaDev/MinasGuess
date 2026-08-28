@@ -10,6 +10,7 @@ export function ResultExperience({
   onResultBoardShown,
   onJourneyContinue,
   currentAttemptId,
+  journeyPreview = false,
   ...resultProps
 }: Readonly<ResultProps & {
   /** False for preview and competition; solo modes use the journey. */
@@ -19,8 +20,10 @@ export function ResultExperience({
   onJourneyContinue?: () => void
   /** Identifies the current attempt in the journey and in the Carimbo ranking. */
   currentAttemptId?: string | null
+  /** DEV-only review route: plays the journey while Result remains non-persistent. */
+  journeyPreview?: boolean
 }>) {
-  const shouldPlayJourney = cinematic && !resultProps.previewMode
+  const shouldPlayJourney = cinematic && (!resultProps.previewMode || journeyPreview)
   const [stage, setStage] = useState<'journey' | 'standard-result'>(() => (
     shouldPlayJourney ? 'journey' : 'standard-result'
   ))

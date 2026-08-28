@@ -27,7 +27,12 @@ describe('PostMatchJourney', () => {
     render(<PostMatchJourney model={model} onContinue={onContinue} />)
 
     await waitFor(() => expect(onContinue).toHaveBeenCalledOnce())
-    expect(screen.getByTestId('post-match-journey')).toHaveAttribute('data-journey-stage', 'overview')
+    const journey = screen.getByTestId('post-match-journey')
+    expect(journey).toHaveAttribute('data-journey-stage', 'overview')
+    const revealCanvas = journey.querySelector('canvas')
+    expect(revealCanvas?.width).toBeLessThanOrEqual(2_048)
+    expect(revealCanvas?.height).toBeLessThanOrEqual(2_048)
+    expect(journey.querySelector('picture source[type="image/webp"]')).toHaveAttribute('srcset', expect.stringMatching(/result-journey\/characters\/.+\.webp$/))
     expect(screen.queryByTestId('journey-continue')).not.toBeInTheDocument()
     expect(screen.queryByText('Enquadrar mural')).not.toBeInTheDocument()
     expect(screen.queryByText('Pular apresentação')).not.toBeInTheDocument()
@@ -168,7 +173,7 @@ describe('PostMatchJourney', () => {
     render(<PostMatchJourney model={buildJourney()} onContinue={onContinue} />)
 
     const viewport = screen.getByTestId('journey-viewport')
-    const world = viewport.firstElementChild as HTMLDivElement
+    const world = screen.getByTestId('journey-world')
     fireEvent.pointerDown(viewport, { button: 0 })
     await waitFor(() => expect(viewport).toHaveAttribute('data-journey-interaction', 'traveling'))
 
