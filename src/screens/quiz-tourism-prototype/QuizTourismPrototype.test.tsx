@@ -1,54 +1,85 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../../content/schema'
-import { QuizTourismPrototype } from './QuizTourismPrototype'
+import {
+  QUIZ_TOURISM_REDUCED_TRANSITION_MS,
+  QUIZ_TOURISM_TRANSITION_MS,
+  QuizTourismPrototype,
+} from './QuizTourismPrototype'
 
 const content = contentManifestSchema.parse(manifestJson)
 const city = content.cities.find((candidate) => candidate.id === 'carmo-de-minas')!
 
 afterEach(() => {
   cleanup()
-  window.history.replaceState({}, '', '/')
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 describe('QuizTourismPrototype', () => {
-  it('turns tourism into a concise route stop and leaves detailed planning for the notebook', () => {
-    renderPrototype()
+  it('turns the discovered city into a brief journey transition', () => {
+    vi.useFakeTimers()
+    const onComplete = vi.fn()
+    renderPrototype({ onComplete, savedToNotebook: true })
 
-    const prototype = screen.getByTestId('quiz-tourism-prototype')
-    expect(prototype).toHaveAttribute('data-prototype-variant', 'parada-na-rota')
-    expect(prototype).toHaveTextContent(city.reasonToVisit)
-    expect(prototype).toHaveTextContent('Experiências e planejamento ficam no Caderno')
+    const transition = screen.getByTestId('quiz-tourism-transition')
+    expect(document.documentElement).toHaveStyle({ overflow: 'hidden' })
+    expect(transition).toHaveAttribute('data-prototype-variant', 'entre-paradas')
+    expect(transition).toHaveAttribute('data-stage', 'traveling')
+    expect(transition).toHaveTextContent(city.name)
+    expect(transition).toHaveTextContent('entrou no seu Caderno')
+    expect(transition).toHaveTextContent(city.reasonToVisit)
 
-    const route = screen.getByTestId('tourism-route-stops')
+    const route = screen.getByTestId('tourism-transition-stops')
     const stops = within(route).getAllByRole('listitem')
     expect(stops).toHaveLength(6)
     expect(stops[0]).toHaveAttribute('data-stop-state', 'done')
     expect(stops[1]).toHaveAttribute('data-stop-state', 'done')
     expect(stops[2]).toHaveAttribute('data-stop-state', 'current')
     expect(stops[3]).toHaveAttribute('data-stop-state', 'next')
+    expect(route.parentElement).toHaveStyle({ '--route-from': '20%', '--route-to': '40%' })
 
-    expect(prototype).not.toHaveTextContent('Um dia')
-    for (const profile of city.travelProfiles) expect(prototype).not.toHaveTextContent(profile)
-    for (const experience of city.experiences) expect(prototype).not.toHaveTextContent(experience)
-    expect(screen.queryByText('Esta cidade entrou nos seus planos?')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Planejar no portal oficial/i })).not.toBeInTheDocument()
+    expect(transition).not.toHaveTextContent('Um dia')
+    for (const profile of city.travelProfiles) expect(transition).not.toHaveTextContent(profile)
+    for (const experience of city.experiences) expect(transition).not.toHaveTextContent(experience)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+
+    act(() => { vi.advanceTimersByTime(QUIZ_TOURISM_TRANSITION_MS - 190) })
+    expect(transition).toHaveAttribute('data-stage', 'leaving')
+    expect(onComplete).not.toHaveBeenCalled()
+    act(() => { vi.advanceTimersByTime(190) })
+    expect(onComplete).toHaveBeenCalledOnce()
   })
 
-  it('keeps the save choice local and canonicalizes old shared prototype URLs', () => {
-    window.history.replaceState({}, '', '/?screen=quiz&prototype=tourism&variant=roteiro')
-    renderPrototype()
+  it('describes a missed city without claiming it was saved', () => {
+    vi.useFakeTimers()
+    renderPrototype({ savedToNotebook: false })
 
-    expect(window.location.search).toBe('?screen=quiz&prototype=tourism&variant=parada-na-rota')
-    const save = screen.getByRole('button', { name: `Guardar ${city.name} na rota` })
-    fireEvent.click(save)
+    expect(screen.getByText('Cidade revelada')).toBeVisible()
+    expect(screen.getByText('marcou esta parada.')).toBeVisible()
+    expect(screen.queryByText('entrou no seu Caderno.')).not.toBeInTheDocument()
+  })
 
-    expect(screen.getByRole('button', { name: `Remover ${city.name} da rota` })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByTestId('quiz-tourism-prototype')).toHaveAttribute('data-route-saved', 'true')
+  it('bypasses expressive movement when reduced motion is requested', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    const onComplete = vi.fn()
+    renderPrototype({ onComplete })
+
+    expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-reduced-motion', 'true')
+    act(() => { vi.advanceTimersByTime(QUIZ_TOURISM_REDUCED_TRANSITION_MS) })
+    expect(onComplete).toHaveBeenCalledOnce()
   })
 })
 
-function renderPrototype() {
-  return render(<QuizTourismPrototype city={city} currentStop={3} totalStops={6} />)
+function renderPrototype(overrides: Partial<React.ComponentProps<typeof QuizTourismPrototype>> = {}) {
+  return render(<QuizTourismPrototype
+    city={city}
+    currentStop={3}
+    totalStops={6}
+    savedToNotebook
+    onComplete={() => undefined}
+    {...overrides}
+  />)
 }

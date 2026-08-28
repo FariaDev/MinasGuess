@@ -25,6 +25,18 @@
   font-family: Inter, system-ui, sans-serif;
 }
 
+.tourismTransitionFallback {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--quiz-paper);
+  color: var(--quiz-green);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
 .header {
   display: grid;
   grid-template-columns: minmax(18rem, 0.75fr) minmax(24rem, 1.25fr);

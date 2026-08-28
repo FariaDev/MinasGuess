@@ -6,42 +6,50 @@ const viewports = [
   { width: 1280, height: 800 },
 ] as const
 
-test('keeps the tourism stop concise and moves planning detail to the result notebook', async ({ page }, testInfo) => {
+test('uses tourism as a responsive transition between rounds and keeps planning in the result notebook', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Exact review viewports run once in Chromium.')
 
   for (const viewport of viewports) {
     await page.setViewportSize(viewport)
     await page.goto('/?screen=quiz&prototype=tourism&variant=roteiro')
-    const prototype = page.getByTestId('quiz-tourism-prototype')
-    await expect(prototype).toHaveAttribute('data-prototype-variant', 'parada-na-rota')
-    await expect(page).toHaveURL(/variant=parada-na-rota/)
+    await expect(page).toHaveURL(/variant=entre-paradas/)
     await expect(page.getByTestId('quiz-question')).toHaveText('Carmo de Minas')
-    await expect(prototype).toContainText('Para conhecer uma praça serrana com coreto e igreja e provar a identidade do café de altitude.')
-    await expect(page.getByTestId('tourism-route-stops').locator('li')).toHaveCount(6)
-    await expect(prototype).not.toContainText('Um dia')
-    await expect(prototype).not.toContainText('Ver o Coreto Chico Cascateiro')
-    await expect(prototype).not.toContainText('cafe')
+    await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0)
     await expect(page.getByRole('link', { name: /Planejar no portal oficial/i })).toHaveCount(0)
     await expect(page.getByText('Esta cidade entrou nos seus planos?')).toHaveCount(0)
 
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
-    const smallTargets = await prototype.locator('button').evaluateAll((buttons) => (
-      buttons.filter((button) => {
-        const rect = button.getBoundingClientRect()
-        return rect.width < 44 || rect.height < 44
-      }).length
-    ))
-    expect(smallTargets).toBe(0)
     await page.getByTestId('quiz-continue').scrollIntoViewIfNeeded()
-    await expect(page.getByTestId('quiz-continue')).toBeVisible()
+    await page.getByTestId('quiz-continue').click()
+
+    const transition = page.getByTestId('quiz-tourism-transition')
+    await expect(transition).toHaveAttribute('data-prototype-variant', 'entre-paradas')
+    await expect(transition).toContainText('Carmo de Minas')
+    await expect(transition).toContainText('entrou no seu Caderno')
+    await expect(transition).toContainText('Para conhecer uma praça serrana com coreto e igreja e provar a identidade do café de altitude.')
+    await expect(page.getByTestId('tourism-transition-stops').locator('li')).toHaveCount(6)
+    await expect(transition).not.toContainText('Um dia')
+    await expect(transition).not.toContainText('Ver o Coreto Chico Cascateiro')
+
+    const transitionBox = await transition.evaluate((element) => element.getBoundingClientRect().toJSON())
+    expect(transitionBox.x).toBe(0)
+    expect(transitionBox.y).toBe(0)
+    expect(transitionBox.width).toBe(viewport.width)
+    expect(transitionBox.height).toBeGreaterThanOrEqual(viewport.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+
+    await expect(transition).toHaveCount(0, { timeout: 3_000 })
+    await expect(page.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'active-round')
   }
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/?screen=quiz&prototype=tourism&variant=parada-na-rota')
-  await page.getByRole('button', { name: 'Guardar Carmo de Minas na rota' }).click()
-  await expect(page.getByRole('button', { name: 'Remover Carmo de Minas da rota' })).toHaveAttribute('aria-pressed', 'true')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')
+  await page.getByTestId('quiz-continue').click()
+  await expect(page.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-reduced-motion', 'true')
+  await expect(page.getByTestId('quiz-tourism-transition')).toHaveCount(0, { timeout: 1_000 })
   expect(await page.evaluate(() => localStorage.getItem('minasguess_travel_progress_v1'))).toBeNull()
 
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/?screen=result&preview=board')
   await page.locator('[data-testid^="result-route-notebook-"]').first().click()
   const notebook = page.getByTestId('city-notebook-travel-card')

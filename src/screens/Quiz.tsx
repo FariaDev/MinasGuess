@@ -120,6 +120,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
   const rareLineSecrets = rareLineSecretState?.roundIndex === state.roundIndex ? rareLineSecretState.secrets : []
   const [decisionHeight, setDecisionHeight] = useState<number | null>(null)
   const [answerSettling, setAnswerSettling] = useState(false)
+  const [tourismTransitionOpen, setTourismTransitionOpen] = useState(false)
   const decisionCardRef = useRef<HTMLElement>(null)
   const feedbackRef = useRef<HTMLDivElement>(null)
   const continuationRef = useRef<HTMLDivElement>(null)
@@ -215,15 +216,37 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
   }, [hintSheetOpen, onHint])
 
   useEffect(() => {
+    if (!tourismPrototype) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('variant') === tourismPrototype.variant) return
+    url.searchParams.set('variant', tourismPrototype.variant)
+    window.history.replaceState(window.history.state, '', `${url.search}${url.hash}`)
+  }, [tourismPrototype])
+
+  const finishTourismTransition = useCallback(() => {
+    setTourismTransitionOpen(false)
+    onContinue()
+  }, [onContinue])
+
+  const requestContinue = useCallback(() => {
+    if (!continueReady || tourismTransitionOpen) return
+    if (tourismPrototype && !isFinalRound) {
+      setTourismTransitionOpen(true)
+      return
+    }
+    onContinue()
+  }, [continueReady, isFinalRound, onContinue, tourismPrototype, tourismTransitionOpen])
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-      if (answerSettling || hintSheetOpen || imageViewerOpen) return
+      if (answerSettling || hintSheetOpen || imageViewerOpen || tourismTransitionOpen) return
       if (isEditableTarget(event.target)) return
 
       if (answered) {
         if (event.key === 'Enter' && continueReady && !isInteractiveTarget(event.target)) {
           event.preventDefault()
-          onContinue()
+          requestContinue()
         }
         return
       }
@@ -251,7 +274,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [allowHints, allowImageNav, answered, answerSettling, city.options.length, continueReady, hintSheetOpen, imageViewerOpen, maxHints, onContinue, onNavigateImage, state.hintIndex, submitAnswer, triggerHint])
+  }, [allowHints, allowImageNav, answered, answerSettling, city.options.length, continueReady, hintSheetOpen, imageViewerOpen, maxHints, onNavigateImage, requestContinue, state.hintIndex, submitAnswer, tourismTransitionOpen, triggerHint])
 
   const openHintSheet = () => {
     hintReturnFocusRef.current = hintViewRef.current
@@ -483,25 +506,16 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
         </aside> : null}
 
         {answered && !answerSettling ? <div className={styles.continuation} data-testid="quiz-continuation" ref={continuationRef}>
-          <ActionButton aria-keyshortcuts={continueReady ? 'Enter' : undefined} onClick={onContinue} disabled={!continueReady} data-testid="quiz-continue">
+          <ActionButton aria-keyshortcuts={continueReady ? 'Enter' : undefined} onClick={requestContinue} disabled={!continueReady || tourismTransitionOpen} data-testid="quiz-continue">
             {continueReady ? (isFinalRound ? 'Ver resultado' : 'Próxima parada') : 'Próxima parada em instantes'}
           </ActionButton>
           {!continueReady ? <p className={styles.continueStatus} role="status" data-testid="quiz-continue-status">Resposta registrada. A próxima parada será liberada em instantes.</p> : null}
         </div> : !answered ? <p className={styles.neutralStatus} role="status" data-testid="quiz-neutral-status">Escolha uma cidade para responder.</p> : null}
       </section>
 
-      {answered && !answerSettling && tourismPrototype && LazyQuizTourismPrototype
-        ? <Suspense fallback={<p role="status">Carregando parada na rota…</p>}>
-          <LazyQuizTourismPrototype
-            city={city}
-            currentStop={state.roundIndex + 1}
-            totalStops={state.cityOrder.length}
-          />
-        </Suspense>
-        : null}
     </div>
 
-    {!hintSheetOpen && !imageViewerOpen && (!answered || (!answerSettling && continueReady)) ? <p
+    {!hintSheetOpen && !imageViewerOpen && !tourismTransitionOpen && (!answered || (!answerSettling && continueReady)) ? <p
       aria-label="Atalhos de teclado"
       className={styles.shortcutDock}
       data-testid="quiz-shortcut-legend"
@@ -525,6 +539,18 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
       onDiscoverFetimon={discoverFetimon}
       onClose={closeImageViewer}
     /> : null}
+
+    {tourismTransitionOpen && tourismPrototype && LazyQuizTourismPrototype
+      ? <Suspense fallback={<div className={styles.tourismTransitionFallback} role="status">Preparando o caminho…</div>}>
+        <LazyQuizTourismPrototype
+          city={city}
+          currentStop={state.roundIndex + 1}
+          totalStops={state.cityOrder.length}
+          savedToNotebook={feedbackKind === 'correct'}
+          onComplete={finishTourismTransition}
+        />
+      </Suspense>
+      : null}
   </section>
 }
 

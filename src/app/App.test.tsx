@@ -652,24 +652,35 @@ describe('web application slice', () => {
   })
 
   it('opens the DEV tourism prototype directly on Carmo de Minas without persistence', async () => {
+    vi.useFakeTimers()
     const storage = memory()
+    let nowMs = 0
     window.history.replaceState({}, '', '/?screen=quiz&prototype=tourism&variant=roteiro')
 
     render(<App dependencies={{
       storage,
       rng: { next: () => 0.999 },
-      clock: { nowMs: () => 0 },
+      clock: { nowMs: () => nowMs },
     }} />)
 
     await settleDynamicImports()
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
     expect(screen.getByTestId('quiz-question')).toHaveTextContent('Carmo de Minas')
-    expect(screen.getByTestId('quiz-tourism-prototype')).toHaveAttribute('data-prototype-variant', 'parada-na-rota')
+    expect(screen.queryByTestId('quiz-tourism-transition')).not.toBeInTheDocument()
     expect(screen.queryByTestId('quiz-tourism-card')).not.toBeInTheDocument()
-    expect(window.location.search).toBe('?screen=quiz&prototype=tourism&variant=parada-na-rota')
+    expect(window.location.search).toBe('?screen=quiz&prototype=tourism&variant=entre-paradas')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar Carmo de Minas na rota' }))
-    expect(screen.getByRole('button', { name: 'Remover Carmo de Minas da rota' })).toHaveAttribute('aria-pressed', 'true')
+    nowMs = 300
+    act(() => { vi.advanceTimersByTime(300) })
+    fireEvent.click(screen.getByTestId('quiz-continue'))
+    await settleDynamicImports()
+    expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-prototype-variant', 'entre-paradas')
+    expect(screen.getByTestId('quiz-tourism-transition')).toHaveTextContent('Carmo de Minas')
+
+    nowMs += 1_400
+    act(() => { vi.advanceTimersByTime(1_400) })
+    expect(screen.queryByTestId('quiz-tourism-transition')).not.toBeInTheDocument()
+    expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'active-round')
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
   })
