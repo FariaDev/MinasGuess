@@ -91,12 +91,15 @@ describe('Quiz keyboard access', () => {
       onNavigateImage={vi.fn()}
     />)
 
-    expect(screen.getByTestId('quiz-shortcut-legend')).toHaveTextContent(/Enter.*ver resultado/i)
+    expect(screen.getByTestId('quiz-shortcut-legend')).toHaveTextContent(/Enter.*conhecer a cidade/i)
     expect(screen.getByTestId('quiz-continue')).toHaveAttribute('aria-keyshortcuts', 'Enter')
     fireEvent.keyDown(window, { key: 'Enter' })
-    expect(onContinue).toHaveBeenCalledOnce()
+    expect(screen.getByTestId('quiz-tourism-transition')).toBeVisible()
+    expect(onContinue).not.toHaveBeenCalled()
 
     fireEvent.keyDown(screen.getByTestId('quiz-continue'), { key: 'Enter' })
+    expect(onContinue).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('tourism-transition-continue'))
     expect(onContinue).toHaveBeenCalledOnce()
   })
 
@@ -182,11 +185,11 @@ describe('Quiz keyboard access', () => {
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
   })
 
-  it('turns answered feedback into a tourism card with a persistent travel choice', () => {
+  it('makes the outcome explicit before opening the tourism transition', () => {
     const onTravelIntentChange = vi.fn()
     render(<Quiz
       content={content}
-      state={feedbackState({ outcome: false })}
+      state={feedbackState({ outcome: false, selectedOptionIndex: city.correctOptionIndex === 1 ? 2 : 1 })}
       travelIntent={{}}
       onTravelIntentChange={onTravelIntentChange}
       onAnswer={vi.fn()}
@@ -197,17 +200,17 @@ describe('Quiz keyboard access', () => {
       onNavigateImage={vi.fn()}
     />)
 
-    const card = screen.getByTestId('quiz-tourism-card')
-    expect(card).toHaveTextContent(city.reasonToVisit)
-    expect(card).toHaveTextContent(city.experiences[0]!)
-    expect(screen.getByRole('heading', { level: 2, name: city.reasonToVisit })).toBeInTheDocument()
-    expect(card).toHaveTextContent('Por que colocar na rota')
-    expect(card).toHaveTextContent('O que fazer por lá')
-    expect(card).not.toHaveTextContent('Uma parada para guardar')
-    expect(card).not.toHaveTextContent('Combina com')
-    expect(screen.getByRole('link', { name: /Planejar no portal oficial/i })).toHaveAttribute(
-      'href',
-      `https://www.minasgerais.com.br/pt/destinos/${city.id}`,
+    expect(screen.getByTestId('quiz-feedback-title')).toHaveTextContent('Errou')
+    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(`A cidade era ${city.name}.`)
+    expect(screen.queryByTestId('quiz-tourism-card')).not.toBeInTheDocument()
+    expect(screen.getByTestId('quiz-continue')).toHaveTextContent(`Conhecer ${city.name}`)
+
+    fireEvent.click(screen.getByTestId('quiz-continue'))
+    const transition = screen.getByTestId('quiz-tourism-transition')
+    expect(transition).toHaveTextContent(city.reasonToVisit)
+    expect(transition).toHaveTextContent('Esta cidade entrou nos seus planos?')
+    expect(screen.getByRole('link', { name: /Planejar visita/i })).toHaveAttribute(
+      'href', `https://www.minasgerais.com.br/pt/destinos/${city.id}`,
     )
     fireEvent.click(screen.getByRole('button', { name: `Quero conhecer: ${city.name}` }))
     expect(onTravelIntentChange).toHaveBeenCalledWith(city.id, 'want-to-visit')

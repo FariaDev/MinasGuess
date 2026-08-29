@@ -22,13 +22,15 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
     await page.getByTestId('quiz-continue').click()
 
     const transition = page.getByTestId('quiz-tourism-transition')
-    await expect(transition).toHaveAttribute('data-prototype-variant', 'entre-paradas')
+    await expect(transition).toBeVisible()
     await expect(transition).toContainText('Carmo de Minas')
     await expect(transition).toContainText('entrou no seu Caderno')
     await expect(transition).toContainText('Para conhecer uma praça serrana com coreto e igreja e provar a identidade do café de altitude.')
     await expect(page.getByTestId('tourism-transition-stops').locator('li')).toHaveCount(6)
     await expect(transition).not.toContainText('Um dia')
     await expect(transition).not.toContainText('Ver o Coreto Chico Cascateiro')
+    await expect(transition.getByText('Esta cidade entrou nos seus planos?')).toBeVisible()
+    await expect(transition.getByRole('link', { name: /Planejar visita/i })).toBeVisible()
 
     const markerOffset = await transition.evaluate((element) => {
       const marker = element.querySelector<HTMLElement>('[data-testid="tourism-transition-marker"]')
@@ -69,7 +71,7 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')
   await page.getByTestId('quiz-continue').click()
-  await expect(page.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-reduced-motion', 'true')
+  await expect(page.getByTestId('tourism-transition-marker')).toHaveCSS('animation-name', 'none')
   await page.waitForTimeout(1_000)
   await expect(page.getByTestId('quiz-tourism-transition')).toBeVisible()
   await page.getByTestId('tourism-transition-continue').click()

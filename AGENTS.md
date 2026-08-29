@@ -82,8 +82,13 @@ Preserve worktrees sujas e mudanças não relacionadas.
   ficha. A rosa dos ventos e a agulha do Pablo ocupam o centro do disco.
   Clássico vem pré-selecionado; o nome só inspeciona e o CTA começa ou abre o setup.
 - Quiz: ficha tátil de palpite. Depois de responder, o h1 vira o nome da
-  cidade. A curiosidade fica na foto. O painel só confirma. “Saiba mais” não
-  repete o nome.
+  cidade, o painel declara explicitamente “Acertou”, “Errou” ou “Tempo
+  esgotado” e informa a escolha e a resposta correta quando necessário. A
+  curiosidade fica na foto. “Conhecer [cidade]” abre a transição turística
+  oficial `entre-paradas`, em tela cheia, com motivo da visita, intenção de
+  viagem, link oficial e progresso da rota. Ela só avança por ação explícita;
+  na última rodada, segue para o Resultado. As experiências detalhadas ficam
+  no Caderno, não dentro do cartão de resposta.
 - Feedback de Fetimon/segredo é contextual, sem fila global: comprovante na
   foto para descoberta nova, microconfirmação para repetido, presente dentro
   da folha de dica. `CollectionNotice` saiu.
@@ -181,3 +186,13 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 - Validação local 2026-08-27: `content:check`, `audio:check`, `brand:check`,
   `lint`, `test:run` (58 arquivos / 362 testes), `build`, `sw:check`,
   `budget` (teto total 615 kB) e `test:e2e`.
+
+## Registro 2026-08-28 — Transição turística oficial do Quiz
+
+- O retorno da resposta passou a nomear o resultado sem ambiguidade e a caber
+  no cartão inclusive em mobile e com nomes longos.
+- A direção `entre-paradas` deixou de ser apenas experimento DEV e entrou no
+  fluxo oficial de todas as rodadas. A URL DEV permanece somente como atalho
+  de revisão visual sem persistência.
+- A transição preserva o conteúdo turístico essencial e espera “Seguir para a
+  próxima parada” ou “Ver resultado”; nenhuma passagem acontece por tempo.

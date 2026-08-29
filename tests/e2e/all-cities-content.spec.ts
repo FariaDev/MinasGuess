@@ -65,7 +65,8 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
 
         const continueButton = page.getByTestId('quiz-continue')
         await expect(continueButton).toBeEnabled({ timeout: 2_000 })
-        await expect(page.getByTestId('quiz-tourism-card')).toBeVisible()
+        await expect(page.getByTestId('quiz-tourism-card')).toHaveCount(0)
+        await expect(page.getByTestId('quiz-feedback-title')).toHaveText('Acertou')
         await continueButton.scrollIntoViewIfNeeded()
         await expect.poll(() => continueButton.evaluate((button) => {
           const buttonRect = button.getBoundingClientRect()
@@ -73,6 +74,9 @@ for (const targetProject of ['desktop-low', 'mobile'] as const) {
           return Boolean(cardRect && buttonRect.top >= cardRect.top && buttonRect.bottom <= cardRect.bottom)
         })).toBe(true)
         await continueButton.click()
+        const transition = page.getByTestId('quiz-tourism-transition')
+        await expect(transition).toContainText(/Cidade reconhecida/)
+        await page.getByTestId('tourism-transition-continue').click()
       }
 
       const { dismissResultReveal } = await import('./result-reveal')

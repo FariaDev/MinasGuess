@@ -126,6 +126,32 @@
   text-wrap: pretty;
 }
 
+.planning {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  width: min(100%, 58rem);
+}
+
+.planning :global([data-testid='travel-intent-controls']) { flex: 1; }
+
+.planning > a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-barro-dark);
+  font-size: 0.76rem;
+  font-weight: 850;
+  text-underline-offset: 0.2rem;
+}
+
+.planning > a:focus-visible {
+  outline: 3px solid var(--color-latao);
+  outline-offset: 3px;
+}
+
 .route {
   position: relative;
   width: min(100%, 58rem);
@@ -243,22 +269,12 @@
   outline-offset: 3px;
 }
 
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 @keyframes route-progress {
   from { width: var(--route-from); }
 }
 
 @keyframes route-marker {
-  from { left: var(--route-marker-from); }
+  from { left: var(--route-from); }
 }
 
 @media (max-width: 42rem) {
@@ -288,6 +304,8 @@
   .arrival h2 > span { font-size: clamp(3.1rem, 15vw, 4.3rem); }
   .arrival h2 > small { font-size: clamp(1.45rem, 7vw, 2rem); }
   .reason { max-width: 31rem; font-size: 1rem; }
+  .planning { display: grid; gap: 0.35rem; }
+  .planning > a { min-height: 36px; }
   .route { width: 100%; margin-block-start: 0.35rem; }
   .routeMarker { width: 2.25rem; height: 2.25rem; }
   .transitionFooter { align-items: start; }
@@ -299,6 +317,7 @@
   .arrival h2 > span { font-size: clamp(3rem, 9vh, 4.5rem); }
   .arrival h2 > small { font-size: clamp(1.35rem, 4.5vh, 2rem); }
   .reason { max-width: 50rem; font-size: 0.95rem; line-height: 1.25; }
+  .planning :global([data-testid='travel-intent-controls']) legend { margin-block-end: 0.2rem; }
   .route { margin-block-start: 0; padding-block-start: 0.65rem; }
   .routeRail { top: 1.45rem; }
 }

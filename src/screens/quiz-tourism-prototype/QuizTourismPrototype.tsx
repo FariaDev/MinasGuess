@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { BrandNavbarMark } from '../../brand/Brand'
 import type { ContentCity } from '../../content/schema'
+import type { CityTravelIntent, TravelIntent } from '../../persistence/travel-intent'
+import { cityPlanningUrl } from '../../util/external-links'
+import { TravelIntentControls } from '../TravelIntentControls'
 import styles from './QuizTourismPrototype.module.css'
 
 export type QuizTourismPrototypeVariant = 'entre-paradas'
@@ -9,56 +12,45 @@ export type QuizTourismPrototypeRoute = Readonly<{
   variant: QuizTourismPrototypeVariant
 }>
 
-/** DEV-only answer-to-next-clue transition. */
-export function QuizTourismPrototype({
+/** Official answer-to-next-clue tourism transition. */
+export function QuizTourismTransition({
   city,
   currentStop,
   totalStops,
   savedToNotebook,
+  travelIntent = {},
+  finalStop = false,
+  onTravelIntentChange,
   onComplete,
 }: Readonly<{
   city: ContentCity
   currentStop: number
   totalStops: number
   savedToNotebook: boolean
+  travelIntent?: Readonly<Record<string, TravelIntent>>
+  finalStop?: boolean
+  onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
   onComplete: () => void
 }>) {
-  const [reducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
-  const onCompleteRef = useRef(onComplete)
   const completedRef = useRef(false)
   const routeFrom = currentStop <= 1 ? 0 : ((currentStop - 2) / Math.max(1, totalStops - 1)) * 100
   const routeTo = ((currentStop - 1) / Math.max(1, totalStops - 1)) * 100
   const routeStyle = {
     '--route-from': `${routeFrom}%`,
-    '--route-marker-from': `${routeFrom}%`,
     '--route-to': `${routeTo}%`,
   } as CSSProperties
 
-  useEffect(() => {
-    onCompleteRef.current = onComplete
-  }, [onComplete])
-
-  const completeNow = useCallback(() => {
+  const completeNow = () => {
     if (completedRef.current) return
     completedRef.current = true
-    onCompleteRef.current()
-  }, [])
-
-  useEffect(() => {
-    const previousOverflow = document.documentElement.style.overflow
-    document.documentElement.style.overflow = 'hidden'
-    return () => { document.documentElement.style.overflow = previousOverflow }
-  }, [])
+    onComplete()
+  }
 
   return <section
     aria-labelledby="quiz-tourism-transition-title"
     className={styles.transition}
-    data-prototype-variant="entre-paradas"
-    data-reduced-motion={reducedMotion ? 'true' : 'false'}
-    data-stage="waiting"
     data-testid="quiz-tourism-transition"
   >
-    <p className={styles.visuallyHidden} role="status">{city.name} {savedToNotebook ? 'entrou no seu Caderno.' : 'marcou esta parada.'}</p>
     <div className={styles.map} aria-hidden="true" />
     <header className={styles.header}>
       <BrandNavbarMark />
@@ -75,6 +67,18 @@ export function QuizTourismPrototype({
         <small>{savedToNotebook ? 'entrou no seu Caderno.' : 'marcou esta parada.'}</small>
       </h2>
       <p className={styles.reason}>{city.reasonToVisit}</p>
+
+      <div className={styles.planning}>
+        {onTravelIntentChange ? <TravelIntentControls
+          cityName={city.name}
+          compact
+          value={travelIntent[city.id] ?? null}
+          onChange={(intent) => onTravelIntentChange(city.id, intent)}
+        /> : null}
+        <a href={cityPlanningUrl(city.id)} rel="noreferrer" target="_blank">
+          Planejar visita <span aria-hidden="true">↗</span>
+        </a>
+      </div>
 
       <div className={styles.route} style={routeStyle}>
         <div className={styles.routeRail} aria-hidden="true">
@@ -96,8 +100,13 @@ export function QuizTourismPrototype({
 
       <div className={styles.transitionFooter}>
         <p className={styles.nextStop}>Leia no seu tempo.</p>
-        <button data-testid="tourism-transition-continue" onClick={completeNow} type="button">Seguir agora <span aria-hidden="true">→</span></button>
+        <button data-testid="tourism-transition-continue" onClick={completeNow} type="button">
+          {finalStop ? 'Ver resultado' : 'Seguir para a próxima parada'} <span aria-hidden="true">→</span>
+        </button>
       </div>
     </div>
   </section>
 }
+
+/** Backwards-compatible DEV preview export while the former review URL is retired. */
+export const QuizTourismPrototype = QuizTourismTransition

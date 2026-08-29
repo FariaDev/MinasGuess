@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrandNavbarMark } from '../brand/Brand'
 import type { FetimonId } from '../collectibles/catalog'
 import type { DiscoverFetimon, FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
@@ -13,12 +13,10 @@ import { ActionButton, AnswerOption, ClueFrame, ProgressTimer } from '../design-
 import styles from './Quiz.module.css'
 import { ClueScene } from './ClueScene'
 import { ImageViewer, type ImageCredit } from './ImageViewer'
-import { cityLearnMoreUrl, cityPlanningUrl, PLANNING_ACCESS_WARNING, PLANNING_LINK_LABEL } from '../util/external-links'
-import { pickFeedbackCopy } from './quiz-feedback-copy'
+import { cityLearnMoreUrl } from '../util/external-links'
 import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
-import { TravelIntentControls } from './TravelIntentControls'
-import type { QuizTourismPrototypeRoute } from './quiz-tourism-prototype/QuizTourismPrototype'
+import { QuizTourismTransition, type QuizTourismPrototypeRoute } from './quiz-tourism-prototype/QuizTourismPrototype'
 
 type AttributionPreview = Readonly<{
   sourceUrl: string
@@ -29,12 +27,6 @@ type AttributionPreview = Readonly<{
 // This JSON is generated and checked by the content pipeline. Quiz only needs
 // these three fields; full editorial records stay lazy in Credits/Caderno.
 const attributionBundle = attributionPreviewBundleJson as Readonly<Record<string, AttributionPreview>>
-
-const LazyQuizTourismPrototype = import.meta.env.DEV
-  ? lazy(async () => ({
-    default: (await import('./quiz-tourism-prototype/QuizTourismPrototype')).QuizTourismPrototype,
-  }))
-  : null
 
 export function Quiz({ content, state, tourismPrototype = null, travelIntent = {}, interactionLocked = false, hintGiftToken = 0, onTravelIntentChange, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
@@ -85,15 +77,19 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
   const feedbackKind = feedbackState
     ? feedbackState.outcome === true ? 'correct' : feedbackState.outcome === false ? 'wrong' : 'timeout'
     : null
-  const feedbackCopy = feedbackKind
-    ? pickFeedbackCopy({
-      outcome: feedbackKind,
-      cityId: city.id,
-      roundIndex: state.roundIndex,
-    })
-    : null
-  const feedbackTitle = feedbackCopy?.title ?? null
-  const feedbackBody = feedbackCopy?.body ?? null
+  const feedbackTitle = feedbackKind === 'correct'
+    ? 'Acertou'
+    : feedbackKind === 'wrong'
+      ? 'Errou'
+      : feedbackKind === 'timeout' ? 'Tempo esgotado' : null
+  const selectedCityName = selectedOptionIndex === null ? null : city.options[selectedOptionIndex - 1] ?? null
+  const feedbackBody = feedbackKind === 'correct'
+    ? `Você reconheceu ${city.name}.`
+    : feedbackKind === 'wrong'
+      ? `Você escolheu ${selectedCityName ?? 'outra cidade'}. A cidade era ${city.name}.`
+      : feedbackKind === 'timeout'
+        ? `O tempo acabou. A cidade era ${city.name}.`
+        : null
   const rareLine = feedbackKind
     ? pickRareLineReveal({
       cityId: city.id,
@@ -230,12 +226,8 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
 
   const requestContinue = useCallback(() => {
     if (!continueReady || tourismTransitionOpen) return
-    if (tourismPrototype && !isFinalRound) {
-      setTourismTransitionOpen(true)
-      return
-    }
-    onContinue()
-  }, [continueReady, isFinalRound, onContinue, tourismPrototype, tourismTransitionOpen])
+    setTourismTransitionOpen(true)
+  }, [continueReady, tourismTransitionOpen])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -448,44 +440,6 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
           </aside>
         </> : null}
 
-        {answered && !answerSettling && !tourismPrototype ? <aside
-            aria-labelledby="quiz-tourism-title"
-            className={styles.tourismReveal}
-            data-testid="quiz-tourism-card"
-          >
-            <div className={styles.tourismIntro}>
-              <span>Por que colocar na rota</span>
-              <h2 id="quiz-tourism-title">{city.reasonToVisit}</h2>
-            </div>
-            <div className={styles.tourismMeta}>
-              <div className={styles.tourismStay}>
-                <span>Tempo ideal</span>
-                <strong>{idealStayLabel(city.idealStay)}</strong>
-              </div>
-              <div className={styles.profileTags} aria-label="Perfil da viagem">
-                {city.travelProfiles.map((profile) => <span key={profile}>{profile}</span>)}
-              </div>
-            </div>
-            <div className={styles.tourismExperiences}>
-              <h3>O que fazer por lá</h3>
-              <ul aria-label={`Experiências em ${city.name}`}>
-                {city.experiences.map((experience) => <li key={experience}>{experience}</li>)}
-              </ul>
-            </div>
-            {onTravelIntentChange ? <TravelIntentControls
-              cityName={city.name}
-              compact
-              value={travelIntent[city.id] ?? null}
-              onChange={(intent) => onTravelIntentChange(city.id, intent)}
-            /> : null}
-            <div className={styles.planningLink}>
-              <a className={styles.officialPlanningLink} href={cityPlanningUrl(city.id)} rel="noreferrer" target="_blank">
-                {PLANNING_LINK_LABEL} <span aria-hidden="true">↗</span>
-              </a>
-              <small>{PLANNING_ACCESS_WARNING}</small>
-            </div>
-          </aside> : null}
-
         <div className={styles.options} aria-label="Alternativas de cidade" data-testid="quiz-options">
           {city.options.map((option, index) => {
             const optionIndex = index + 1
@@ -507,7 +461,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
 
         {answered && !answerSettling ? <div className={styles.continuation} data-testid="quiz-continuation" ref={continuationRef}>
           <ActionButton aria-keyshortcuts={continueReady ? 'Enter' : undefined} onClick={requestContinue} disabled={!continueReady || tourismTransitionOpen} data-testid="quiz-continue">
-            {continueReady ? (isFinalRound ? 'Ver resultado' : 'Próxima parada') : 'Próxima parada em instantes'}
+            {continueReady ? `Conhecer ${city.name}` : 'Conhecer a cidade em instantes'}
           </ActionButton>
           {!continueReady ? <p className={styles.continueStatus} role="status" data-testid="quiz-continue-status">Resposta registrada. A próxima parada será liberada em instantes.</p> : null}
         </div> : !answered ? <p className={styles.neutralStatus} role="status" data-testid="quiz-neutral-status">Escolha uma cidade para responder.</p> : null}
@@ -522,7 +476,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
     >
       <span>Atalhos</span>
       {answered
-        ? <span><kbd>Enter</kbd> {isFinalRound ? 'ver resultado' : 'próxima parada'}</span>
+        ? <span><kbd>Enter</kbd> conhecer a cidade</span>
         : <>
           <span><kbd>1–4</kbd> responder</span>
           {allowImageNav ? <span><kbd>← →</kbd> trocar foto</span> : null}
@@ -540,24 +494,17 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
       onClose={closeImageViewer}
     /> : null}
 
-    {tourismTransitionOpen && tourismPrototype && LazyQuizTourismPrototype
-      ? <Suspense fallback={<div className={styles.tourismTransitionFallback} role="status">Preparando o caminho…</div>}>
-        <LazyQuizTourismPrototype
-          city={city}
-          currentStop={state.roundIndex + 1}
-          totalStops={state.cityOrder.length}
-          savedToNotebook={feedbackKind === 'correct'}
-          onComplete={finishTourismTransition}
-        />
-      </Suspense>
-      : null}
+    {tourismTransitionOpen ? <QuizTourismTransition
+      city={city}
+      currentStop={state.roundIndex + 1}
+      totalStops={state.cityOrder.length}
+      savedToNotebook={feedbackKind === 'correct'}
+      travelIntent={travelIntent}
+      finalStop={isFinalRound}
+      onTravelIntentChange={onTravelIntentChange}
+      onComplete={finishTourismTransition}
+    /> : null}
   </section>
-}
-
-function idealStayLabel(value: ContentCity['idealStay']): string {
-  if (value === 'bate-volta') return 'Bate-volta'
-  if (value === 'um-dia') return 'Um dia'
-  return 'Fim de semana'
 }
 
 function formatCountdown(milliseconds: number): string {

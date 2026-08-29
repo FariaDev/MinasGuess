@@ -15,9 +15,11 @@ test('completes Challenge with the real six-round flow and keeps local keys sepa
   for (let round = 1; round <= 6; round += 1) {
     await answerCurrentCityCorrectly(page)
     await page.clock.runFor(250)
-    const next = page.getByRole('button', { name: round === 6 ? 'Ver resultado' : 'Próxima parada' })
+    const next = page.getByTestId('quiz-continue')
     await expect(next).toBeEnabled()
     await next.click()
+    await expect(page.getByTestId('tourism-transition-continue')).toHaveText(round === 6 ? /Ver resultado/ : /Seguir para a próxima parada/)
+    await page.getByTestId('tourism-transition-continue').click()
     if (round < 6) await expect(page.getByLabel(new RegExp(`Parada ${round + 1} de 6`))).toBeVisible()
   }
 
@@ -49,7 +51,8 @@ test('ends a Challenge round after 15 seconds and advances with unanswered histo
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toContainText(/Tempo esgotado|Passou o tempo|Acabou o tempo/i)
   await page.clock.runFor(250)
-  await page.getByRole('button', { name: 'Próxima parada' }).click()
+  await page.getByTestId('quiz-continue').click()
+  await page.getByTestId('tourism-transition-continue').click()
   await expect(page.getByLabel(/Parada 2 de 6: 00:15/)).toBeVisible()
   await expectQuizFits(page)
 })

@@ -96,7 +96,7 @@ describe('web application slice', () => {
       await act(async () => { await Promise.resolve() })
       nowMs += 250
       act(() => { vi.advanceTimersByTime(250) })
-      fireEvent.click(screen.getByTestId('quiz-continue'))
+      continueThroughTourism()
     }
 
     await settleDynamicImports()
@@ -174,7 +174,7 @@ describe('web application slice', () => {
     expect(screen.getByTestId('quiz-feedback')).toBeVisible()
     expect(screen.getByTestId('quiz-feedback-title')).toBeVisible()
     expect(screen.getByTestId('quiz-question')).toHaveTextContent(/Santa Rita do Sapucaí|Itajubá/)
-    expect(screen.queryByTestId('quiz-feedback-body')).not.toBeInTheDocument()
+    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/Você escolheu .+\. A cidade era .+\./)
     expect(screen.getByTestId('curiosity-speech')).toBeVisible()
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Curiosidade/)
     expect(screen.getByTestId('curiosity-speech')).toHaveTextContent(/Santuário de Santa Rita de Cássia.*Inatel/i)
@@ -192,9 +192,11 @@ describe('web application slice', () => {
       nowMs += 250
       vi.advanceTimersByTime(250)
     })
-    const continueButton = screen.getByRole('button', { name: 'Próxima parada' })
+    const continueButton = screen.getByTestId('quiz-continue')
+    expect(continueButton).toHaveTextContent(/Conhecer /)
     expect(continueButton).toBeEnabled()
     fireEvent.click(continueButton)
+    fireEvent.click(screen.getByTestId('tourism-transition-continue'))
     await act(async () => { await Promise.resolve() })
     expect(screen.getByLabelText('Parada 2 de 6: 00:30')).toBeVisible()
     expect(audio.playCue).toHaveBeenCalledWith('transition', interactionCue('round:1'))
@@ -307,7 +309,7 @@ describe('web application slice', () => {
     time.advanceBy(131)
 
     expect(screen.getByTestId('quiz-screen')).toHaveAttribute('data-phase', 'answered-feedback')
-    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/tempo fechou antes da resposta/i)
+    expect(screen.getByTestId('quiz-feedback-body')).toHaveTextContent(/O tempo acabou\. A cidade era .+\./i)
   })
 
   it('lets people compare clues and start a mode from Home', async () => {
@@ -530,7 +532,7 @@ describe('web application slice', () => {
       await act(async () => { await Promise.resolve() })
       nowMs += 250
       act(() => { vi.advanceTimersByTime(250) })
-      fireEvent.click(screen.getByTestId('quiz-continue'))
+      continueThroughTourism()
     }
 
     await settleDynamicImports()
@@ -620,7 +622,7 @@ describe('web application slice', () => {
       await act(async () => { await Promise.resolve() })
       nowMs += 250
       act(() => { vi.advanceTimersByTime(250) })
-      fireEvent.click(screen.getByTestId('quiz-continue'))
+      continueThroughTourism()
     }
 
     await settleDynamicImports()
@@ -674,7 +676,7 @@ describe('web application slice', () => {
     act(() => { vi.advanceTimersByTime(300) })
     fireEvent.click(screen.getByTestId('quiz-continue'))
     await settleDynamicImports()
-    expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-prototype-variant', 'entre-paradas')
+    expect(screen.getByTestId('quiz-tourism-transition')).toBeVisible()
     expect(screen.getByTestId('quiz-tourism-transition')).toHaveTextContent('Carmo de Minas')
 
     nowMs += 60_000
@@ -719,7 +721,7 @@ describe('web application slice', () => {
       await act(async () => { await Promise.resolve() })
       nowMs += 250
       act(() => { vi.advanceTimersByTime(250) })
-      fireEvent.click(screen.getByTestId('quiz-continue'))
+      continueThroughTourism()
     }
 
     // Persistence finalizes while the cinematic journey owns the viewport.
@@ -763,7 +765,7 @@ describe('web application slice', () => {
       await act(async () => { await Promise.resolve() })
       nowMs += 250
       act(() => { vi.advanceTimersByTime(250) })
-      fireEvent.click(screen.getByTestId('quiz-continue'))
+      continueThroughTourism()
     }
 
     await settleDynamicImports()
@@ -797,7 +799,7 @@ describe('web application slice', () => {
       await act(async () => { await Promise.resolve() })
       nowMs += 250
       act(() => { vi.advanceTimersByTime(250) })
-      fireEvent.click(screen.getByTestId('quiz-continue'))
+      continueThroughTourism()
     }
 
     await settleDynamicImports()
@@ -843,6 +845,12 @@ describe('web application slice', () => {
     })
   })
 })
+
+function continueThroughTourism(): void {
+  fireEvent.click(screen.getByTestId('quiz-continue'))
+  expect(screen.getByTestId('quiz-tourism-transition')).toBeVisible()
+  fireEvent.click(screen.getByTestId('tourism-transition-continue'))
+}
 
 async function settleDynamicImports(): Promise<void> {
   await act(async () => { await vi.dynamicImportSettled() })

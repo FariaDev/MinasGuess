@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../../content/schema'
+import { cityPlanningUrl } from '../../util/external-links'
 import { QuizTourismPrototype } from './QuizTourismPrototype'
 
 const content = contentManifestSchema.parse(manifestJson)
@@ -20,9 +21,6 @@ describe('QuizTourismPrototype', () => {
     renderPrototype({ onComplete, savedToNotebook: true })
 
     const transition = screen.getByTestId('quiz-tourism-transition')
-    expect(document.documentElement).toHaveStyle({ overflow: 'hidden' })
-    expect(transition).toHaveAttribute('data-prototype-variant', 'entre-paradas')
-    expect(transition).toHaveAttribute('data-stage', 'waiting')
     expect(transition).toHaveTextContent(city.name)
     expect(transition).toHaveTextContent('entrou no seu Caderno')
     expect(transition).toHaveTextContent(city.reasonToVisit)
@@ -39,10 +37,9 @@ describe('QuizTourismPrototype', () => {
     expect(transition).not.toHaveTextContent('Um dia')
     for (const profile of city.travelProfiles) expect(transition).not.toHaveTextContent(profile)
     for (const experience of city.experiences) expect(transition).not.toHaveTextContent(experience)
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Planejar visita/i })).toHaveAttribute('href', cityPlanningUrl(city.id))
 
     act(() => { vi.advanceTimersByTime(60_000) })
-    expect(transition).toHaveAttribute('data-stage', 'waiting')
     expect(onComplete).not.toHaveBeenCalled()
   })
 
@@ -67,13 +64,20 @@ describe('QuizTourismPrototype', () => {
     expect(onComplete).toHaveBeenCalledOnce()
   })
 
+  it('records travel intent in the full-screen tourism moment', () => {
+    const onTravelIntentChange = vi.fn()
+    renderPrototype({ onTravelIntentChange })
+
+    fireEvent.click(screen.getByRole('button', { name: `Quero conhecer: ${city.name}` }))
+    expect(onTravelIntentChange).toHaveBeenCalledWith(city.id, 'want-to-visit')
+  })
+
   it('bypasses expressive movement when reduced motion is requested', () => {
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
     const onComplete = vi.fn()
     renderPrototype({ onComplete })
 
-    expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('data-reduced-motion', 'true')
     act(() => { vi.advanceTimersByTime(60_000) })
     expect(onComplete).not.toHaveBeenCalled()
     fireEvent.click(screen.getByTestId('tourism-transition-continue'))

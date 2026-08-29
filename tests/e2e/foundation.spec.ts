@@ -56,7 +56,8 @@ test('uses page scroll instead of a nested card on short landscape Quiz feedback
   await page.goto('/?screen=quiz')
 
   await page.locator('[data-testid^="answer-option-"]').first().click()
-  await expect(page.getByTestId('quiz-tourism-card')).toBeVisible()
+  await expect(page.getByTestId('quiz-tourism-card')).toHaveCount(0)
+  await expect(page.getByTestId('quiz-feedback-title')).toHaveText(/Acertou|Errou/)
   await expect.poll(() => page.getByTestId('quiz-decision-card').evaluate((card) => ({
     nestedOverflow: card.scrollHeight - card.clientHeight,
     overflowY: getComputedStyle(card).overflowY,

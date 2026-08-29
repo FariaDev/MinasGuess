@@ -51,6 +51,7 @@ async function completeChallenge(page: Page) {
     if (!correctOption) throw new Error('Missing deterministic Challenge option')
     await page.getByRole('button', { name: new RegExp(`Alternativa ${correctOption}:`) }).click()
     await page.clock.runFor(250)
-    await page.getByRole('button', { name: round === 6 ? 'Ver resultado' : 'Próxima parada' }).click()
+    await page.getByTestId('quiz-continue').click()
+    await page.getByTestId('tourism-transition-continue').click()
   }
 }

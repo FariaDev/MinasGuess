@@ -79,7 +79,8 @@ test('completes deterministic Classic at every responsive target and returns thr
   await expect(page.getByTestId('quiz-feedback')).toBeVisible()
   await expect(page.getByTestId('quiz-feedback-title')).toBeVisible()
   await expect(page.getByTestId('quiz-question')).toHaveText(playedCities[0]!)
-  await expect(page.getByTestId('quiz-tourism-card')).toBeVisible()
+  await expect(page.getByTestId('quiz-tourism-card')).toHaveCount(0)
+  await expect(page.getByTestId('quiz-feedback-body')).toContainText('A cidade era')
   await expect(page.getByTestId('quiz-feedback-learn-more')).toHaveCount(0)
   await expect(page.getByTestId('quiz-learn-more')).toBeVisible()
   if (!isMobile) {
@@ -186,9 +187,14 @@ async function answerCurrentCityWrongly(page: Page) {
 }
 
 async function continueFromFeedback(page: Page, nextRoundIndex: number | null) {
-  const continueButton = page.getByRole('button', { name: nextRoundIndex === null ? 'Ver resultado' : 'Próxima parada' })
+  const continueButton = page.getByTestId('quiz-continue')
+  await expect(continueButton).toContainText('Conhecer')
   await expect(continueButton).toBeEnabled()
   await continueButton.click()
+  const transition = page.getByTestId('quiz-tourism-transition')
+  await expect(transition).toBeVisible()
+  await expect(page.getByTestId('tourism-transition-continue')).toHaveText(nextRoundIndex === null ? /Ver resultado/ : /Seguir para a próxima parada/)
+  await page.getByTestId('tourism-transition-continue').click()
   if (nextRoundIndex !== null) {
     await expect(page.getByLabel(new RegExp(`Parada ${nextRoundIndex + 1} de 6`))).toBeVisible()
   }

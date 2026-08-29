@@ -35,14 +35,9 @@ describe('pickFeedbackCopy', () => {
     expect(timeout.title).not.toMatch(/Itajubá/)
   })
 
-  it('can pick different titles across different seeds', () => {
-    const titles = new Set(
-      Array.from({ length: 12 }, (_, roundIndex) => pickFeedbackCopy({
-        outcome: 'correct',
-        cityId: `city-${roundIndex}`,
-        roundIndex,
-      }).title),
-    )
-    expect(titles.size).toBeGreaterThan(1)
+  it('keeps every outcome literal and unambiguous', () => {
+    expect(pickFeedbackCopy({ outcome: 'correct', cityId: 'a', roundIndex: 0 }).title).toBe('Acertou')
+    expect(pickFeedbackCopy({ outcome: 'wrong', cityId: 'a', roundIndex: 0 }).title).toBe('Errou')
+    expect(pickFeedbackCopy({ outcome: 'timeout', cityId: 'a', roundIndex: 0 }).title).toBe('Tempo esgotado')
   })
 })
