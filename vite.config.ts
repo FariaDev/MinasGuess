@@ -11,6 +11,9 @@ export default defineConfig(async ({ mode, command }) => {
     : null
 
   return {
+    build: {
+      manifest: true,
+    },
     plugins: [
       react(),
       ...(cloudflare

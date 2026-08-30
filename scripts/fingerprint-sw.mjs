@@ -2,6 +2,12 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+  OFFLINE_ASSET_MANIFEST_NAME,
+  collectOfflineBuildAssets,
+  createOfflineAssetManifest,
+  serializeOfflineAssetManifest,
+} from './offline-asset-manifest.mjs'
 
 export const SW_FINGERPRINT_PLACEHOLDER = '__MINASGUESS_SW_FINGERPRINT__'
 export const SW_VERSION_PREFIX = 'minasguess-'
@@ -90,12 +96,21 @@ export async function fingerprintServiceWorker({
   check = false,
 } = {}) {
   const template = await readFile(templatePath, 'utf8')
-  const fingerprint = await computeServiceWorkerFingerprint({ templatePath, publicRoot, assetDirectories })
+  const clientRoot = dirname(outputPath)
+  const buildAssets = await collectOfflineBuildAssets({ clientRoot, publicRoot, assetDirectories })
+  const fingerprintAssets = [
+    ...buildAssets.publicAssets.map((asset) => [`public${asset.url}`, asset.content]),
+    ...buildAssets.shellAssets.map((asset) => [`built-shell${asset.url}`, asset.content]),
+  ]
+  const fingerprint = fingerprintTemplateAndAssets(template, fingerprintAssets)
   const generated = renderServiceWorker(template, fingerprint)
+  const offlineManifest = serializeOfflineAssetManifest(createOfflineAssetManifest(fingerprint, buildAssets))
+  const offlineManifestPath = resolve(clientRoot, OFFLINE_ASSET_MANIFEST_NAME)
 
   if (!check) {
     await mkdir(dirname(outputPath), { recursive: true })
     await writeFile(outputPath, generated)
+    await writeFile(offlineManifestPath, offlineManifest)
   }
 
   let output
@@ -108,8 +123,15 @@ export async function fingerprintServiceWorker({
     throw error
   }
   assertServiceWorkerFingerprint(output, template, fingerprint)
+  const currentOfflineManifest = await readFile(offlineManifestPath, 'utf8').catch((error) => {
+    if (check && isMissing(error)) throw new Error(`Generated offline manifest is missing: ${offlineManifestPath}; run npm run build`)
+    throw error
+  })
+  if (currentOfflineManifest !== offlineManifest) {
+    throw new Error(`Generated offline manifest does not match fingerprint ${fingerprint}`)
+  }
 
-  return { fingerprint, outputPath }
+  return { fingerprint, outputPath, offlineManifestPath }
 }
 
 async function collectAssetBytes(publicRoot, assetDirectories) {

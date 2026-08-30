@@ -1,5 +1,5 @@
 interface Env {
-  ASSETS: Fetcher
+  ASSETS: Readonly<{ fetch(request: Request): Promise<Response> }>
   /** Cloudflare Web Analytics beacon token; unset removes the placeholder tag. */
   CF_ANALYTICS_TOKEN?: string
 }
@@ -24,6 +24,7 @@ export default {
     const url = new URL(request.url)
     const assetResponse = await env.ASSETS.fetch(request)
     const response = new Response(assetResponse.body, assetResponse)
+    applySecurityHeaders(response.headers)
 
     if (url.pathname === '/sw.js') {
       response.headers.set('Cache-Control', 'no-cache')
@@ -47,8 +48,34 @@ export default {
         ? html.replace(ANALYTICS_PLACEHOLDER, escapeToken(env.CF_ANALYTICS_TOKEN))
         : html.replace(ANALYTICS_TAG_PATTERN, '')
     }
-    return new Response(html, response)
+    const nonce = crypto.randomUUID().replaceAll('-', '')
+    html = html.replace('<script type="application/ld+json">', `<script type="application/ld+json" nonce="${nonce}">`)
+    const finalResponse = new Response(html, response)
+    finalResponse.headers.set('Content-Security-Policy', [
+      "default-src 'self'",
+      `script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      "media-src 'self'",
+      "connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com",
+      "worker-src 'self'",
+      "manifest-src 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      'upgrade-insecure-requests',
+    ].join('; '))
+    return finalResponse
   },
+}
+
+function applySecurityHeaders(headers: Headers): void {
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  headers.set('X-Content-Type-Options', 'nosniff')
+  headers.set('X-Frame-Options', 'DENY')
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
 }
 
 function escapeToken(token: string): string {
