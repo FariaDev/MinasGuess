@@ -19,7 +19,7 @@
   overflow-y: visible;
   background: var(--paper);
   color: var(--ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .header {

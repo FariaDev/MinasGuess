@@ -2,12 +2,15 @@ import type { ContentManifest } from '../content/schema'
 import { currentCity } from '../game-core/reducer'
 import { createGameCore, type GameCore } from '../game-core/api'
 import type { ReplayHistory } from '../game-core/selection'
-import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchRules } from '../game-core/types'
+import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchPlan, MatchRules } from '../game-core/types'
 
 export type GameSession = Readonly<{
   core: GameCore
   getState(): GameState
   dispatch(event: GameEvent): GameState
+  plan(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): MatchPlan
+  planIndependent(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): MatchPlan
+  startPlanned(plan: MatchPlan): GameState
   start(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): GameState
   startIndependent(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): GameState
   replay(): GameState
@@ -23,6 +26,9 @@ export function createGameSession(content: ContentManifest, dependencies: Readon
     core,
     getState: () => core.getState(),
     dispatch,
+    plan: (mode, rules, cityPool) => core.plan(mode, rules, cityPool),
+    planIndependent: (mode, rules, cityPool) => core.planIndependent(mode, rules, cityPool),
+    startPlanned: (plan) => core.startPlanned(plan),
     start: (mode, rules, cityPool) => core.start(mode, rules, cityPool),
     startIndependent: (mode, rules, cityPool) => core.startIndependent(mode, rules, cityPool),
     replay: () => core.replay(),

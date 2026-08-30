@@ -1,13 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
-import { currentClueMedia } from '../content/asset-loader'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { FETIMONS, fetimonById, type FetimonId } from '../collectibles/catalog'
 import type { FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
 import { shouldGrantFetimonFreeHint } from '../collectibles/fetimon-reward'
 import {
+  maxMatches,
   type CompetitionSetup as CompetitionSetupValue,
 } from '../competition'
-import { canApplyFetimonFreeHint, currentCity, THEMATIC_ROUTES, thematicRouteById, thematicRouteForCityPool, type ThematicRouteId } from '../game-core'
+import { canApplyFetimonFreeHint, currentCity, rulesForMode, THEMATIC_ROUTES, thematicRouteById, thematicRouteForCityPool, type ThematicRouteId } from '../game-core'
 import type { GameEvent, GameMode, GameResult, GameState } from '../game-core'
 import { createProgressBackupCommands } from './commands/progress-backup'
 import { createBackupReminderRepository } from '../persistence/backup-reminder'
@@ -15,18 +15,21 @@ import { customRankingStorageKey } from '../persistence/ranking'
 import { createReviewJourneyResult, createReviewQuizFeedback, createReviewResult } from './session'
 import type { CityTravelIntent } from '../persistence/travel-intent'
 import type { CustomSetupValue } from '../screens/CustomSetup'
-import { Home, type HomeRoutePreviews } from '../screens/Home'
+import { Home } from '../screens/Home'
 import type { HomeRoutePrototypeRoute } from '../screens/home-route-prototype/HomeRoutePrototype'
-import { ModeSelection } from '../screens/ModeSelection'
 import type { ModeSelectionChoice } from '../screens/mode-copy'
-import { Quiz } from '../screens/Quiz'
 import type { QuizTourismPrototypeRoute } from '../screens/quiz-tourism-prototype/QuizTourismPrototype'
 import { ScreenShell } from '../screens/ScreenShell'
 import type { MatchRules } from '../game-core'
 import { isResultState, isRoundState, screenForGameState, screenFromSearch } from './routes'
 import { readResumableResult, writeResumableResult } from './result-resume'
-import { appContent, createAppRuntime, type AppDependencies, type AppRuntime } from './runtime'
+import { createAppRuntime, type AppDependencies, type AppRuntime } from './runtime'
+import type { ContentManifest } from '../content/schema'
 import { prefetchFirstPlannedClue, useRoundRuntime } from './use-round-runtime'
+import { currentNetworkPolicy } from './network-policy'
+import { createOfflineMatchCoordinator, preparationScopeFingerprint, type PreparationScope, type PreparedMatchSession } from './offline-match'
+import { homeLandingContent } from './home-content'
+import type { OfflinePreparationRequest } from '../screens/OfflinePreparation'
 import { useUserAudio } from './use-user-audio'
 import { useCompetitionFlow, type ResultPolicy } from './use-competition-flow'
 import { useMatchFinalization, type FinishOutput } from './use-match-finalization'
@@ -37,12 +40,21 @@ import {
   LazyCompetitionSummary,
   LazyCredits,
   LazyCustomSetup,
+  LazyModeSelection,
+  LazyQuiz,
   LazyResultExperience,
+  preloadModeSelection,
+  preloadQuiz,
   preloadResultExperience,
 } from './lazy-screens'
 import styles from './App.module.css'
 
 export type { AppDependencies } from './runtime'
+
+export type AppScreenOverrides = Readonly<{
+  ModeSelection: ComponentType<ComponentProps<typeof LazyModeSelection>>
+  Quiz: ComponentType<ComponentProps<typeof LazyQuiz>>
+}>
 
 type CustomUi = null | 'setup'
 
@@ -89,41 +101,18 @@ const LazyCollectionPrototype = import.meta.env.DEV
   }))
   : null
 
-const content = appContent
-const featureClueSelection = [
-  ['pocos-de-caldas', 0],
-  ['pocos-de-caldas', 1],
-  ['capitolio', 0],
-  ['sao-thome-das-letras', 0],
-] as const
-const featureClues = featureClueSelection.map(([cityId, imageIndex]) => currentClueMedia(content, cityId, imageIndex))
-
-function buildRoutePreview(routeId: ThematicRouteId, featuredCityId: string, imageIndex: number) {
-  const route = thematicRouteById(routeId)
-  const featuredCity = content.cities.find((city) => city.id === featuredCityId)
-  if (!route || !featuredCity) throw new Error(`Invalid Home route preview: ${routeId}/${featuredCityId}`)
-
-  const cityNames = [featuredCityId, ...route.cityIds.filter((cityId) => cityId !== featuredCityId)]
-    .slice(0, 4)
-    .map((cityId) => content.cities.find((city) => city.id === cityId)?.name ?? cityId)
-
-  return {
-    media: currentClueMedia(content, featuredCityId, imageIndex),
-    featuredCity: featuredCity.name,
-    cityNames,
-  }
-}
-
-const featureRoutePreviews = {
-  aguas: buildRoutePreview('aguas', 'caxambu', 0),
-  'serras-e-cachoeiras': buildRoutePreview('serras-e-cachoeiras', 'goncalves', 0),
-  historia: buildRoutePreview('historia', 'passa-quatro', 0),
-  'sabores-e-cafe': buildRoutePreview('sabores-e-cafe', 'conceicao-dos-ouros', 1),
-  furnas: buildRoutePreview('furnas', 'capitolio', 0),
-} satisfies HomeRoutePreviews
-
-export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependencies }>) {
-  const [runtime] = useState(() => createAppRuntime(dependencies))
+export function App({ content, dependencies = {}, screens }: Readonly<{
+  content: ContentManifest
+  dependencies?: AppDependencies
+  screens?: AppScreenOverrides
+}>) {
+  const [runtime] = useState(() => createAppRuntime(content, dependencies))
+  const [offlineCoordinator] = useState(() => createOfflineMatchCoordinator(content))
+  const ModeSelectionScreen = screens?.ModeSelection ?? LazyModeSelection
+  const QuizScreen = screens?.Quiz ?? LazyQuiz
+  const preparedMatch = useSyncExternalStore(offlineCoordinator.subscribe, offlineCoordinator.getSnapshot, () => null)
+  const featureClues = homeLandingContent.clues
+  const featureRoutePreviews = homeLandingContent.routePreviews
   const [quizTourismPrototype] = useState(() => quizTourismPrototypeFromSearch(window.location.search))
   const [initialResultRoute] = useState(() => {
     const previewKind = resultPreviewFromSearch(window.location.search)
@@ -179,8 +168,9 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   }[]>([])
   /** Bumps only when a free hint is actually applied — opens the hint sheet in Quiz. */
   const [hintGiftToken, setHintGiftToken] = useState(0)
-  const [customUi, setCustomUi] = useState<CustomUi>(null)
-  const [customRouteId, setCustomRouteId] = useState<ThematicRouteId | null>(null)
+  const [readyClueAssetId, setReadyClueAssetId] = useState<string | null>(null)
+  const [customUi, setCustomUi] = useState<CustomUi>(() => initialThematicRouteFromSearch(window.location.search) ? 'setup' : null)
+  const [customRouteId, setCustomRouteId] = useState<ThematicRouteId | null>(() => initialThematicRouteFromSearch(window.location.search))
   /** Ranking stays off only for competition legs. */
   const skipRankingRef = useRef(false)
   /** Personalizado solo ranks only against matches with the same rules. */
@@ -201,6 +191,10 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
   const resultPrototype = resultPrototypeFromSearch(window.location.search)
   const collectionPrototype = collectionPrototypeFromSearch(window.location.search)
   const homeRoutePrototype = homeRoutePrototypeFromSearch(window.location.search)
+
+  useEffect(() => {
+    void offlineCoordinator.restore()
+  }, [offlineCoordinator])
 
   const updateUrlFor = useCallback((state: GameState) => {
     const screen = screenForGameState(state)
@@ -238,16 +232,25 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     updateUrlFor(next)
   }, [updateUrlFor])
 
-  useRoundRuntime({ state: gameState, runtime, dispatch, userCue })
+  useRoundRuntime({ state: gameState, runtime, dispatch, userCue, readyClueAssetId })
 
-  const shouldPreloadResult = isRoundState(gameState)
+  const currentRoundAssetId = isRoundState(gameState)
+    ? currentCity(gameState, content).imageIds[gameState.imageIndex]
+    : null
+  const shouldPreloadResult = currentRoundAssetId !== null && readyClueAssetId === currentRoundAssetId
   useEffect(() => {
-    if (shouldPreloadResult) preloadResultExperience()
+    if (!shouldPreloadResult || !currentNetworkPolicy().allowIntentPreload) return
+    const timer = window.setTimeout(preloadResultExperience, currentNetworkPolicy().speculativeDelayMs)
+    return () => window.clearTimeout(timer)
   }, [shouldPreloadResult])
 
   const enablePersistence = useCallback(() => {
     resultPreviewRef.current = false
     setSuppressPersistence(false)
+  }, [])
+
+  const prepareModesOnIntent = useCallback(() => {
+    if (currentNetworkPolicy().allowIntentPreload) void preloadModeSelection()
   }, [])
 
   const resetMatchCollectibles = useCallback(() => {
@@ -290,6 +293,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     configureResult,
     closeCustomSetup,
     commitGameState,
+    offlineCoordinator,
   })
   const { competition } = competitionFlow
 
@@ -339,6 +343,7 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     cinematicResult?: boolean
     rankingStorageKey?: string
     cityPool?: readonly string[]
+    preparedSessionId?: string
   }>) => {
     enablePersistence()
     resetResultTracking()
@@ -350,11 +355,59 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     })
     setCustomUi(null)
     userCue('transition', `start:${mode}`)
-    const next = runtime.session.start(mode, rules, options?.cityPool)
+    const preparedPlan = options?.preparedSessionId
+      ? offlineCoordinator.takeNext(options.preparedSessionId)
+      : null
+    const next = preparedPlan
+      ? runtime.session.startPlanned(preparedPlan)
+      : runtime.session.start(mode, rules, options?.cityPool)
     prefetchFirstPlannedClue(runtime.content, next)
     setGameState(next)
     updateUrlFor(next)
-  }, [configureResult, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
+  }, [configureResult, enablePersistence, offlineCoordinator, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
+
+  const prepareModeOffline = useCallback((choice: ModeSelectionChoice): Promise<OfflinePreparationRequest> | null => {
+    if (choice !== 'classic' && choice !== 'challenge') return null
+    const rules = rulesForMode(choice)
+    return offlineCoordinator.createPreparation(
+      { kind: 'solo', mode: choice, rules },
+      [runtime.session.plan(choice, rules)],
+    )
+  }, [offlineCoordinator, runtime])
+
+  const prepareCompetitionOffline = useCallback((setup: CompetitionSetupValue): Promise<OfflinePreparationRequest> => {
+    const legCount = maxMatches(setup.format) * 2
+    const plans = Array.from({ length: legCount }, () => runtime.session.planIndependent(
+      setup.rulesMode,
+      setup.rules,
+      setup.cityPool,
+    ))
+    return offlineCoordinator.createPreparation(competitionPreparationScope(setup), plans)
+  }, [offlineCoordinator, runtime])
+
+  const prepareCustomOffline = useCallback((setup: CustomSetupValue): Promise<OfflinePreparationRequest> => setup.playMode === 'solo'
+    ? offlineCoordinator.createPreparation(
+      { kind: 'solo', mode: setup.rulesMode, rules: setup.rules, ...(setup.cityPool ? { cityPool: setup.cityPool } : {}) },
+      [runtime.session.plan(setup.rulesMode, setup.rules, setup.cityPool)],
+    )
+    : prepareCompetitionOffline(setup.competition), [offlineCoordinator, prepareCompetitionOffline, runtime])
+
+  const invalidatePreparedMatch = useCallback(() => {
+    const current = offlineCoordinator.getSnapshot()
+    if (current) offlineCoordinator.clear(current.id)
+  }, [offlineCoordinator])
+
+  const startPreparedMatch = useCallback(() => {
+    if (!preparedMatch) return
+    const plan = preparedMatch.plans[preparedMatch.nextPlanIndex]
+    if (!plan) return
+    const thematicRoute = plan.cityPool ? thematicRouteForCityPool(plan.cityPool) : null
+    startMode(plan.mode, plan.rules, {
+      cityPool: plan.cityPool,
+      preparedSessionId: preparedMatch.id,
+      rankingStorageKey: plan.cityPool ? customRankingStorageKey(plan.mode, plan.rules, thematicRoute?.id) : undefined,
+    })
+  }, [preparedMatch, startMode])
 
   const goHome = useCallback(() => {
     setInformationalScreen(null)
@@ -463,7 +516,12 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     startMode(choice)
   }
   const confirmCompetitionSetup = (setup: CompetitionSetupValue) => {
-    competitionFlow.confirmSetup(setup)
+    const scope = competitionPreparationScope(setup)
+    const candidate = offlineCoordinator.getSnapshot()
+    const preparedSessionId = candidate?.scopeFingerprint === preparationScopeFingerprint(scope)
+      ? candidate.id
+      : undefined
+    competitionFlow.confirmSetup(setup, preparedSessionId)
   }
   const confirmCustomSetup = (setup: CustomSetupValue) => {
     enablePersistence()
@@ -471,9 +529,19 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
     if (setup.playMode === 'solo') {
       setCustomUi(null)
       const thematicRoute = thematicRouteById(setup.thematicRouteId)
+      const scope: PreparationScope = {
+        kind: 'solo',
+        mode: setup.rulesMode,
+        rules: setup.rules,
+        ...(setup.cityPool ? { cityPool: setup.cityPool } : {}),
+      }
+      const candidate = offlineCoordinator.getSnapshot()
       startMode(setup.rulesMode, setup.rules, {
         rankingStorageKey: customRankingStorageKey(setup.rulesMode, setup.rules, thematicRoute?.id),
         cityPool: setup.cityPool ?? thematicRoute?.cityIds,
+        preparedSessionId: candidate?.scopeFingerprint === preparationScopeFingerprint(scope)
+          ? candidate.id
+          : undefined,
       })
       return
     }
@@ -660,14 +728,24 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
           onCollection={() => openInformational('collection')}
           onCredits={() => openInformational('credits')}
         /></DeferredScreen>
-        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} />
+        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onPrepareModes={prepareModesOnIntent} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} />
       : null}
-    {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <ModeSelection onSelect={handleModeSelect} onBack={goHome} /> : null}
-    {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={competitionFlow.closeSetup} onConfirm={confirmCompetitionSetup} /></DeferredScreen> : null}
-    {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup initialThematicRouteId={customRouteId ?? undefined} onBack={closeCustomSetup} onConfirm={confirmCustomSetup} /></DeferredScreen> : null}
-    {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} onStartTurn={competitionFlow.startTurn} onAbort={goHome} /></DeferredScreen> : null}
+    {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <DeferredScreen><ModeSelectionScreen
+      onSelect={handleModeSelect}
+      onBack={goHome}
+      onPreparePlay={preloadQuiz}
+      onPrepareOffline={prepareModeOffline}
+      onInvalidateOffline={invalidatePreparedMatch}
+      preparedMatch={isPreparedStandardMode(preparedMatch) ? {
+        summary: `${preparedMatch.plans[0]?.cityOrder.length ?? 0} paradas · ${preparedMatch.scope.mode === 'challenge' ? 'Desafio' : 'Clássico'}`,
+        onStart: startPreparedMatch,
+      } : undefined}
+    /></DeferredScreen> : null}
+    {!informationalScreen && competition?.kind === 'setup' ? <DeferredScreen><LazyCompetitionSetup onBack={competitionFlow.closeSetup} onConfirm={confirmCompetitionSetup} onPrepareOffline={prepareCompetitionOffline} onInvalidateOffline={invalidatePreparedMatch} /></DeferredScreen> : null}
+    {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup initialThematicRouteId={customRouteId ?? undefined} onBack={closeCustomSetup} onConfirm={confirmCustomSetup} onPrepareOffline={prepareCustomOffline} onInvalidateOffline={invalidatePreparedMatch} /></DeferredScreen> : null}
+    {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} preparedError={competition?.kind === 'active' ? competition.preparedError : undefined} onStartTurn={competitionFlow.startTurn} onAbort={goHome} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={competitionFlow.continueSummary} onHome={goHome} onPlayAgain={competitionFlow.replay} /></DeferredScreen> : null}
-    {showQuiz ? <Quiz content={content} state={gameState} tourismPrototype={quizTourismPrototype} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /> : null}
+    {showQuiz ? <DeferredScreen><QuizScreen content={content} state={gameState} tourismPrototype={quizTourismPrototype} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onClueReady={setReadyClueAssetId} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /></DeferredScreen> : null}
     {showSoloResult ? <DeferredScreen>
       {resultPrototype && LazyResultPrototype
         ? <LazyResultPrototype
@@ -725,6 +803,16 @@ export function App({ dependencies = {} }: Readonly<{ dependencies?: AppDependen
         />}
     </DeferredScreen> : null}
   </ScreenShell>
+}
+
+function competitionPreparationScope(setup: CompetitionSetupValue): PreparationScope {
+  return {
+    kind: 'competition',
+    format: setup.format,
+    mode: setup.rulesMode,
+    rules: setup.rules,
+    ...(setup.cityPool ? { cityPool: setup.cityPool } : {}),
+  }
 }
 
 function rankingStorageKeyForResumedResult(result: GameResult | undefined): string | null {
@@ -790,6 +878,11 @@ function homeRoutePrototypeFromSearch(search: string): HomeRoutePrototypeRoute |
   return { variant, routeId }
 }
 
+function initialThematicRouteFromSearch(search: string): ThematicRouteId | null {
+  const routeId = new URLSearchParams(search).get('route')
+  return THEMATIC_ROUTES.some((route) => route.id === routeId) ? routeId as ThematicRouteId : null
+}
+
 function setupPrototypeFromSearch(search: string): SetupPrototypeRoute | null {
   if (!import.meta.env.DEV) return null
   const params = new URLSearchParams(search)
@@ -829,4 +922,13 @@ function collectionPrototypeFromSearch(search: string): CollectionPrototypeRoute
     ? rawState
     : 'em-rota'
   return { variant, state }
+}
+
+function isPreparedStandardMode(session: PreparedMatchSession | null): session is PreparedMatchSession {
+  if (!session || session.scope.kind !== 'solo' || session.scope.cityPool) return false
+  return session.scopeFingerprint === preparationScopeFingerprint({
+    kind: 'solo',
+    mode: session.scope.mode,
+    rules: rulesForMode(session.scope.mode),
+  })
 }

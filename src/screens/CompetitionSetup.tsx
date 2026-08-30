@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import {
   COMPETITION_AVATARS,
   COMPETITION_FORMAT_OPTIONS,
@@ -13,10 +13,13 @@ import {
 import type { GameMode } from '../game-core'
 import { rulesForMode } from '../game-core/rules'
 import styles from './CompetitionSetup.module.css'
+import { OfflinePreparation, type OfflinePreparationRequest } from './OfflinePreparation'
 
-export function CompetitionSetup({ onBack, onConfirm }: Readonly<{
+export function CompetitionSetup({ onBack, onConfirm, onPrepareOffline, onInvalidateOffline }: Readonly<{
   onBack: () => void
   onConfirm: (setup: CompetitionSetupValue) => void
+  onPrepareOffline?: (setup: CompetitionSetupValue) => Promise<OfflinePreparationRequest>
+  onInvalidateOffline?: () => void
 }>) {
   const [format, setFormat] = useState<CompetitionFormat>('single')
   const [rulesMode, setRulesMode] = useState<GameMode>('classic')
@@ -30,9 +33,7 @@ export function CompetitionSetup({ onBack, onConfirm }: Readonly<{
   const rulesLabel = rulesMode === 'challenge' ? 'Desafio' : 'Clássico'
   const summary = `${formatLabel} · ${rulesLabel} · ${p1Name} × ${p2Name}`
 
-  const start = () => {
-    if (!canStart) return
-    onConfirm({
+  const configuredSetup = (): CompetitionSetupValue | null => canStart ? ({
       format,
       rulesMode,
       rules: rulesForMode(rulesMode),
@@ -40,14 +41,16 @@ export function CompetitionSetup({ onBack, onConfirm }: Readonly<{
         { id: 'p1', displayName: p1Name, avatarId: p1Avatar },
         { id: 'p2', displayName: p2Name, avatarId: p2Avatar },
       ],
-    })
+    }) : null
+
+  const start = () => {
+    const setup = configuredSetup()
+    if (setup) onConfirm(setup)
   }
 
   return <main className={styles.screen} aria-labelledby="competition-setup-title">
     <header className={styles.header}>
-      <button className={styles.brand} onClick={onBack} type="button" aria-label="Voltar">
-        <BrandNavbarMark />
-      </button>
+      <BrandButton className={styles.brand} label="Voltar" onClick={onBack} />
       <button className={styles.back} onClick={onBack} type="button">← Voltar</button>
     </header>
 
@@ -129,6 +132,16 @@ export function CompetitionSetup({ onBack, onConfirm }: Readonly<{
         Começar disputa
         <b aria-hidden="true">→</b>
       </button>
+      {onPrepareOffline ? <OfflinePreparation
+        disabled={!canStart}
+        requestKey={`competition:${format}:${rulesMode}`}
+        onConfigurationChange={onInvalidateOffline}
+        createRequest={async () => {
+          const setup = configuredSetup()
+          if (!setup) throw new Error('Escolham personagens diferentes antes de preparar a partida.')
+          return await onPrepareOffline(setup)
+        }}
+      /> : null}
     </footer>
   </main>
 }

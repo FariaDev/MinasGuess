@@ -18,6 +18,10 @@ export class AppErrorBoundary extends Component<Props, State> {
     window.location.reload()
   }
 
+  private goHome = () => {
+    window.location.assign('?screen=home')
+  }
+
   render() {
     if (!this.state.hasError) return this.props.children
 
@@ -37,7 +41,7 @@ export class AppErrorBoundary extends Component<Props, State> {
       >
         <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Algo deu errado nesta página</h1>
         <p style={{ margin: 0, maxWidth: '28rem', lineHeight: 1.45 }}>
-          O jogo encontrou um erro inesperado. Recarregar costuma resolver; se continuar, limpe o cache deste site.
+          O jogo encontrou um erro inesperado. Seu progresso continua guardado neste navegador; tente recarregar ou volte para a Home.
         </p>
         <button
           type="button"
@@ -55,6 +59,23 @@ export class AppErrorBoundary extends Component<Props, State> {
           }}
         >
           Recarregar a página
+        </button>
+        <button
+          type="button"
+          onClick={this.goHome}
+          style={{
+            justifySelf: 'center',
+            minHeight: '2.75rem',
+            padding: '0.6rem 1.25rem',
+            border: '2px solid #24382f',
+            borderRadius: '999px',
+            background: 'transparent',
+            color: '#24382f',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          Voltar para a Home
         </button>
       </main>
     )

@@ -1,4 +1,3 @@
-import manifestJson from '../content/generated/content-manifest.json'
 import type { ContentManifest } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { createAchievementRepository } from '../persistence/achievements'
@@ -11,12 +10,6 @@ import { createTravelIntentRepository } from '../persistence/travel-intent'
 import type { GameClock, GameRng } from '../game-core'
 import { createGameSession, type GameSession } from './session'
 
-// Generated content is validated by `content:check`/the generation pipeline.
-// Keeping the generated JSON as a typed value avoids shipping Zod in the app
-// entry chunk while preserving the same ContentManifest contract at compile
-// time.
-export const appContent = manifestJson as ContentManifest
-
 export type AppDependencies = Readonly<{
   storage?: StorageLike | null
   audio?: BrowserAudioAdapter
@@ -27,7 +20,7 @@ export type AppDependencies = Readonly<{
 }>
 
 export type AppRuntime = Readonly<{
-  content: typeof appContent
+  content: ContentManifest
   session: GameSession
   storage: StorageLike | null
   audio: BrowserAudioAdapter
@@ -42,17 +35,17 @@ export type AppRuntime = Readonly<{
   secrets: ReturnType<typeof createSecretsRepository>
 }>
 
-export function createAppRuntime(overrides: AppDependencies): AppRuntime {
+export function createAppRuntime(content: ContentManifest, overrides: AppDependencies): AppRuntime {
   const storage = overrides.storage === undefined ? browserStorage() : overrides.storage
   const clock = overrides.clock ?? { nowMs: () => Date.now() }
-  const replayProfile = createReplayProfileRepository(storage, appContent.cities.map((city) => city.id))
-  const session = createGameSession(appContent, {
+  const replayProfile = createReplayProfileRepository(storage, content.cities.map((city) => city.id))
+  const session = createGameSession(content, {
     clock,
     rng: overrides.rng ?? { next: () => Math.random() },
     replayHistory: () => replayProfile.read(),
   })
   return {
-    content: appContent,
+    content,
     session,
     storage,
     audio: overrides.audio ?? createDefaultAudio(),
@@ -61,7 +54,7 @@ export function createAppRuntime(overrides: AppDependencies): AppRuntime {
     date: overrides.date ?? (() => new Date().toISOString()),
     // Collection repos always use real storage; preview routes suppress writes via suppressPersistence.
     fetimons: createFetimonCollectionRepository(storage),
-    travel: createTravelStampRepository(storage, appContent.cities.length),
+    travel: createTravelStampRepository(storage, content.cities.length),
     travelIntent: createTravelIntentRepository(storage),
     achievements: createAchievementRepository(storage),
     replayProfile,

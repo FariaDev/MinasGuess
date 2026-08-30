@@ -1,4 +1,4 @@
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import {
   competitionAvatarById,
   playerById,
@@ -9,10 +9,12 @@ import styles from './CompetitionHandoff.module.css'
 
 export function CompetitionHandoff({
   state,
+  preparedError,
   onStartTurn,
   onAbort,
 }: Readonly<{
   state: CompetitionState
+  preparedError?: string
   onStartTurn: () => void
   onAbort: () => void
 }>) {
@@ -28,9 +30,7 @@ export function CompetitionHandoff({
 
   return <main className={styles.screen} aria-labelledby="handoff-title">
     <header className={styles.header}>
-      <button className={styles.brand} onClick={onAbort} type="button" aria-label="Sair da disputa">
-        <BrandNavbarMark />
-      </button>
+      <BrandButton className={styles.brand} label="Sair da disputa" onClick={onAbort} />
       <button className={styles.back} onClick={onAbort} type="button">Sair</button>
     </header>
 
@@ -45,8 +45,9 @@ export function CompetitionHandoff({
         {' · '}
         Rota nova só para você. Melhor o outro não olhar.
       </p>
+      {preparedError ? <p className={styles.tip} role="alert">{preparedError} Volte e prepare a disputa novamente.</p> : null}
       <button className={styles.cta} onClick={onStartTurn} type="button">
-        Começar minha vez
+        {preparedError ? 'Tentar novamente' : 'Começar minha vez'}
         <b aria-hidden="true">→</b>
       </button>
     </section>

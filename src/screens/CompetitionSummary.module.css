@@ -14,7 +14,7 @@
   padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, 5vw) max(0.9rem, env(safe-area-inset-bottom));
   background: var(--paper);
   color: var(--ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-body);
   overflow-x: clip;
   overflow-y: visible;
 }

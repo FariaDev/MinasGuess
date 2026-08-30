@@ -7,11 +7,18 @@ import * as fetimonSpawn from '../collectibles/fetimon-spawn'
 import { THEMATIC_ROUTES } from '../game-core'
 import { rulesForMode } from '../game-core/rules'
 import * as quizRareLine from '../screens/quiz-rare-line'
-import { App, type AppDependencies } from './App'
+import { App, type AppDependencies, type AppScreenOverrides } from './App'
+import { ModeSelection } from '../screens/ModeSelection'
+import { Quiz } from '../screens/Quiz'
 import type { BrowserAudioAdapter } from '../audio'
 import { customRankingStorageKey } from '../persistence/ranking'
 import type { StorageLike } from '../persistence/storage'
 import type { EnumerableStorage } from '../persistence/backup'
+import manifestJson from '../content/generated/content-manifest.json'
+import type { ContentManifest } from '../content/schema'
+
+const testContent = manifestJson as ContentManifest
+const testScreens = { ModeSelection, Quiz } satisfies AppScreenOverrides
 
 const testLobinoPlacement: FetimonPlacement = {
   fetimonId: 'lobino',
@@ -45,7 +52,7 @@ afterEach(() => {
 
 describe('web application slice', () => {
   it('keeps Home scrollable and exposes the photographic navigation and game entry point', () => {
-    render(<App />)
+    render(<App content={testContent} screens={testScreens} />)
     expect(screen.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
     expect(screen.getByRole('heading', { name: /toda cidade deixa pistas/i })).toBeVisible()
     expect(screen.queryByRole('heading', { name: /como funciona/i })).not.toBeInTheDocument()
@@ -55,7 +62,7 @@ describe('web application slice', () => {
   })
 
   it('opens Competition and Personalizado setups from mode selection', async () => {
-    render(<App />)
+    render(<App content={testContent} screens={testScreens} />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Competição' }))
     fireEvent.click(screen.getByRole('button', { name: 'Montar disputa' }))
@@ -74,7 +81,7 @@ describe('web application slice', () => {
     vi.useFakeTimers()
     let nowMs = 0
     const storage = memory()
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       storage,
       clock: { nowMs: () => nowMs },
       rng: { next: () => 0.999 },
@@ -113,7 +120,7 @@ describe('web application slice', () => {
 
   it('keeps navigation silent except for cues and exposes no mute control', async () => {
     const audio = fakeAudio()
-    render(<App dependencies={{ audio }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ audio }} />)
 
     fireEvent.pointerDown(document.body)
     expect(audio.unlock).toHaveBeenCalled()
@@ -132,7 +139,7 @@ describe('web application slice', () => {
     })
     vi.stubGlobal('Audio', AudioConstructor)
 
-    render(<StrictMode><App dependencies={{ storage: null }} /></StrictMode>)
+    render(<StrictMode><App content={testContent} screens={testScreens} dependencies={{ storage: null }} /></StrictMode>)
     fireEvent.pointerDown(document.body)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     await act(async () => { await Promise.resolve() })
@@ -155,7 +162,7 @@ describe('web application slice', () => {
       date: () => '2026-07-11T00:00:00.000Z',
     }
 
-    render(<App dependencies={dependencies} />)
+    render(<App content={testContent} screens={testScreens} dependencies={dependencies} />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
     await act(async () => { await Promise.resolve() })
@@ -216,7 +223,7 @@ describe('web application slice', () => {
       audio,
     }
 
-    render(<App dependencies={dependencies} />)
+    render(<App content={testContent} screens={testScreens} dependencies={dependencies} />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Desafio' }))
@@ -240,7 +247,7 @@ describe('web application slice', () => {
   it('keeps draining the round across a clue navigation inside the scheduler window', () => {
     vi.useFakeTimers()
     const time = createTestClock()
-    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -257,7 +264,7 @@ describe('web application slice', () => {
   it('does not freeze the round while clues alternate for one second', () => {
     vi.useFakeTimers()
     const time = createTestClock()
-    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -279,7 +286,7 @@ describe('web application slice', () => {
   it('keeps Challenge total time continuous across an answer and its feedback', () => {
     vi.useFakeTimers()
     const time = createTestClock()
-    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
@@ -298,7 +305,7 @@ describe('web application slice', () => {
   it('does not extend the round when a clue changes just before its deadline', () => {
     vi.useFakeTimers()
     const time = createTestClock()
-    render(<App dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ clock: time.clock, rng: { next: () => 0.999 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -313,7 +320,7 @@ describe('web application slice', () => {
   })
 
   it('lets people compare clues and start a mode from Home', async () => {
-    render(<App />)
+    render(<App content={testContent} screens={testScreens} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar próxima pista 2 de 4' }))
     expect(screen.getByTestId('atlas-clue-viewer')).toHaveTextContent('Pista 2 de 4')
@@ -332,7 +339,7 @@ describe('web application slice', () => {
     const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(false)
     const storage = memory()
     const audio = fakeAudio()
-    render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -364,7 +371,7 @@ describe('web application slice', () => {
   })
 
   it('keeps Fetimons out of Challenge clues', () => {
-    render(<App dependencies={{ rng: { next: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ rng: { next: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('tab', { name: 'Desafio' }))
@@ -380,7 +387,7 @@ describe('web application slice', () => {
     const storage = memory()
     preloadFetimon(storage, ['lobino'])
     const audio = fakeAudio()
-    render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -406,7 +413,7 @@ describe('web application slice', () => {
     // Already collected: the hint sheet identifies the reunion without another overlay.
     preloadFetimon(storage, ['lobino'])
     const audio = fakeAudio()
-    render(<App dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, audio, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -429,7 +436,7 @@ describe('web application slice', () => {
     const spawnSpy = mockLobinoSpawn()
     const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(true)
     const storage = memory()
-    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -450,7 +457,7 @@ describe('web application slice', () => {
     const grantSpy = vi.spyOn(fetimonReward, 'shouldGrantFetimonFreeHint').mockReturnValue(true)
     const storage = memory()
     preloadFetimon(storage, ['lobino'])
-    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -470,7 +477,7 @@ describe('web application slice', () => {
     vi.useFakeTimers()
     const rareLineSpy = vi.spyOn(quizRareLine, 'pickRareLineReveal').mockReturnValue('Uma fala rara da estrada.')
     const storage = memory()
-    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -488,7 +495,7 @@ describe('web application slice', () => {
     vi.useFakeTimers()
     const spawnSpy = mockLobinoSpawn()
     const storage = memory()
-    render(<App dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, rng: { next: () => 0 }, clock: { nowMs: () => 0 } }} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -502,7 +509,7 @@ describe('web application slice', () => {
 
   it('does not fabricate a perfect result from a bare result URL', async () => {
     window.history.replaceState({}, '', '/?screen=result')
-    render(<App dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
 
     await settleDynamicImports()
     expect(screen.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
@@ -521,7 +528,7 @@ describe('web application slice', () => {
       resultId: () => 'reload-result',
       date: () => '2026-08-25T00:00:00.000Z',
     }
-    const firstRender = render(<App dependencies={dependencies} />)
+    const firstRender = render(<App content={testContent} screens={testScreens} dependencies={dependencies} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
@@ -545,7 +552,7 @@ describe('web application slice', () => {
     expect(JSON.parse(storage.getItem('minasguess_travel_progress_v1') ?? '{}').partidasJogadas).toBe(1)
 
     firstRender.unmount()
-    render(<App dependencies={dependencies} />)
+    render(<App content={testContent} screens={testScreens} dependencies={dependencies} />)
     await settleDynamicImports()
 
     expect(screen.queryByTestId('post-match-journey')).not.toBeInTheDocument()
@@ -581,7 +588,7 @@ describe('web application slice', () => {
     }, '', '/?screen=result')
     const storage = memory()
 
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       storage,
       resultId: () => 'resumed-route',
       date: () => '2026-08-27T00:00:00.000Z',
@@ -598,7 +605,7 @@ describe('web application slice', () => {
     let nowMs = 0
     const storage = memory()
     window.history.replaceState({}, '', '/?screen=result&preview=board')
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       storage,
       clock: { nowMs: () => nowMs },
       rng: { next: () => 0.999 },
@@ -635,7 +642,7 @@ describe('web application slice', () => {
     const storage = memory()
     window.history.replaceState({}, '', '/?screen=result&preview=journey')
 
-    render(<StrictMode><App dependencies={{
+    render(<StrictMode><App content={testContent} screens={testScreens} dependencies={{
       storage,
       rng: { next: () => 0.999 },
       clock: { nowMs: () => 0 },
@@ -644,7 +651,9 @@ describe('web application slice', () => {
     await settleDynamicImports()
     expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(screen.getByTestId('journey-post-missed-cities')).not.toHaveTextContent('Rota perfeita')
-    expect(screen.getByTestId('journey-post-missed-cities').querySelectorAll('li')).toHaveLength(3)
+    // Distant posts keep their geometry, but their media/content is not
+    // materialised until the camera approaches them.
+    expect(screen.getByTestId('journey-post-missed-cities').querySelectorAll('li')).toHaveLength(0)
     expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
     expect(storage.getItem('minasguess_travel_progress_v1')).toBeNull()
@@ -659,7 +668,7 @@ describe('web application slice', () => {
     let nowMs = 0
     window.history.replaceState({}, '', '/?screen=quiz&prototype=tourism&variant=roteiro')
 
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       storage,
       rng: { next: () => 0.999 },
       clock: { nowMs: () => nowMs },
@@ -693,7 +702,7 @@ describe('web application slice', () => {
 
   it('mounts the throwaway result board only when its dev prototype query is present', async () => {
     window.history.replaceState({}, '', '/?screen=result&prototype=board&variant=folha&state=mixed')
-    render(<App dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage: memory(), rng: { next: () => 0.999 }, clock: { nowMs: () => 0 } }} />)
 
     await settleDynamicImports()
     expect(screen.getByTestId('result-prototype')).toHaveAttribute('data-prototype-variant', 'folha')
@@ -706,7 +715,7 @@ describe('web application slice', () => {
     vi.useFakeTimers()
     let nowMs = 0
     const audio = deduplicatingAudio()
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       audio,
       clock: { nowMs: () => nowMs },
       rng: { next: () => 0.999 },
@@ -745,7 +754,7 @@ describe('web application slice', () => {
     let nowMs = 0
     const audio = deduplicatingAudio()
     const storage = memory()
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       audio,
       storage,
       clock: { nowMs: () => nowMs },
@@ -771,7 +780,7 @@ describe('web application slice', () => {
     await settleDynamicImports()
     expect(screen.getByTestId('post-match-journey')).toBeVisible()
     expect(screen.queryByTestId('result-screen')).not.toBeInTheDocument()
-    expect(screen.getByTestId('journey-post-ranking')).toHaveTextContent('1º lugar')
+    expect(screen.getByTestId('journey-post-ranking').querySelectorAll('[data-journey-mascot]')).toHaveLength(0)
     expect(storage.getItem('minasguess_ranking_custom_classic_3r_30000ms_2h_2f_total-off')).not.toBeNull()
     expect(storage.getItem('minasguess_ranking_classic_6r')).toBeNull()
     expect(audio.playedCueIds.filter((cueId) => cueId === 'result:custom-result')).toHaveLength(0)
@@ -785,7 +794,7 @@ describe('web application slice', () => {
   it('does not replay the journey after returning from Collection', async () => {
     vi.useFakeTimers()
     let nowMs = 0
-    render(<App dependencies={{
+    render(<App content={testContent} screens={testScreens} dependencies={{
       clock: { nowMs: () => nowMs },
       rng: { next: () => 0.999 },
       resultId: () => 'collection-return-result',
@@ -830,7 +839,7 @@ describe('web application slice', () => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
     const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
 
-    render(<App dependencies={{ storage }} />)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage }} />)
     await settleDynamicImports()
 
     expect(screen.getByTestId('collection-backup-reminder')).toHaveTextContent('Cópia recomendada')

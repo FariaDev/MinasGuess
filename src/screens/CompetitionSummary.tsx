@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import {
   competitionAvatarById,
   competitionFormatLabel,
@@ -46,9 +46,7 @@ function Shell({
 }>) {
   return <main className={styles.screen} aria-labelledby="competition-summary-title">
     <header className={styles.header}>
-      <button className={styles.brand} onClick={onHome} type="button" aria-label="Sair da disputa">
-        <BrandNavbarMark />
-      </button>
+      <BrandButton className={styles.brand} label="Sair da disputa" onClick={onHome} />
       <button className={styles.back} onClick={onHome} type="button">Sair</button>
     </header>
     <section className={wide ? `${styles.panel} ${styles.panelWide}` : styles.panel}>
@@ -397,5 +395,4 @@ function formatElapsed(ms: number): string {
   if (min === 0) return `${sec}s`
   return `${min}m ${String(sec).padStart(2, '0')}s`
 }
-
 

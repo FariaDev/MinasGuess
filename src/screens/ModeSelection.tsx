@@ -5,10 +5,15 @@ import {
   type ModeSelectionChoice,
 } from './mode-copy'
 import { ModeSelectionDial } from './mode-selection-dial/ModeSelectionDial'
+import type { OfflinePreparationRequest } from './OfflinePreparation'
 
-export function ModeSelection({ onSelect, onBack }: Readonly<{
+export function ModeSelection({ onSelect, onBack, onPrepareOffline, onPreparePlay, onInvalidateOffline, preparedMatch }: Readonly<{
   onSelect: (choice: ModeSelectionChoice) => void
   onBack: () => void
+  onPrepareOffline?: (choice: ModeSelectionChoice) => Promise<OfflinePreparationRequest> | null
+  onInvalidateOffline?: () => void
+  onPreparePlay?: () => void
+  preparedMatch?: Readonly<{ summary: string; onStart: () => void }>
 }>) {
   const [selectedId, setSelectedId] = useState<ModeSelectionChoice>('classic')
   const selected = MODE_SELECTION_CARDS.find((mode) => mode.id === selectedId) ?? MODE_SELECTION_CARDS[0]!
@@ -31,6 +36,10 @@ export function ModeSelection({ onSelect, onBack }: Readonly<{
     onBack={onBack}
     onInspect={selectMode}
     onSelect={onSelect}
+    onPrepareOffline={onPrepareOffline}
+    onInvalidateOffline={onInvalidateOffline}
+    onPreparePlay={onPreparePlay}
+    preparedMatch={preparedMatch}
     registerTab={(id, node) => { tabRefs.current[id] = node }}
     selected={selected}
     selectedId={selectedId}

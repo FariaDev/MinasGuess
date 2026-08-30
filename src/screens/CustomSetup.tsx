@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import {
   COMPETITION_AVATARS,
   COMPETITION_FORMAT_OPTIONS,
@@ -13,6 +13,7 @@ import type { GameMode, MatchRules } from '../game-core'
 import { THEMATIC_ROUTES, thematicRouteById, type ThematicRouteId } from '../game-core'
 import { buildMatchRules, rulesForMode } from '../game-core/rules'
 import styles from './CompetitionSetup.module.css'
+import { OfflinePreparation, type OfflinePreparationRequest } from './OfflinePreparation'
 
 export type CustomPlayMode = 'solo' | 'duel'
 
@@ -54,10 +55,12 @@ function knobsFromPreset(mode: GameMode): {
   }
 }
 
-export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Readonly<{
+export function CustomSetup({ initialThematicRouteId, onBack, onConfirm, onPrepareOffline, onInvalidateOffline }: Readonly<{
   initialThematicRouteId?: ThematicRouteId
   onBack: () => void
   onConfirm: (setup: CustomSetupValue) => void
+  onPrepareOffline?: (setup: CustomSetupValue) => Promise<OfflinePreparationRequest>
+  onInvalidateOffline?: () => void
 }>) {
   const [playMode, setPlayMode] = useState<CustomPlayMode>('solo')
   const [rulesMode, setRulesMode] = useState<GameMode>('classic')
@@ -87,8 +90,8 @@ export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Reado
     setKnobs(knobsFromPreset(mode))
   }
 
-  const start = () => {
-    if (!canStart) return
+  const configuredSetup = (): CustomSetupValue | null => {
+    if (!canStart) return null
     const rules = buildMatchRules({
       roundDurationMs: knobs.roundSeconds * 1_000,
       cityCount: knobs.cityCount,
@@ -100,7 +103,7 @@ export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Reado
     const thematicRoute = thematicRouteById(thematicRouteId ?? undefined)
 
     if (playMode === 'solo') {
-      onConfirm({
+      return {
         playMode: 'solo',
         rulesMode,
         rules,
@@ -108,11 +111,10 @@ export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Reado
           thematicRouteId: thematicRoute.id,
           cityPool: thematicRoute.cityIds,
         }),
-      })
-      return
+      }
     }
 
-    onConfirm({
+    return {
       playMode: 'duel',
       competition: {
         format,
@@ -127,14 +129,17 @@ export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Reado
           { id: 'p2', displayName: p2Name, avatarId: p2Avatar },
         ],
       },
-    })
+    }
+  }
+
+  const start = () => {
+    const setup = configuredSetup()
+    if (setup) onConfirm(setup)
   }
 
   return <main className={styles.screen} aria-labelledby="custom-setup-title">
     <header className={styles.header}>
-      <button className={styles.brand} onClick={onBack} type="button" aria-label="Voltar">
-        <BrandNavbarMark />
-      </button>
+      <BrandButton className={styles.brand} label="Voltar" onClick={onBack} />
       <button className={styles.back} onClick={onBack} type="button">← Voltar</button>
     </header>
 
@@ -303,6 +308,26 @@ export function CustomSetup({ initialThematicRouteId, onBack, onConfirm }: Reado
         {playMode === 'solo' ? 'Começar rota' : 'Começar disputa'}
         <b aria-hidden="true">→</b>
       </button>
+      {onPrepareOffline ? <OfflinePreparation
+        disabled={!canStart}
+        requestKey={[
+          playMode,
+          rulesMode,
+          knobs.cityCount,
+          knobs.roundSeconds,
+          knobs.maxHints,
+          knobs.maxImages,
+          knobs.totalClock,
+          thematicRouteId ?? 'catalog',
+          format,
+        ].join(':')}
+        onConfigurationChange={onInvalidateOffline}
+        createRequest={async () => {
+          const setup = configuredSetup()
+          if (!setup) throw new Error('Escolha personagens diferentes antes de preparar a partida.')
+          return await onPrepareOffline(setup)
+        }}
+      /> : null}
     </footer>
   </main>
 }

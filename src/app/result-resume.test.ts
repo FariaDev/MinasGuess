@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { rulesForMode } from '../game-core/rules'
-import { appContent } from './runtime'
+import manifestJson from '../content/generated/content-manifest.json'
+import type { ContentManifest } from '../content/schema'
+
+const appContent = manifestJson as ContentManifest
 import { readResumableResult } from './result-resume'
 
 const cityOrder = appContent.cities.slice(0, 6).map((city) => city.id)

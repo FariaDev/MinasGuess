@@ -51,4 +51,18 @@ describe('ModeSelection', () => {
     expect(screen.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
     expect(challenge).toHaveFocus()
   })
+
+  it('offers the exact prepared match without replacing the normal play action', () => {
+    const onStart = vi.fn()
+    render(<ModeSelection
+      onSelect={vi.fn()}
+      onBack={vi.fn()}
+      preparedMatch={{ summary: '6 paradas · Clássico', onStart }}
+    />)
+
+    expect(screen.getByRole('button', { name: 'Jogar Clássico' })).toBeVisible()
+    expect(screen.getByLabelText('Partida preparada offline')).toHaveTextContent('6 paradas · Clássico')
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar partida preparada' }))
+    expect(onStart).toHaveBeenCalledOnce()
+  })
 })
