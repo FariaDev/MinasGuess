@@ -1,12 +1,14 @@
 import type { KeyboardEvent } from 'react'
-import { BrandNavbarMark } from '../../brand/Brand'
+import { BrandButton } from '../../brand/Brand'
 import {
   MODE_SELECTION_CARDS,
   type ModeSelectionChoice,
   type SelectionCardCopy,
 } from '../mode-copy'
 import { ModeCompass } from '../ModeCompass'
+import { OfflinePreparation, type OfflinePreparationRequest } from '../OfflinePreparation'
 import styles from './ModeSelectionDial.module.css'
+import { useNetworkPolicy } from '../../app/network-policy'
 
 // Promoted from the tactile prototype to the official ModeSelection on 2026-08-20.
 
@@ -18,6 +20,10 @@ type ModeSelectionDialProps = Readonly<{
   onInspect: (choice: ModeSelectionChoice) => void
   onSelect: (choice: ModeSelectionChoice) => void
   onBack: () => void
+  onPrepareOffline?: (choice: ModeSelectionChoice) => Promise<OfflinePreparationRequest> | null
+  onInvalidateOffline?: () => void
+  onPreparePlay?: () => void
+  preparedMatch?: Readonly<{ summary: string; onStart: () => void }>
   registerTab: (id: ModeSelectionChoice, node: HTMLButtonElement | null) => void
 }>
 
@@ -27,6 +33,10 @@ export function ModeSelectionDial({
   onInspect,
   onSelect,
   onBack,
+  onPrepareOffline,
+  onInvalidateOffline,
+  onPreparePlay,
+  preparedMatch,
   registerTab,
 }: ModeSelectionDialProps) {
   const onTabListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -49,15 +59,13 @@ export function ModeSelectionDial({
 
   return <main className={styles.screen} aria-labelledby="mode-title" data-testid="mode-dial">
     <header className={styles.header}>
-      <button className={styles.brand} onClick={onBack} aria-label="Voltar para a Home">
-        <BrandNavbarMark />
-      </button>
+      <BrandButton className={styles.brand} label="Voltar para a Home" onClick={onBack} />
       <button className={styles.back} onClick={onBack}>← Voltar</button>
     </header>
 
     <section className={styles.canvas}>
       <div className={styles.playground}>
-        <ModeDetails mode={selected} onSelect={onSelect} />
+        <ModeDetails mode={selected} onSelect={onSelect} onPrepareOffline={onPrepareOffline} onInvalidateOffline={onInvalidateOffline} onPreparePlay={onPreparePlay} preparedMatch={preparedMatch} />
 
         <div className={styles.selectorArea}>
           <div
@@ -121,10 +129,20 @@ function ModeTab({
 function ModeDetails({
   mode,
   onSelect,
+  onPrepareOffline,
+  onInvalidateOffline,
+  onPreparePlay,
+  preparedMatch,
 }: Readonly<{
   mode: SelectionCardCopy
   onSelect: (choice: ModeSelectionChoice) => void
+  onPrepareOffline?: (choice: ModeSelectionChoice) => Promise<OfflinePreparationRequest> | null
+  onInvalidateOffline?: () => void
+  onPreparePlay?: () => void
+  preparedMatch?: Readonly<{ summary: string; onStart: () => void }>
 }>) {
+  const policy = useNetworkPolicy()
+  const prepareOnIntent = policy.allowIntentPreload ? onPreparePlay : undefined
   return <section
     aria-labelledby={`mode-tab-${mode.id}`}
     className={styles.details}
@@ -142,16 +160,32 @@ function ModeDetails({
         {index > 0 && <b aria-hidden="true">·</b>}{fact}
       </span>)}
     </p>
+    {preparedMatch ? <aside className={styles.preparedMatch} aria-label="Partida preparada offline">
+      <span><strong>Pronta offline</strong>{preparedMatch.summary}</span>
+      <button type="button" onClick={preparedMatch.onStart}>Iniciar partida preparada</button>
+    </aside> : null}
     {mode.disabled
       ? <span className={styles.actionMuted}>{mode.playLabel}</span>
       : <button
         className={styles.action}
         data-testid="mode-play"
         onClick={() => onSelect(mode.id)}
+        onFocus={prepareOnIntent}
+        onPointerEnter={prepareOnIntent}
+        onTouchStart={prepareOnIntent}
         type="button"
       >
         <span>{mode.playLabel}</span>
         <b aria-hidden="true">→</b>
       </button>}
+    {!mode.disabled && onPrepareOffline && (mode.id === 'classic' || mode.id === 'challenge') ? <OfflinePreparation
+      requestKey={`mode:${mode.id}`}
+      onConfigurationChange={onInvalidateOffline}
+      createRequest={async () => {
+        const request = onPrepareOffline(mode.id)
+        if (!request) throw new Error('Não foi possível preparar este modo offline.')
+        return await request
+      }}
+    /> : null}
   </section>
 }
