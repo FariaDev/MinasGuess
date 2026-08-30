@@ -17,6 +17,15 @@ export type MatchRules = Readonly<{
   maxImages: number
 }>
 
+/** Complete deterministic match selection, created before gameplay begins. */
+export type MatchPlan = Readonly<{
+  mode: GameMode
+  rules: MatchRules
+  cityOrder: readonly string[]
+  roundPlans: readonly RoundPlan[]
+  cityPool?: readonly string[]
+}>
+
 export type ActiveRoundState = Readonly<{
   phase: 'active-round'
   mode: GameMode

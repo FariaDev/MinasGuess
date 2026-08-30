@@ -516,6 +516,20 @@ describe('deterministic MinasGuess game core', () => {
     expect(core.dispatch({ type: 'home' }).phase).toBe('menu')
   })
 
+  it('plans a deterministic match without starting it and later restores that exact route', () => {
+    const core = createGameCore(content, { clock: { nowMs: () => 42 }, rng: sequenceRng([0.12, 0.81, 0.33, 0.64]) })
+    const plan = core.plan('classic')
+
+    expect(core.getState().phase).toBe('menu')
+    expect(plan.cityOrder).toHaveLength(6)
+    expect(plan.roundPlans).toHaveLength(6)
+
+    const startedFromPlan = asActive(core.startPlanned(plan))
+    expect(startedFromPlan.cityOrder).toEqual(plan.cityOrder)
+    expect(startedFromPlan.roundPlans).toEqual(plan.roundPlans)
+    expect(startedFromPlan.nowMs).toBe(42)
+  })
+
   it('allows starting a new match from a finished result (competition next leg)', () => {
     const finished = completeAllCorrect('classic')
     expect(finished.phase).toBe('result-completed')

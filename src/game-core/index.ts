@@ -1,4 +1,5 @@
 export * from './api'
+export * from './match-plan'
 export * from './reducer'
 export * from './round-plan'
 export * from './rules'

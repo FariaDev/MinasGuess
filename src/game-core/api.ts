@@ -3,11 +3,14 @@ import { reduceGame, createGameState } from './reducer'
 import { buildRoundPlans } from './round-plan'
 import { rulesForMode } from './rules'
 import { EMPTY_REPLAY_HISTORY, selectAdaptiveCityIds, selectOrderedCityIds, type ReplayHistory } from './selection'
-import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchRules } from './types'
+import type { GameClock, GameEvent, GameMode, GameRng, GameState, MatchPlan, MatchRules } from './types'
 
 export type GameCore = Readonly<{
   getState(): GameState
   dispatch(event: GameEvent): GameState
+  plan(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): MatchPlan
+  planIndependent(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): MatchPlan
+  startPlanned(plan: MatchPlan): GameState
   start(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): GameState
   /** Plan a shared-device competition leg without reading solo learning history. */
   startIndependent(mode: GameMode, rules?: MatchRules, cityPool?: readonly string[]): GameState
@@ -27,6 +30,7 @@ export function createGameCore(content: ContentManifest, dependencies: Readonly<
   }
 
   const planMatch = (
+    mode: GameMode,
     rules: MatchRules,
     history: ReplayHistory = dependencies.replayHistory?.() ?? EMPTY_REPLAY_HISTORY,
     cityPool?: readonly string[],
@@ -35,33 +39,44 @@ export function createGameCore(content: ContentManifest, dependencies: Readonly<
       ? selectAdaptiveCityIds(content, dependencies.rng, history, rules.cityCount)
       : selectOrderedCityIds(content, cityPool, rules.cityCount)
     const roundPlans = buildRoundPlans(content, cityOrder, rules, dependencies.rng, history)
-    return { cityOrder, roundPlans }
+    return {
+      mode,
+      rules,
+      cityOrder,
+      roundPlans,
+      ...(cityPool === undefined ? {} : { cityPool }),
+    }
   }
+
+  const startPlanned = (plan: MatchPlan) => dispatch({
+    type: 'start',
+    mode: plan.mode,
+    rules: plan.rules,
+    cityOrder: plan.cityOrder,
+    roundPlans: plan.roundPlans,
+    atMs: dependencies.clock.nowMs(),
+    ...(plan.cityPool === undefined ? {} : { cityPool: plan.cityPool }),
+  })
 
   return {
     getState: () => state,
     dispatch,
+    plan: (mode, rules, cityPool) => {
+      const matchRules = rules ?? rulesForMode(mode)
+      return planMatch(mode, matchRules, undefined, cityPool)
+    },
+    planIndependent: (mode, rules, cityPool) => {
+      const matchRules = rules ?? rulesForMode(mode)
+      return planMatch(mode, matchRules, EMPTY_REPLAY_HISTORY, cityPool)
+    },
+    startPlanned,
     start: (mode, rules, cityPool) => {
       const matchRules = rules ?? rulesForMode(mode)
-      return dispatch({
-        type: 'start',
-        mode,
-        rules: matchRules,
-        ...planMatch(matchRules, undefined, cityPool),
-        atMs: dependencies.clock.nowMs(),
-        ...(cityPool === undefined ? {} : { cityPool }),
-      })
+      return startPlanned(planMatch(mode, matchRules, undefined, cityPool))
     },
     startIndependent: (mode, rules, cityPool) => {
       const matchRules = rules ?? rulesForMode(mode)
-      return dispatch({
-        type: 'start',
-        mode,
-        rules: matchRules,
-        ...planMatch(matchRules, EMPTY_REPLAY_HISTORY, cityPool),
-        atMs: dependencies.clock.nowMs(),
-        ...(cityPool === undefined ? {} : { cityPool }),
-      })
+      return startPlanned(planMatch(mode, matchRules, EMPTY_REPLAY_HISTORY, cityPool))
     },
     replay: () => {
       const current = state
@@ -73,7 +88,7 @@ export function createGameCore(content: ContentManifest, dependencies: Readonly<
         : undefined
       return dispatch({
         type: 'replay',
-        ...planMatch(rules, undefined, cityPool),
+        ...planMatch(current.phase === 'result-completed' || current.phase === 'result-timeout' ? current.result.mode : 'classic', rules, undefined, cityPool),
         atMs: dependencies.clock.nowMs(),
         rules,
         ...(cityPool === undefined
