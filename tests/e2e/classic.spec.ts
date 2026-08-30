@@ -140,13 +140,16 @@ test('completes deterministic Classic at every responsive target and returns thr
   await expect(page.getByTestId('result-ranking').getByRole('heading', { name: 'Ranking local' })).toBeVisible()
 
   const notebookTriggers = page.getByTestId('result-route').getByRole('button', { name: /Abrir caderno de/i })
-  await expect(notebookTriggers).toHaveCount(2)
-  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"] button')).toHaveCount(0)
+  await expect(notebookTriggers).toHaveCount(6)
+  await expect(page.getByTestId('result-route').locator('li[data-route-state="wrong"] button')).toHaveCount(4)
 
-  const notebookTrigger = page.getByTestId('result-route').locator('li[data-route-state="correct"] button').first()
+  const notebookTrigger = page.getByTestId('result-route').locator('li[data-route-state="wrong"] button').first()
   await notebookTrigger.click()
   await expect(page.getByTestId('city-notebook')).toBeVisible()
-  await expect(page.getByTestId('city-notebook-share')).toBeVisible()
+  await expect(page.getByText('Anotação de passagem', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('city-notebook-travel-card')).toBeVisible()
+  await expect(page.getByTestId('city-notebook-stamp-locked')).toBeVisible()
+  await expect(page.getByTestId('city-notebook-share')).toHaveCount(0)
   await page.getByTestId('city-notebook-close').click()
   await expect(notebookTrigger).toBeFocused()
 

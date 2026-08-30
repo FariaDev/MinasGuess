@@ -143,7 +143,7 @@ export function CityNotebook({ entry, intent = null, stampUnlocked = true, onInt
             <small>{PLANNING_ACCESS_WARNING}</small>
           </div>
           {!stampUnlocked ? <p className={styles.stampLockedNote} data-testid="city-notebook-stamp-locked">
-            Você conheceu a cidade nesta parada. Acerte-a em outra rota para conquistar o carimbo e compartilhá-lo.
+            Você passou por esta cidade na rota. Acerte-a em outra partida para conquistar o carimbo e compartilhá-lo.
           </p> : null}
         </section>
 

@@ -485,8 +485,9 @@ describe('web application slice', () => {
     act(() => { vi.advanceTimersByTime(160) })
 
     expect(screen.getByTestId('quiz-rare-line')).toHaveTextContent('Uma fala rara da estrada.')
-    expect(screen.getByTestId('quiz-secret-unlock')).toHaveTextContent('Segredo')
-    expect(screen.getByTestId('quiz-secret-unlock')).toHaveTextContent('Primeira fala da estrada')
+    expect(screen.getByTestId('quiz-secret-unlock')).toHaveTextContent('Fala rara registrada')
+    expect(screen.getByTestId('quiz-secret-unlock')).toHaveTextContent('Você ouviu uma fala especial do Pablo pela primeira vez.')
+    expect(screen.getByTestId('quiz-secret-unlock')).not.toHaveTextContent('Primeira fala da estrada')
     expect(screen.queryByTestId('fetimon-discovery-receipt')).not.toBeInTheDocument()
     rareLineSpy.mockRestore()
   })

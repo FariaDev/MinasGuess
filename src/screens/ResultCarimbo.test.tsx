@@ -36,23 +36,24 @@ describe('ResultCarimbo', () => {
     expect(route.querySelector('li[data-route-state="correct"]')).not.toBeNull()
   })
 
-  it('opens the City Notebook only from correct route cards and restores focus on close', async () => {
+  it('opens the City Notebook from correct and wrong route cards and restores focus on close', async () => {
     setReducedMotion(true)
     renderBoard(fixtureResult('completed', 3))
 
     const route = screen.getByTestId('result-route')
     const notebookTriggers = screen.getAllByRole('button', { name: /Abrir caderno de/i })
-    expect(notebookTriggers).toHaveLength(3)
-    expect(route.querySelector('li[data-route-state="wrong"] button')).toBeNull()
+    expect(notebookTriggers).toHaveLength(6)
+    const trigger = route.querySelector<HTMLButtonElement>('li[data-route-state="wrong"] button')
+    expect(trigger).not.toBeNull()
 
-    const trigger = notebookTriggers[0]!
-    fireEvent.click(trigger)
+    fireEvent.click(trigger!)
     expect(screen.getByTestId('city-notebook')).toBeVisible()
-    expect(screen.getByTestId('city-notebook')).toHaveTextContent('Caderno da cidade')
-    expect(screen.getByRole('heading', { name: content.cities[0]!.name })).toBeVisible()
+    expect(screen.getByTestId('city-notebook')).toHaveTextContent('Anotação de passagem')
+    expect(screen.getByTestId('city-notebook-stamp-locked')).toBeVisible()
+    expect(screen.getByRole('heading', { name: content.cities[3]!.name })).toBeVisible()
 
     fireEvent.click(screen.getByTestId('city-notebook-close'))
-    await waitFor(() => expect(trigger).toHaveFocus())
+    await waitFor(() => expect(trigger!).toHaveFocus())
   })
 
   it('celebrates a perfect completed route with the count-up reaching the final score', async () => {
@@ -113,7 +114,7 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-mascot')).toHaveAttribute('data-pose', 'triste')
     const route = screen.getByTestId('result-route')
     expect(route.querySelector('li[data-route-state="timeout"]')).not.toBeNull()
-    expect(screen.queryByRole('button', { name: /Abrir caderno de/i })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Abrir caderno de/i })).toHaveLength(6)
   })
 
   it('shows match discoveries on the find strip', () => {

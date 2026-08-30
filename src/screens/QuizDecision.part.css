@@ -777,33 +777,42 @@
 }
 
 .secretUnlock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.55rem;
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.25rem 0.8rem;
   margin: 0;
   padding-block-start: 0.5rem;
   border-block-start: 1px dashed color-mix(in oklch, var(--quiz-ink) 28%, transparent);
-  color: var(--quiz-green);
-  font-size: 0.8rem;
-  font-weight: 750;
-  line-height: 1.25;
 }
 
-.secretUnlock strong {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.55rem;
-  padding: 0.12rem 0.5rem;
-  border: 2px solid var(--quiz-ink);
-  border-radius: 999px;
-  background: var(--quiz-sun);
-  box-shadow: 2px 2px 0 var(--quiz-ink);
-  color: var(--quiz-ink);
+.secretUnlockLabel {
+  color: var(--quiz-clay-text);
   font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.06em;
+  line-height: 1.3;
   text-transform: uppercase;
+}
+
+.secretUnlockCopy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.secretUnlockCopy strong {
+  color: var(--quiz-green);
+  font-size: 0.86rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.secretUnlockCopy small {
+  color: color-mix(in oklch, var(--quiz-green) 84%, var(--quiz-cream));
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.35;
 }
 
 .neutralStatus,
@@ -860,4 +869,3 @@
   box-shadow: 2px 2px 0 var(--quiz-ink);
   transform: translate(3px, 3px);
 }
-

@@ -456,8 +456,13 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
             <span>{rareLine}</span>
           </p> : null}
           {rareLineSecrets.length > 0 ? <p className={styles.secretUnlock} data-testid="quiz-secret-unlock" role="status">
-            <strong>{rareLineSecrets.length === 1 ? 'Segredo' : `${rareLineSecrets.length} segredos`}</strong>
-            <span>{rareLineSecrets.map((secret) => secret.title).join(' · ')}</span>
+            <span className={styles.secretUnlockLabel}>Descoberta na viagem</span>
+            <span className={styles.secretUnlockCopy}>
+              <strong>{rareLineSecrets.length === 1 ? 'Fala rara registrada' : `${rareLineSecrets.length} falas raras registradas`}</strong>
+              <small>{rareLineSecrets.length === 1
+                ? 'Você ouviu uma fala especial do Pablo pela primeira vez.'
+                : 'Novas falas especiais do Pablo entraram no seu Caderno.'}</small>
+            </span>
           </p> : null}
         </aside> : null}
 
