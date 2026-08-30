@@ -1,0 +1,517 @@
+.screen {
+  --paper: var(--color-limestone);
+  --cream: var(--color-papel);
+  --ink: var(--color-ink);
+  --green: var(--color-folha);
+  --sun: var(--color-latao);
+  --clay: var(--color-barro);
+  min-height: 100dvh;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, 4.5vw) 8.5rem;
+  overflow-x: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.screen[data-target="custom"] {
+  --clay: color-mix(in oklch, var(--color-barro) 78%, var(--ink));
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 4.25rem;
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 22%, transparent);
+}
+
+.brand {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  line-height: 1;
+}
+
+.prototypeMeta {
+  display: grid;
+  gap: 0.1rem;
+  text-align: center;
+}
+
+.prototypeMeta span {
+  color: var(--clay);
+  font-size: 0.67rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.prototypeMeta strong {
+  font-size: 0.76rem;
+}
+
+.back {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0.45rem 0.95rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 3px 3px 0 currentColor;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--clay);
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.competition,
+.custom {
+  width: min(92rem, 100%);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.competition {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.72fr) minmax(34rem, 1.28fr);
+  grid-template-areas:
+    "intro rules"
+    "stage stage"
+    "action action";
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: end;
+}
+
+.competitionIntro {
+  grid-area: intro;
+  align-self: center;
+}
+
+.competitionIntro h1,
+.customIntro h1 {
+  margin: 0.15rem 0 0.65rem;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(3.35rem, 7vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.86;
+}
+
+.competitionIntro > p:last-child,
+.customIntro > p:last-child {
+  max-width: 44rem;
+  margin: 0;
+  color: color-mix(in oklch, var(--ink) 78%, var(--green));
+  font-size: clamp(0.92rem, 1.5vw, 1.1rem);
+  line-height: 1.5;
+}
+
+.ruleDeck {
+  grid-area: rules;
+  display: grid;
+  gap: 1.25rem;
+  align-self: end;
+  padding-block-start: 0.85rem;
+  border-block-start: 4px solid var(--sun);
+}
+
+.choiceGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choiceGroup legend {
+  margin-block-end: 0.45rem;
+  padding: 0;
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.choiceOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1.5px solid color-mix(in oklch, var(--ink) 44%, transparent);
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--cream) 86%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.choice i {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.choice[data-active] {
+  border-color: var(--ink);
+  background: var(--sun);
+}
+
+.choice[data-active] i {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+
+.choice:active {
+  transform: translateY(1px);
+}
+
+.versusStage {
+  grid-area: stage;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1.5rem);
+  min-height: 22rem;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+  border-block: 2px solid var(--ink);
+  background: color-mix(in oklch, var(--cream) 76%, transparent);
+}
+
+.player {
+  min-width: 0;
+}
+
+.playerPortrait {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.playerPortrait p {
+  margin: 0;
+  color: var(--clay);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.playerPortrait img {
+  width: clamp(7.5rem, 14vw, 12rem);
+  height: clamp(7.5rem, 14vw, 12rem);
+  object-fit: contain;
+  filter: drop-shadow(0 12px 14px color-mix(in oklch, var(--ink) 18%, transparent));
+}
+
+.playerPortrait h2 {
+  margin: -0.65rem 0 0.7rem;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.avatarRail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.avatarChoice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.3rem 0.55rem;
+  border: 1.5px solid color-mix(in oklch, var(--ink) 40%, transparent);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.avatarChoice img {
+  width: 1.85rem;
+  height: 1.85rem;
+  object-fit: contain;
+}
+
+.avatarChoice[data-selected] {
+  background: var(--sun);
+}
+
+.avatarChoice:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.versusMark {
+  display: grid;
+  width: clamp(3.5rem, 7vw, 5.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 5px 5px 0 var(--ink);
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.6rem);
+}
+
+.competitionAction {
+  grid-area: action;
+  display: grid;
+  grid-template-columns: 1fr minmax(17rem, 0.4fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.competitionAction p {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.competitionAction p span {
+  color: var(--clay);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.competitionAction p strong {
+  font-size: 0.9rem;
+}
+
+.primaryAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 54px;
+  padding: 0.8rem 1.15rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  box-shadow: 5px 5px 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.primaryAction:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.primaryAction:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.primaryAction b {
+  font-size: 1.25rem;
+}
+
+/* Personalizado: uma ficha contínua e direta */
+.customIntro {
+  max-width: 46rem;
+  margin-block-end: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.formSheet {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cream);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+.formSection {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.32fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3.25rem);
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border-block-end: 1px solid color-mix(in oklch, var(--ink) 24%, transparent);
+}
+
+.formSection[data-conditional] {
+  background: color-mix(in oklch, var(--sun) 10%, var(--cream));
+}
+
+.formSection > header {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-content: start;
+  gap: 0.7rem;
+}
+
+.formSection > header > span {
+  padding-block-start: 0.3rem;
+  border-block-start: 3px solid var(--sun);
+  color: var(--clay);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.formSection h2 {
+  margin: 0;
+  font-family: "Londrina Solid", sans-serif;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.formSection header p {
+  max-width: 18rem;
+  margin: 0.35rem 0 0;
+  color: color-mix(in oklch, var(--ink) 76%, var(--paper));
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.formFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 1.6rem) clamp(1.25rem, 3vw, 2.25rem);
+  align-items: start;
+}
+
+.formField {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formField[data-wide],
+.customPlayers {
+  grid-column: 1 / -1;
+}
+
+.formField legend {
+  margin-block-end: 0.35rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.formField > p {
+  min-height: 1.9em;
+  margin: -0.15rem 0 0.5rem;
+  color: color-mix(in oklch, var(--ink) 68%, var(--paper));
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.formOptions {
+  display: grid;
+  grid-template-columns: repeat(var(--form-count, 2), minmax(0, 1fr));
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.formOptions[data-count="3"] {
+  --form-count: 3;
+}
+
+.formOptions[data-count="4"] {
+  --form-count: 4;
+}
+
+.formOptions button {
+  display: grid;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  place-items: center;
+  border: 0;
+  border-inline-start: 1px solid color-mix(in oklch, var(--ink) 34%, transparent);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 850;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.formOptions button:first-child {
+  border-inline-start: 0;
+}
+
+.formOptions button[data-active] {
+  background: var(--sun);
+}
+
+.customPlayers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.player[data-compact] {
+  padding: 1rem;
+  border-inline-start: 3px solid var(--sun);
+  background: color-mix(in oklch, var(--paper) 78%, var(--cream));
+}
+
+.player[data-compact] .playerPortrait img {
+  width: 5.5rem;
+  height: 5.5rem;
+}
+
+.player[data-compact] .playerPortrait h2 {
+  margin-block-start: -0.4rem;
+  font-size: 1.8rem;
+}
+
+.player[data-compact] .avatarChoice span {
+  display: none;
+}
+

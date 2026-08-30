@@ -22,7 +22,7 @@ describe('web architecture foundation', () => {
     expect(tokens).toContain('--color-gold-strong')
     expect(globalStyles).toContain('format("woff2")')
     expect(globalStyles).not.toContain('.ttf')
-    expect(publishedFonts.filter((file) => file.endsWith('.woff2'))).toHaveLength(8)
+    expect(publishedFonts.filter((file) => file.endsWith('.woff2'))).toHaveLength(5)
     expect(publishedFonts.some((file) => file.endsWith('.ttf'))).toBe(false)
   })
 
@@ -51,6 +51,14 @@ describe('web architecture foundation', () => {
     const releaseBuild = readFileSync(resolve(process.cwd(), 'scripts', 'release-build.mjs'), 'utf8')
     expect(releaseBuild).toContain("resolve(root, 'dist', 'client', 'index.html')")
   })
+
+  it('keeps authored TypeScript and CSS modules below 1,000 lines', () => {
+    const oversized = authoredFiles(sourceRoot).flatMap((file) => {
+      const lineCount = readFileSync(file, 'utf8').split(/\r?\n/).length
+      return lineCount > 1_000 ? [`${file}: ${lineCount} lines`] : []
+    })
+    expect(oversized).toEqual([])
+  })
 })
 
 function sourceFiles(directory: string): readonly string[] {
@@ -58,5 +66,14 @@ function sourceFiles(directory: string): readonly string[] {
     const path = resolve(directory, entry.name)
     if (entry.isDirectory()) return sourceFiles(path)
     return entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [path] : []
+  })
+}
+
+function authoredFiles(directory: string): readonly string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name === 'generated') return []
+    const path = resolve(directory, entry.name)
+    if (entry.isDirectory()) return authoredFiles(path)
+    return entry.isFile() && /\.(?:ts|tsx|css)$/.test(entry.name) ? [path] : []
   })
 }

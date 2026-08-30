@@ -1,0 +1,454 @@
+.hintScrim {
+  position: absolute;
+  z-index: 18;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklch, var(--quiz-paper) 56%, transparent);
+  backdrop-filter: blur(1px);
+}
+
+.hintSheet {
+  position: absolute;
+  z-index: 20;
+  inset: auto 0.75rem 0.75rem;
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 2px solid var(--quiz-ink);
+  border-radius: 1.25rem 1.25rem 0.9rem 0.9rem;
+  background: var(--quiz-cream);
+  box-shadow: 5px 5px 0 var(--quiz-ink);
+  color: var(--quiz-ink);
+  animation: sheet-enter 160ms ease-out both;
+}
+
+.hintSheetHandle {
+  width: 3rem;
+  height: 0.25rem;
+  margin: 0 auto 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--quiz-ink) 30%, transparent);
+}
+
+.hintSheet > span { color: var(--quiz-clay-text); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.hintSheet h2 { margin: 0; font-family: "Londrina Solid", sans-serif; font-size: 2.25rem; font-weight: 400; }
+.hintSheet p { margin: 0.2rem 0 0.6rem; line-height: 1.45; }
+.hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.hintGiftMeta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 0.65rem;
+  margin-block: 0.15rem 0.35rem;
+  padding: 0.55rem 0;
+  border-block: 1px solid color-mix(in oklch, var(--quiz-ink) 18%, transparent);
+  color: var(--quiz-green);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.hintGiftMeta strong { color: var(--quiz-clay-text); }
+.hintGiftMeta span:last-child:nth-child(n + 3) { grid-column: 1 / -1; }
+
+.hintSheet button {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 2px solid var(--quiz-ink);
+  border-radius: 999px;
+  background: var(--quiz-cream);
+  box-shadow: 3px 3px 0 var(--quiz-ink);
+  color: var(--quiz-ink);
+  font-weight: 800;
+}
+
+.hintSheet button:last-child {
+  background: var(--quiz-sun);
+  color: var(--quiz-forest);
+}
+
+.brand:focus-visible,
+.hintButton:focus-visible,
+.photoFrame :global(button):focus-visible,
+.options :global(button):focus-visible {
+  outline: 3px solid var(--quiz-clay);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .photoFrame :global([data-testid="clue-controls"] button[aria-pressed="false"]:not(:disabled):hover) { background: color-mix(in oklch, var(--quiz-sun) 20%, transparent); }
+}
+
+@media (min-width: 62rem) {
+  .decisionCard { overflow: hidden; }
+
+  /* The tourism card deliberately adds depth after the guess. Keep the
+     desktop board stable, but let that richer answer state scroll instead of
+     clipping its planning actions on shorter viewports. */
+  .screen[data-phase="answered-feedback"] .decisionCard {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 61.999rem) {
+  .screen { gap: 0.45rem; }
+
+  .header {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 0.35rem;
+  }
+
+  .routeIntro { justify-content: space-between; }
+  .brand { font-size: 2rem; }
+
+  .header :global([data-testid="progress-timer"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .header :global([data-testid="progress-timer"] > div) { justify-content: space-between; }
+
+  .board {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(12rem, 28dvh) minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .photoFrame { height: auto; }
+  .decisionCard { align-content: start; }
+}
+
+@media (max-width: 42rem) {
+  .screen {
+    display: block;
+    min-height: 100dvh;
+    overflow-x: clip;
+    animation: none;
+  }
+  .header {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    /* Stack brand + full-width timer so Desafio clocks stay readable on ~360px. */
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 0.35rem;
+    min-height: 0;
+    max-height: none;
+    margin-inline: -0.25rem;
+    padding: max(0.35rem, env(safe-area-inset-top)) 0.25rem 0.45rem;
+    border-block-end: 1px solid color-mix(in oklch, var(--quiz-ink) 28%, transparent);
+    background: var(--quiz-paper);
+  }
+  .routeIntro { gap: 0.65rem; justify-content: space-between; }
+  .brand { font-size: 1.7rem; }
+  .kicker,
+  .routeLabel { font-size: 0.875rem; }
+
+  .header :global([data-testid="progress-timer"]) {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-self: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.2rem 0.6rem;
+    min-width: 0;
+  }
+  .header :global([data-testid="progress-timer"] > div) { justify-content: space-between; }
+  .header :global([data-testid="progress-timer"] span),
+  .header :global([data-testid="progress-timer"] strong) { font-size: 0.875rem; }
+  .header :global([data-testid="route-stops"] li > span:first-child) { height: 0.35rem; }
+
+  .board {
+    grid-template-rows: auto auto;
+    gap: 0.85rem;
+    padding-block-start: 0.6rem;
+  }
+
+  .photoFrame {
+    height: auto;
+    min-height: 0;
+    padding: 0.4rem;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: 0 0.75rem 1.5rem color-mix(in oklch, var(--quiz-ink) 18%, transparent);
+  }
+  .photoFrame :global([data-testid="clue-visual"]) {
+    height: clamp(18rem, 42svh, 25rem);
+    min-height: 18rem;
+    border: 0;
+    border-radius: 1px;
+  }
+  .photoFrame :global([data-testid="clue-controls"]) { inset: 0.55rem 0.55rem auto auto; padding: 0.2rem; box-shadow: 2px 2px 0 var(--quiz-ink); }
+  .photoFrame :global([data-testid="clue-caption"]) { display: block; min-height: 2.75rem; padding: 0; }
+  .photoCaption { min-height: 2.75rem; }
+  .photoCaption > span:first-child { display: none; }
+  .photoMeta {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.25rem 0.65rem;
+  }
+  .photoCaption [data-testid="quiz-image-credit"] {
+    width: auto;
+    max-width: 100%;
+    justify-content: flex-start;
+    font-size: 0.75rem;
+    text-align: start;
+  }
+  .learnMoreLink { font-size: 0.75rem; }
+  .expandImageButton { left: 0.5rem; top: 0.5rem; bottom: auto; padding-inline: 0.7rem; font-size: 0.75rem; }
+  .photoCuriosity {
+    right: 0;
+    left: auto;
+    bottom: 0;
+    max-width: min(calc(100% - 0.35rem), 22rem);
+  }
+  .photoCuriositySpeech :global(picture) {
+    inline-size: clamp(7rem, 32vw, 9.5rem) !important;
+    max-inline-size: 9.5rem !important;
+    transform: translateX(0.15rem);
+  }
+  .photoCuriositySpeech :global([class*="bubble"]) {
+    margin-block-end: 0.7rem;
+    transform: translateY(-0.3rem);
+  }
+  .photoCuriositySpeech :global(p) {
+    font-size: 0.95rem;
+    -webkit-line-clamp: 4;
+  }
+
+  .decisionCard {
+    gap: 0.55rem;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none;
+    padding: clamp(0.85rem, 3vw, 1rem);
+    overflow: visible;
+    border-width: 2px;
+    border-radius: 1.05rem;
+    box-shadow: 4px 4px 0 var(--quiz-ink);
+  }
+  .decisionCard[data-settling="true"] { overflow: visible; }
+  .screen[data-phase="answered-feedback"] .decisionCard { align-content: start; }
+  .scoreBadge { font-size: 0.8rem; }
+  .questionLabel { font-size: 0.875rem; }
+  .question { font-size: clamp(2.35rem, 11vw, 3rem); }
+
+  .modeNote,
+  .hint { font-size: 0.875rem; line-height: 1.2; }
+
+  .hintRow {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hintSummary { flex: 1; }
+  .hintActions { width: auto; justify-content: flex-end; }
+  .hintRow:has(.viewHintButton) .hintActions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .hintButton { white-space: normal; }
+
+  .options :global([data-testid^="answer-option-"]) {
+    min-height: 48px;
+    max-height: none;
+    padding-block: 0.55rem;
+    white-space: normal;
+  }
+
+  .roundNotes { padding: 0.55rem 0.7rem 0.6rem; }
+  .rareLine span { font-size: 0.9rem; line-height: 1.3; }
+
+  .continuation { grid-template-columns: 1fr; gap: 0.15rem; }
+  .continuation [data-testid="quiz-continue"] { width: 100%; }
+  .continuation .continueStatus { display: none; }
+
+  .hintScrim {
+    position: fixed;
+    z-index: 440;
+    border-radius: 0;
+    background: color-mix(in oklch, var(--quiz-ink) 18%, transparent);
+    backdrop-filter: blur(1px);
+  }
+
+  .hintSheet {
+    position: fixed;
+    z-index: 450;
+    inset: auto 0 0;
+    display: block;
+    padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    border: 2px solid var(--quiz-ink);
+    border-block-end: 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--quiz-cream);
+    box-shadow: 0 -0.5rem 2rem color-mix(in oklch, var(--quiz-ink) 16%, transparent);
+    color: var(--quiz-ink);
+    animation: sheet-enter 160ms ease-out both;
+  }
+
+  .hintSheetHandle {
+    width: 3rem;
+    height: 0.25rem;
+    margin: 0 auto 0.8rem;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--quiz-ink) 30%, transparent);
+  }
+
+  .hintSheet > span { color: var(--quiz-clay-text); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+  .hintSheet h2 { margin: 0.35rem 0; font-family: "Londrina Solid", sans-serif; font-size: 2rem; font-weight: 400; }
+  .hintSheet p { margin: 0.4rem 0 1rem; line-height: 1.5; }
+  .hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+  .hintSheet button {
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--quiz-ink);
+    border-radius: 999px;
+    background: var(--quiz-cream);
+    box-shadow: 3px 3px 0 var(--quiz-ink);
+    color: var(--quiz-ink);
+    font-weight: 800;
+  }
+
+  .hintSheet button:last-child {
+    background: var(--quiz-sun);
+    color: var(--quiz-forest);
+  }
+}
+
+@media (min-width: 43rem) and (max-width: 61.999rem) and (max-height: 48rem) {
+  .screen {
+    gap: 0.45rem;
+    min-height: calc(100dvh - 0.75rem);
+  }
+  .header { min-height: 2.75rem; gap: 0.75rem; }
+  .board {
+    grid-template-rows: minmax(12rem, 28dvh) auto;
+    align-items: start;
+    gap: 1rem;
+  }
+  .decisionCard,
+  .screen[data-phase="answered-feedback"] .decisionCard {
+    align-content: start;
+    max-height: none;
+    overflow: visible;
+    gap: 0.4rem;
+  }
+  .question { font-size: clamp(2.4rem, 5.5vh, 3.25rem); }
+  .modeNote,
+  .hint { font-size: 0.875rem; line-height: 1.15; }
+  .options :global([data-testid^="answer-option-"]) { min-height: 44px; max-height: 44px; padding-block: 0.2rem; }
+  .screen[data-phase="answered-feedback"] .options :global([data-answer-state="correct"]),
+  .screen[data-phase="answered-feedback"] .options :global([data-answer-state="wrong"]) { min-height: 50px; max-height: 50px; }
+  .roundNotes { padding: 0.5rem 0.65rem; }
+  .rareLine span { font-size: 0.85rem; line-height: 1.25; }
+  .neutralStatus,
+  .continueStatus { min-height: 44px; font-size: 0.875rem; }
+}
+
+@media (min-width: 52rem) and (max-width: 61.999rem) and (max-height: 48rem) {
+  .board {
+    grid-template-columns: minmax(0, 0.9fr) minmax(28rem, 1.1fr);
+    grid-template-rows: auto;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .screen {
+    --quiz-clay-text: oklch(0.42 0.1 39);
+  }
+
+  .photoFrame,
+  .decisionCard,
+  .roundNotes,
+  .options :global([data-testid^="answer-option-"]),
+  .hintButton,
+  .continuation [data-testid="quiz-continue"],
+  .hintSheet {
+    border-width: 3px;
+    box-shadow: none;
+  }
+
+  .options :global([data-answer-state="correct"]) {
+    border-color: var(--quiz-green);
+    outline: 2px solid var(--quiz-green);
+    background: var(--quiz-cream);
+  }
+
+  .options :global([data-answer-state="wrong"]) {
+    border-color: var(--quiz-clay-text);
+    outline: 2px solid var(--quiz-clay-text);
+    background: var(--quiz-cream);
+  }
+
+  .options :global([data-answer-state="correct"] [class*="answerMarker"]) { border-color: var(--quiz-green); }
+  .options :global([data-answer-state="wrong"] [class*="answerMarker"]) { border-color: var(--quiz-clay-text); }
+  .shortcutDock { color: var(--quiz-ink); text-shadow: none; }
+}
+
+@media (forced-colors: active) {
+  .screen {
+    --quiz-clay-text: CanvasText;
+    forced-color-adjust: auto;
+  }
+
+  .photoFrame,
+  .decisionCard,
+  .roundNotes,
+  .hintButton,
+  .continuation [data-testid="quiz-continue"],
+  .hintSheet,
+  .options :global([data-testid^="answer-option-"]) {
+    border-color: ButtonText;
+    background: Canvas;
+    box-shadow: none;
+    color: CanvasText;
+  }
+
+  .options :global([data-answer-state="correct"]) {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    background: Canvas;
+  }
+
+  .options :global([data-answer-state="wrong"]) {
+    border-color: Mark;
+    outline: 2px solid Mark;
+    background: Canvas;
+  }
+
+  .options :global([data-answer-state="correct"] [class*="answerMarker"]) {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .options :global([data-answer-state="wrong"] [class*="answerMarker"]) {
+    border-color: Mark;
+    background: Mark;
+    color: MarkText;
+  }
+
+  .screen :is(button, a, [tabindex]):focus-visible { outline-color: Highlight; }
+  .shortcutDock { color: CanvasText; text-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hintSheet { animation: none; }
+  .hintButton,
+  .expandImageButton,
+  .hintRow,
+  .modeNote,
+  .options :global([data-testid^="answer-option-"]) { transition: none; }
+  .screen[data-phase="answered-feedback"] .hintRow,
+  .screen[data-phase="answered-feedback"] .modeNote,
+  .screen[data-phase="answered-feedback"] .options :global([data-answer-state="idle"]) { display: none; }
+  .hintButton:hover,
+  .hintButton:active { transform: none; }
+}

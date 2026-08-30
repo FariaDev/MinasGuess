@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { BrandNavbarMark } from '../../brand/Brand'
+import { BrandButton } from '../../brand/Brand'
 import {
   COMPETITION_AVATARS,
   COMPETITION_FORMAT_OPTIONS,
@@ -65,9 +65,7 @@ function PrototypeHeader({
   onBack: () => void
 }>) {
   return <header className={styles.header}>
-    <button className={styles.brand} onClick={onBack} type="button" aria-label="Voltar para os modos">
-      <BrandNavbarMark />
-    </button>
+    <BrandButton className={styles.brand} label="Voltar para os modos" onClick={onBack} />
     <div className={styles.prototypeMeta} aria-label="Prévia atual">
       <span>Protótipo</span>
       <strong>{target === 'competition' ? 'Competição' : 'Personalizado'} · {variantLabel(target, variant)}</strong>
