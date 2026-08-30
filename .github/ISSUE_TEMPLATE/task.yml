@@ -16,6 +16,7 @@ body:
         - Deploy / hospedagem
         - Documentação
         - Persistência / coleções
+        - Performance / offline
         - Acessibilidade
         - Outro
     validations:

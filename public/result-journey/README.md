@@ -3,8 +3,9 @@
 Recorte do **Pablo**. Outro agente não enxuga, não redesenha e não troca estes
 arquivos por iniciativa própria.
 
-Código: `src/screens/PostMatchJourney.tsx`, `PostMatchJourneyDecorations.tsx`,
-`post-match-journey-*.ts`. A jornada roda só em partida solo (Clássico,
+Código: `src/screens/PostMatchJourney.tsx`, `PostMatchJourneyPost.tsx`,
+`PostMatchJourneyDecorations.tsx`, `PostMatchJourneyPosts.part.css`,
+`PostMatchJourneyStage.part.css` e `post-match-journey-*.ts`. A jornada roda só em partida solo (Clássico,
 Desafio, Personalizado). Competição e o preview `?screen=result` pulam.
 Cada post focalizado espera toque/clique ou Enter antes de seguir. Durante a
 saída, o desenho da corda e a chegada, outro toque acelera suavemente o trecho
@@ -29,6 +30,8 @@ permanece um item explícito do `RELEASE_CHECKLIST.md`.
 Os PNGs originais permanecem como fallback e registro do material recebido.
 Derivados WebP das quatro poses e derivados AVIF/WebP do mapa foram produzidos
 localmente com `sharp`, sem recorte nem alteração editorial, para reduzir o
-download da jornada. `PostMatchJourney.tsx` e `PostMatchJourney.module.css`
-preferem esses derivados quando o navegador oferece suporte. Esses arquivos
-não pertencem aos diretórios gerados de conteúdo ou áudio.
+download da jornada. O runtime monta a apresentação do post atual e prepara o
+próximo sem antecipar toda a sequência. O manifesto SHA de
+`assets/runtime-assets.manifest.json` protege fonte, opções de geração e saída;
+`npm run journey:runtime:check` acusa qualquer divergência. Esses arquivos não
+pertencem aos diretórios gerados de conteúdo ou áudio.

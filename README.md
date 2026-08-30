@@ -1,8 +1,9 @@
 # MinasGuess
 
-Jogo web de geografia sobre o Sul de Minas: observe fotografias, use pistas e
-descubra cidades mineiras. Esta é a **aplicação React oficial** e a única
-implementação ativa do MinasGuess.
+Jogo turístico e educativo sobre o Sul de Minas: observe fotografias, use
+pistas, reconheça cidades e transforme cada resposta em uma próxima parada.
+Esta é a **aplicação React oficial** e a única implementação ativa do
+MinasGuess.
 
 A versão Construct 3 foi congelada no repositório privado
 `FariaDev/MinasGuess-Construct-Archive` e não participa do build, testes ou
@@ -20,8 +21,12 @@ pipeline editorial deste projeto.
 ### Fluxo
 
 ```text
-Home (fotos + 5 rotas) → Jogar agora / Explorar rota → Modos (bússola + ficha) → Quiz / Descubra → [jornada solo] → Resultado
-                       ↘ Coleção (Passaporte, Fetimons, Caderno + share do carimbo)
+Home (fotos + 5 rotas) → Modos (bússola + ficha) → Descubra a cidade
+                                                    ↓ a cada resposta
+                                            Transição turística
+                                                    ↓ após 6 paradas
+                                      Jornada do Pablo (solo) → Resultado
+                       ↘ Coleção (Passaporte, Minha rota, Fetimons e Caderno)
 ```
 
 Não há tela de Instruções. A Home não lista os quatro modos: a abertura é a
@@ -30,6 +35,11 @@ aparecem em fotografias; escolher uma leva
 esse caminho para o setup. Na seleção, a rosa dos ventos ocupa o disco tátil de
 quatro tabs; a ficha lateral apresenta as regras e o CTA correspondente sem mudar
 de lugar.
+
+Depois de cada resposta, a cidade revelada abre uma passagem turística com o
+motivo da visita, intenção de viagem, planejamento oficial e progresso da rota.
+Ela só avança por ação explícita. As experiências detalhadas ficam no Caderno,
+evitando transformar a resposta em outro questionário.
 
 Nas partidas solo, a jornada pós-partida é interativa: cada post espera
 clique, toque ou teclado para avançar, uma nova ação durante o percurso acelera
@@ -54,6 +64,9 @@ Carimbo. Competição e previews explícitos continuam sem essa etapa.
   estrada.
 - **Caderno da Cidade** nas paradas descobertas (curiosidade, duas fotos,
   créditos e **Compartilhar carimbo** com o nome dessa cidade).
+- No Resultado, todas as seis cidades podem abrir o Caderno. Erros e rodadas
+  sem resposta aparecem como **Anotação de passagem**, com informação turística,
+  mas não concedem carimbo nem compartilhamento.
 - **Seus dados** na Coleção: exportar/importar um `.json` com todo o progresso
   local (backup manual, sem contas); depois de cinco partidas desde a última
   cópia bem-sucedida, a Coleção recomenda um novo backup.
@@ -63,6 +76,20 @@ Carimbo. Competição e previews explícitos continuam sem essa etapa.
 - Títulos de desempenho no resultado. Share da **partida** é um cartão PNG +
   texto, **sem** nomes de cidade; o arquivo não leva `url` separado.
 - Créditos públicos no rodapé da Home e na rota técnica `?screen=credits`.
+
+### Rede ruim e partida offline
+
+- A entrega escolhe imagens menores em `Save-Data`, 2G e 3G, preservando a
+  fotografia atual e limitando downloads especulativos.
+- A galeria da Home carrega apenas as rotas próximas do viewport; a rotação de
+  quatro segundos prepara no máximo a próxima foto.
+- **Preparar partida offline** aparece quando a configuração da partida já está
+  definida. O jogo calcula e guarda somente o shell, as cidades, imagens, áudio,
+  fontes e jornada daquela partida.
+- A preparação exige o Service Worker de produção. Em desenvolvimento, use
+  `npm run build` seguido de `npm run preview` para testar o comportamento real.
+- O pacote preparado é versionado e determinístico; mudança de modo, regras,
+  rota ou formato invalida o estado “Pronto”.
 
 ## Stack e arquitetura
 
@@ -74,6 +101,8 @@ Carimbo. Competição e previews explícitos continuam sem essa etapa.
 | --- | --- |
 | `src/game-core/` | Reducer e regras determinísticas (sem React) |
 | `src/app/` | Sessão, orquestração e efeitos |
+| `src/app/network-policy.ts` | Política única para rede normal ou restrita |
+| `src/app/offline-match.ts` | Coordenação e restauração de partidas preparadas |
 | `src/screens/` | Interface React (Home, modos, quiz, resultado, Coleção…) |
 | `src/competition/` | Regras e estado de disputas 1 vs 1 |
 | `src/content/` | Schema e conteúdo gerado |
@@ -107,6 +136,8 @@ npx playwright install chromium firefox webkit
 | Build de release (canonical/OG absolutos) | `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release` |
 | TypeScript estrito | `npm run typecheck` |
 | Budget de bundle | `npm run budget` |
+| Budget de bytes da Home | `npm run network:check` |
+| Partida solo e competição offline | `npm run offline:check` |
 | Lint | `npm run lint` |
 | Testes unitários | `npm run test:run` |
 | E2E completo | `npm run test:e2e` |
@@ -123,8 +154,8 @@ npx playwright install chromium firefox webkit
 ## Conteúdo e assets
 
 - **50 cidades** no manifesto versionado em `src/content/generated/`.
-- **100 imagens ativas** com AVIF e WebP (480, 960 e 1280 px) e fallback JPEG em
-  `public/content/images/`. Originais e metadados em `source/`.
+- **100 imagens ativas** com AVIF e WebP (480, 720, 960 e 1280 px) e fallback
+  JPEG em `public/content/images/`. Originais e metadados em `source/`.
 - Critérios de qualidade e direitos (domínio público, CC BY, CC BY-SA etc.) e a
   auditoria de 2026-08-01:
   [`research/minasguess-image-quality-rights-audit.md`](research/minasguess-image-quality-rights-audit.md).
@@ -145,10 +176,14 @@ ultrawide, tablet, mobile), smoke em Firefox/WebKit e Axe estrutural WCAG A/AA,
 incluindo `color-contrast`. Estados de contraste elevado e `forced-colors`
 mantêm foco, bordas e estados de resposta legíveis.
 
+Release de 30/08/2026 (`1e33b52`): 417 testes unitários e 288 E2E aprovados;
+Home em 397 kB na política normal e 258 kB na restrita; pacote solo validado em
+2,44 MB normal e 1,95 MB restrito.
+
 Rotas `?screen=home|modes|instructions|quiz|result|credits|collection` existem
-para revisão e testes — não são um roteador público completo. Preview de
-`quiz`/`result` **não grava** ranking nem coleções até o jogador sair do modo
-de prévia.
+para revisão e testes — não são um roteador público completo. Atalhos de
+protótipo e estados artificiais só existem em DEV. Em produção, `?screen=result`
+exige um resultado real associado à aba; sem snapshot válido, volta à Home.
 
 ## Deploy (Cloudflare Worker)
 
@@ -176,6 +211,7 @@ cache e playtest com 5–8 pessoas).
 | [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) | Checklist de publicação e dispositivos |
 | [`public/brand/README.md`](public/brand/README.md) | Sistema de marca |
 | [`public/result-journey/README.md`](public/result-journey/README.md) | Jornada pós-partida (recorte do Pablo) |
+| [`OFFLINE_E_PERFORMANCE.md`](OFFLINE_E_PERFORMANCE.md) | Política de rede, pacote offline, Service Worker e budgets |
 
 ## Fora de escopo da beta
 

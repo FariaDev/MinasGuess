@@ -207,3 +207,22 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   positiva.
 - Na galeria da Home, foto e nome selecionam a rota; a seta diagonal e o duplo
   clique na foto exploram imediatamente, preservando o CTA principal.
+
+## Registro 2026-08-30 — Rede, offline e publicação
+
+- `network-policy` centraliza os estados normal/restrito; `image-delivery`
+  escolhe a mesma variante para renderização, prefetch e pacote offline.
+- Home e galeria adiam imagens fora do viewport. A última auditoria mediu
+  397 kB normal e 258 kB restrito no primeiro acesso móvel.
+- `OfflineMatchCoordinator` é a única interface para cotar, preparar, restaurar
+  e consumir partidas offline. Sessões v2 são determinísticas, validadas contra
+  o fingerprint do Service Worker e nunca caem silenciosamente em plano online.
+- `offline-assets.json` é gerado pelo build a partir do manifesto Vite e bytes
+  reais. O Service Worker valida cada URL antes de preparar o cache exato.
+- No Resultado, acertos, erros e timeouts abrem informação da cidade. Apenas
+  acertos liberam Caderno conquistado, carimbo e compartilhamento; os demais
+  usam “Anotação de passagem”.
+- A confirmação de fala rara deixou de expor o título interno do segredo e não
+  usa estilo de botão.
+- Release `1e33b52` publicada no Worker `minasguess-web` em 30/08/2026 após
+  `qa:local` completo (417 unitários / 288 E2E).

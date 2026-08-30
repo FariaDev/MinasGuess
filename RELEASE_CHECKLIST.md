@@ -3,6 +3,21 @@
 O visual está congelado para a beta. Este checklist valida publicação e
 compatibilidade, não abre uma nova rodada de redesign.
 
+## Última publicação verificada
+
+- Data: **30/08/2026**
+- Commit em `main`: **`1e33b52`**
+- Cloudflare Worker: **`minasguess-web`**
+- Version ID: **`6e21eb43-fbb7-4088-8a4d-25a36b0126b6`**
+- `qa:local`: **417 unitários + 288 E2E**, sem falhas
+- Rede: **397 kB normal / 258 kB restrita** na Home
+- Offline: **2,44 MB normal / 1,95 MB restrito** no pacote solo validado
+- Produção: Home e deep-link responderam `200`; CSP, HSTS, cache, canonical,
+  OG e fingerprint do Service Worker foram conferidos após o deploy.
+
+Esta seção registra evidência da última entrega. Os itens manuais abaixo
+continuam abertos até validação em aparelhos reais.
+
 ## Automático
 
 ```bash
@@ -24,6 +39,10 @@ sociais e a tag `data-cf-beacon` (placeholder do analytics) estão presentes.
       confirmar que o build foi executado novamente para recalcular o cache.
 - [ ] Após o deploy, conferir no Chrome (DevTools › Application): SW ativo,
       segunda visita funciona offline com o shell servido do cache.
+
+O gate automatizado `npm run offline:check` cobre uma partida solo completa e
+uma competição preparada contra `vite preview`. Ele não substitui o teste do
+Worker publicado no Chrome real.
 
 ## Analytics (opcional)
 

@@ -7,6 +7,7 @@
 - [ ] `npm run typecheck` / `npm run lint` (se código)
 - [ ] `npm run test:run` (se regras/UI/persistência)
 - [ ] Subset E2E ou `npm run qa:local` (se fluxo de jogo)
+- [ ] `npm run network:check` / `npm run offline:check` (se assets, chunks, SW ou entrega de imagens)
 - [ ] Só docs — sem gate de app
 
 ## Ownership
