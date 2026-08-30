@@ -34,7 +34,7 @@ describe('cityNotebookEntry', () => {
     }))
     expect(entry.images.map((image) => image.order)).toEqual([0, 1])
     expect(entry.images.map((image) => image.media.assetId)).toEqual(city.imageIds)
-    expect(entry.images.every((image) => image.media.sources.length === 6)).toBe(true)
+    expect(entry.images.every((image) => image.media.sources.length === 8)).toBe(true)
   })
 
   it('resolves a future four-image city without changing the current two-image catalog', () => {

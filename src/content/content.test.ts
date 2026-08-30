@@ -20,7 +20,7 @@ describe('generated MinasGuess content', () => {
     expect(new Set(manifest.cities.map((city) => city.id))).toHaveLength(50)
     expect(new Set(manifest.assets.map((asset) => asset.id))).toHaveLength(manifest.assets.length)
     expect(manifest.cities.every((city) => city.options.length === 4 && new Set(city.options).size === 4 && city.options[city.correctOptionIndex - 1] === city.name && city.distractorCityIds.length >= 4 && new Set(city.distractorCityIds).size === city.distractorCityIds.length && !city.distractorCityIds.includes(city.id) && city.distractorCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)) && city.hints.length === 2 && city.imageIds.length >= 2 && city.imageIds.length <= 4 && city.curiosity.length > 0 && city.reasonToVisit.endsWith('.') && city.experiences.length >= 2 && city.experiences.length <= 3 && city.travelProfiles.length >= 1 && city.travelProfiles.length <= 4 && ['bate-volta', 'um-dia', 'fim-de-semana'].includes(city.idealStay) && city.nearbyCityIds.length >= 2 && city.nearbyCityIds.length <= 4 && new Set(city.nearbyCityIds).size === city.nearbyCityIds.length && !city.nearbyCityIds.includes(city.id) && city.nearbyCityIds.every((id) => manifest.cities.some((candidate) => candidate.id === id)))).toBe(true)
-    expect(manifest.assets.every((asset) => asset.variants.length === 3)).toBe(true)
+    expect(manifest.assets.every((asset) => asset.variants.length === 4)).toBe(true)
     expect(manifest.assets.every((asset) => asset.width === 1290 && asset.height === 1006)).toBe(true)
   })
 
@@ -84,11 +84,11 @@ describe('generated MinasGuess content', () => {
     prefetchNextLikelyClue(manifest, city.id, { preload: (request) => preloaded.push(request) })
     prefetchNextLikelyClue(manifest, city.id, { preload: (request) => preloaded.push(request) }, 1)
 
-    expect(current.sources).toHaveLength(6)
+    expect(current.sources).toHaveLength(8)
     expect(current.fallback).toContain(`/content/images/${city.imageIds[0]}/fallback.jpg`)
     expect(preloaded).toEqual(city.imageIds.slice(0, 2).map((imageId) => ({
       src: expect.stringContaining(`/content/images/${imageId}/1280.avif`),
-      srcSet: expect.stringMatching(new RegExp(`${imageId}/480\\.avif 480w, .+${imageId}/960\\.avif 960w, .+${imageId}/1280\\.avif 1280w`)),
+      srcSet: expect.stringMatching(new RegExp(`${imageId}/480\\.avif 480w, .+${imageId}/720\\.avif 720w, .+${imageId}/960\\.avif 960w, .+${imageId}/1280\\.avif 1280w`)),
       sizes: '(max-width: 62rem) 100vw, 70vw',
     })))
   })

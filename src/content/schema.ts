@@ -26,6 +26,10 @@ export const responsiveVariantSchema = z.object({
   width: z.number().int().positive(),
   avif: routeSchema,
   webp: routeSchema,
+  bytes: z.object({
+    avif: z.number().int().positive(),
+    webp: z.number().int().positive(),
+  }).strict(),
   integrity: z.object({
     avif: z.string().regex(/^[a-f0-9]{64}$/),
     webp: z.string().regex(/^[a-f0-9]{64}$/),
@@ -39,10 +43,12 @@ export const contentAssetSchema = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   alt: z.string().min(1),
+  dominantColor: z.string().regex(/^#[a-f0-9]{6}$/),
   variants: z.array(responsiveVariantSchema).min(1),
   fallback: z.object({
     src: routeSchema,
     width: z.number().int().positive(),
+    bytes: z.number().int().positive(),
     integrity: z.string().regex(/^[a-f0-9]{64}$/),
   }).strict(),
   attributionId: z.string().min(1),

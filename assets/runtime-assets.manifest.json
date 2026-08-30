@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "groups": {
+    "brand": {
+      "navbar-png": {
+        "source": "public/brand/minasguess-navbar-512.png",
+        "output": "public/brand/minasguess-navbar-256.png",
+        "sourceSha256": "cdb2297c02daed4d5e3a2b1bc48a322ed88f36e664746ef37e0a2683ae23a911",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "032460f3c1fd767c5e409e6498aca932709d00a80af8ce0c5c8aedd4abc65a43"
+      },
+      "navbar-webp": {
+        "source": "public/brand/minasguess-navbar-512.webp",
+        "output": "public/brand/minasguess-navbar-256.webp",
+        "sourceSha256": "51200a0d83070d280b77c6e3faaafbde4d29e7dcab224592a1766e49d5194662",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "c06ae94060875af578936381cb0d667b2f1139c37f81050834fc0f9d226e6471"
+      },
+      "mascot-festa-webp": {
+        "source": "public/brand/mascote/festa.webp",
+        "output": "public/brand/mascote/festa-256.webp",
+        "sourceSha256": "8cd6c3d8ee0ffaab5467e84d5fc2cd9743083ce037058fe22c97669ce60325bc",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "a22b916c37afb8289fffbe2b27d69e0b7e1c80c2242dff1ab30cf7d4524d786d"
+      },
+      "mascot-bussola-webp": {
+        "source": "public/brand/mascote/bussola.webp",
+        "output": "public/brand/mascote/bussola-256.webp",
+        "sourceSha256": "85a9e5c3f8b8966616001d5ed0e5d0795086005fdf984ffe06d5cc911f06f13a",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "44c046d84438c9276c9f084fe94fbff90e60e2970b973abb4c6303ddc0f54248"
+      },
+      "mascot-cafe-webp": {
+        "source": "public/brand/mascote/cafe.webp",
+        "output": "public/brand/mascote/cafe-256.webp",
+        "sourceSha256": "c370d3c09361bce7bbbef242f76f4eebdd64ddd7460681cf87c49ca93bbb172f",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "a8b142bec7d967dda67f9f511304efeb6bec75f054060f4872aafdc4d4262ef1"
+      },
+      "mascot-foco-webp": {
+        "source": "public/brand/mascote/foco.webp",
+        "output": "public/brand/mascote/foco-256.webp",
+        "sourceSha256": "afd9faa55b10395f7e1a3cc8ed7892e753af3677cad9115323b603040b9bd247",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "00e46c26e98e2990af5ab9e920cff4c26a520fe1f23851826c98d5ebb1339a14"
+      },
+      "mascot-onda-webp": {
+        "source": "public/brand/mascote/onda.webp",
+        "output": "public/brand/mascote/onda-256.webp",
+        "sourceSha256": "f2247e19ba1d369fa335687eecdd6f1ed57e8376387b17d84b7b84f871c9277e",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "bcd7870f2159cea1332bb48afecd643850170ba0b3caf76cc30ec63a98970e39"
+      },
+      "mascot-triste-webp": {
+        "source": "public/brand/mascote/triste.webp",
+        "output": "public/brand/mascote/triste-256.webp",
+        "sourceSha256": "386a28f99fd17f9198c8024a7874835ee144d449e3433c9e9e99ee16e1e854d8",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "a055130f30ba1bd4d39e6d33db4dcf98bbcca3e3e6bd67dd188d60f11b40df4e"
+      },
+      "mascot-corrida-webp": {
+        "source": "public/brand/mascote/corrida.webp",
+        "output": "public/brand/mascote/corrida-256.webp",
+        "sourceSha256": "5fc361cdde1d2ab7b48acdfd9b02fb019c602adf7fa58ea3b8913f5d11a02ce5",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "e02da57f0c98118d4e9b64d31d962076e9abc480ea725383fdf21ffa00da4c96"
+      },
+      "mascot-canto-webp": {
+        "source": "public/brand/mascote/canto.webp",
+        "output": "public/brand/mascote/canto-256.webp",
+        "sourceSha256": "2cee9cf033602c43e0e52e6bb68eb0dc3085be80fd36fcd5eb41f513173d74b3",
+        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
+        "outputSha256": "b2781b5758548397b0d2688afc7c6b6ab3dfbabcf128255db5217813e3866088"
+      },
+      "mascot-festa-png": {
+        "source": "public/brand/mascote/festa.png",
+        "output": "public/brand/mascote/festa-256.png",
+        "sourceSha256": "f9457666d4b0fe4a100d3cdd03d90f15b12a05087d6deae962db7012a245ecb0",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "3a8effeb0d60474160cb3ce4f7f4e3ec54a97b9873754f52fdedbc9f79deddf1"
+      },
+      "mascot-bussola-png": {
+        "source": "public/brand/mascote/bussola.png",
+        "output": "public/brand/mascote/bussola-256.png",
+        "sourceSha256": "a92bea1efc833c5fa1aefc7ce8763146bd3d4365760b18cd98241257817d38b9",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "06335a95bb4cc1e9cea0bb652ee257040fa3effcbbd7f8d3faa821a23cd6d8a0"
+      },
+      "mascot-cafe-png": {
+        "source": "public/brand/mascote/cafe.png",
+        "output": "public/brand/mascote/cafe-256.png",
+        "sourceSha256": "4b6d205fe4c5d7a1154e36612454175c7ed587098ba10e49630dabb3cdf3ef90",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "7998f42b1c7f49bc68afe174a9eb3da398b4786d64fb2707878f042502572f0f"
+      },
+      "mascot-foco-png": {
+        "source": "public/brand/mascote/foco.png",
+        "output": "public/brand/mascote/foco-256.png",
+        "sourceSha256": "87dd443c0876172b808e12c4390684a1f9f0bf15e955b698714fac4968819539",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "3f39eef29a9defef4cf0f95ecea2bffae0f4951facc9021c777c887f5c80c1a5"
+      },
+      "mascot-onda-png": {
+        "source": "public/brand/mascote/onda.png",
+        "output": "public/brand/mascote/onda-256.png",
+        "sourceSha256": "27a08030b47152020794f369f95007233074523664ab416fbb0d7dca41f3f9a3",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "efb768153810c5a9f463ed1323c669059c0d9908d091bacad85e653bbbf96799"
+      },
+      "mascot-triste-png": {
+        "source": "public/brand/mascote/triste.png",
+        "output": "public/brand/mascote/triste-256.png",
+        "sourceSha256": "2964c6337799178989ddf048eb2695ae84c8fa32e414a6e19bfd3eb076293449",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "8cb7f06254a6d5e638fda71a727a299f3b344a9c87eae51aa152db660281b9ab"
+      },
+      "mascot-corrida-png": {
+        "source": "public/brand/mascote/corrida.png",
+        "output": "public/brand/mascote/corrida-256.png",
+        "sourceSha256": "29481c08ceb9acac0fa91599be90fe468ca49bb15357fc51557c68b1a3fa2734",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "345c1e4455fc686b3b708387bcc485d99c2402ab1f5ab3a4ca882d01db23f77f"
+      },
+      "mascot-canto-png": {
+        "source": "public/brand/mascote/canto.png",
+        "output": "public/brand/mascote/canto-256.png",
+        "sourceSha256": "023906b564eb4c16c52c8d9940e5fca7896d9580f2ce12fb16874f6c427b7155",
+        "optionsSha256": "e3f7d38f91dfd78e171f80093ef029e91822ca1748a02dd176f80e69afcb5903",
+        "outputSha256": "7ddcd1067cbc830bce4ae4a2b70665b59290906fc7cd3336b78f572f1d35e779"
+      }
+    },
+    "collectibles": {
+      "capirina": {
+        "source": "public/collectibles/fetimons/capirina.png",
+        "output": "public/collectibles/fetimons/capirina.webp",
+        "sourceSha256": "2ec0fc83ede959994d667065d37c61ffbf672b3d6bbf6db47e057efb3976f014",
+        "optionsSha256": "e32294f95d91fbcc6a490e1fa0b956c9304c039db1bb058dbda4c47905616424",
+        "outputSha256": "ab23540a4d3b426d87fdf5da798c9c8c47f9dfc5aa1183e6eaf4ff7e22501d3f"
+      },
+      "lobino": {
+        "source": "public/collectibles/fetimons/lobino.png",
+        "output": "public/collectibles/fetimons/lobino.webp",
+        "sourceSha256": "93c3b506b822e1caf37a9d42eaa8246e95977377fa26610ad963c89a9d77020b",
+        "optionsSha256": "e32294f95d91fbcc6a490e1fa0b956c9304c039db1bb058dbda4c47905616424",
+        "outputSha256": "bb8ad95583ba3209416646af79b7546745f6fac6c34c857cd275ea7a4d41c4d9"
+      },
+      "tourelo": {
+        "source": "public/collectibles/fetimons/tourelo.png",
+        "output": "public/collectibles/fetimons/tourelo.webp",
+        "sourceSha256": "eb642762d23638a4b8dfc772b94fb0d7765683c0134ca6759c16898a0f342e31",
+        "optionsSha256": "e32294f95d91fbcc6a490e1fa0b956c9304c039db1bb058dbda4c47905616424",
+        "outputSha256": "37675c0f7a8466cd2c5fb32472e9c8a6e54ba67e11b3eeea1248382db060d3fe"
+      }
+    },
+    "journey": {
+      "mascot-compass-kneeling": {
+        "source": "public/result-journey/characters/mascot-compass-kneeling.png",
+        "output": "public/result-journey/characters/mascot-compass-kneeling.webp",
+        "sourceSha256": "f61cd2aedafe996771e0abf8995476aa576f5297096f4e976c331c63ed3a9ba7",
+        "optionsSha256": "7ef07d8541a7b100f644b3c242bd916bf42fae8a9d7765ccef811296f9f1651d",
+        "outputSha256": "34a33b61fa281d96649e9336000f9e94fa16dc4f053b8f072f574a7f63ff00e4"
+      },
+      "mascot-thumbs-up": {
+        "source": "public/result-journey/characters/mascot-thumbs-up.png",
+        "output": "public/result-journey/characters/mascot-thumbs-up.webp",
+        "sourceSha256": "c9414980827a2049ed9a80ccb143cf95c322fae1a7242cdccc82d7e792499e52",
+        "optionsSha256": "7ef07d8541a7b100f644b3c242bd916bf42fae8a9d7765ccef811296f9f1651d",
+        "outputSha256": "de675feff1d46315e7e89bafd68af8a5b6659af801516a23472c347d5e87ce74"
+      },
+      "mascot-compass-standing": {
+        "source": "public/result-journey/characters/mascot-compass-standing.png",
+        "output": "public/result-journey/characters/mascot-compass-standing.webp",
+        "sourceSha256": "120900ed4b139ae4ffb0cff6d73e0852329a54ace7f802de87f749bad8ea9ab3",
+        "optionsSha256": "7ef07d8541a7b100f644b3c242bd916bf42fae8a9d7765ccef811296f9f1651d",
+        "outputSha256": "5027303062afdeb83d4cbb4af0db125cac70cdae498cfbe019c6fef4d4a032dd"
+      },
+      "mascot-jumping": {
+        "source": "public/result-journey/characters/mascot-jumping.png",
+        "output": "public/result-journey/characters/mascot-jumping.webp",
+        "sourceSha256": "e286d23df265c7076f317fb6135a5542ccf9d7a28ff68c9aa773b428545d5202",
+        "optionsSha256": "7ef07d8541a7b100f644b3c242bd916bf42fae8a9d7765ccef811296f9f1651d",
+        "outputSha256": "5fd55325a4980fbe1000522f59d9ffbd533dd391cb3edc7ba5562cc250509fe1"
+      }
+    }
+  }
+}

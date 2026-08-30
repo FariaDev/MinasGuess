@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import sharp, { type Metadata } from 'sharp'
@@ -11,12 +11,17 @@ import {
   type AttributionPreviews,
   type ContentManifest,
 } from '../src/content/schema'
+import { THEMATIC_ROUTES, type ThematicRouteId } from '../src/game-core/thematic-routes'
+import type { LandingManifest } from '../src/content/landing-manifest'
 import {
   AVIF_QUALITY,
   FALLBACK_QUALITY,
   FALLBACK_WIDTH,
   VARIANT_WIDTHS,
   WEBP_QUALITY,
+  ROUTE_GALLERY_ASSET_IDS,
+  ROUTE_GALLERY_AVIF_QUALITY,
+  ROUTE_GALLERY_WEBP_QUALITY,
 } from './content-config'
 
 const WEB_ROOT = resolve(import.meta.dirname, '..')
@@ -24,6 +29,7 @@ const PROJECT_ROOT = resolve(WEB_ROOT, 'source')
 const MANIFEST_PATH = resolve(WEB_ROOT, 'src/content/generated/content-manifest.json')
 const ATTRIBUTIONS_PATH = resolve(WEB_ROOT, 'src/content/generated/attributions.json')
 const ATTRIBUTION_PREVIEWS_PATH = resolve(WEB_ROOT, 'src/content/generated/attribution-previews.json')
+const LANDING_MANIFEST_PATH = resolve(WEB_ROOT, 'src/content/generated/landing-manifest.json')
 const PUBLIC_ROOT = resolve(WEB_ROOT, 'public')
 const IMAGE_ROOT = resolve(PUBLIC_ROOT, 'content/images')
 const FORBIDDEN_RUNTIME_KEY = /^(?:sprite|animation|frame|sid|objecttype|construct)$/i
@@ -141,9 +147,11 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
       }
       if (requiresAssetRegeneration(check, markerMatches)) {
         await mkdir(assetDirectory, { recursive: true })
+        const avifQuality = ROUTE_GALLERY_ASSET_IDS.has(assetId) ? ROUTE_GALLERY_AVIF_QUALITY : AVIF_QUALITY
+        const webpQuality = ROUTE_GALLERY_ASSET_IDS.has(assetId) ? ROUTE_GALLERY_WEBP_QUALITY : WEBP_QUALITY
         for (const variantWidth of VARIANT_WIDTHS) {
-          await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).avif({ quality: AVIF_QUALITY, effort: 4 }).toFile(resolve(assetDirectory, `${variantWidth}.avif`))
-          await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).webp({ quality: WEBP_QUALITY }).toFile(resolve(assetDirectory, `${variantWidth}.webp`))
+          await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).avif({ quality: avifQuality, effort: 4 }).toFile(resolve(assetDirectory, `${variantWidth}.avif`))
+          await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).webp({ quality: webpQuality }).toFile(resolve(assetDirectory, `${variantWidth}.webp`))
         }
         await sharp(originalPath).rotate().resize({ width: FALLBACK_WIDTH, withoutEnlargement: true }).jpeg({ quality: FALLBACK_QUALITY, mozjpeg: true }).toFile(fallbackFile)
         await writeFile(sourceMarker, `${sourceHash}\n`)
@@ -163,6 +171,7 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
           width: variantWidth,
           avif: avifRoute,
           webp: webpRoute,
+          bytes: { avif: (await stat(avifFile)).size, webp: (await stat(webpFile)).size },
           integrity: { avif: await sha256File(avifFile), webp: await sha256File(webpFile) },
         })
       }
@@ -183,8 +192,9 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
         width,
         height,
         alt: 'Fotografia usada como pista de uma cidade mineira.',
+        dominantColor: await dominantColorFor(originalPath),
         variants,
-        fallback: { src: publicRoute(fallbackFile), width: FALLBACK_WIDTH, integrity: await sha256File(fallbackFile) },
+        fallback: { src: publicRoute(fallbackFile), width: FALLBACK_WIDTH, bytes: (await stat(fallbackFile)).size, integrity: await sha256File(fallbackFile) },
         attributionId: assetId,
       })
       imageIds.push(assetId)
@@ -228,12 +238,55 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
   const attributionBundle = attributionBundleSchema.parse({ schemaVersion: 1, sourceDigest: input.sourceDigest, attributions })
   assertRuntimeContract(manifest, attributionBundle)
   const attributionPreviews = createAttributionPreviews(attributionBundle)
+  const landingManifest = createLandingManifest(manifest)
   await assertExactGeneratedTree(expectedFiles)
   await writeOrCheck(MANIFEST_PATH, manifest, check)
   await writeOrCheck(ATTRIBUTIONS_PATH, attributionBundle, check)
   await writeOrCheck(ATTRIBUTION_PREVIEWS_PATH, attributionPreviews, check)
+  await writeOrCheck(LANDING_MANIFEST_PATH, landingManifest, check)
 
   console.log(`CONTENT_${check ? 'CHECK' : 'GENERATE'}_OK cities=${manifest.cities.length} assets=${manifest.assets.length} variants=${manifest.assets.length * VARIANT_WIDTHS.length * 2} fallback=${manifest.assets.length} quality=${manifest.assets.length} rights=${attributionBundle.attributions.length}`)
+}
+
+function createLandingManifest(manifest: ContentManifest): LandingManifest {
+  const assetAt = (cityId: string, imageIndex: number) => {
+    const city = manifest.cities.find((candidate) => candidate.id === cityId)
+    const asset = manifest.assets.find((candidate) => candidate.id === city?.imageIds[imageIndex])
+    if (!asset) throw new Error(`Missing landing asset for ${cityId}/${imageIndex}`)
+    return asset
+  }
+  const cityName = (cityId: string) => manifest.cities.find((candidate) => candidate.id === cityId)?.name ?? cityId
+  const routeSelection: Readonly<Record<ThematicRouteId, readonly [string, number]>> = {
+    aguas: ['caxambu', 0],
+    'serras-e-cachoeiras': ['goncalves', 0],
+    historia: ['passa-quatro', 0],
+    'sabores-e-cafe': ['conceicao-dos-ouros', 1],
+    furnas: ['capitolio', 0],
+  }
+  return {
+    schemaVersion: 1,
+    sourceDigest: manifest.sourceDigest,
+    clues: [
+      assetAt('pocos-de-caldas', 0),
+      assetAt('pocos-de-caldas', 1),
+      assetAt('capitolio', 0),
+      assetAt('sao-thome-das-letras', 0),
+    ],
+    routePreviews: THEMATIC_ROUTES.map((route) => {
+      const [featuredCityId, imageIndex] = routeSelection[route.id]
+      return {
+        routeId: route.id,
+        asset: assetAt(featuredCityId, imageIndex),
+        featuredCity: cityName(featuredCityId),
+        cityNames: [featuredCityId, ...route.cityIds.filter((id) => id !== featuredCityId)].slice(0, 4).map(cityName),
+      }
+    }),
+  }
+}
+
+async function dominantColorFor(path: string): Promise<string> {
+  const { data } = await sharp(path).rotate().resize(1, 1, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+  return `#${[data[0], data[1], data[2]].map((channel) => (channel ?? 0).toString(16).padStart(2, '0')).join('')}`
 }
 
 export function createAttributionPreviews(bundle: AttributionBundle): AttributionPreviews {
