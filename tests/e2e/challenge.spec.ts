@@ -66,6 +66,7 @@ test('ends Challenge on the 90-second total timeout without a speed bonus', asyn
   await expect(page.getByRole('heading', { name: 'Tempo esgotado no caminho' })).toBeVisible()
   await expect(page.getByTestId('result-route').locator('li[data-route-state="timeout"]')).toHaveCount(6)
   await expect(page.getByTestId('result-seal')).toHaveAttribute('aria-label', 'Pontuação: 0 pontos')
+  await expect(page.getByTestId('result-celebration')).toHaveCount(0)
   await page.getByRole('button', { name: 'Refazer rota' }).click()
   await expect(page.locator('[data-screen="quiz"] [data-mode="challenge"]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Ir para Home do MinasGuess' }).click()

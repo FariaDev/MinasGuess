@@ -32,7 +32,14 @@
   font: inherit;
   font-size: 0.84rem;
   font-weight: 850;
-  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 140ms ease-out;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out, color 140ms ease-out, opacity 140ms ease-out, transform 140ms ease-out;
+}
+
+.controls:has(.options button[aria-pressed="true"]) .options button[aria-pressed="false"] { opacity: 0.62; }
+
+.options button[aria-pressed="true"] {
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transform: translate(-1px, -1px);
 }
 
 .options button[aria-pressed="true"][data-intent="want-to-visit"] {
@@ -47,8 +54,36 @@
 }
 
 .options button[aria-pressed="true"][data-intent="none"] {
-  border-color: color-mix(in oklch, var(--color-ink) 52%, transparent);
-  background: color-mix(in oklch, var(--color-limestone) 76%, transparent);
+  border-color: var(--color-ink);
+  background: color-mix(in oklch, var(--color-barro) 18%, var(--color-limestone));
+}
+
+.options button[aria-pressed="true"]::before {
+  display: inline-grid;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-inline-end: 0.32rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-papel);
+  content: '✓';
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.options button[aria-pressed="true"][data-intent="visited"]::before {
+  background: var(--color-papel);
+  color: var(--color-mata);
+}
+
+.confirmation {
+  min-height: 1.1rem;
+  margin: 0;
+  color: var(--color-folha);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .options button:active { transform: scale(0.97); }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type Ref } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
 import { fetimonById, isFetimonId } from '../collectibles/catalog'
 import type { ContentManifest } from '../content/schema'
@@ -175,7 +175,7 @@ export function Result({
     </div> : null}
     <nav className={styles.topbar} aria-label="Navegação do resultado">
       <div className={styles.topbarIdentity}>
-        <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
+        <BrandButton className={styles.brand} onClick={onHome} />
       </div>
       <span>Resultado · {modeLabel}</span>
     </nav>

@@ -5,7 +5,7 @@
  * pixel-identical: the same board renders with a testid prefix so both surfaces stay green.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import { Mascot } from '../brand/Mascot'
 import { requireAttributionBundle, testAttributionBundle } from '../content/attribution-loader'
 import { cityNotebookEntry } from '../content/city-notebook'
@@ -103,7 +103,7 @@ export function CarimboLayout({
       </h1>
       <div className={styles.sealStage}>
         <div className={styles.sealColumn} data-testid={`${testPrefix}-seal-column`}>
-          {completed ? <Celebration variant="carimbo" embedded testPrefix={testPrefix} /> : null}
+          {completed && score > 0 ? <Celebration variant="carimbo" embedded testPrefix={testPrefix} /> : null}
           <div
             className={styles.seal}
             data-testid={`${testPrefix}-seal`}
@@ -289,7 +289,7 @@ export function ResultCarimbo({
     data-result-phase="board"
   >
     <nav className={styles.topbar} aria-label="Navegação do resultado">
-      <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
+      <BrandButton className={styles.brand} onClick={onHome} />
       <span>Rota · {modeLabel}</span>
     </nav>
     <CarimboLayout

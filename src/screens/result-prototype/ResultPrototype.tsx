@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState, type ComponentProps, type CSSProperties } from 'react'
 import type { ResultPrototypeRoute } from '../../app/App'
-import { BrandNavbarMark } from '../../brand/Brand'
+import { BrandButton } from '../../brand/Brand'
 import { Mascot } from '../../brand/Mascot'
 import { ActionButton } from '../../design-system/Primitives'
 import { cityLearnMoreUrl } from '../../util/external-links'
@@ -123,7 +123,7 @@ export function ResultPrototype({
   >
     {model.victory && prototype.variant === 'folha' ? <Celebration variant="folha" /> : null}
     <nav className={styles.topbar} aria-label="Navegação do protótipo de resultado">
-      <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
+      <BrandButton className={styles.brand} onClick={onHome} />
       <span>Resultado · {model.modeLabel}</span>
     </nav>
     <div className={styles.tools} data-testid="result-prototype-switcher">

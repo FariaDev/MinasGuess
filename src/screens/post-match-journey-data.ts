@@ -97,6 +97,7 @@ const MISSING_MEDIA: ClueMedia = {
   fallback: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"%3E%3Crect width="640" height="360" fill="%23d8cfbd"/%3E%3Cpath d="M0 280 170 170l90 65 105-112 275 157v80H0z" fill="%237f9b79"/%3E%3Ccircle cx="490" cy="100" r="42" fill="%23e2aa22"/%3E%3C/svg%3E',
   width: 640,
   height: 360,
+  dominantColor: '#d8cfbd',
   sources: [],
 }
 

@@ -38,7 +38,7 @@
   margin: 0 auto;
   padding-block-end: clamp(3rem, 8vw, 5rem);
   color: var(--ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .prototype[data-prototype-variant="carimbo"] { width: min(100%, 68rem); min-width: 0; }

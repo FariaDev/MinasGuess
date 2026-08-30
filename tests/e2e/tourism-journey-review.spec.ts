@@ -31,6 +31,15 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
     await expect(transition).not.toContainText('Ver o Coreto Chico Cascateiro')
     await expect(transition.getByText('Esta cidade entrou nos seus planos?')).toBeVisible()
     await expect(transition.getByRole('link', { name: /Planejar visita/i })).toBeVisible()
+    const wantToVisit = transition.getByRole('button', { name: 'Quero conhecer' })
+    const alreadyVisited = transition.getByRole('button', { name: 'Já conheço' })
+    const notNow = transition.getByRole('button', { name: 'Agora não' })
+    await expect(wantToVisit).toHaveAttribute('aria-pressed', 'false')
+    await expect(alreadyVisited).toHaveAttribute('aria-pressed', 'false')
+    await expect(notNow).toHaveAttribute('aria-pressed', 'false')
+    await wantToVisit.click()
+    await expect(wantToVisit).toHaveAttribute('aria-pressed', 'true')
+    await expect(transition.getByRole('status')).toHaveText('Guardado na Minha rota.')
 
     const markerOffset = await transition.evaluate((element) => {
       const marker = element.querySelector<HTMLElement>('[data-testid="tourism-transition-marker"]')
@@ -102,15 +111,24 @@ test('expands the map behind the final Pablo journey overview', async ({ page },
     const canvasSize = await journey.locator('canvas').evaluate((canvas) => ({ width: canvas.width, height: canvas.height }))
     expect(Math.max(canvasSize.width, canvasSize.height)).toBeLessThanOrEqual(2_048)
 
-    for (let step = 0; step < 4; step += 1) {
+    const visiblePosts = page.locator('[data-post-id]:not([aria-hidden="true"])')
+    await expect(visiblePosts).toHaveCount(1)
+
+    for (let step = 0; step < 5; step += 1) {
       await expect(viewport).toHaveAttribute('data-journey-interaction', 'focused', { timeout: 20_000 })
+      if (step === 0) {
+        const hint = page.getByTestId('journey-interaction-hint')
+        await expect(hint).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+        await expect(hint).toHaveCSS('border-style', 'none')
+        await expect(hint).toHaveCSS('box-shadow', 'none')
+      }
       await viewport.click({ force: true })
-      await expect(viewport).toHaveAttribute('data-journey-interaction', 'traveling')
-      await viewport.click({ force: true })
+      if (step < 4) {
+        await expect(viewport).toHaveAttribute('data-journey-interaction', 'traveling')
+      }
     }
 
-    await expect(viewport).toHaveAttribute('data-journey-interaction', 'focused', { timeout: 20_000 })
-    await viewport.click({ force: true })
+    await expect(visiblePosts).toHaveCount(5)
     await expect(viewport).toHaveAttribute('data-journey-interaction', 'scrolling', { timeout: 5_000 })
     await viewport.click({ force: true })
     await expect(journey).toHaveAttribute('data-journey-stage', 'overview', { timeout: 15_000 })

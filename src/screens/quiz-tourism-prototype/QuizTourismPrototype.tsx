@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from 'react'
-import { BrandNavbarMark } from '../../brand/Brand'
+import { BrandButton } from '../../brand/Brand'
 import type { ContentCity } from '../../content/schema'
 import type { CityTravelIntent, TravelIntent } from '../../persistence/travel-intent'
 import { cityPlanningUrl } from '../../util/external-links'
@@ -21,6 +21,7 @@ export function QuizTourismTransition({
   travelIntent = {},
   finalStop = false,
   onTravelIntentChange,
+  onHome,
   onComplete,
 }: Readonly<{
   city: ContentCity
@@ -30,6 +31,7 @@ export function QuizTourismTransition({
   travelIntent?: Readonly<Record<string, TravelIntent>>
   finalStop?: boolean
   onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
+  onHome: () => void
   onComplete: () => void
 }>) {
   const completedRef = useRef(false)
@@ -53,7 +55,7 @@ export function QuizTourismTransition({
   >
     <div className={styles.map} aria-hidden="true" />
     <header className={styles.header}>
-      <BrandNavbarMark />
+      <BrandButton className={styles.brand} onClick={onHome} />
       <div>
         <span>Rota pelo Sul de Minas</span>
         <strong>{String(currentStop).padStart(2, '0')} / {String(totalStops).padStart(2, '0')}</strong>

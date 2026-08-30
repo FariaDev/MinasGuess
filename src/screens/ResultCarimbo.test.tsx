@@ -87,6 +87,14 @@ describe('ResultCarimbo', () => {
     expect(screen.getByTestId('result-score')).toHaveTextContent('200')
   })
 
+  it('does not celebrate a completed route worth zero points', () => {
+    setReducedMotion(false)
+    renderBoard(fixtureResult('completed', 0))
+
+    expect(screen.getByTestId('result-score')).toHaveTextContent('0')
+    expect(screen.queryByTestId('result-celebration')).not.toBeInTheDocument()
+  })
+
   it('snaps the score and skips celebration when reduced motion is on', () => {
     setReducedMotion(true)
     renderBoard(fixtureResult('completed', 6))

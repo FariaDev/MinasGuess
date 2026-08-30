@@ -72,6 +72,14 @@ describe('QuizTourismPrototype', () => {
     expect(onTravelIntentChange).toHaveBeenCalledWith(city.id, 'want-to-visit')
   })
 
+  it('returns home from the brand control', () => {
+    const onHome = vi.fn()
+    renderPrototype({ onHome })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para Home do MinasGuess' }))
+    expect(onHome).toHaveBeenCalledOnce()
+  })
+
   it('bypasses expressive movement when reduced motion is requested', () => {
     vi.useFakeTimers()
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
@@ -91,6 +99,7 @@ function renderPrototype(overrides: Partial<React.ComponentProps<typeof QuizTour
     currentStop={3}
     totalStops={6}
     savedToNotebook
+    onHome={() => undefined}
     onComplete={() => undefined}
     {...overrides}
   />)

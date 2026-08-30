@@ -196,3 +196,14 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   de revisão visual sem persistência.
 - A transição preserva o conteúdo turístico essencial e espera “Seguir para a
   próxima parada” ou “Ver resultado”; nenhuma passagem acontece por tempo.
+
+## Registro 2026-08-29 — Ajustes finais de UX
+
+- Dicas usadas preservam respiro e quebra segura dentro do cartão do Quiz.
+- O logo da transição `entre-paradas` volta à Home. As intenções começam
+  neutras e confirmam visualmente a escolha sem alterar o formato persistido.
+- A instrução do mural do Pablo é uma legenda editorial, mantendo clique,
+  teclado e aceleração. O Carimbo só celebra partidas concluídas com pontuação
+  positiva.
+- Na galeria da Home, foto e nome selecionam a rota; a seta diagonal e o duplo
+  clique na foto exploram imediatamente, preservando o CTA principal.

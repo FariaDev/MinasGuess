@@ -12,7 +12,7 @@
   overflow: hidden;
   background: var(--color-limestone);
   color: var(--color-ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .map {
@@ -55,7 +55,20 @@
   border-block-end: 1px solid color-mix(in oklch, var(--color-ink) 28%, transparent);
 }
 
-.header :global([data-testid='brand-navbar-mark']) { width: clamp(8.5rem, 14vw, 11rem); }
+.brand {
+  display: inline-grid;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  place-items: center start;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.brand :global([data-testid='brand-navbar-mark']) { width: clamp(8.5rem, 14vw, 11rem); }
+.brand:focus-visible { outline: 3px solid var(--color-latao); outline-offset: 3px; }
 
 .header > div {
   display: flex;
@@ -289,7 +302,7 @@
   }
 
   .header { min-height: 4.5rem; margin-inline: 1rem; }
-  .header :global([data-testid='brand-navbar-mark']) { width: 7.8rem; }
+  .brand :global([data-testid='brand-navbar-mark']) { width: 7.8rem; }
   .header > div { display: grid; justify-items: end; gap: 0.1rem; }
   .header span,
   .header strong { font-size: 0.64rem; }

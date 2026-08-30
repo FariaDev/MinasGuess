@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import type { FetimonId } from '../collectibles/catalog'
 import type { DiscoverFetimon, FetimonDiscoveryFeedback, UnlockedSecretFeedback } from '../collectibles/fetimon-feedback'
 import { resolveFetimonSpawn } from '../collectibles/fetimon-spawn'
@@ -28,7 +28,7 @@ type AttributionPreview = Readonly<{
 // these three fields; full editorial records stay lazy in Credits/Caderno.
 const attributionBundle = attributionPreviewBundleJson as Readonly<Record<string, AttributionPreview>>
 
-export function Quiz({ content, state, tourismPrototype = null, travelIntent = {}, interactionLocked = false, hintGiftToken = 0, onTravelIntentChange, onDiscoverFetimon, onRareLineHeard, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
+export function Quiz({ content, state, tourismPrototype = null, travelIntent = {}, interactionLocked = false, hintGiftToken = 0, onTravelIntentChange, onDiscoverFetimon, onRareLineHeard, onClueReady, onAnswer, onHint, onNavigateImage, onContinue, onHome }: Readonly<{
   content: ContentManifest
   state: RoundState
   tourismPrototype?: QuizTourismPrototypeRoute | null
@@ -40,6 +40,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
   onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
   onDiscoverFetimon: DiscoverFetimon
   onRareLineHeard?: (cityId: string) => readonly UnlockedSecretFeedback[]
+  onClueReady?: (assetId: string) => void
   onAnswer: (optionIndex: number) => void
   onHint: () => void
   onNavigateImage: (direction: -1 | 1) => void
@@ -296,7 +297,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
   >
     <header className={styles.header} data-testid="quiz-header">
       <div className={styles.routeIntro}>
-        <button className={styles.brand} onClick={onHome} aria-label="Ir para Home do MinasGuess"><BrandNavbarMark /></button>
+        <BrandButton className={styles.brand} onClick={onHome} />
         <div><p className={styles.kicker}>{thematicRoute
           ? `Rota ${thematicRoute.label} · ${isChallenge ? 'Desafio' : 'Clássico'}`
           : isChallenge ? 'Modo Desafio' : 'Modo Clássico'}</p>
@@ -349,6 +350,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
           placement={fetimonPlacement}
           interactionLocked={interactionLocked}
           onDiscoverFetimon={discoverFetimon}
+          onImageLoad={onClueReady}
           onAfterKeyboardDiscover={() => imageViewerTriggerRef.current?.focus()}
         />
         {/* Expand first in paint order; curiosity sits bottom-right and must not cover the control. */}
@@ -502,6 +504,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
       travelIntent={travelIntent}
       finalStop={isFinalRound}
       onTravelIntentChange={onTravelIntentChange}
+      onHome={onHome}
       onComplete={finishTourismTransition}
     /> : null}
   </section>
