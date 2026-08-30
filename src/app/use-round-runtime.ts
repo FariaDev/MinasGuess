@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { currentNetworkPolicy, supportsAvif, useNetworkPolicy } from './network-policy'
 import { prefetchNextLikelyClue } from '../content/asset-loader'
 import type { ImagePrefetchRequest } from '../content/asset-loader'
 import type { ContentManifest } from '../content/schema'
@@ -12,6 +13,7 @@ type RoundRuntimeInput = Readonly<{
   runtime: Pick<AppRuntime, 'clock' | 'content'>
   dispatch(event: GameEvent): GameState
   userCue: UserCue
+  readyClueAssetId?: string | null
 }>
 
 const MAX_TICK_DELAY_MS = 120
@@ -30,17 +32,22 @@ function nextTickDelayMs(state: Extract<GameState, { phase: 'active-round' | 'an
 
 function preloadImage(request: ImagePrefetchRequest): void {
   const image = new Image()
+  image.fetchPriority = 'low'
   image.sizes = request.sizes
   image.srcset = request.srcSet
   image.src = request.src
 }
 
 /** Owns the active-round clock, timeout transition cue, and next-clue prefetch. */
-export function useRoundRuntime({ state, runtime, dispatch, userCue }: RoundRuntimeInput): void {
+export function useRoundRuntime({ state, runtime, dispatch, userCue, readyClueAssetId = null }: RoundRuntimeInput): void {
   const previousPhaseRef = useRef<GameState['phase'] | null>(null)
   const lastTickMsRef = useRef<number | null>(null)
   const stateRef = useRef(state)
   const roundActive = isRoundState(state)
+  const networkPolicy = useNetworkPolicy()
+  const currentClueAssetId = roundActive
+    ? runtime.content.cities.find((city) => city.id === state.cityOrder[state.roundIndex])?.imageIds[state.imageIndex]
+    : undefined
   const prefetchCityId = roundActive ? state.cityOrder[state.roundIndex + 1] : undefined
   const prefetchImageIndex = roundActive
     ? state.roundPlans[state.roundIndex + 1]?.initialImageIndex ?? 0
@@ -92,18 +99,28 @@ export function useRoundRuntime({ state, runtime, dispatch, userCue }: RoundRunt
   }, [state, userCue])
 
   useEffect(() => {
-    if (!prefetchCityId) return
-    prefetchNextLikelyClue(runtime.content, prefetchCityId, {
-      preload: preloadImage,
-    }, prefetchImageIndex)
-  }, [prefetchCityId, prefetchImageIndex, runtime.content])
+    if (!prefetchCityId || readyClueAssetId !== currentClueAssetId) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void supportsAvif().then((avif) => {
+        if (cancelled) return
+        prefetchNextLikelyClue(runtime.content, prefetchCityId, {
+          preload: preloadImage,
+        }, prefetchImageIndex, networkPolicy.imageWidthCap, avif ? 'avif' : 'webp')
+      })
+    }, networkPolicy.speculativeDelayMs)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [currentClueAssetId, networkPolicy, prefetchCityId, prefetchImageIndex, readyClueAssetId, runtime.content])
 }
 
 export function prefetchFirstPlannedClue(content: ContentManifest, state: GameState): void {
   if (state.phase !== 'active-round') return
   const cityId = state.cityOrder[0]
   if (!cityId) return
-  prefetchNextLikelyClue(content, cityId, {
+  void supportsAvif().then((avif) => prefetchNextLikelyClue(content, cityId, {
     preload: preloadImage,
-  }, state.roundPlans[0]?.initialImageIndex ?? 0)
+  }, state.roundPlans[0]?.initialImageIndex ?? 0, currentNetworkPolicy().imageWidthCap, avif ? 'avif' : 'webp'))
 }

@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 export const BUNDLE_BUDGETS = Object.freeze({
   // Routes, tourism planning, the city notebook and Pablo's Home/mode/journey
@@ -7,6 +8,8 @@ export const BUNDLE_BUDGETS = Object.freeze({
   total: 615_000,
   entry: 500_000,
   largest: 500_000,
+  entryGzip: 115_000,
+  initialCssGzip: 14_000,
 })
 export const TOTAL_JS_BUDGET_BYTES = BUNDLE_BUDGETS.total
 export const ENTRY_JS_BUDGET_BYTES = BUNDLE_BUDGETS.entry
@@ -71,7 +74,12 @@ async function main() {
   const sizes = new Map()
   for (const name of chunkNames) sizes.set(name, (await stat(join(assetsDir, name))).size)
   const summary = evaluateBundleBudget(entryName, sizes)
-  console.log(`bundle-budget: entry ${entryName} ${(summary.entryBytes / 1024).toFixed(1)} kB · ${chunkNames.length} chunks · total ${(summary.totalBytes / 1024).toFixed(1)} kB · largest ${summary.largestName} ${(summary.largestBytes / 1024).toFixed(1)} kB`)
+  const entryGzipBytes = gzipSync(await readFile(join(assetsDir, entryName))).byteLength
+  const initialCssNames = [...html.matchAll(/<link\b[^>]*href=["']\/assets\/([^"']+\.css)["'][^>]*>/gi)].map((match) => match[1])
+  const initialCssGzipBytes = (await Promise.all(initialCssNames.map(async (name) => gzipSync(await readFile(join(assetsDir, name))).byteLength))).reduce((sum, value) => sum + value, 0)
+  if (entryGzipBytes > BUNDLE_BUDGETS.entryGzip) summary.failures.push(`entry gzip ${entryGzipBytes} B exceeds budget ${BUNDLE_BUDGETS.entryGzip} B`)
+  if (initialCssGzipBytes > BUNDLE_BUDGETS.initialCssGzip) summary.failures.push(`initial CSS gzip ${initialCssGzipBytes} B exceeds budget ${BUNDLE_BUDGETS.initialCssGzip} B`)
+  console.log(`bundle-budget: entry ${entryName} ${(summary.entryBytes / 1024).toFixed(1)} kB raw / ${(entryGzipBytes / 1024).toFixed(1)} kB gzip · CSS ${(initialCssGzipBytes / 1024).toFixed(1)} kB gzip · ${chunkNames.length} chunks · total ${(summary.totalBytes / 1024).toFixed(1)} kB · largest ${summary.largestName} ${(summary.largestBytes / 1024).toFixed(1)} kB`)
   for (const failure of summary.failures) console.error(`bundle-budget: FAIL ${failure}`)
   if (summary.failures.length > 0) throw new Error('bundle budget exceeded')
   console.log('BUNDLE_BUDGET_OK')

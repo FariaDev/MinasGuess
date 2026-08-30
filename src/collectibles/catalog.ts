@@ -24,19 +24,19 @@ export const FETIMONS: readonly FetimonDefinition[] = [
   {
     id: 'lobino',
     name: 'Lobino',
-    assetSrc: '/collectibles/fetimons/lobino.png',
+    assetSrc: '/collectibles/fetimons/lobino.webp',
     accessibleDescription: 'Fetimon azul em um pequeno veículo espacial.',
   },
   {
     id: 'tourelo',
     name: 'Tourelo',
-    assetSrc: '/collectibles/fetimons/tourelo.png',
+    assetSrc: '/collectibles/fetimons/tourelo.webp',
     accessibleDescription: 'Fetimon verde sentado com equipamentos de viagem.',
   },
   {
     id: 'capirina',
     name: 'Capirina',
-    assetSrc: '/collectibles/fetimons/capirina.png',
+    assetSrc: '/collectibles/fetimons/capirina.webp',
     accessibleDescription: 'Fetimon rosa usando um moletom claro.',
   },
 ] as const

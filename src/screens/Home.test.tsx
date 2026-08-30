@@ -9,6 +9,7 @@ const preview = (index: number): ClueMedia => ({
   fallback: `/content/images/pocos-de-caldas-${index}/fallback.jpg`,
   width: 960,
   height: 750,
+  dominantColor: '#24382f',
   sources: [
     { src: `/content/images/pocos-de-caldas-${index}/480.avif`, type: 'image/avif', width: 480 },
     { src: `/content/images/pocos-de-caldas-${index}/480.webp`, type: 'image/webp', width: 480 },
@@ -110,24 +111,32 @@ describe('Home manifesto', () => {
     expect(routes).toHaveTextContent('História')
     expect(routes).toHaveTextContent('Sabores e café')
     expect(routes).toHaveTextContent('Furnas')
-    for (const routeName of ['Águas', 'Serras e cachoeiras', 'História', 'Sabores e café', 'Furnas']) {
+    for (const routeName of ['Águas, Caxambu', 'Serras e cachoeiras, Gonçalves', 'História, Passa Quatro', 'Sabores e café, Conceição dos Ouros', 'Furnas, Capitólio']) {
       expect(screen.getByRole('button', { name: routeName })).toBeEnabled()
     }
     expect(screen.queryByText('Clássico')).toBeNull()
 
-    expect(screen.getByRole('button', { name: 'Águas' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Águas, Caxambu' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('home-route-gallery-story')).toHaveTextContent('Poços de Caldas')
     expect([...screen.getByTestId('home-route-gallery-aguas').querySelectorAll('source')].map((source) => source.type))
-      .toEqual(['image/webp', 'image/avif'])
+      .toEqual(['image/avif', 'image/webp'])
 
-    fireEvent.click(screen.getByRole('button', { name: 'História' }))
-    expect(screen.getByRole('button', { name: 'História' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'História, Passa Quatro' }))
+    expect(screen.getByRole('button', { name: 'História, Passa Quatro' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('home-route-gallery-story')).toHaveTextContent('Passa Quatro')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Furnas' }))
-    expect(screen.getByRole('button', { name: 'Furnas' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Furnas, Capitólio' }))
+    expect(screen.getByRole('button', { name: 'Furnas, Capitólio' })).toHaveAttribute('aria-pressed', 'true')
     expect(onChooseRoute).not.toHaveBeenCalled()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Explorar rota Furnas' }))
+    expect(onChooseRoute).toHaveBeenCalledWith('furnas')
+
+    onChooseRoute.mockClear()
+    fireEvent.doubleClick(screen.getByTestId('home-route-gallery-historia').querySelector('img')!)
+    expect(onChooseRoute).toHaveBeenCalledWith('historia')
+
+    onChooseRoute.mockClear()
     fireEvent.click(screen.getByRole('button', { name: 'Explorar esta rota' }))
     expect(onChooseRoute).toHaveBeenCalledWith('furnas')
   })

@@ -1,6 +1,7 @@
 import type { ContentAsset, ContentManifest } from './schema'
+import { imagePrefetchRequest, type ImageDeliveryFormat } from './image-delivery'
 
-export type ResponsiveSource = Readonly<{ src: string; type: 'image/avif' | 'image/webp'; width: number }>
+export type ResponsiveSource = Readonly<{ src: string; type: 'image/avif' | 'image/webp'; width: number; bytes?: number }>
 
 export type ClueMedia = Readonly<{
   assetId: string
@@ -8,6 +9,7 @@ export type ClueMedia = Readonly<{
   fallback: string
   width: number
   height: number
+  dominantColor: string
   sources: readonly ResponsiveSource[]
 }>
 
@@ -34,9 +36,13 @@ function assetFor(manifest: ContentManifest, cityId: string, imageOrder: number)
 
 export function currentClueMedia(manifest: ContentManifest, cityId: string, imageOrder = 0): ClueMedia {
   const asset = assetFor(manifest, cityId, imageOrder)
+  return mediaFromAsset(asset)
+}
+
+export function mediaFromAsset(asset: ContentAsset): ClueMedia {
   const sources = asset.variants.flatMap((variant) => [
-    { src: variant.avif, type: 'image/avif' as const, width: variant.width },
-    { src: variant.webp, type: 'image/webp' as const, width: variant.width },
+    { src: variant.avif, type: 'image/avif' as const, width: variant.width, bytes: variant.bytes.avif },
+    { src: variant.webp, type: 'image/webp' as const, width: variant.width, bytes: variant.bytes.webp },
   ])
 
   return {
@@ -45,17 +51,20 @@ export function currentClueMedia(manifest: ContentManifest, cityId: string, imag
     fallback: asset.fallback.src,
     width: asset.width,
     height: asset.height,
+    dominantColor: asset.dominantColor,
     sources,
   }
 }
 
-export function prefetchNextLikelyClue(manifest: ContentManifest, nextCityId: string, prefetcher: ImagePrefetcher, imageOrder = 0): void {
-  const asset = assetFor(manifest, nextCityId, imageOrder)
-  const largestVariant = asset.variants.at(-1)
-
-  prefetcher.preload({
-    src: largestVariant?.avif ?? asset.fallback.src,
-    srcSet: asset.variants.map((variant) => `${variant.avif} ${variant.width}w`).join(', '),
-    sizes: CLUE_IMAGE_SIZES,
-  })
+export function prefetchNextLikelyClue(
+  manifest: ContentManifest,
+  nextCityId: string,
+  prefetcher: ImagePrefetcher,
+  imageOrder = 0,
+  widthCap: number | null = null,
+  format: ImageDeliveryFormat = 'avif',
+): void {
+  prefetcher.preload(imagePrefetchRequest(currentClueMedia(manifest, nextCityId, imageOrder), widthCap, CLUE_IMAGE_SIZES, format))
 }
+
+export { CLUE_IMAGE_SIZES }

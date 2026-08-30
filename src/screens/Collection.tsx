@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { BrandNavbarMark } from '../brand/Brand'
+import { BrandButton } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
 import { currentClueMedia } from '../content/asset-loader'
 import { requireAttributionBundle, testAttributionBundle } from '../content/attribution-loader'
@@ -209,7 +209,7 @@ export function MyRouteChapter({
 
 export function CollectionNavbar({ onBack }: Readonly<{ onBack: () => void }>) {
   return <nav className={styles.topbar} aria-label="Navegação da coleção">
-    <button className={styles.brand} onClick={onBack} aria-label="Voltar" type="button"><BrandNavbarMark /></button>
+    <BrandButton className={styles.brand} label="Voltar" onClick={onBack} />
     <button className={styles.backButton} onClick={onBack} type="button">Voltar</button>
   </nav>
 }

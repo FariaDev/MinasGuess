@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
-import { THEMATIC_ROUTES, type ThematicRouteId } from '../game-core'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties, RefObject } from 'react'
+import { THEMATIC_ROUTES, type ThematicRouteId } from '../game-core/thematic-routes'
 import type { HomeRoutePreviews } from './Home'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './HomeRouteGallery.module.css'
@@ -18,6 +19,7 @@ export function HomeRouteGallery({
   const activeRoute = THEMATIC_ROUTES.find((route) => route.id === activeRouteId) ?? THEMATIC_ROUTES[0]
   const preview = routePreviews[activeRoute.id]
   const activeDestinationRef = useRef<HTMLLIElement>(null)
+  const galleryRef = useRef<HTMLUListElement>(null)
 
   useLayoutEffect(() => {
     let frame = 0
@@ -57,7 +59,7 @@ export function HomeRouteGallery({
       <p>Águas, serras, histórias, sabores e o Mar de Minas — cada caminho reúne lugares reais para descobrir durante e depois do jogo.</p>
     </header>
 
-    <ul className={styles.destinationGallery} aria-label="Rotas temáticas em fotografias">
+    <ul className={styles.destinationGallery} aria-label="Rotas temáticas em fotografias" ref={galleryRef}>
       {THEMATIC_ROUTES.map((route) => {
         const item = routePreviews[route.id]
         const active = route.id === activeRouteId
@@ -68,24 +70,29 @@ export function HomeRouteGallery({
           ref={active ? activeDestinationRef : undefined}
         >
           <button
-            aria-label={route.label}
+            aria-label={`${route.label}, ${item.featuredCity}`}
             aria-pressed={active}
             className={styles.destination}
             data-testid={`home-route-gallery-${route.id}`}
             onClick={() => onSelectRoute(route.id)}
             type="button"
           >
-            <span className={styles.destinationPhoto}>
-              <ResponsiveImage media={item.media} alt="" preferredFormat="webp" sizes="(max-width: 48rem) 78vw, 30vw" />
+            <span className={styles.destinationPhoto} onDoubleClick={() => onExploreRoute(route.id)}>
+              <DeferredRoutePhoto active={active} galleryRef={galleryRef} media={item.media} />
             </span>
             <span className={styles.destinationCaption}>
               <span>
                 <strong>{route.label}</strong>
                 <small>{item.featuredCity}</small>
               </span>
-              <span className={styles.destinationArrow} aria-hidden="true">↗</span>
             </span>
           </button>
+          <button
+            aria-label={`Explorar rota ${route.label}`}
+            className={styles.destinationArrow}
+            onClick={() => onExploreRoute(route.id)}
+            type="button"
+          >↗</button>
         </li>
       })}
     </ul>
@@ -104,6 +111,38 @@ export function HomeRouteGallery({
       </button>
     </div>
   </section>
+}
+
+function DeferredRoutePhoto({ active, galleryRef, media }: Readonly<{
+  active: boolean
+  galleryRef: RefObject<HTMLUListElement | null>
+  media: HomeRoutePreviews[ThematicRouteId]['media']
+}>) {
+  const hostRef = useRef<HTMLSpanElement>(null)
+  const [nearViewport, setNearViewport] = useState(() => typeof IntersectionObserver === 'undefined')
+  const shouldLoad = active || nearViewport
+
+  useEffect(() => {
+    if (nearViewport || typeof IntersectionObserver === 'undefined') return
+    const host = hostRef.current
+    if (!host) return
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      setNearViewport(true)
+      observer.disconnect()
+    }, { root: galleryRef.current, rootMargin: '0px 45%', threshold: 0.01 })
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [galleryRef, nearViewport])
+
+  return <span
+    className={styles.progressivePhoto}
+    data-loaded={shouldLoad ? 'true' : 'false'}
+    ref={hostRef}
+    style={{ '--route-photo-placeholder': media.dominantColor } as CSSProperties}
+  >
+    {shouldLoad ? <ResponsiveImage media={media} alt="" preferredFormat="avif" sizes="(max-width: 48rem) 78vw, 30vw" onLoad={() => setNearViewport(true)} /> : null}
+  </span>
 }
 
 function humanList(items: readonly string[]): string {

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { supportsAvif, useNetworkPolicy } from '../app/network-policy'
 import type { ClueMedia } from '../content/asset-loader'
+import { imagePrefetchRequest } from '../content/image-delivery'
+import { waitForImageDecode } from '../content/image-ready'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './HomePhotoStack.module.css'
 
@@ -33,11 +36,13 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
   const [hasPlayedInteractionCue, setHasPlayedInteractionCue] = useState(false)
   const [pointerInside, setPointerInside] = useState(false)
   const [focusWithin, setFocusWithin] = useState(false)
+  const [loadedIndex, setLoadedIndex] = useState<number | null>(null)
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden')
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const cycleTimer = useRef<number | undefined>(undefined)
   const autoTimer = useRef<number | undefined>(undefined)
   const interactionPaused = pointerInside || focusWithin
+  const networkPolicy = useNetworkPolicy()
 
   const clearCycleTimer = useCallback(() => {
     if (cycleTimer.current !== undefined) window.clearTimeout(cycleTimer.current)
@@ -102,6 +107,33 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
     return clearAutoTimer
   }, [advance, clearAutoTimer, clues.length, interactionPaused, pageVisible, reduceMotion])
 
+  useEffect(() => {
+    if (clues.length < 2 || loadedIndex !== safeIndex(activeIndex, clues.length)) return
+    const nextClue = clues[(safeIndex(activeIndex, clues.length) + 1) % clues.length]
+    if (!nextClue) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void supportsAvif().then((avif) => {
+        if (cancelled) return
+        const request = imagePrefetchRequest(
+        nextClue,
+        networkPolicy.imageWidthCap,
+        '(max-width: 48rem) 90vw, 54vw',
+        avif ? 'avif' : 'webp',
+        )
+        const image = new Image()
+        image.fetchPriority = 'low'
+        image.sizes = request.sizes
+        image.srcset = request.srcSet
+        image.src = request.src
+      })
+    }, networkPolicy.speculativeDelayMs)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [activeIndex, clues, loadedIndex, networkPolicy])
+
   if (clues.length === 0) return null
 
   const safeActiveIndex = activeIndex % clues.length
@@ -149,7 +181,11 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
               loading={isActive ? 'eager' : 'lazy'}
               media={clue}
               objectPosition={index === 0 ? '56% 44%' : '50% 50%'}
-              sizes="(max-width: 48rem) 100vw, 54vw"
+              onLoad={(event) => {
+                if (!isActive) return
+                void waitForImageDecode(event.currentTarget).then(() => setLoadedIndex(index))
+              }}
+              sizes="(max-width: 48rem) 90vw, 54vw"
             /> : <span aria-hidden="true" className={styles.photoPlaceholder} />}
             {isActive && showInteractionCue ? <span
               aria-hidden="true"
@@ -167,6 +203,10 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
       })}
     </div>
   </div>
+}
+
+function safeIndex(index: number, total: number): number {
+  return total > 0 ? index % total : 0
 }
 
 function cardStyle(index: number, activeIndex: number, total: number): CardStyle {

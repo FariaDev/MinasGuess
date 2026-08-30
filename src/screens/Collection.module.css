@@ -18,7 +18,7 @@
   margin-inline: auto;
   padding-block-end: clamp(3rem, 8vw, 6rem);
   color: var(--collection-ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font-body);
   animation: collection-enter 180ms ease-out both;
 }
 
