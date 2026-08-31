@@ -7,8 +7,8 @@ on:
       - main
 
 jobs:
-  web:
-    name: Approved web application
+  quality:
+    name: Build, content and unit tests
     runs-on: ubuntu-latest
 
     steps:
@@ -28,8 +28,73 @@ jobs:
       - name: Install media dependencies
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Validate build, content and unit tests
+        run: npm run qa:core
 
-      - name: Validate web application
-        run: npm run qa:local
+  chromium:
+    name: Chromium journeys
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate Chromium journeys
+        run: npm run test:e2e:chromium
+
+  cross-browser:
+    name: Firefox and WebKit journeys
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+
+      - name: Validate Firefox and WebKit journeys
+        run: npm run test:cross-browser
+
+  web:
+    name: Approved web application
+    if: always()
+    needs:
+      - quality
+      - chromium
+      - cross-browser
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Confirm every validation group passed
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          CHROMIUM_RESULT: ${{ needs.chromium.result }}
+          CROSS_BROWSER_RESULT: ${{ needs.cross-browser.result }}
+        run: |
+          test "$QUALITY_RESULT" = "success"
+          test "$CHROMIUM_RESULT" = "success"
+          test "$CROSS_BROWSER_RESULT" = "success"

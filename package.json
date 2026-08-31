@@ -33,10 +33,12 @@
     "preview": "vite preview --outDir dist/client",
     "test": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:chromium": "playwright test --project=desktop --project=desktop-low --project=ultrawide --project=tablet --project=mobile",
     "test:e2e:content": "playwright test all-cities-content.spec.ts --project=desktop-low --project=mobile",
     "test:a11y": "playwright test accessibility.spec.ts --project=desktop --project=mobile",
     "test:cross-browser": "playwright test cross-browser.spec.ts --project=firefox --project=webkit",
-    "qa:local": "npm run content:check && npm run audio:check && npm run brand:check && npm run brand:runtime:check && npm run collectibles:runtime:check && npm run journey:runtime:check && npm run test:runtime-assets && npm run test:sw && npm run test:budget && npm run build && npm run sw:check && npm run budget && npm run network:check && npm run offline:check && npm run lint && npm run test:run && npm run test:e2e",
+    "qa:core": "npm run content:check && npm run audio:check && npm run brand:check && npm run brand:runtime:check && npm run collectibles:runtime:check && npm run journey:runtime:check && npm run test:runtime-assets && npm run test:sw && npm run test:budget && npm run build && npm run sw:check && npm run budget && npm run network:check && npm run offline:check && npm run lint && npm run test:run",
+    "qa:local": "npm run qa:core && npm run test:e2e",
     "test:visual": "playwright test visual-prototypes.spec.ts challenge-visual.spec.ts phase-9-polish.spec.ts",
     "test:run": "vitest run",
     "typecheck": "tsc -b --pretty false"

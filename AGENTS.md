@@ -53,6 +53,13 @@ Para o gate local completo:
 npm run qa:local
 ```
 
+No macOS, checks que iniciam o Chromium podem precisar ser executados fora do
+sandbox do Codex. O sandbox Seatbelt pode bloquear o navegador com
+`MachPortRendezvousServer: Permission denied`; isso é falha de ambiente, não
+do teste. Solicite permissão elevada com o prefixo restrito do script (`npm run
+qa:core` ou `npm run test:e2e`) e não desative o sandbox globalmente. O caso é
+especialmente reproduzível nos dois workers usados para simular o CI.
+
 Antes de publicação, siga `RELEASE_CHECKLIST.md`.
 
 ## Generated boundaries
@@ -227,6 +234,18 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   usa estilo de botão.
 - Release `1e33b52` publicada no Worker `minasguess-web` em 30/08/2026 após
   `qa:local` completo (417 unitários / 288 E2E).
+
+## Registro 2026-08-31 — Tempo do CI
+
+- O gate preserva 420 testes unitários, 288 E2E aprovados, 119 skips previstos,
+  os cinco viewports Chromium e os contratos Firefox/WebKit.
+- Playwright usa dois workers somente em CI. Localmente, a escolha automática
+  continua vigente.
+- Build/unitários, Chromium e cross-browser rodam em jobs paralelos; o check
+  obrigatório `Approved web application` apenas agrega os três resultados e
+  falha se qualquer grupo não concluir com sucesso.
+- Na prova local equivalente ao CI, a matriz E2E caiu de 12,2 min para 5,3 min
+  sem mudar testes, projetos, retries ou comportamento do produto.
 
 ## Registro 2026-08-31 — Home para Modos sem cascata de loading
 
