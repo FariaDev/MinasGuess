@@ -1,39 +1,65 @@
-import { lazy, Suspense, useState, type ComponentType } from 'react'
+import { lazy, startTransition, Suspense, useState, type ComponentType } from 'react'
 import { loadContentManifest } from '../content/content-manifest'
 import { Home } from '../screens/Home'
 import { homeLandingContent } from './home-content'
 import { screenFromSearch } from './routes'
-import { currentNetworkPolicy } from './network-policy'
+import { createRootExperienceLoader } from './root-experience-loader'
 
-let gameAppModule: Promise<{ default: ComponentType }> | null = null
-const loadGameApp = () => gameAppModule ??= (async () => {
-  const [{ App }, content] = await Promise.all([import('./App'), loadContentManifest()])
+const experienceLoader = createRootExperienceLoader({
+  loadCore: async () => {
+    const [{ App }, content] = await Promise.all([import('./App'), loadContentManifest()])
+    return { App, content }
+  },
+  loadModeSelection: () => import('../screens/ModeSelection'),
+})
+type GameAppModule = Readonly<{ default: ComponentType }>
+let coreGameAppModule: Promise<GameAppModule> | null = null
+let modesGameAppModule: Promise<GameAppModule> | null = null
+let preparedModesApp: ComponentType | null = null
+
+const loadCoreGameApp = () => coreGameAppModule ??= (async () => {
+  const { App, content } = await experienceLoader.loadCore()
   return { default: () => <App content={content} /> }
 })()
-const LazyGameApp = lazy(loadGameApp)
+
+const loadModesGameApp = () => modesGameAppModule ??= (async () => {
+  const [{ App, content }, { ModeSelection }] = await experienceLoader.loadModes()
+  const ModesApp = () => <App content={content} screens={{ ModeSelection }} />
+  preparedModesApp = ModesApp
+  return { default: ModesApp }
+})()
+
+const LazyGameApp = lazy(() => screenFromSearch(window.location.search) === 'modes'
+  ? loadModesGameApp()
+  : loadCoreGameApp())
 
 export function RootApp() {
   const [fullApp, setFullApp] = useState(() => shouldLoadFullApp(window.location.search))
 
-  if (fullApp) return <Suspense fallback={<main role="status">Abrindo o caderno…</main>}><LazyGameApp /></Suspense>
+  if (fullApp) {
+    const PreparedGameApp = screenFromSearch(window.location.search) === 'modes' ? preparedModesApp : null
+    return <Suspense fallback={<main role="status">Abrindo o caderno…</main>}>
+      {PreparedGameApp ? <PreparedGameApp /> : <LazyGameApp />}
+    </Suspense>
+  }
 
   const open = (search: string) => {
     window.history.replaceState({}, '', search)
-    setFullApp(true)
+    startTransition(() => setFullApp(true))
   }
-  const prepareGame = () => {
-    if (currentNetworkPolicy().allowIntentPreload) void loadGameApp()
-  }
+  const prepareGame = () => void loadModesGameApp()
 
-  return <Home
-    clues={homeLandingContent.clues}
-    routePreviews={homeLandingContent.routePreviews}
-    onChooseMode={() => open('?screen=modes')}
-    onPrepareModes={prepareGame}
-    onChooseRoute={(routeId) => open(`?screen=modes&route=${encodeURIComponent(routeId)}`)}
-    onCollection={() => open('?screen=collection')}
-    onCredits={() => open('?screen=credits')}
-  />
+  return <Suspense fallback={<main role="status">Abrindo o caderno…</main>}>
+    <Home
+      clues={homeLandingContent.clues}
+      routePreviews={homeLandingContent.routePreviews}
+      onChooseMode={() => open('?screen=modes')}
+      onPrepareModes={prepareGame}
+      onChooseRoute={(routeId) => open(`?screen=modes&route=${encodeURIComponent(routeId)}`)}
+      onCollection={() => open('?screen=collection')}
+      onCredits={() => open('?screen=credits')}
+    />
+  </Suspense>
 }
 
 function shouldLoadFullApp(search: string): boolean {

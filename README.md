@@ -176,9 +176,12 @@ ultrawide, tablet, mobile), smoke em Firefox/WebKit e Axe estrutural WCAG A/AA,
 incluindo `color-contrast`. Estados de contraste elevado e `forced-colors`
 mantêm foco, bordas e estados de resposta legíveis.
 
-Release de 30/08/2026 (`1e33b52`): 417 testes unitários e 288 E2E aprovados;
-Home em 397 kB na política normal e 258 kB na restrita; pacote solo validado em
-2,44 MB normal e 1,95 MB restrito.
+Validação local de 31/08/2026: 420 testes unitários e 288 E2E aprovados. O
+`network:check` bloqueia o Service Worker durante a medição para contar os
+bytes efetivamente transferidos: 644 kB na política normal e 423 kB na
+restrita. Depois da foto principal, Modos é preparado sem bloquear a Home e a
+troca validada ficou em 102/94 ms, sem fallback visível. O pacote solo ficou em
+2,31 MB normal e 1,89 MB restrito.
 
 Rotas `?screen=home|modes|instructions|quiz|result|credits|collection` existem
 para revisão e testes — não são um roteador público completo. Atalhos de

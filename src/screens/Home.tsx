@@ -47,7 +47,7 @@ export function Home({ clues, routePreviews, routeSection, onChooseMode, onPrepa
         </div>
       </div>
 
-      <HomePhotoStack clues={clues} />
+      <HomePhotoStack clues={clues} onPrimaryPhotoReady={onPrepareModes} />
     </section>
 
     {routeSection ?? <HomeRouteGallery

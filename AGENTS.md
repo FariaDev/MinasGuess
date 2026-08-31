@@ -212,8 +212,9 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 
 - `network-policy` centraliza os estados normal/restrito; `image-delivery`
   escolhe a mesma variante para renderização, prefetch e pacote offline.
-- Home e galeria adiam imagens fora do viewport. A última auditoria mediu
-  397 kB normal e 258 kB restrito no primeiro acesso móvel.
+- Home e galeria adiam imagens fora do viewport. A auditoria de 31/08 passou a
+  bloquear o SW somente no medidor para contar bytes reais: 644 kB normal e
+  423 kB restrito, ainda dentro dos tetos de 650/450 kB.
 - `OfflineMatchCoordinator` é a única interface para cotar, preparar, restaurar
   e consumir partidas offline. Sessões v2 são determinísticas, validadas contra
   o fingerprint do Service Worker e nunca caem silenciosamente em plano online.
@@ -226,3 +227,15 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   usa estilo de botão.
 - Release `1e33b52` publicada no Worker `minasguess-web` em 30/08/2026 após
   `qa:local` completo (417 unitários / 288 E2E).
+
+## Registro 2026-08-31 — Home para Modos sem cascata de loading
+
+- A primeira fotografia decodificada prepara núcleo, catálogo e ModeSelection
+  em paralelo; hover, foco ou toque continuam podendo antecipar o mesmo pacote.
+- Quando o pacote já está pronto, a Home entrega a ModeSelection resolvida ao
+  App e evita o segundo Suspense. Em rede ainda carregando, a Home permanece
+  estável durante a transição em vez de expor “Abrindo” e “Carregando”.
+- `network:check` valida bytes reais com SW bloqueado, manifesto crítico 4/2
+  JS/CSS, pacote preparado 14/5, ausência de fallback e Modos em até 250 ms.
+- Validação local: 420 unitários, 288 E2E, Home 644/423 kB, Modos 102/94 ms e
+  pacote offline 2,31/1,89 MB em normal/restrito.

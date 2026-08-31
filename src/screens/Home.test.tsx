@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ClueMedia } from '../content/asset-loader'
 import { Home, type HomeRoutePreviews } from './Home'
@@ -89,6 +89,29 @@ describe('Home manifesto', () => {
     fireEvent.click(play[1]!)
     expect(onChooseMode).toHaveBeenCalledTimes(3)
     expect(screen.queryByRole('button', { name: 'Jogar Clássico' })).toBeNull()
+  })
+
+  it('prepares mode selection after the primary photograph is drawable', async () => {
+    const onPrepareModes = vi.fn()
+    render(<Home
+      clues={[preview(1), preview(2)]}
+      routePreviews={routePreviews}
+      onChooseMode={vi.fn()}
+      onPrepareModes={onPrepareModes}
+      onCollection={vi.fn()}
+      onCredits={vi.fn()}
+    />)
+
+    const primaryPhoto = screen.getByAltText('Prévia da pista 1')
+    Object.defineProperty(primaryPhoto, 'decode', {
+      configurable: true,
+      value: vi.fn(async () => undefined),
+    })
+
+    expect(onPrepareModes).not.toHaveBeenCalled()
+    fireEvent.load(primaryPhoto)
+
+    await waitFor(() => expect(onPrepareModes).toHaveBeenCalledOnce())
   })
 
   it('turns the refined destination gallery into a playable thematic route entry', () => {

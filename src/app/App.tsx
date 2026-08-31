@@ -52,8 +52,8 @@ import styles from './App.module.css'
 export type { AppDependencies } from './runtime'
 
 export type AppScreenOverrides = Readonly<{
-  ModeSelection: ComponentType<ComponentProps<typeof LazyModeSelection>>
-  Quiz: ComponentType<ComponentProps<typeof LazyQuiz>>
+  ModeSelection?: ComponentType<ComponentProps<typeof LazyModeSelection>>
+  Quiz?: ComponentType<ComponentProps<typeof LazyQuiz>>
 }>
 
 type CustomUi = null | 'setup'

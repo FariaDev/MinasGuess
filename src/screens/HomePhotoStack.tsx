@@ -29,7 +29,10 @@ type CardStyle = CSSProperties & Readonly<{
   '--stack-delay': string
 }>
 
-export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[] }>) {
+export function HomePhotoStack({ clues, onPrimaryPhotoReady }: Readonly<{
+  clues: readonly ClueMedia[]
+  onPrimaryPhotoReady?: () => void
+}>) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [cycling, setCycling] = useState<CyclingState>(null)
   const [hasDismissedInteractionCue, setHasDismissedInteractionCue] = useState(false)
@@ -41,6 +44,7 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
   const [reduceMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const cycleTimer = useRef<number | undefined>(undefined)
   const autoTimer = useRef<number | undefined>(undefined)
+  const primaryPhotoReady = useRef(false)
   const interactionPaused = pointerInside || focusWithin
   const networkPolicy = useNetworkPolicy()
 
@@ -183,7 +187,12 @@ export function HomePhotoStack({ clues }: Readonly<{ clues: readonly ClueMedia[]
               objectPosition={index === 0 ? '56% 44%' : '50% 50%'}
               onLoad={(event) => {
                 if (!isActive) return
-                void waitForImageDecode(event.currentTarget).then(() => setLoadedIndex(index))
+                void waitForImageDecode(event.currentTarget).then(() => {
+                  setLoadedIndex(index)
+                  if (primaryPhotoReady.current) return
+                  primaryPhotoReady.current = true
+                  onPrimaryPhotoReady?.()
+                })
               }}
               sizes="(max-width: 48rem) 90vw, 54vw"
             /> : <span aria-hidden="true" className={styles.photoPlaceholder} />}

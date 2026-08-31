@@ -88,8 +88,11 @@ Metas vigentes:
 - entrypoint da Home: até 115 kB gzip;
 - bundle total: abaixo de 615 kB brutos.
 
-Evidência da release de 30/08/2026 (`1e33b52`): 397/258 kB na Home e
-2,44/1,95 MB no pacote solo normal/restrito.
+Evidência local de 31/08/2026: 644/423 kB na Home e 2,31/1,89 MB no pacote
+solo normal/restrito. A medição da Home bloqueia o Service Worker somente no
+check para incluir transferências que antes podiam ocorrer fora da sessão CDP
+da página. Depois da primeira foto, o núcleo e Modos são preparados em
+paralelo; a transição validada ficou em 102/94 ms sem expor fallback.
 
 ## Limites conhecidos
 
