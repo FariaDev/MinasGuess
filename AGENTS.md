@@ -239,13 +239,14 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 
 - O gate preserva 420 testes unitários, 288 E2E aprovados, 119 skips previstos,
   os cinco viewports Chromium e os contratos Firefox/WebKit.
-- Playwright usa dois workers somente em CI. Localmente, a escolha automática
-  continua vigente.
+- A matriz Chromium do CI é dividida em dois shards independentes de um worker,
+  evitando disputar CPU dentro do runner. Localmente, a escolha automática de
+  workers continua vigente.
 - Build/unitários, Chromium e cross-browser rodam em jobs paralelos; o check
   obrigatório `Approved web application` apenas agrega os três resultados e
   falha se qualquer grupo não concluir com sucesso.
-- Na prova local equivalente ao CI, a matriz E2E caiu de 12,2 min para 5,3 min
-  sem mudar testes, projetos, retries ou comportamento do produto.
+- Na prova local concorrente, a matriz E2E caiu de 12,2 min para 5,3 min sem
+  mudar testes, projetos, retries ou comportamento do produto.
 
 ## Registro 2026-08-31 — Home para Modos sem cascata de loading
 
