@@ -149,6 +149,7 @@ npx playwright install chromium firefox webkit
 | Regenerar conteúdo/imagens | `npm run content:generate` |
 | Verificar áudio derivado | `npm run audio:check` |
 | Sincronizar áudio | `npm run audio:sync` |
+| Gate sem a matriz E2E | `npm run qa:core` |
 | Gate local completo | `npm run qa:local` |
 
 ## Conteúdo e assets
@@ -175,6 +176,12 @@ A suíte E2E cobre cinco viewports em Chromium (desktop, desktop baixo,
 ultrawide, tablet, mobile), smoke em Firefox/WebKit e Axe estrutural WCAG A/AA,
 incluindo `color-contrast`. Estados de contraste elevado e `forced-colors`
 mantêm foco, bordas e estados de resposta legíveis.
+
+No GitHub Actions, build/unitários, dois shards Chromium e Firefox/WebKit rodam
+em paralelo. O gate completo de 31/08/2026 caiu de 16m23 para aproximadamente
+8 minutos sem remover casos: 420 unitários, 288 E2E aprovados e 119 skips
+previstos. `Approved web application` continua sendo o check agregador e só
+passa quando todos os grupos concluem com sucesso.
 
 Validação local de 31/08/2026: 420 testes unitários e 288 E2E aprovados. O
 `network:check` bloqueia o Service Worker durante a medição para contar os

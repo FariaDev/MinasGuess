@@ -247,6 +247,9 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   falha se qualquer grupo não concluir com sucesso.
 - Na prova local concorrente, a matriz E2E caiu de 12,2 min para 5,3 min sem
   mudar testes, projetos, retries ou comportamento do produto.
+- No GitHub Actions, o run `33405156622` concluiu verde em aproximadamente 8
+  minutos; o gate sequencial anterior (`33353931030`) levou 16m23. O shard mais
+  longo terminou em 7m51, o core em 4m17 e Firefox/WebKit em 1m17.
 
 ## Registro 2026-08-31 — Home para Modos sem cascata de loading
 
