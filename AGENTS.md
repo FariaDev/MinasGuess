@@ -239,3 +239,6 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   JS/CSS, pacote preparado 14/5, ausência de fallback e Modos em até 250 ms.
 - Validação local: 420 unitários, 288 E2E, Home 644/423 kB, Modos 102/94 ms e
   pacote offline 2,31/1,89 MB em normal/restrito.
+- Commit `bae0357` publicado no Worker em 31/08/2026, Version ID
+  `de63fbc5-ce8a-4058-a75b-e86d7cd89762`; produção confirmou Modos em 85 ms
+  normal / 93 ms em 4G ruim e nenhum fallback visível.

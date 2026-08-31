@@ -5,15 +5,18 @@ compatibilidade, não abre uma nova rodada de redesign.
 
 ## Última publicação verificada
 
-- Data: **30/08/2026**
-- Commit em `main`: **`1e33b52`**
+- Data: **31/08/2026**
+- Commit publicado: **`bae0357`**
 - Cloudflare Worker: **`minasguess-web`**
-- Version ID: **`6e21eb43-fbb7-4088-8a4d-25a36b0126b6`**
-- `qa:local`: **417 unitários + 288 E2E**, sem falhas
-- Rede: **397 kB normal / 258 kB restrita** na Home
-- Offline: **2,44 MB normal / 1,95 MB restrito** no pacote solo validado
+- Version ID: **`de63fbc5-ce8a-4058-a75b-e86d7cd89762`**
+- `qa:local`: **420 unitários + 288 E2E**, sem falhas
+- Rede real, sem SW no medidor: **644 kB normal / 423 kB restrita** na Home
+- Home → Modos: **85 ms normal / 93 ms em 4G ruim** no Worker, sem fallback
+- Offline: **2,31 MB normal / 1,89 MB restrito** no pacote solo validado
 - Produção: Home e deep-link responderam `200`; CSP, HSTS, cache, canonical,
-  OG e fingerprint do Service Worker foram conferidos após o deploy.
+  OG, entry `index-BHN2O-Mf.js` e fingerprint
+  `c268cd6f76d7f0aabbc58f8f1c8800b71798bbd2bad6be31cbea531bc009a041`
+  do Service Worker foram conferidos após o deploy.
 
 Esta seção registra evidência da última entrega. Os itens manuais abaixo
 continuam abertos até validação em aparelhos reais.
