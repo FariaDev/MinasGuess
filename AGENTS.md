@@ -306,3 +306,12 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   450 testes unitários aprovados com dois workers e 294 E2E aprovados em dois
   shards de um worker (128 skips previstos). Rede manteve 14/5 JS/CSS preparados;
   o pacote offline restrito medido ficou em 1,98 MB. Sem publicação.
+
+## Registro 2026-09-07 — Publicação da beta
+
+- Commit `47ebe55` publicado no Worker `minasguess-web`; Version ID
+  `69dfc904-48e7-432d-a47e-8db7d8f56607`.
+- Build de release passou; produção confirmou Home/Coleção, canonical,
+  headers de segurança e SW/manifesto offline iguais aos artefatos de release.
+- Evidência local: 450 unitários e 294 E2E aprovados (128 skips previstos).
+  Playtest e validação em aparelhos reais continuam pendentes.

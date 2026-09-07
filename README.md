@@ -196,12 +196,18 @@ em paralelo. O gate completo de 31/08/2026 caiu de 16m23 para aproximadamente
 previstos. `Approved web application` continua sendo o check agregador e só
 passa quando todos os grupos concluem com sucesso.
 
-Validação local de 31/08/2026: 420 testes unitários e 288 E2E aprovados. O
-`network:check` bloqueia o Service Worker durante a medição para contar os
-bytes efetivamente transferidos: 644 kB na política normal e 423 kB na
-restrita. Depois da foto principal, Modos é preparado sem bloquear a Home e a
-troca validada ficou em 102/94 ms, sem fallback visível. O pacote solo ficou em
-2,31 MB normal e 1,89 MB restrito.
+Validação local de 06/09/2026: **450 testes unitários e 294 E2E aprovados**
+(128 skips previstos na matriz). Unitários rodaram com dois workers; E2E em
+dois shards independentes de um worker. Conteúdo, áudio, assets, build, lint,
+SW e budgets passaram. O pacote preparado de Modos preserva 14 JS / 5 CSS;
+a medição restrita registrou 424 kB na Home e 92 ms até Modos. O pacote solo
+offline medido ficou em 2,52 MB normal e 1,98 MB restrito.
+
+A beta de **07/09/2026**, commit `47ebe55`, está publicada no Worker abaixo.
+Ela inclui deadline absoluto do Quiz, contenção de foco, recuperação de
+progresso nesta aba, validação e resumo de backups e busca de cidades
+já descobertas. Evidências da publicação e pendências em aparelhos reais
+ficam em [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md).
 
 Rotas `?screen=home|modes|instructions|quiz|result|credits|collection` existem
 para revisão e testes — não são um roteador público completo. Atalhos de
