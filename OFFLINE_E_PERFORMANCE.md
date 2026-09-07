@@ -75,6 +75,7 @@ nunca grava o estado “Pronto” por conta própria.
 
 ```bash
 npm run network:check
+npm run offline:budget
 npm run offline:check
 npm run budget
 npm run sw:check
@@ -84,12 +85,13 @@ npm run qa:local
 Metas vigentes:
 
 - Home móvel: até 650 kB normal e 450 kB restrita;
-- pacote solo: até 4 MB normal e 2 MB restrito;
+- pacote solo: até 4 MB normal e 2 MB restrito, medido na combinação de seis cidades de maior peso (2 fotos, AVIF 480/720), não num sorteio;
 - entrypoint da Home: até 115 kB gzip;
 - bundle total: abaixo de 615 kB brutos.
 
 Evidência local de 31/08/2026: 644/423 kB na Home e 2,31/1,89 MB no pacote
-solo normal/restrito. A medição da Home bloqueia o Service Worker somente no
+solo normal/restrito. A partir de 07/09/2026 o teto restrito de 2 MB é
+auditado na combinação de maior peso, não no sorteio da partida de teste. A medição da Home bloqueia o Service Worker somente no
 check para incluir transferências que antes podiam ocorrer fora da sessão CDP
 da página. Depois da primeira foto, o núcleo e Modos são preparados em
 paralelo; a transição validada ficou em 102/94 ms sem expor fallback.

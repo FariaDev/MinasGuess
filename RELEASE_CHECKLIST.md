@@ -14,7 +14,8 @@ compatibilidade, não abre uma nova rodada de redesign.
 - Conteúdo, áudio, assets, lint, build, SW e budgets aprovados.
 - Rede local sem SW no medidor: **424 kB restrita**, Modos **92 ms**;
   pacote preparado preserva **14 JS / 5 CSS**.
-- Offline local: **2,52 MB normal / 1,98 MB restrito** no pacote solo medido.
+- Offline local: **2,69 MB normal / 1,93 MB restrito** no pior pacote solo
+  (seis cidades de maior peso; tetos 4 MB / 2 MB).
 - Build de release com canonical/OG absolutos aprovado.
 - Produção: Home e Coleção responderam `200`; CSP, HSTS, canonical,
   entry `index-DScEhLxZ.js`, ausência do placeholder de analytics e igualdade
@@ -47,9 +48,11 @@ sociais e a tag `data-cf-beacon` (placeholder do analytics) estão presentes.
 - [ ] Após o deploy, conferir no Chrome (DevTools › Application): SW ativo,
       segunda visita funciona offline com o shell servido do cache.
 
-O gate automatizado `npm run offline:check` cobre uma partida solo completa e
-uma competição preparada contra `vite preview`. Ele não substitui o teste do
-Worker publicado no Chrome real.
+O gate `npm run offline:budget` mede o pacote solo nas seis cidades de maior
+peso e recusa qualquer combinação acima de 4 MB normal / 2 MB restrito.
+`npm run offline:check` cobre uma partida solo completa e uma competição
+preparada contra `vite preview`. Nenhum dos dois substitui o teste do Worker
+publicado no Chrome real.
 
 ## Analytics (opcional)
 

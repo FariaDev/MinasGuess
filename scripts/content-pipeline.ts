@@ -14,6 +14,7 @@ import {
 import { THEMATIC_ROUTES, type ThematicRouteId } from '../src/game-core/thematic-routes'
 import type { LandingManifest } from '../src/content/landing-manifest'
 import {
+  AVIF_EFFORT,
   AVIF_QUALITY,
   FALLBACK_QUALITY,
   FALLBACK_WIDTH,
@@ -22,7 +23,16 @@ import {
   ROUTE_GALLERY_ASSET_IDS,
   ROUTE_GALLERY_AVIF_QUALITY,
   ROUTE_GALLERY_WEBP_QUALITY,
+  avifQualityFor,
+  webpQualityFor,
 } from './content-config'
+
+type EncoderSettings = {
+  avif: Record<string, number>
+  webp: Record<string, number>
+  jpeg: { width: number; quality: number }
+  avifEffort: number
+}
 
 const WEB_ROOT = resolve(import.meta.dirname, '..')
 const PROJECT_ROOT = resolve(WEB_ROOT, 'source')
@@ -136,25 +146,36 @@ export async function generateContent({ check }: { check: boolean }): Promise<vo
       ])
       const fallbackFile = resolve(assetDirectory, 'fallback.jpg')
       const sourceHash = await sha256File(originalPath)
+      const encoder = encoderSettingsFor(assetId)
+      const expectedMarker = serializeEncoderMarker(sourceHash, encoder)
       outputFiles.forEach((path) => expectedFiles.add(path))
       expectedFiles.add(fallbackFile)
       expectedFiles.add(sourceMarker)
       const outputsPresent = await everyFileExists([...outputFiles, fallbackFile])
-      const markerMatches = outputsPresent && await markerMatchesSource(sourceMarker, sourceHash)
+      const markerMatches = outputsPresent && await markerMatchesExpected(sourceMarker, expectedMarker)
 
       if (check && !markerMatches) {
         throw new Error(`Generated variants are stale for ${assetId}; run npm run content:generate`)
       }
       if (requiresAssetRegeneration(check, markerMatches)) {
         await mkdir(assetDirectory, { recursive: true })
-        const avifQuality = ROUTE_GALLERY_ASSET_IDS.has(assetId) ? ROUTE_GALLERY_AVIF_QUALITY : AVIF_QUALITY
-        const webpQuality = ROUTE_GALLERY_ASSET_IDS.has(assetId) ? ROUTE_GALLERY_WEBP_QUALITY : WEBP_QUALITY
+        const previous = await readEncoderMarker(sourceMarker)
+        const sourceChanged = !previous || previous.sourceSha256 !== sourceHash
+        const previousEncoder = !sourceChanged ? (previous.encoder ?? legacyEncoderSettings(assetId)) : null
         for (const variantWidth of VARIANT_WIDTHS) {
-          await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).avif({ quality: avifQuality, effort: 4 }).toFile(resolve(assetDirectory, `${variantWidth}.avif`))
-          await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).webp({ quality: webpQuality }).toFile(resolve(assetDirectory, `${variantWidth}.webp`))
+          const avifQuality = avifQualityFor(assetId, variantWidth)
+          const webpQuality = webpQualityFor(assetId)
+          if (sourceChanged || previousEncoder?.avif[String(variantWidth)] !== avifQuality) {
+            await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).avif({ quality: avifQuality, effort: AVIF_EFFORT }).toFile(resolve(assetDirectory, `${variantWidth}.avif`))
+          }
+          if (sourceChanged || previousEncoder?.webp[String(variantWidth)] !== webpQuality) {
+            await sharp(originalPath).rotate().resize({ width: variantWidth, withoutEnlargement: true }).webp({ quality: webpQuality }).toFile(resolve(assetDirectory, `${variantWidth}.webp`))
+          }
         }
-        await sharp(originalPath).rotate().resize({ width: FALLBACK_WIDTH, withoutEnlargement: true }).jpeg({ quality: FALLBACK_QUALITY, mozjpeg: true }).toFile(fallbackFile)
-        await writeFile(sourceMarker, `${sourceHash}\n`)
+        if (sourceChanged || previousEncoder?.jpeg.width !== FALLBACK_WIDTH || previousEncoder?.jpeg.quality !== FALLBACK_QUALITY) {
+          await sharp(originalPath).rotate().resize({ width: FALLBACK_WIDTH, withoutEnlargement: true }).jpeg({ quality: FALLBACK_QUALITY, mozjpeg: true }).toFile(fallbackFile)
+        }
+        await writeFile(sourceMarker, expectedMarker)
       }
 
       for (const variantWidth of VARIANT_WIDTHS) {
@@ -570,9 +591,47 @@ async function everyFileExists(paths: readonly string[]): Promise<boolean> {
   }
 }
 
-async function markerMatchesSource(path: string, sourceHash: string): Promise<boolean> {
+function encoderSettingsFor(assetId: string): EncoderSettings {
+  return {
+    avif: Object.fromEntries(VARIANT_WIDTHS.map((width) => [String(width), avifQualityFor(assetId, width)])),
+    webp: Object.fromEntries(VARIANT_WIDTHS.map((width) => [String(width), webpQualityFor(assetId)])),
+    jpeg: { width: FALLBACK_WIDTH, quality: FALLBACK_QUALITY },
+    avifEffort: AVIF_EFFORT,
+  }
+}
+
+function legacyEncoderSettings(assetId: string): EncoderSettings {
+  const gallery = ROUTE_GALLERY_ASSET_IDS.has(assetId)
+  const avifQuality = gallery ? ROUTE_GALLERY_AVIF_QUALITY : AVIF_QUALITY
+  const webpQuality = gallery ? ROUTE_GALLERY_WEBP_QUALITY : WEBP_QUALITY
+  return {
+    avif: Object.fromEntries(VARIANT_WIDTHS.map((width) => [String(width), avifQuality])),
+    webp: Object.fromEntries(VARIANT_WIDTHS.map((width) => [String(width), webpQuality])),
+    jpeg: { width: FALLBACK_WIDTH, quality: FALLBACK_QUALITY },
+    avifEffort: AVIF_EFFORT,
+  }
+}
+
+function serializeEncoderMarker(sourceSha256: string, encoder: EncoderSettings): string {
+  return `${JSON.stringify({ sourceSha256, encoder })}\n`
+}
+
+async function readEncoderMarker(path: string): Promise<{ sourceSha256: string; encoder: EncoderSettings | null } | null> {
   try {
-    return (await readFile(path, 'utf8')).trim() === sourceHash
+    const trimmed = (await readFile(path, 'utf8')).trim()
+    if (/^[a-f0-9]{64}$/i.test(trimmed)) return { sourceSha256: trimmed.toLowerCase(), encoder: null }
+    const parsed = JSON.parse(trimmed) as { sourceSha256?: unknown; encoder?: EncoderSettings }
+    if (typeof parsed.sourceSha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(parsed.sourceSha256)) return null
+    return { sourceSha256: parsed.sourceSha256.toLowerCase(), encoder: parsed.encoder ?? null }
+  } catch (error: unknown) {
+    if (isMissing(error)) return null
+    return null
+  }
+}
+
+async function markerMatchesExpected(path: string, expected: string): Promise<boolean> {
+  try {
+    return await readFile(path, 'utf8') === expected
   } catch (error: unknown) {
     if (isMissing(error)) return false
     throw error

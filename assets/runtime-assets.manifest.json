@@ -180,6 +180,13 @@
         "sourceSha256": "e286d23df265c7076f317fb6135a5542ccf9d7a28ff68c9aa773b428545d5202",
         "optionsSha256": "7ef07d8541a7b100f644b3c242bd916bf42fae8a9d7765ccef811296f9f1651d",
         "outputSha256": "5fd55325a4980fbe1000522f59d9ffbd533dd391cb3edc7ba5562cc250509fe1"
+      },
+      "mapa-sul-minas-avif": {
+        "source": "public/result-journey/mapa-sul-minas.png",
+        "output": "public/result-journey/mapa-sul-minas.avif",
+        "sourceSha256": "635e50a7188a5cb01489af07375b47f9b4dc7bf8b7b39cd8c6aacd6e4aa7821a",
+        "optionsSha256": "d0dffe3d71599b245a73d91a4b71bdbf2f2230025dbdda4442b2457b6728a4c0",
+        "outputSha256": "724ab3e7eb88a05fede6a045d8c5330477183dcf9fa23fe03eeb47c74e073102"
       }
     }
   }
