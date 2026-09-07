@@ -49,6 +49,11 @@ export function createAchievementRepository(storage: StorageLike | null | undefi
     return sessionProgress
   }
 
+  const reset = (): AchievementProgress => {
+    sessionProgress = normaliseProgress(readJson(storage, ACHIEVEMENTS_KEY))
+    return sessionProgress
+  }
+
   const apply = (attempt: RankingAttempt, context: Readonly<{ partidasJogadas: number }>): AchievementApplyResult => {
     const progress = read()
     if (progress.processedResultIds.includes(attempt.id)) {
@@ -72,7 +77,7 @@ export function createAchievementRepository(storage: StorageLike | null | undefi
     return { progress: next, newlyUnlocked }
   }
 
-  return { read, apply }
+  return { read, reset, apply }
 }
 
 export function evaluateAchievements(

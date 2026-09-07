@@ -16,7 +16,8 @@ import { ImageViewer, type ImageCredit } from './ImageViewer'
 import { cityLearnMoreUrl } from '../util/external-links'
 import { pickRareLineReveal } from './quiz-rare-line'
 import type { RoundState } from './types'
-import { QuizTourismTransition, type QuizTourismPrototypeRoute } from './quiz-tourism-prototype/QuizTourismPrototype'
+import { QuizTourismTransition, type QuizTourismPrototypeRoute } from './QuizTourismTransition'
+import { useModalFocusTrap } from './use-modal-focus-trap'
 
 type AttributionPreview = Readonly<{
   sourceUrl: string
@@ -126,6 +127,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
   const hintActionRef = useRef<HTMLButtonElement>(null)
   const hintViewRef = useRef<HTMLButtonElement>(null)
   const hintReturnFocusRef = useRef<HTMLButtonElement | null>(null)
+  const hintDialogRef = useRef<HTMLElement>(null)
   const settleTimerRef = useRef<number | null>(null)
 
   const closeHintSheet = () => {
@@ -137,18 +139,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
   }, [])
 
-  useEffect(() => {
-    if (!hintSheetOpen) return
-    hintCloseRef.current?.focus()
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        closeHintSheet()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [hintSheetOpen])
+  useModalFocusTrap(hintDialogRef, hintSheetOpen && Boolean(visibleHint) && !answered, closeHintSheet)
 
   const previousHintGiftTokenRef = useRef(hintGiftToken)
   useEffect(() => {
@@ -402,7 +393,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
             >{answered && feedbackTitle ? feedbackTitle : 'Escolha uma cidade'}</p>
             <strong className={styles.scoreBadge}>{roundPoints} pontos</strong>
           </div>
-          <h1 className={styles.question} id="quiz-title" data-testid="quiz-question">
+          <h1 className={styles.question} id="quiz-title" data-testid="quiz-question" tabIndex={-1}>
             {answered ? city.name : city.question}
           </h1>
           {answered && feedbackBody ? <p className={styles.feedbackBody} data-testid="quiz-feedback-body">{feedbackBody}</p> : null}
@@ -424,7 +415,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
 
         {hintSheetOpen && visibleHint && !answered ? <>
           <div className={styles.hintScrim} aria-hidden="true" />
-          <aside className={styles.hintSheet} role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title">
+          <aside className={styles.hintSheet} ref={hintDialogRef} role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title" tabIndex={-1}>
             <div className={styles.hintSheetHandle} aria-hidden="true" />
             <span>{fetimonGiftFeedback
               ? `Presente de ${fetimonGiftFeedback.fetimonName} · dica grátis`

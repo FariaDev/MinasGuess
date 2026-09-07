@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import manifestJson from '../content/generated/content-manifest.json'
 import { contentManifestSchema } from '../content/schema'
@@ -95,6 +95,8 @@ describe('Quiz keyboard access', () => {
     expect(screen.getByTestId('quiz-continue')).toHaveAttribute('aria-keyshortcuts', 'Enter')
     fireEvent.keyDown(window, { key: 'Enter' })
     expect(screen.getByTestId('quiz-tourism-transition')).toBeVisible()
+    expect(screen.getByTestId('quiz-tourism-transition')).toHaveAttribute('role', 'dialog')
+    expect(screen.getByTestId('quiz-header')).toHaveProperty('inert', true)
     expect(onContinue).not.toHaveBeenCalled()
 
     fireEvent.keyDown(screen.getByTestId('quiz-continue'), { key: 'Enter' })
@@ -140,6 +142,27 @@ describe('Quiz keyboard access', () => {
     fireEvent.keyDown(window, { key: 'h' })
     expect(onHint).toHaveBeenCalledOnce()
     expect(screen.getByRole('dialog')).toBeVisible()
+  })
+
+  it('contains keyboard focus inside the hint sheet and restores the trigger', async () => {
+    renderQuiz(state({ hintIndex: 1 }))
+    const trigger = screen.getByTestId('quiz-hint-button')
+    fireEvent.click(trigger)
+
+    const dialog = screen.getByRole('dialog', { name: 'Dica da parada' })
+    const controls = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button'))
+    const first = controls[0]!
+    const last = controls.at(-1)!
+    expect(document.activeElement).toBe(first)
+    expect(screen.getByTestId('quiz-header')).toHaveProperty('inert', true)
+
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(first)
+    fireEvent.keyDown(first, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Dica da parada' })).not.toBeInTheDocument()
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+    expect((screen.getByTestId('quiz-header') as HTMLElement).inert ?? false).toBe(false)
   })
 
   it('ignores repeats, modifiers, editable fields, hint sheet, and feedback', () => {

@@ -25,6 +25,11 @@ export function createTravelStampRepository(storage: StorageLike | null | undefi
     return sessionProgress
   }
 
+  const reset = (): TravelProgress => {
+    sessionProgress = normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
+    return sessionProgress
+  }
+
   const apply = (attempt: RankingAttempt, cityNames: Readonly<Record<string, string>>, suppressed = false): TravelStampSummary => {
     const progress = read()
     if (suppressed || progress.processedResultIds.includes(attempt.id)) return summary(progress, [], totalCities)
@@ -51,7 +56,7 @@ export function createTravelStampRepository(storage: StorageLike | null | undefi
     return summary(next, newCityIds, totalCities)
   }
 
-  return { read, apply }
+  return { read, reset, apply }
 }
 
 function mergeProgress(first: TravelProgress, second: TravelProgress): TravelProgress {

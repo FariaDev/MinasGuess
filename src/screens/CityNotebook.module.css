@@ -396,6 +396,8 @@
   background: var(--color-limestone);
 }
 
+.sourcesPanel[hidden] { display: none; }
+
 .sourcesPanel p {
   margin: 0 0 0.4rem;
   font-family: var(--font-display);

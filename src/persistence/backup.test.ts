@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   BACKUP_FORMAT_VERSION,
   createBackupPort,
+  inspectBackupFile,
+  MAX_BACKUP_BYTES,
   MINASGUESS_KEY_PREFIX,
 } from './backup'
 import { writeJson, type StorageLike } from './storage'
@@ -38,6 +40,51 @@ const VALID_FILE = {
 }
 
 describe('createBackupPort', () => {
+  it('inspects a valid backup without touching storage and summarizes travel progress', async () => {
+    const file = new File([JSON.stringify(VALID_FILE)], 'backup.json', { type: 'application/json' })
+    const result = await inspectBackupFile(file)
+
+    expect(result).toEqual({
+      ok: true,
+      summary: { exportedAt: '2026-08-21T10:00:00.000Z', matches: 2, discoveredCities: 1 },
+    })
+  })
+
+  it('treats a backup without travel progress as an empty summary', async () => {
+    const file = new File([JSON.stringify({
+      app: 'minasguess', format: BACKUP_FORMAT_VERSION, exportedAt: '2026-08-21T10:00:00.000Z', data: {},
+    })], 'backup.json')
+
+    await expect(inspectBackupFile(file)).resolves.toEqual({
+      ok: true,
+      summary: { exportedAt: '2026-08-21T10:00:00.000Z', matches: 0, discoveredCities: 0 },
+    })
+  })
+
+  it('rejects invalid dates and corrupted travel summaries before any write', async () => {
+    const file = new File([JSON.stringify({
+      ...VALID_FILE,
+      exportedAt: '2026-02-30T10:00:00.000Z',
+      data: { [TRAVEL_KEY()]: { partidasJogadas: Number.NaN, discoveredCities: {} } },
+    })], 'backup.json')
+
+    await expect(inspectBackupFile(file)).resolves.toEqual({ ok: false, error: 'A cópia não tem data de exportação válida.' })
+
+    const corrupted = new File([JSON.stringify({
+      ...VALID_FILE,
+      data: { [TRAVEL_KEY()]: { partidasJogadas: '2', discoveredCities: {} } },
+    })], 'backup.json')
+    await expect(inspectBackupFile(corrupted)).resolves.toEqual({ ok: false, error: 'Os dados de viagem da cópia são inválidos.' })
+  })
+
+  it('rejects an oversized file before reading its text', async () => {
+    const text = vi.fn(async () => '{}')
+    const file = { size: MAX_BACKUP_BYTES + 1, text } as unknown as File
+
+    await expect(inspectBackupFile(file)).resolves.toEqual({ ok: false, error: 'A cópia excede o limite de 5 MiB.' })
+    expect(text).not.toHaveBeenCalled()
+  })
+
   it('returns null when storage cannot enumerate keys', () => {
     const limited: StorageLike = { getItem: () => null, setItem: () => undefined }
     expect(createBackupPort(limited)).toBeNull()
@@ -132,3 +179,7 @@ describe('createBackupPort', () => {
     expect(storage.getItem('minasguess_travel_progress_v1')).toContain('"partidasJogadas":0')
   })
 })
+
+function TRAVEL_KEY(): string {
+  return `${MINASGUESS_KEY_PREFIX}travel_progress_v1`
+}

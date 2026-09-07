@@ -2,7 +2,7 @@
  * Collection Album plus DEV-only comparison directions.
  * ?screen=collection&prototype=page&variant=album|destaque|ritmos&state=em-rota|vazio|avancado|real
  */
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState } from 'react'
 import { FETIMONS } from '../../collectibles/catalog'
 import { currentClueMedia } from '../../content/asset-loader'
 import { cityNotebookEntry } from '../../content/city-notebook'
@@ -69,10 +69,7 @@ export function CollectionPrototype({
   const preview = previewCollection(content, prototype.state, { travel, fetimons, achievements, secrets })
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
   const [stampFilter, setStampFilter] = useState<StampFilter>('todas')
-  const [pendingRestoreFile, setPendingRestoreFile] = useState<File | null>(null)
-  const [backupStatus, setBackupStatus] = useState<Readonly<{ ok: boolean; message: string }> | null>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
-  const restoreInputRef = useRef<HTMLInputElement>(null)
 
   const foundCount = preview.fetimons.foundIds.length
   const discoveredCount = Object.keys(preview.travel.discoveredCities).length
@@ -92,22 +89,6 @@ export function CollectionPrototype({
   const openCity = (cityId: string, trigger: HTMLButtonElement) => {
     notebookTriggerRef.current = trigger
     setSelectedCityId(cityId)
-  }
-
-  const handleRestoreFileChosen = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0] ?? null
-    event.currentTarget.value = ''
-    setBackupStatus(null)
-    setPendingRestoreFile(file)
-  }
-
-  const applyRestoreCopy = async () => {
-    if (!backup || !pendingRestoreFile) return
-    const result = await backup.onRestoreFile(pendingRestoreFile)
-    setPendingRestoreFile(null)
-    setBackupStatus(result.ok
-      ? { ok: true, message: `Cópia aplicada · ${result.restoredKeys} entradas de progresso restauradas.` }
-      : { ok: false, message: result.error ?? 'Não foi possível aplicar a cópia.' })
   }
 
   const pageTitleId = 'collection-prototype-title'
@@ -191,15 +172,7 @@ export function CollectionPrototype({
       /> : null}
     </>}
 
-    {showBackup ? <BackupChapter
-      backup={backup}
-      backupStatus={backupStatus}
-      pendingRestoreFile={pendingRestoreFile}
-      restoreInputRef={restoreInputRef}
-      onApply={applyRestoreCopy}
-      onCancel={() => { setPendingRestoreFile(null); setBackupStatus(null) }}
-      onChooseFile={handleRestoreFileChosen}
-    /> : null}
+    {showBackup ? <BackupChapter backup={backup} /> : null}
 
     {discoveredCount === 0 && prototype.variant !== 'album'
       ? <CollectionCallToAction onPlay={onPlay} />

@@ -41,6 +41,11 @@ export function createReplayProfileRepository(
     normaliseStoredProfile(readJson(storage, REPLAY_PROFILE_KEY), validIds),
   )
 
+  const loadStoredState = (): StoredReplayProfile => mergeStoredProfiles(
+    legacyStoredProfile(readJson(storage, LEGACY_REPLAY_PROFILE_KEY), validIds),
+    normaliseStoredProfile(readJson(storage, REPLAY_PROFILE_KEY), validIds),
+  )
+
   const read = (): ReplayProfile => {
     const persisted = mergeStoredProfiles(
       legacyStoredProfile(readJson(storage, LEGACY_REPLAY_PROFILE_KEY), validIds),
@@ -49,6 +54,11 @@ export function createReplayProfileRepository(
     const merged = compactStoredProfile(mergeStoredProfiles(sessionState, persisted))
     if (!storedProfilesEqual(merged, persisted)) writeJson(storage, REPLAY_PROFILE_KEY, merged)
     sessionState = merged
+    return projectProfile(sessionState)
+  }
+
+  const reset = (): ReplayProfile => {
+    sessionState = loadStoredState()
     return projectProfile(sessionState)
   }
 
@@ -67,7 +77,7 @@ export function createReplayProfileRepository(
     return projectProfile(sessionState)
   }
 
-  return { read, apply }
+  return { read, reset, apply }
 }
 
 function contributionFor(

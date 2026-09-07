@@ -30,6 +30,8 @@ export type TourismIntentProgress = TravelIntentProgress
 export type TravelIntentRepository = Readonly<{
   /** Read the latest valid snapshot, or the in-memory snapshot when storage is unavailable. */
   read(): TravelIntentProgress
+  /** Replace the session snapshot after an explicit backup restore. */
+  reset(): TravelIntentProgress
   /** Set or clear a marker. Repeating the same update is idempotent. */
   set(cityId: string, intent: TravelIntentState): TravelIntentProgress
 }>
@@ -73,7 +75,13 @@ export function createTravelIntentRepository(
     return sessionProgress
   }
 
-  return { read, set }
+  const reset = (): TravelIntentProgress => {
+    sessionProgress = normaliseProgress(readStored(storage).value)
+    storageWriteFailed = false
+    return sessionProgress
+  }
+
+  return { read, reset, set }
 }
 
 function readStored(storage: StorageLike | null | undefined): { ok: boolean; value: unknown } {

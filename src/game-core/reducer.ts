@@ -101,6 +101,8 @@ function activeRound(
     elapsedMs: 0,
     totalRemainingMs: rules.totalDurationMs,
     roundRemainingMs: rules.roundDurationMs,
+    roundDeadlineAtMs: nowMs + rules.roundDurationMs,
+    ...(rules.totalDurationMs === null ? {} : { totalDeadlineAtMs: nowMs + rules.totalDurationMs }),
     history: [],
     hintIndex: 0,
     roundPenalty: 0,
@@ -140,10 +142,25 @@ function tick(state: ActiveRoundState | AnsweredFeedbackState, deltaMs: number, 
 function answer(state: ActiveRoundState, optionIndex: number, atMs: number, content: ContentManifest): GameState {
   const city = currentCity(state, content)
   if (!Number.isInteger(optionIndex) || optionIndex < 1 || optionIndex > city.options.length) return state
+  const answerAtMs = Number.isFinite(atMs) ? Math.max(state.nowMs, atMs) : state.nowMs
+  const roundDeadlineAtMs = state.roundDeadlineAtMs ?? state.nowMs + state.roundRemainingMs
+  const totalDeadlineAtMs = state.totalDeadlineAtMs
+    ?? (state.totalRemainingMs === null ? undefined : state.nowMs + state.totalRemainingMs)
+  if (answerAtMs >= roundDeadlineAtMs || (totalDeadlineAtMs !== undefined && answerAtMs >= totalDeadlineAtMs)) {
+    const totalExpired = totalDeadlineAtMs !== undefined && answerAtMs >= totalDeadlineAtMs
+    const expired = {
+      ...state,
+      nowMs: answerAtMs,
+      roundRemainingMs: 0,
+      ...(totalExpired ? { totalRemainingMs: 0, elapsedMs: state.rules.totalDurationMs ?? state.elapsedMs } : {}),
+    }
+    const closed = feedback(expired, null, null)
+    return totalExpired ? result(closed, 'timeout') : closed
+  }
   const isCorrect = optionIndex === city.correctOptionIndex
   const score = state.score + (isCorrect ? Math.max(0, ROUND_MAX_POINTS - state.roundPenalty) : 0)
   const hits = state.hits + (isCorrect ? 1 : 0)
-  return feedback({ ...state, score, hits, nowMs: Math.max(state.nowMs, atMs) }, isCorrect, optionIndex)
+  return feedback({ ...state, score, hits, nowMs: answerAtMs }, isCorrect, optionIndex)
 }
 
 function applyHint(state: ActiveRoundState, content: ContentManifest): ActiveRoundState {
@@ -197,6 +214,7 @@ function continueRound(state: AnsweredFeedbackState, atMs: number): GameState {
     phase: 'active-round',
     roundIndex: state.roundIndex + 1,
     roundRemainingMs: state.rules.roundDurationMs,
+    roundDeadlineAtMs: nowMs + state.rules.roundDurationMs,
     hintIndex: 0,
     roundPenalty: 0,
     fetimonFreeHintUsed: false,

@@ -41,7 +41,7 @@ export class AppErrorBoundary extends Component<Props, State> {
       >
         <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Algo deu errado nesta página</h1>
         <p style={{ margin: 0, maxWidth: '28rem', lineHeight: 1.45 }}>
-          O jogo encontrou um erro inesperado. Seu progresso continua guardado neste navegador; tente recarregar ou volte para a Home.
+          O jogo encontrou um erro inesperado. Tente recarregar ou volte para a Home. Os dados que o navegador conseguiu salvar serão mantidos.
         </p>
         <button
           type="button"

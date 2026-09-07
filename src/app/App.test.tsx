@@ -51,6 +51,51 @@ afterEach(() => {
 })
 
 describe('web application slice', () => {
+  it('offers an emergency copy when browser storage is unavailable', () => {
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:emergency')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage: null }} />)
+    expect(screen.getByRole('complementary', { name: 'Salvamento do progresso' })).toHaveTextContent('Não foi possível salvar neste navegador')
+    fireEvent.click(screen.getByRole('button', { name: 'Baixar cópia desta aba' }))
+    expect(download).toHaveBeenCalledOnce()
+    expect(screen.getByText(/Download iniciado/)).toBeVisible()
+  })
+
+  it('shows a storage failure after a discovery and returning Home without claiming the data was saved', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const storage = new EnumerableMemoryStorage()
+    vi.spyOn(storage, 'setItem').mockImplementation(() => { throw new Error('quota') })
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage, clock: { nowMs: () => nowMs } }} />)
+    expect(screen.queryByRole('complementary', { name: 'Salvamento do progresso' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+    fireEvent.click(screen.getByTestId('answer-option-1'))
+    nowMs = 300
+    act(() => { vi.advanceTimersByTime(300) })
+    fireEvent.click(screen.getByTestId('quiz-continue'))
+    fireEvent.click(screen.getByRole('button', { name: /Quero conhecer:/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Ir para Home do MinasGuess' }))
+    expect(screen.getByRole('complementary', { name: 'Salvamento do progresso' })).toHaveTextContent('podem se perder ao recarregar')
+  })
+
+  it('rejects a late click before the scheduler wakes without playing a victory cue', async () => {
+    vi.useFakeTimers()
+    let nowMs = 0
+    const audio = fakeAudio()
+    render(<App content={testContent} screens={testScreens} dependencies={{ storage: memory(), audio, clock: { nowMs: () => nowMs } }} />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jogar agora' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Jogar Clássico' }))
+    const correctOption = screen.getByTestId('quiz-screen').getAttribute('data-correct-option')
+    nowMs = 30_001
+    fireEvent.click(screen.getByTestId(`answer-option-${correctOption}`))
+    await act(async () => { await Promise.resolve() })
+    expect(screen.getByTestId('quiz-feedback')).toHaveTextContent('Tempo esgotado')
+    expect(audio.playCue).not.toHaveBeenCalledWith('selectVictory', expect.anything())
+    expect(audio.playCue).toHaveBeenCalledWith('suspenseDefeat', interactionCue('round-timeout:0'))
+  })
+
   it('keeps Home scrollable and exposes the photographic navigation and game entry point', () => {
     render(<App content={testContent} screens={testScreens} />)
     expect(screen.getByRole('heading', { name: /reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
@@ -854,6 +899,7 @@ describe('web application slice', () => {
       partidasJogadas: 5,
     })
   })
+
 })
 
 function continueThroughTourism(): void {

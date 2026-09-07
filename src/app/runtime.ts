@@ -5,6 +5,7 @@ import { createFetimonCollectionRepository } from '../persistence/fetimon-collec
 import { createReplayProfileRepository } from '../persistence/replay-profile'
 import { createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
+import { createSessionStorage } from '../persistence/session-storage'
 import { createTravelStampRepository } from '../persistence/travel-stamp'
 import { createTravelIntentRepository } from '../persistence/travel-intent'
 import type { GameClock, GameRng } from '../game-core'
@@ -23,6 +24,8 @@ export type AppRuntime = Readonly<{
   content: ContentManifest
   session: GameSession
   storage: StorageLike | null
+  persistence: ReturnType<typeof createSessionStorage>
+  backupStorage: StorageLike | null
   audio: BrowserAudioAdapter
   clock: GameClock
   resultId: () => string
@@ -33,10 +36,13 @@ export type AppRuntime = Readonly<{
   achievements: ReturnType<typeof createAchievementRepository>
   replayProfile: ReturnType<typeof createReplayProfileRepository>
   secrets: ReturnType<typeof createSecretsRepository>
+  resetPersistenceCaches(): void
 }>
 
 export function createAppRuntime(content: ContentManifest, overrides: AppDependencies): AppRuntime {
-  const storage = overrides.storage === undefined ? browserStorage() : overrides.storage
+  const backupStorage = overrides.storage === undefined ? browserStorage() : overrides.storage
+  const persistence = createSessionStorage(backupStorage)
+  const storage = persistence.storage
   const clock = overrides.clock ?? { nowMs: () => Date.now() }
   const replayProfile = createReplayProfileRepository(storage, content.cities.map((city) => city.id))
   const session = createGameSession(content, {
@@ -44,21 +50,37 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     rng: overrides.rng ?? { next: () => Math.random() },
     replayHistory: () => replayProfile.read(),
   })
+  const fetimons = createFetimonCollectionRepository(storage)
+  const travel = createTravelStampRepository(storage, content.cities.length)
+  const travelIntent = createTravelIntentRepository(storage)
+  const achievements = createAchievementRepository(storage)
+  const secrets = createSecretsRepository(storage)
+  const resetPersistenceCaches = () => {
+    fetimons.reset()
+    travel.reset()
+    travelIntent.reset()
+    achievements.reset()
+    replayProfile.reset()
+    secrets.reset()
+  }
   return {
     content,
     session,
     storage,
+    persistence,
+    backupStorage,
     audio: overrides.audio ?? createDefaultAudio(),
     clock,
     resultId: overrides.resultId ?? defaultResultId,
     date: overrides.date ?? (() => new Date().toISOString()),
     // Collection repos always use real storage; preview routes suppress writes via suppressPersistence.
-    fetimons: createFetimonCollectionRepository(storage),
-    travel: createTravelStampRepository(storage, content.cities.length),
-    travelIntent: createTravelIntentRepository(storage),
-    achievements: createAchievementRepository(storage),
+    fetimons,
+    travel,
+    travelIntent,
+    achievements,
     replayProfile,
-    secrets: createSecretsRepository(storage),
+    secrets,
+    resetPersistenceCaches,
   }
 }
 

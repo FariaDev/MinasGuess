@@ -35,9 +35,9 @@ export const MODE_COPY: Readonly<Record<GameMode, ModeCopy>> = {
     label: 'Clássico',
     eyebrow: 'Clássico · 6 cidades',
     headline: 'Olhe com calma.',
-    shortFacts: ['30 segundos', '2 fotografias', 'até 2 dicas'],
+    shortFacts: ['6 paradas', '30 s por parada', '2 fotos · até 2 dicas'],
     cardTitle: 'Com fotos e dicas',
-    cardSummary: 'Observe com calma e peça ajuda quando precisar.',
+    cardSummary: 'Seis paradas, 30 segundos por parada, duas fotos e até duas dicas.',
     playLabel: 'Jogar Clássico',
   },
   challenge: {
@@ -45,9 +45,9 @@ export const MODE_COPY: Readonly<Record<GameMode, ModeCopy>> = {
     label: 'Desafio',
     eyebrow: 'Desafio · 6 cidades',
     headline: 'Confie no primeiro olhar.',
-    shortFacts: ['15 segundos', '1 fotografia', 'bônus de tempo'],
+    shortFacts: ['6 paradas', '15 s por parada', '90 s no total · sem dicas'],
     cardTitle: 'Uma foto, sem dicas',
-    cardSummary: 'Você vê uma foto e tem 15 segundos para responder.',
+    cardSummary: 'Seis paradas, uma foto e 15 segundos por resposta; o limite total é de 90 segundos.',
     playLabel: 'Jogar Desafio',
   },
 } as const

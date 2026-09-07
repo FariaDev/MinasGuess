@@ -14,6 +14,9 @@ describe('ModeSelection', () => {
     expect(screen.getByRole('tab', { name: 'Competição' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Personalizado' })).toBeInTheDocument()
     expect(screen.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'classic')
+    expect(screen.getByTestId('mode-sheet')).toHaveTextContent('Seis paradas, 30 segundos por parada')
+    expect(screen.getByTestId('mode-sheet')).toHaveTextContent('6 paradas')
+    expect(screen.getByTestId('mode-sheet')).toHaveTextContent('30 s por parada')
     expect(screen.getByRole('button', { name: 'Jogar Clássico' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Escolha o modo' })).toBeInTheDocument()
   })
@@ -49,6 +52,8 @@ describe('ModeSelection', () => {
     expect(challenge).toHaveAttribute('tabindex', '0')
     expect(classic).toHaveAttribute('tabindex', '-1')
     expect(screen.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
+    expect(screen.getByTestId('mode-sheet')).toHaveTextContent('Seis paradas, uma foto e 15 segundos por resposta')
+    expect(screen.getByTestId('mode-sheet')).toHaveTextContent('90 s no total · sem dicas')
     expect(challenge).toHaveFocus()
   })
 

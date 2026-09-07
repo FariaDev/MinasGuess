@@ -196,6 +196,68 @@ describe('deterministic MinasGuess game core', () => {
     expect(asActive(state).roundIndex).toBe(1)
   })
 
+  it('rejects an answer that arrives after the round deadline but before the next scheduler tick', () => {
+    const active = asActive(started('classic'))
+    const late = reduceGame(active, {
+      type: 'answer',
+      optionIndex: currentCity(active, content).correctOptionIndex,
+      atMs: active.roundDeadlineAtMs! + 1,
+    }, content)
+
+    expect(asFeedback(late).outcome).toBeNull()
+    expect(asFeedback(late).selectedOptionIndex).toBeNull()
+    expect(asFeedback(late).roundRemainingMs).toBe(0)
+    expect(asFeedback(late).hits).toBe(0)
+  })
+
+  it('rejects an answer exactly at the round deadline and accepts one just before it', () => {
+    const active = asActive(started('classic'))
+    const correctOptionIndex = currentCity(active, content).correctOptionIndex
+    const before = reduceGame(active, {
+      type: 'answer', optionIndex: correctOptionIndex, atMs: active.roundDeadlineAtMs! - 1,
+    }, content)
+    expect(asFeedback(before).outcome).toBe(true)
+
+    const exact = reduceGame(active, {
+      type: 'answer', optionIndex: correctOptionIndex, atMs: active.roundDeadlineAtMs!,
+    }, content)
+    expect(asFeedback(exact).outcome).toBeNull()
+  })
+
+  it('does not move the absolute deadline when navigating a clue', () => {
+    const active = asActive(started('classic'))
+    const deadline = active.roundDeadlineAtMs
+    const navigated = reduceGame(active, { type: 'navigate-image', direction: 1, atMs: 10_000 }, content)
+    expect(asActive(navigated).roundDeadlineAtMs).toBe(deadline)
+    expect(asActive(navigated).nowMs).toBe(10_000)
+  })
+
+  it('resets the next round deadline while preserving the challenge total deadline', () => {
+    const active = asActive(started('challenge'))
+    const totalDeadline = active.totalDeadlineAtMs
+    const answered = asFeedback(reduceGame(active, {
+      type: 'answer', optionIndex: currentCity(active, content).correctOptionIndex, atMs: 1_000,
+    }, content))
+    const next = asActive(reduceGame(answered, { type: 'continue', atMs: answered.continueAvailableAtMs }, content))
+
+    expect(next.roundDeadlineAtMs).toBe(answered.continueAvailableAtMs + next.rules.roundDurationMs)
+    expect(next.totalDeadlineAtMs).toBe(totalDeadline)
+  })
+
+  it('ends a challenge when a late answer is beyond the absolute total deadline', () => {
+    const active = asActive(started('challenge'))
+    const late = reduceGame(active, {
+      type: 'answer',
+      optionIndex: currentCity(active, content).correctOptionIndex,
+      atMs: active.totalDeadlineAtMs! + 1,
+    }, content)
+
+    expect(late.phase).toBe('result-timeout')
+    expect(asTimeout(late).remainingMs).toBe(0)
+    expect(asTimeout(late).elapsedMs).toBe(90_000)
+    expect(asTimeout(late).history).toEqual([null])
+  })
+
   it('ends Challenge immediately on total timeout without a speed bonus', () => {
     let state = started('challenge')
     state = reduceGame(state, { type: 'tick', deltaMs: 90_000 }, content)

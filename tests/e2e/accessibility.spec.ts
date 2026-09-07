@@ -64,6 +64,32 @@ test('Quiz hint ticket has no automated structural WCAG A/AA violations', async 
   await expect(hintButton).toBeFocused()
 })
 
+test('tourism transition is modal, traps focus, and keeps Escape from abandoning the match', async ({ page }, testInfo) => {
+  test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Modal focus regression runs on desktop and mobile')
+  await page.goto('/?screen=quiz&prototype=tourism&variant=entre-paradas')
+  await page.getByTestId('quiz-continue').click()
+
+  const transition = page.getByTestId('quiz-tourism-transition')
+  const title = transition.getByRole('heading', { name: /Carmo de Minas/ })
+  await expect(transition).toHaveAttribute('role', 'dialog')
+  await expect(transition).toHaveAttribute('aria-modal', 'true')
+  await expect(title).toBeFocused()
+
+  await page.keyboard.press('Shift+Tab')
+  await expect(transition.getByTestId('tourism-transition-continue')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(transition.getByRole('button', { name: 'Ir para Home do MinasGuess' })).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(transition.getByTestId('tourism-transition-continue')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(transition).toBeVisible()
+  await expect(page.getByTestId('quiz-header')).toHaveAttribute('inert', '')
+
+  await transition.getByTestId('tourism-transition-continue').click()
+  await expect(transition).toHaveCount(0)
+  await expect(page.getByTestId('quiz-question')).toBeFocused()
+})
+
 test('manual result sharing fallback has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
   test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Manual sharing accessibility runs on desktop and mobile')
   await page.addInitScript(() => {

@@ -18,7 +18,7 @@ import type { CustomSetupValue } from '../screens/CustomSetup'
 import { Home } from '../screens/Home'
 import type { HomeRoutePrototypeRoute } from '../screens/home-route-prototype/HomeRoutePrototype'
 import type { ModeSelectionChoice } from '../screens/mode-copy'
-import type { QuizTourismPrototypeRoute } from '../screens/quiz-tourism-prototype/QuizTourismPrototype'
+import type { QuizTourismPrototypeRoute } from '../screens/QuizTourismTransition'
 import { ScreenShell } from '../screens/ScreenShell'
 import type { MatchRules } from '../game-core'
 import { isResultState, isRoundState, screenForGameState, screenFromSearch } from './routes'
@@ -107,6 +107,8 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
   screens?: AppScreenOverrides
 }>) {
   const [runtime] = useState(() => createAppRuntime(content, dependencies))
+  const persistenceStatus = useSyncExternalStore(runtime.persistence.subscribe, runtime.persistence.getSnapshot, runtime.persistence.getSnapshot)
+  const [emergencyBackupStatus, setEmergencyBackupStatus] = useState<string | null>(null)
   const [offlineCoordinator] = useState(() => createOfflineMatchCoordinator(content))
   const ModeSelectionScreen = screens?.ModeSelection ?? LazyModeSelection
   const QuizScreen = screens?.Quiz ?? LazyQuiz
@@ -182,7 +184,7 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
   const resultAttemptIdRef = useRef(initialResultRoute.resume?.resultId ?? null)
   const resumedResultStateRef = useRef(initialResultRoute.resume?.state ?? null)
   const userCue = useUserAudio(runtime.audio)
-  const [backupCommands] = useState(() => createProgressBackupCommands(runtime.storage))
+  const [backupCommands] = useState(() => createProgressBackupCommands(runtime.backupStorage, runtime.persistence.exportStorage))
   const [backupReminder] = useState(() => createBackupReminderRepository(runtime.storage))
   const [backupReminderDue, setBackupReminderDue] = useState(() => (
     backupReminder?.isDue(runtime.travel.read().partidasJogadas) ?? false
@@ -472,12 +474,27 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
   const handleBackupRestore = useCallback(async (file: File) => {
     const result = await backupCommands.restoreFromFile(file)
     if (result.ok) {
+      runtime.persistence.resetAfterRestore()
+      runtime.resetPersistenceCaches()
+      // A restore replaces browser progress; an already open result belongs to
+      // the previous snapshot and must not survive when the Collection closes.
+      resetResultTracking()
+      resetMatchCollectibles()
+      resultAttemptIdRef.current = null
+      resumedResultStateRef.current = null
+      enablePersistence()
+      configureResult({ skipRanking: false, rankingStorageKey: null, cinematicResult: true })
+      const next = runtime.session.home()
+      setGameState(next)
+      // Remove the previous Result snapshot immediately while keeping the
+      // Collection route open during the restore confirmation.
+      window.history.replaceState({}, '', '?screen=collection')
       const travel = refreshCollectionState()
       backupReminder?.recordCheckpoint(travel.partidasJogadas)
       setBackupReminderDue(false)
     }
     return result
-  }, [backupCommands, backupReminder, refreshCollectionState])
+  }, [backupCommands, backupReminder, configureResult, enablePersistence, refreshCollectionState, resetMatchCollectibles, resetResultTracking, runtime])
 
   const collectionBackup = backupCommands.available
     ? { onExport: handleBackupExport, onRestoreFile: handleBackupRestore, reminderDue: backupReminderDue }
@@ -687,6 +704,16 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     && (competition === null || (competition.kind === 'active' && competition.state.phase === 'playing'))
 
   return <ScreenShell screen={currentScreen} onHome={goHome}>
+    {persistenceStatus !== 'available' && !showQuiz && !suppressPersistence ? <aside className={styles.persistenceNotice} aria-label="Salvamento do progresso">
+      <p role="status">Não foi possível salvar neste navegador. As mudanças desta aba podem se perder ao recarregar ou fechar.</p>
+      <p>Baixe uma cópia dos dados disponíveis nesta aba. Dados antigos que o navegador não permite ler podem ficar de fora.</p>
+      <button type="button" onClick={() => {
+        setEmergencyBackupStatus(backupCommands.downloadBackup()
+          ? 'Download iniciado. Guarde o arquivo antes de fechar esta aba.'
+          : 'Não foi possível baixar a cópia. Mantenha esta aba aberta e tente novamente.')
+      }}>Baixar cópia desta aba</button>
+      {emergencyBackupStatus ? <p role="status">{emergencyBackupStatus}</p> : null}
+    </aside> : null}
     {setupPrototype && LazySetupPrototype ? <DeferredScreen>
       <LazySetupPrototype
         target={setupPrototype.target}
@@ -745,7 +772,7 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     {!informationalScreen && customUi === 'setup' ? <DeferredScreen><LazyCustomSetup initialThematicRouteId={customRouteId ?? undefined} onBack={closeCustomSetup} onConfirm={confirmCustomSetup} onPrepareOffline={prepareCustomOffline} onInvalidateOffline={invalidatePreparedMatch} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive?.phase === 'handoff' ? <DeferredScreen><LazyCompetitionHandoff state={competitionActive} preparedError={competition?.kind === 'active' ? competition.preparedError : undefined} onStartTurn={competitionFlow.startTurn} onAbort={goHome} /></DeferredScreen> : null}
     {!informationalScreen && competitionActive && (competitionActive.phase === 'leg-summary' || competitionActive.phase === 'match-summary' || competitionActive.phase === 'final') ? <DeferredScreen><LazyCompetitionSummary state={competitionActive} onContinue={competitionFlow.continueSummary} onHome={goHome} onPlayAgain={competitionFlow.replay} /></DeferredScreen> : null}
-    {showQuiz ? <DeferredScreen><QuizScreen content={content} state={gameState} tourismPrototype={quizTourismPrototype} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onClueReady={setReadyClueAssetId} onHome={goHome} onAnswer={(optionIndex) => { const city = currentCity(gameState, content); userCue(city.correctOptionIndex === optionIndex ? 'selectVictory' : 'selectDefeat', `answer:${gameState.roundIndex}:${optionIndex}`); dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /></DeferredScreen> : null}
+    {showQuiz ? <DeferredScreen><QuizScreen content={content} state={gameState} tourismPrototype={quizTourismPrototype} travelIntent={travelIntentProgress.intents} interactionLocked={fetimonCaughtImageIds.includes(currentCity(gameState, content).imageIds[gameState.imageIndex]!)} hintGiftToken={hintGiftToken} onTravelIntentChange={updateTravelIntent} onDiscoverFetimon={discoverFetimon} onRareLineHeard={hearRareLine} onClueReady={setReadyClueAssetId} onHome={goHome} onAnswer={(optionIndex) => { const next = dispatch({ type: 'answer', optionIndex, atMs: runtime.clock.nowMs() }); if (next.phase === 'answered-feedback' && next.outcome !== null) userCue(next.outcome ? 'selectVictory' : 'selectDefeat', `answer:${next.roundIndex}:${optionIndex}`) }} onHint={() => { userCue('click', `hint:${gameState.roundIndex}:${gameState.hintIndex}`); dispatch({ type: 'hint' }) }} onNavigateImage={(direction) => { userCue('click', `image:${gameState.roundIndex}:${gameState.imageIndex}:${direction}`); dispatch({ type: 'navigate-image', direction, atMs: runtime.clock.nowMs() }) }} onContinue={continueRound} /></DeferredScreen> : null}
     {showSoloResult ? <DeferredScreen>
       {resultPrototype && LazyResultPrototype
         ? <LazyResultPrototype

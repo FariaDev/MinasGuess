@@ -265,3 +265,44 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 - Commit `bae0357` publicado no Worker em 31/08/2026, Version ID
   `de63fbc5-ce8a-4058-a75b-e86d7cd89762`; produção confirmou Modos em 85 ms
   normal / 93 ms em 4G ruim e nenhum fallback visível.
+
+## Registro 2026-09-06 — Polimento local autorizado
+
+- O reducer confere deadlines absolutos antes de aceitar uma resposta, inclusive
+  quando o clique chega antes do próximo tick. Trocar a fotografia não muda o
+  prazo. O App só toca confirmação de resposta depois de o reducer aceitá-la.
+- A passagem turística oficial vive em `src/screens/QuizTourismTransition.tsx`
+  e seu CSS adjacente. O antigo caminho de protótipo mantém apenas a entrada
+  de compatibilidade DEV. Passagem e folha de dicas contêm o foco e tornam o
+  fundo `inert`; Escape na passagem não abandona a partida.
+- `src/persistence/session-storage.ts` envolve o armazenamento do runtime:
+  alterações que falham na gravação continuam disponíveis nesta aba e na
+  exportação de emergência. O aviso aparece fora do Quiz cronometrado. A
+  restauração normal continua transacional no armazenamento original.
+- A ficha de Modos explicita as seis paradas e o tempo por parada, mantendo
+  disco e ficha única. O roteiro em `PLAYTEST_PROTOCOL.md` está pronto; o
+  playtest com 5–8 pessoas e aparelhos reais continua pendente.
+- Mudanças locais, sem publicação. Validação automática e evidência de
+  aparelhos reais devem continuar sendo registradas separadamente.
+
+## Registro 2026-09-06 — Backup e consulta da Coleção
+
+- Restaurar uma cópia substitui o progresso persistido e recarrega os caches
+  dos repositórios via `runtime.resetPersistenceCaches()`. Não usar a leitura
+  que mescla progresso para manter dados anteriores a uma restauração.
+- A restauração encerra o resultado anterior e remove seu snapshot do histórico,
+  mantendo a Coleção aberta para mostrar a confirmação. Ao voltar, abre a Home.
+- A Coleção inspeciona o JSON sem gravar e exibe data, partidas e cidades antes
+  da confirmação. Cópias acima de 5 MiB, datas inválidas e dados de viagem
+  incompatíveis são recusados. A aplicação bloqueia cliques duplicados e
+  informa o resultado de exportação e restauração.
+- Buscar no Passaporte só considera nomes já descobertos; acentos e caixa
+  não alteram a comparação. Limpar a busca preserva o filtro atual.
+- “Fontes” no Caderno aponta para um painel com ID estável. O conteúdo das
+  fontes só é montado quando aberto.
+- O playtest com participantes foi adiado pelo owner; não bloqueia estas
+  implementações locais nem equivale a validação já realizada em aparelhos.
+- Validação local: conteúdo, áudio, assets, build, lint, SW e budgets aprovados;
+  450 testes unitários aprovados com dois workers e 294 E2E aprovados em dois
+  shards de um worker (128 skips previstos). Rede manteve 14/5 JS/CSS preparados;
+  o pacote offline restrito medido ficou em 1,98 MB. Sem publicação.

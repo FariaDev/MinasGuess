@@ -339,6 +339,48 @@
   line-height: 1;
 }
 
+.stampSearch {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: -0.9rem 0.15rem;
+}
+
+.stampSearch label {
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.stampSearchField {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 30rem;
+}
+
+.stampSearch input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  padding-inline: 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+}
+
+.stampSearchClear {
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+}
+
 .markGrid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -725,6 +767,13 @@
 }
 .dataStatusOk { margin: 0; color: var(--forest); font-weight: 800; }
 .dataStatusError { margin: 0; color: var(--clay-text); font-weight: 800; }
+.dataConfirm p { margin: 0; overflow-wrap: anywhere; }
+.dataConfirm dl { display: grid; gap: 0.5rem; margin: 0; }
+.dataConfirm dl > div { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.dataConfirm dt { font-weight: 700; }
+.dataConfirm dd { margin: 0; }
+.dataActions button:disabled,
+.dataConfirm button:disabled { cursor: wait; opacity: 0.65; }
 
 .brand:focus-visible,
 .backButton:focus-visible,
@@ -732,6 +781,8 @@
 .featureCopy button:focus-visible,
 .callToAction button:focus-visible,
 .stampFilter button:focus-visible,
+.stampSearch input:focus-visible,
+.stampSearchClear:focus-visible,
 .stampGrid li > button:focus-visible,
 .dataSection > summary:focus-visible,
 .dataActions button:focus-visible,

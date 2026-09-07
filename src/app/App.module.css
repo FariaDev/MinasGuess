@@ -73,6 +73,32 @@
   font-weight: 700;
 }
 
+.persistenceNotice {
+  flex: 0 0 auto;
+  max-inline-size: 70rem;
+  margin: var(--space-3) auto;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: 0.75rem;
+  background: var(--color-limestone);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+}
+
+.persistenceNotice p { margin: 0 0 0.5rem; }
+.persistenceNotice p:first-child { font-weight: 700; }
+.persistenceNotice button {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (min-width: 43rem) and (max-width: 61.999rem) and (max-height: 48rem) {
   .appShell[data-screen="quiz"] {
     block-size: auto;

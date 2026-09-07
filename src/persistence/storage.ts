@@ -21,11 +21,13 @@ export function readJson(storage: StorageLike | null | undefined, key: string): 
   }
 }
 
-export function writeJson(storage: StorageLike | null | undefined, key: string, value: unknown): void {
-  if (!storage) return
+export function writeJson(storage: StorageLike | null | undefined, key: string, value: unknown): boolean {
+  if (!storage) return false
   try {
     storage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
     // Browser storage is optional; gameplay and results must remain usable.
+    return false
   }
 }

@@ -61,6 +61,11 @@ export function createSecretsRepository(storage: StorageLike | null | undefined)
     return sessionProgress
   }
 
+  const reset = (): SecretsProgress => {
+    sessionProgress = normaliseProgress(readJson(storage, SECRETS_KEY))
+    return sessionProgress
+  }
+
   const commit = (next: SecretsProgress, previousUnlocked: readonly SecretId[]): SecretsMutation => {
     const newlyUnlocked = SECRET_IDS
       .filter((id) => next.unlockedIds.includes(id) && !previousUnlocked.includes(id))
@@ -134,7 +139,7 @@ export function createSecretsRepository(storage: StorageLike | null | undefined)
     return commit({ ...progress, unlockedIds }, progress.unlockedIds)
   }
 
-  return { read, recordRareLine, applyMatch, syncCollections }
+  return { read, reset, recordRareLine, applyMatch, syncCollections }
 }
 
 function recomputeUnlocked(

@@ -22,6 +22,11 @@ export function createFetimonCollectionRepository(storage: StorageLike | null | 
     return sessionProgress
   }
 
+  const reset = (): FetimonCollectionProgress => {
+    sessionProgress = normaliseProgress(readJson(storage, FETIMON_COLLECTION_KEY))
+    return sessionProgress
+  }
+
   const discover = (candidate: FetimonId): FetimonDiscovery => {
     if (!isFetimonId(candidate)) return { progress: read(), isNew: false }
     const current = read()
@@ -35,7 +40,7 @@ export function createFetimonCollectionRepository(storage: StorageLike | null | 
     return { progress: sessionProgress, isNew: true }
   }
 
-  return { read, discover }
+  return { read, reset, discover }
 }
 
 function normaliseProgress(value: unknown): FetimonCollectionProgress {

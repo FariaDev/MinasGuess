@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CityNotebookEntry, CityNotebookImage } from '../content/city-notebook'
 import type { CityTravelIntent } from '../persistence/travel-intent'
 import { cityLearnMoreUrl, cityPlanningUrl, PLANNING_ACCESS_WARNING, PLANNING_LINK_LABEL } from '../util/external-links'
@@ -18,6 +18,7 @@ export function CityNotebook({ entry, intent = null, stampUnlocked = true, onInt
 }>) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const viewerTriggerRef = useRef<HTMLButtonElement>(null)
+  const sourcesPanelId = useId()
   const [viewerImage, setViewerImage] = useState<CityNotebookImage | null>(null)
   const [shareState, setShareState] = useState<'idle' | 'pending' | 'shared' | 'copied' | 'manual'>('idle')
   const [sourcesOpen, setSourcesOpen] = useState(false)
@@ -217,14 +218,15 @@ export function CityNotebook({ entry, intent = null, stampUnlocked = true, onInt
               target="_blank"
             >Contexto da cidade</a>
             <button
+              aria-controls={sourcesPanelId}
               aria-expanded={sourcesOpen}
               className={styles.secondaryAction}
               onClick={() => setSourcesOpen((open) => !open)}
               type="button"
             >Fontes</button>
           </div>
-          {sourcesOpen ? <div className={styles.sourcesPanel}>
-            {entry.images.map((image, index) => <section key={image.media.assetId}>
+          <div className={styles.sourcesPanel} hidden={!sourcesOpen} id={sourcesPanelId}>
+            {sourcesOpen ? entry.images.map((image, index) => <section key={image.media.assetId}>
               <p>
                 <span className={styles.sourceTitleLabel}>Título original da fonte</span>
                 {image.credit.title || `Fotografia ${index + 1}`}
@@ -246,8 +248,8 @@ export function CityNotebook({ entry, intent = null, stampUnlocked = true, onInt
                 rel="noreferrer"
                 target="_blank"
               >Ver fonte</a>
-            </section>)}
-          </div> : null}
+            </section>) : null}
+          </div>
         </footer>
       </div>
     </dialog>

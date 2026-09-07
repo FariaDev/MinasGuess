@@ -70,6 +70,17 @@ Carimbo. Competição e previews explícitos continuam sem essa etapa.
 - **Seus dados** na Coleção: exportar/importar um `.json` com todo o progresso
   local (backup manual, sem contas); depois de cinco partidas desde a última
   cópia bem-sucedida, a Coleção recomenda um novo backup.
+  Antes de restaurar, o jogo valida a cópia (até 5 MiB) e mostra a data,
+  partidas e cidades descobertas. A aplicação substitui também os dados em
+  memória, inclusive quando a cópia tem menos progresso. O download informa
+  se foi iniciado ou se é necessário tentar novamente.
+- A busca do Passaporte considera apenas cidades descobertas, sem distinguir
+  acentos ou maiúsculas, e pode ser combinada com os filtros existentes.
+- Se o navegador falhar ao guardar progresso, o jogo mantém as alterações na
+  aba e avisa fora da rodada cronometrada. “Baixar cópia desta aba” inclui os
+  dados disponíveis e as alterações ainda não gravadas. Dados antigos que o
+  navegador não permite ler podem ficar de fora; fechar a aba perde essa
+  memória temporária.
 - No Quiz desktop, `1–4` respondem às alternativas, `←/→` trocam a fotografia
   e `H` usa uma dica. Os mesmos controles continuam disponíveis por toque e
   teclado no mobile, sem a legenda visual dos atalhos.
@@ -103,6 +114,8 @@ Carimbo. Competição e previews explícitos continuam sem essa etapa.
 | `src/app/` | Sessão, orquestração e efeitos |
 | `src/app/network-policy.ts` | Política única para rede normal ou restrita |
 | `src/app/offline-match.ts` | Coordenação e restauração de partidas preparadas |
+| `src/persistence/session-storage.ts` | Estado de salvamento e cópia de emergência das alterações desta aba |
+| `src/screens/QuizTourismTransition.tsx` | Passagem turística oficial; o diretório `quiz-tourism-prototype` só mantém o atalho de revisão |
 | `src/screens/` | Interface React (Home, modos, quiz, resultado, Coleção…) |
 | `src/competition/` | Regras e estado de disputas 1 vs 1 |
 | `src/content/` | Schema e conteúdo gerado |

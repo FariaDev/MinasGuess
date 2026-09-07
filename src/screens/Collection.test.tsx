@@ -521,11 +521,11 @@ describe('collection screen', () => {
     fireEvent.click(screen.getByTestId('collection-backup-export'))
     expect(onExport).toHaveBeenCalledOnce()
 
-    const file = new File(['{"app":"minasguess"}'], 'copia.json', { type: 'application/json' })
+    const file = validBackupFile()
     fireEvent.change(screen.getByTestId('collection-backup-restore').parentElement!.querySelector('input[type="file"]')!, { target: { files: [file] } })
-    expect(screen.getByTestId('collection-backup-confirm')).toBeVisible()
+    expect(await screen.findByTestId('collection-backup-confirm')).toBeVisible()
 
-    fireEvent.click(screen.getByTestId('collection-backup-confirm'))
+    fireEvent.click(await screen.findByTestId('collection-backup-confirm'))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Cópia aplicada · 6 entradas de progresso restauradas.'))
     expect(onRestoreFile).toHaveBeenCalledWith(file)
     expect(restored).toBe(1)
@@ -567,11 +567,21 @@ describe('collection screen', () => {
     />)
 
     fireEvent.click(screen.getByTestId('collection-backup-toggle'))
-    const file = new File(['{}'], 'outro.json', { type: 'application/json' })
+    const file = validBackupFile()
     fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } })
-    fireEvent.click(screen.getByTestId('collection-backup-confirm'))
+    fireEvent.click(await screen.findByTestId('collection-backup-confirm'))
 
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Este arquivo não foi gerado pelo MinasGuess.'))
     expect(screen.getByRole('heading', { name: 'Seus dados' })).toBeVisible()
   })
 })
+
+function validBackupFile(): File {
+  const text = JSON.stringify({
+    app: 'minasguess', format: 1, exportedAt: '2026-09-06T12:00:00.000Z',
+    data: { minasguess_travel_progress_v1: { version: 1, partidasJogadas: 2, discoveredCities: { varginha: 'Varginha' }, processedResultIds: [] } },
+  })
+  const file = new File([text], 'copia.json', { type: 'application/json' })
+  Object.defineProperty(file, 'text', { value: async () => text })
+  return file
+}

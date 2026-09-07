@@ -40,6 +40,10 @@ export type ActiveRoundState = Readonly<{
   elapsedMs: number
   totalRemainingMs: number | null
   roundRemainingMs: number
+  /** Absolute deadline used to reject input between scheduler ticks. */
+  roundDeadlineAtMs?: number
+  /** Absolute match deadline; absent when there is no total clock. */
+  totalDeadlineAtMs?: number
   history: readonly RoundOutcome[]
   hintIndex: number
   roundPenalty: number

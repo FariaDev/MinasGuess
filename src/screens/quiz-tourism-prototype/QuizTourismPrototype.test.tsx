@@ -15,6 +15,29 @@ afterEach(() => {
 })
 
 describe('QuizTourismPrototype', () => {
+  it('behaves as a modal and contains keyboard focus', () => {
+    const onHome = vi.fn()
+    renderPrototype({ onHome })
+
+    const transition = screen.getByTestId('quiz-tourism-transition')
+    expect(transition).toHaveAttribute('aria-modal', 'true')
+    const controls = within(transition).getAllByRole('button')
+    const first = controls[0]!
+    const last = controls.at(-1)!
+    const title = transition.querySelector<HTMLHeadingElement>('#quiz-tourism-transition-title')!
+    expect(document.activeElement).toBe(title)
+
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(first)
+    fireEvent.keyDown(title, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(last)
+    fireEvent.keyDown(title, { key: 'Tab' })
+    expect(document.activeElement).toBe(first)
+    fireEvent.keyDown(title, { key: 'Escape' })
+    expect(onHome).not.toHaveBeenCalled()
+  })
+
   it('turns the discovered city into a journey transition that waits for the reader', () => {
     vi.useFakeTimers()
     const onComplete = vi.fn()

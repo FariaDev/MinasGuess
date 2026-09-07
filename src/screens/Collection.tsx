@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { BrandButton } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
 import { currentClueMedia } from '../content/asset-loader'
@@ -6,7 +6,7 @@ import { requireAttributionBundle, testAttributionBundle } from '../content/attr
 import { cityNotebookEntry } from '../content/city-notebook'
 import type { AttributionBundle, ContentManifest } from '../content/schema'
 import { ACHIEVEMENT_CATALOG, type AchievementProgress } from '../persistence/achievements'
-import type { BackupImportResult } from '../persistence/backup'
+import { inspectBackupFile, type BackupImportResult, type BackupSummary } from '../persistence/backup'
 import type { FetimonCollectionProgress } from '../persistence/fetimon-collection'
 import { SECRET_CATALOG, type SecretsProgress } from '../persistence/secrets'
 import type { TravelProgress } from '../persistence/travel-stamp'
@@ -66,10 +66,7 @@ export function Collection({
 }>) {
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
   const [stampFilter, setStampFilter] = useState<StampFilter>('todas')
-  const [pendingRestoreFile, setPendingRestoreFile] = useState<File | null>(null)
-  const [backupStatus, setBackupStatus] = useState<Readonly<{ ok: boolean; message: string }> | null>(null)
   const notebookTriggerRef = useRef<HTMLButtonElement>(null)
-  const restoreInputRef = useRef<HTMLInputElement>(null)
   const discoveredCount = Object.keys(travel.discoveredCities).length
   const attributionBundle = requireAttributionBundle(attributionBundleProp)
   const selectedEntry = selectedCityId
@@ -87,22 +84,6 @@ export function Collection({
   const openCity = (cityId: string, trigger: HTMLButtonElement) => {
     notebookTriggerRef.current = trigger
     setSelectedCityId(cityId)
-  }
-
-  const handleRestoreFileChosen = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0] ?? null
-    event.currentTarget.value = ''
-    setBackupStatus(null)
-    setPendingRestoreFile(file)
-  }
-
-  const applyRestoreCopy = async () => {
-    if (!backup || !pendingRestoreFile) return
-    const result = await backup.onRestoreFile(pendingRestoreFile)
-    setPendingRestoreFile(null)
-    setBackupStatus(result.ok
-      ? { ok: true, message: `Cópia aplicada · ${result.restoredKeys} entradas de progresso restauradas.` }
-      : { ok: false, message: result.error ?? 'Não foi possível aplicar a cópia.' })
   }
 
   return <section
@@ -136,15 +117,7 @@ export function Collection({
     /> : null}
     <FetimonChapter fetimons={fetimons} />
     <SecretAndAchievementLists achievements={achievements} secrets={secrets} />
-    {backup ? <BackupChapter
-      backup={backup}
-      backupStatus={backupStatus}
-      pendingRestoreFile={pendingRestoreFile}
-      restoreInputRef={restoreInputRef}
-      onApply={applyRestoreCopy}
-      onCancel={() => { setPendingRestoreFile(null); setBackupStatus(null) }}
-      onChooseFile={handleRestoreFileChosen}
-    /> : null}
+    {backup ? <BackupChapter backup={backup} /> : null}
     {selectedEntry ? <CityNotebook
       entry={selectedEntry}
       intent={travelIntent.intents[selectedEntry.id] ?? null}
@@ -409,12 +382,19 @@ export function StampChapter({
   onFilter: (filter: StampFilter) => void
   onOpen: (cityId: string, trigger: HTMLButtonElement) => void
 }>) {
+  const [search, setSearch] = useState('')
   const discoveredCount = Object.keys(travel.discoveredCities).length
+  const normalizedSearch = normalizeCitySearch(search)
   const visible = content.cities.filter((city) => {
     const found = Boolean(travel.discoveredCities[city.id])
     if (filter === 'descobertas') return found
     if (filter === 'bloqueadas') return !found
     return true
+  }).filter((city) => {
+    if (!normalizedSearch) return true
+    const discoveredName = travel.discoveredCities[city.id]
+    if (!discoveredName) return false
+    return normalizeCitySearch(discoveredName).includes(normalizedSearch)
   })
   const headingId = pageTitle ? pageTitleId : 'passport-collection-title'
 
@@ -444,6 +424,25 @@ export function StampChapter({
         aria-label={`${discoveredCount} de ${content.cities.length} cidades descobertas`}
         className={styles.passportCount}
       >{discoveredCount}/{content.cities.length}</strong>
+    </div>
+    <div className={styles.stampSearch} data-testid="collection-stamp-search">
+      <label htmlFor="collection-stamp-search-input">Buscar cidade descoberta</label>
+      <div className={styles.stampSearchField}>
+        <input
+          aria-label="Buscar cidade descoberta"
+          id="collection-stamp-search-input"
+          onChange={(event) => setSearch(event.currentTarget.value)}
+          placeholder="Digite o nome da cidade"
+          type="search"
+          value={search}
+        />
+        {search ? <button
+          aria-label="Limpar busca de cidade"
+          className={styles.stampSearchClear}
+          onClick={() => setSearch('')}
+          type="button"
+        >Limpar</button> : null}
+      </div>
     </div>
     {onEmptyPlay ? <CollectionCallToAction onPlay={onEmptyPlay} /> : null}
     <ol
@@ -487,9 +486,11 @@ export function StampChapter({
         </li>
       })}
     </ol>
-    {filter !== 'todas' && visible.length === 0 ? (
+    {visible.length === 0 ? (
       <p className={styles.stampEmpty} data-testid="collection-stamp-empty">
-        {filter === 'descobertas'
+        {normalizedSearch
+          ? 'Nenhuma cidade descoberta corresponde à busca.'
+          : filter === 'descobertas'
           ? 'Nenhum carimbo conquistado ainda — jogue para descobrir.'
           : 'Nada bloqueado: você já conhece todas as cidades.'}
       </p>
@@ -497,23 +498,74 @@ export function StampChapter({
   </section>
 }
 
-export function BackupChapter({
-  backup,
-  backupStatus,
-  pendingRestoreFile,
-  restoreInputRef,
-  onChooseFile,
-  onApply,
-  onCancel,
-}: Readonly<{
-  backup: CollectionBackupPort
-  backupStatus: Readonly<{ ok: boolean; message: string }> | null
-  pendingRestoreFile: File | null
-  restoreInputRef: { current: HTMLInputElement | null }
-  onChooseFile: (event: ChangeEvent<HTMLInputElement>) => void
-  onApply: () => void
-  onCancel: () => void
-}>) {
+function normalizeCitySearch(value: string): string {
+  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR').trim()
+}
+
+export function BackupChapter({ backup }: Readonly<{ backup: CollectionBackupPort }>) {
+  const [pending, setPending] = useState<{ file: File; summary: BackupSummary } | null>(null)
+  const [backupStatus, setBackupStatus] = useState<Readonly<{ ok: boolean; message: string }> | null>(null)
+  const [checking, setChecking] = useState(false)
+  const [restoring, setRestoring] = useState(false)
+  const restoreInputRef = useRef<HTMLInputElement>(null)
+  const requestRef = useRef(0)
+  const restoringRef = useRef(false)
+  useEffect(() => () => { requestRef.current += 1 }, [])
+
+  const cancel = () => {
+    requestRef.current += 1
+    setPending(null)
+    setChecking(false)
+    setBackupStatus(null)
+  }
+  const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0] ?? null
+    event.currentTarget.value = ''
+    if (restoringRef.current) return
+    const request = ++requestRef.current
+    setPending(null)
+    setBackupStatus(null)
+    setChecking(Boolean(file))
+    if (!file) return
+    try {
+      const result = await inspectBackupFile(file)
+      if (request !== requestRef.current) return
+      if (result.ok) setPending({ file, summary: result.summary })
+      else setBackupStatus({ ok: false, message: result.error })
+    } catch {
+      if (request === requestRef.current) setBackupStatus({ ok: false, message: 'Não foi possível ler a cópia selecionada.' })
+    } finally {
+      if (request === requestRef.current) setChecking(false)
+    }
+  }
+  const apply = async () => {
+    if (!pending || restoringRef.current) return
+    restoringRef.current = true
+    setRestoring(true)
+    const request = requestRef.current
+    try {
+      const result = await backup.onRestoreFile(pending.file)
+      if (request !== requestRef.current) return
+      setPending(null)
+      setBackupStatus(result.ok
+        ? { ok: true, message: `Cópia aplicada · ${result.restoredKeys} entradas de progresso restauradas.` }
+        : { ok: false, message: result.error ?? 'Não foi possível aplicar a cópia.' })
+    } catch {
+      if (request === requestRef.current) setBackupStatus({ ok: false, message: 'Não foi possível aplicar a cópia. Tente novamente.' })
+    } finally {
+      restoringRef.current = false
+      if (request === requestRef.current) setRestoring(false)
+    }
+  }
+  const exportCopy = () => {
+    try {
+      setBackupStatus(backup.onExport()
+        ? { ok: true, message: 'Download iniciado. Guarde o arquivo de cópia.' }
+        : { ok: false, message: 'Não foi possível baixar a cópia. Tente novamente.' })
+    } catch {
+      setBackupStatus({ ok: false, message: 'Não foi possível baixar a cópia. Tente novamente.' })
+    }
+  }
   return <details className={styles.dataSection} data-testid="collection-backup-panel">
     <summary data-testid="collection-backup-toggle">
       <h2 id="collection-data-title">Seus dados</h2>
@@ -529,22 +581,29 @@ export function BackupChapter({
         para outro aparelho; restaurar substitui o progresso atual.
       </p>
       <div className={styles.dataActions}>
-        <button data-testid="collection-backup-export" onClick={() => { backup.onExport() }} type="button">Baixar cópia (.json)</button>
-        <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} type="button">Restaurar cópia…</button>
+        <button data-testid="collection-backup-export" onClick={exportCopy} disabled={restoring} type="button">Baixar cópia (.json)</button>
+        <button data-testid="collection-backup-restore" onClick={() => restoreInputRef.current?.click()} disabled={restoring} type="button">Restaurar cópia…</button>
         <input
           accept="application/json,.json"
           aria-hidden="true"
           hidden
-          onChange={onChooseFile}
+          onChange={chooseFile}
+          disabled={restoring}
           ref={restoreInputRef}
           tabIndex={-1}
           type="file"
         />
       </div>
-      {pendingRestoreFile ? <div className={styles.dataConfirm}>
-        <p>Aplicar <strong>{pendingRestoreFile.name}</strong>? O progresso atual deste navegador será substituído.</p>
-        <button data-testid="collection-backup-confirm" onClick={onApply} type="button">Aplicar cópia</button>
-        <button onClick={onCancel} type="button">Cancelar</button>
+      {checking ? <p role="status">Verificando a cópia…</p> : null}
+      {pending ? <div className={styles.dataConfirm}>
+        <p>Aplicar <strong>{pending.file.name}</strong>? O progresso atual deste navegador será substituído.</p>
+        <dl aria-label="Resumo da cópia">
+          <div><dt>Exportada em</dt><dd>{new Date(pending.summary.exportedAt).toLocaleString('pt-BR')}</dd></div>
+          <div><dt>Partidas jogadas</dt><dd>{pending.summary.matches}</dd></div>
+          <div><dt>Cidades descobertas</dt><dd>{pending.summary.discoveredCities}</dd></div>
+        </dl>
+        <button data-testid="collection-backup-confirm" onClick={apply} disabled={restoring} type="button">{restoring ? 'Aplicando…' : 'Aplicar cópia'}</button>
+        <button onClick={cancel} disabled={restoring} type="button">Cancelar</button>
       </div> : null}
       {backupStatus ? <p className={backupStatus.ok ? styles.dataStatusOk : styles.dataStatusError} role="status">{backupStatus.message}</p> : null}
     </div>

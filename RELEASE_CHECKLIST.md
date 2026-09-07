@@ -67,6 +67,10 @@ Worker publicado no Chrome real.
 Testar pelo menos um iPhone/Safari e um Android/Chrome quando houver aparelhos
 disponíveis:
 
+Use o [protocolo de playtest manual](PLAYTEST_PROTOCOL.md) e preencha o
+registro em branco antes de marcar os itens abaixo. Este documento ainda não
+indica que esse teste foi realizado.
+
 - [ ] safe areas e barras do navegador não cobrem ações;
 - [ ] sem zoom involuntário ao tocar controles;
 - [ ] áudio começa somente depois da primeira interação;
