@@ -30,7 +30,9 @@ permanece um item explícito do `RELEASE_CHECKLIST.md`.
 Os PNGs originais permanecem como fallback e registro do material recebido.
 Derivados WebP das quatro poses e derivados AVIF/WebP do mapa foram produzidos
 localmente com `sharp`, sem recorte nem alteração editorial, para reduzir o
-download da jornada. O runtime monta a apresentação do post atual e prepara o
+download da jornada. O AVIF do mapa usa qualidade 35 e teto de 95 kB para o
+pacote offline restrito caber em 2 MB no pior conjunto de cidades; o PNG
+original e as dimensões 1672×941 permanecem. O runtime monta a apresentação do post atual e prepara o
 próximo sem antecipar toda a sequência. O manifesto SHA de
 `assets/runtime-assets.manifest.json` protege fonte, opções de geração e saída;
 `npm run journey:runtime:check` acusa qualquer divergência. Esses arquivos não

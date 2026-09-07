@@ -150,6 +150,7 @@ npx playwright install chromium firefox webkit
 | TypeScript estrito | `npm run typecheck` |
 | Budget de bundle | `npm run budget` |
 | Budget de bytes da Home | `npm run network:check` |
+| Budget do pior pacote offline solo | `npm run offline:budget` |
 | Partida solo e competição offline | `npm run offline:check` |
 | Lint | `npm run lint` |
 | Testes unitários | `npm run test:run` |
@@ -200,8 +201,9 @@ Validação local de 06/09/2026: **450 testes unitários e 294 E2E aprovados**
 (128 skips previstos na matriz). Unitários rodaram com dois workers; E2E em
 dois shards independentes de um worker. Conteúdo, áudio, assets, build, lint,
 SW e budgets passaram. O pacote preparado de Modos preserva 14 JS / 5 CSS;
-a medição restrita registrou 424 kB na Home e 92 ms até Modos. O pacote solo
-offline medido ficou em 2,52 MB normal e 1,98 MB restrito.
+a medição restrita registrou 424 kB na Home e 92 ms até Modos. Em 07/09/2026
+o pior pacote solo (seis cidades de maior peso) ficou em 2,69 MB normal e
+1,93 MB restrito.
 
 A beta de **07/09/2026**, commit `47ebe55`, está publicada no Worker abaixo.
 Ela inclui deadline absoluto do Quiz, contenção de foco, recuperação de

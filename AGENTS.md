@@ -315,3 +315,20 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   headers de segurança e SW/manifesto offline iguais aos artefatos de release.
 - Evidência local: 450 unitários e 294 E2E aprovados (128 skips previstos).
   Playtest e validação em aparelhos reais continuam pendentes.
+
+## Registro 2026-09-07 — Pacote offline restrito no pior caso
+
+- O gate `offline:check` dependia do sorteio das seis cidades e podia passar
+  ou falhar na mesma versão. A issue #20 registrou 2.024.621 bytes no CI
+  contra o teto de 2.000.000.
+- `npm run offline:budget` agora cotiza o pacote solo nas seis cidades de
+  maior peso (2 fotos, AVIF 480/720) e recusa qualquer combinação acima de
+  4 MB normal / 2 MB restrito. O teto não sobe.
+- As fotos 480 px de jogo (exceto a galeria da Home) passaram a qualidade
+  AVIF 48. A galeria permanece 62 em todas as larguras. O AVIF do mapa da
+  jornada foi recomprimido para 90 kB, sem recorte nem troca do PNG.
+- Pior caso local após o ajuste: 2,69 MB normal / 1,93 MB restrito.
+- Validação: `npm run qa:core` aprovado (451 unitários). O sorteio do
+  `offline:check` mediu 1,76 MB restrito; o pior caso ficou em 1,93 MB.
+- Os commits `47ebe55` e `f238a4a` já estavam em `main` por bypass do
+  ruleset; esta correção segue por branch e PR. Sem publicação nesta etapa.

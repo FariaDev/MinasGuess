@@ -9,6 +9,7 @@ import { currentClueMedia, prefetchNextLikelyClue } from './asset-loader'
 import type { ImagePrefetchRequest } from './asset-loader'
 import { attributionBundleSchema, contentManifestSchema } from './schema'
 import { requiresAssetRegeneration } from '../../scripts/content-pipeline'
+import { avifQualityFor } from '../../scripts/content-config'
 
 const manifest = contentManifestSchema.parse(manifestJson)
 const attributions = attributionBundleSchema.parse(attributionsJson)
@@ -106,6 +107,13 @@ describe('generated MinasGuess content', () => {
     expect(requiresAssetRegeneration(false, false)).toBe(true)
     expect(requiresAssetRegeneration(false, true)).toBe(false)
     expect(requiresAssetRegeneration(true, false)).toBe(false)
+  })
+
+  it('keeps Home gallery AVIF quality and compresses only 480px gameplay photos', () => {
+    expect(avifQualityFor('caxambu-1', 480)).toBe(62)
+    expect(avifQualityFor('caxambu-1', 720)).toBe(62)
+    expect(avifQualityFor('lambari-2', 480)).toBe(48)
+    expect(avifQualityFor('lambari-2', 720)).toBe(55)
   })
 })
 
