@@ -20,7 +20,7 @@
       "indiceCorreto": 1,
       "curiosidade": "Santa Rita do Sapucaí reúne o Santuário de Santa Rita de Cássia e instituições como o Inatel, combinando patrimônio religioso com educação, eletrônica e empreendedorismo.",
       "dicas": [
-        "Observe uma cidade do Sul de Minas que reúne um santuário histórico e vida universitária.",
+        "Observe uma cidade do Sul de Minas que reúne um santuário histórico e ensino tecnológico.",
         "Santuário de Santa Rita de Cássia, Inatel e Vale da Eletrônica apontam para Santa Rita do Sapucaí."
       ],
       "pergunta": "Onde é esse lugar?",
@@ -63,7 +63,7 @@
         "passos"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "Varginha vai além do ET: a estação e a nave em formato de disco voador misturam memória ferroviária e cultura pop local.",
+      "curiosidade": "Varginha vai além do ET: a antiga estação e o reservatório em formato de nave misturam memória ferroviária e cultura pop local.",
       "dicas": [
         "Procure uma cidade média, comercial e bem urbana no Sul de Minas.",
         "Estação ferroviária e Nave Espacial de Varginha são pistas da cidade."
@@ -152,7 +152,7 @@
       "curiosidade": "Três Pontas carrega serra no nome e na paisagem, junto com café, música e devoção ao Padre Victor.",
       "dicas": [
         "Pense em uma cidade cafeeira do Sul de Minas com uma serra bem visível no horizonte.",
-        "Serra de Três Pontas ou Igreja Matriz Nossa Senhora d'Ajuda fecham a resposta."
+        "Serra de Três Pontas ou Igreja Matriz Nossa Senhora d'Ajuda ajudam a identificar Três Pontas."
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para juntar paisagem da Serra de Três Pontas, café, música e devoção ao Padre Victor.",
@@ -235,7 +235,7 @@
         "pouso-alegre"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "Elói Mendes reúne a Igreja Matriz do Divino Espírito Santo, protegida como patrimônio municipal, e o monumento do Cristo na paisagem urbana.",
+      "curiosidade": "Elói Mendes reúne a Igreja Matriz do Divino Espírito Santo e o monumento do Cristo na paisagem urbana.",
       "dicas": [
         "Pense numa cidade do Sul de Minas com patrimônio religioso e um Cristo visível na paisagem.",
         "Igreja Matriz do Divino Espírito Santo e Cristo local formam o par decisivo."
@@ -285,7 +285,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para percorrer um conjunto de memória urbana reunido no centro, entre teatro, catedral e praça.",
-      "experiences": ["Conhecer o Theatro Municipal", "Visitar a Catedral", "Passear na Praça Senador José Bento"],
+      "experiences": ["Conhecer o Theatro Municipal", "Visitar a Catedral e observar o centro urbano", "Passear na Praça Senador José Bento"],
       "travelProfiles": ["historia", "cultura", "religiao"],
       "idealStay": "um-dia",
       "nearbyCityIds": ["santa-rita-do-sapucai", "itajuba", "eloi-mendes", "poco-fundo"],
@@ -322,7 +322,7 @@
         "cruzilia"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Caxambu é Circuito das Águas em modo clássico: fontes minerais, parque e turismo de saúde no centro da cidade.",
+      "curiosidade": "Caxambu é Circuito das Águas em modo clássico: fontes minerais, parque e turismo termal no centro da cidade.",
       "dicas": [
         "Pense em uma estância menor, muito ligada a fontes minerais.",
         "Parque das Águas e suas alamedas apontam para Caxambu."
@@ -368,7 +368,7 @@
       "curiosidade": "Itamonte fica na porta da Mantiqueira, com igreja de centro, estrada de serra, trilhas e clima de montanha alta.",
       "dicas": [
         "Observe a Igreja Matriz, montanhas altas e clima rural.",
-        "Mantiqueira, Itatiaia e Igreja Matriz apontam para Itamonte."
+        "Mantiqueira, Pedra do Picu e Igreja Matriz apontam para Itamonte."
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para entrar na Mantiqueira por uma cidade de montanha com igreja central, trilhas e clima de altitude.",
@@ -410,7 +410,7 @@
         "passos"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Lavras combina a presença histórica da UFLA com a Igreja de Nossa Senhora do Rosário, marco protegido de seu centro.",
+      "curiosidade": "Lavras combina a presença histórica da UFLA com a Igreja de Nossa Senhora do Rosário como marco histórico do centro.",
       "dicas": [
         "Pense em uma cidade universitária do Sul de Minas com patrimônio religioso no centro.",
         "UFLA e Igreja do Rosário formam o par decisivo."
@@ -455,7 +455,7 @@
         "passos"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "A Prainha de Machado, lago artificial inaugurado em 1981, é o ponto de lazer à beira d’água da cidade cafeeira; a Ponte do Rio Sapucaí fecha o outro cartão-postal.",
+      "curiosidade": "A Prainha de Machado é um ponto de lazer à beira do lago artificial; a Ponte do Rio Sapucaí completa os cartões-postais locais.",
       "dicas": [
         "Pense numa cidade do Sul de Minas cuja história econômica passa pelo café.",
         "A Prainha no lago artificial e a Ponte do Rio Sapucaí formam o par decisivo."
@@ -501,11 +501,11 @@
       "curiosidade": "São Thomé joga com pedra, mirante e mistério: a Casa da Pirâmide é uma pista quase cinematográfica.",
       "dicas": [
         "Procure construções de pedra, mirantes e clima místico.",
-        "Casa da Pirâmide e paisagens de pedra apontam para São Thomé das Letras."
+        "Casa da Pirâmide, Parque Antônio Rosa e paisagens de quartzito apontam para São Thomé das Letras."
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para explorar construções de pedra, mirantes e o clima místico que cerca a Casa da Pirâmide.",
-      "experiences": ["Visitar a Casa da Pirâmide", "Contemplar a Pirâmide de São Thomé das Letras", "Caminhar pelas paisagens de pedra"],
+      "experiences": ["Visitar a Casa da Pirâmide", "Visitar o Parque Municipal Antônio Rosa e seus mirantes", "Caminhar pelas paisagens de pedra"],
       "travelProfiles": ["natureza", "aventura", "cultura"],
       "idealStay": "fim-de-semana",
       "nearbyCityIds": ["carrancas", "lavras", "aiuruoca", "baependi"],
@@ -584,7 +584,7 @@
         "passa-quatro"
       ],
       "indiceCorreto": 1,
-      "curiosidade": "Gonçalves é um município pequeno da Mantiqueira, de estrada rural e cachoeiras como Sete Quedas, do Simão e do Retiro.",
+      "curiosidade": "Gonçalves é um município pequeno da Mantiqueira, de estradas rurais, cachoeiras e paisagens serranas.",
       "dicas": [
         "Pense em um vilarejo de montanha mais rural e menos urbano.",
         "Cachoeiras como Sete Quedas e a vista serrana apontam para Gonçalves."
@@ -634,7 +634,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para combinar a ferrovia turística da Mantiqueira com o Túnel da Mantiqueira e a memória histórica.",
-      "experiences": ["Viajar no Trem da Serra da Mantiqueira", "Conhecer a locomotiva 332", "Visitar o Túnel da Mantiqueira"],
+      "experiences": ["Viajar no Trem da Serra da Mantiqueira", "Conhecer a locomotiva histórica", "Visitar o Túnel da Mantiqueira"],
       "travelProfiles": ["ferrovia", "historia", "montanha"],
       "idealStay": "fim-de-semana",
       "nearbyCityIds": ["itamonte", "itanhandu", "sao-lourenco", "baependi"],
@@ -678,7 +678,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para conhecer a devoção a Nhá Chica e alternar santuário com paisagens de água e serra.",
-      "experiences": ["Visitar o Santuário da Conceição", "Conhecer a memória de Nhá Chica", "Explorar a Cachoeira de Itaúnas"],
+      "experiences": ["Visitar o Santuário da Conceição", "Conhecer a memória de Nhá Chica", "Explorar a Cachoeira de Itaúna"],
       "travelProfiles": ["religiao", "natureza", "historia"],
       "idealStay": "fim-de-semana",
       "nearbyCityIds": ["caxambu", "sao-lourenco", "carrancas", "cruzilia"],
@@ -890,11 +890,11 @@
       "curiosidade": "Bueno Brandão ficou conhecido pelo conjunto de cachoeiras espalhadas por uma paisagem rural de serra.",
       "dicas": [
         "Pense em uma cidade de serras e muitas quedas d’água.",
-        "Cachoeira Machado e a paisagem de montanha apontam para Bueno Brandão."
+        "Cachoeira do Machado I e a paisagem de montanha apontam para Bueno Brandão."
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para percorrer uma paisagem rural de serra marcada por cachoeiras.",
-      "experiences": ["Visitar a Cachoeira Machado", "Contemplar a paisagem de montanha", "Caminhar pelo entorno da Igreja de Bueno Brandão"],
+      "experiences": ["Visitar a Cachoeira do Machado I", "Contemplar a paisagem de montanha", "Caminhar pelo entorno da Igreja de Bueno Brandão"],
       "travelProfiles": ["natureza", "aventura", "rural"],
       "idealStay": "fim-de-semana",
       "nearbyCityIds": ["goncalves", "extrema", "andradas", "monte-siao"],
@@ -1058,11 +1058,11 @@
       "curiosidade": "Itanhandu fica no corredor da Mantiqueira e combina memória de cidade pequena, igreja central e vistas amplas para a serra.",
       "dicas": [
         "Observe a Mantiqueira ao fundo e uma cidade pequena no caminho da serra.",
-        "Igreja de Nossa Senhora da Conceição e as montanhas de Itanhandu fecham a resposta."
+        "Igreja de Nossa Senhora da Conceição e a Mantiqueira ajudam a identificar Itanhandu."
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para ver a Mantiqueira de uma cidade pequena no caminho da serra, entre igreja e vistas amplas.",
-      "experiences": ["Visitar a Paróquia de Nossa Senhora da Conceição", "Contemplar a vista para a Mantiqueira", "Caminhar pela cidade pequena"],
+      "experiences": ["Visitar a Paróquia de Nossa Senhora da Conceição", "Contemplar a vista para a Mantiqueira", "Caminhar pelo centro de Itanhandu"],
       "travelProfiles": ["montanha", "cultura", "natureza"],
       "idealStay": "um-dia",
       "nearbyCityIds": ["itamonte", "passa-quatro", "cristina", "carmo-de-minas"],
@@ -1147,7 +1147,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para descobrir a porcelana artesanal azul e branca e a tradição de tricô do Sul de Minas.",
-      "experiences": ["Conhecer a cerâmica artesanal de Monte Sião", "Observar a produção de porcelana azul e branca", "Caminhar pela vista urbana de Monte Sião"],
+      "experiences": ["Conhecer a cerâmica artesanal de Monte Sião", "Observar a produção de porcelana azul e branca", "Caminhar pelo centro de Monte Sião"],
       "travelProfiles": ["artesanato", "cultura", "familia"],
       "idealStay": "um-dia",
       "nearbyCityIds": ["andradas", "pocos-de-caldas", "bueno-brandao", "ouro-fino"],
@@ -1400,7 +1400,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para provar a tradição do pé de moleque e conhecer a festa que transformou o doce em identidade local.",
-      "experiences": ["Conhecer a tradição da Festa do Maior Pé de Moleque", "Visitar a Igreja Matriz Santa Isabel e São Benedito", "Experimentar o pé de moleque local"],
+      "experiences": ["Conhecer a tradição da Festa do Maior Pé de Moleque", "Visitar a Igreja Matriz de Santa Isabel", "Experimentar o pé de moleque local"],
       "travelProfiles": ["gastronomia", "cultura", "familia"],
       "idealStay": "bate-volta",
       "nearbyCityIds": ["itajuba", "brazopolis", "santa-rita-do-sapucai", "pirangucu"],
@@ -1487,7 +1487,7 @@
         "Antiga sede inundada, Lago de Furnas e Parque do Paredão apontam para Guapé."
       ],
       "pergunta": "Onde é esse lugar?",
-      "reasonToVisit": "Para entender a memória da antiga sede e contemplar as águas de Furnas no Parque do Paredão.",
+      "reasonToVisit": "Para conhecer a memória da antiga sede, contemplar o Lago de Furnas e visitar as cachoeiras do Parque do Paredão.",
       "experiences": ["Conhecer a memória da antiga Guapé", "Visitar o Parque Ecológico do Paredão", "Contemplar o Lago de Furnas"],
       "travelProfiles": ["historia", "natureza", "aventura"],
       "idealStay": "fim-de-semana",
@@ -1526,11 +1526,11 @@
       "curiosidade": "Cambuquira cresceu em torno de suas águas minerais e preserva no centro o Parque das Águas e um pequeno teatro histórico.",
       "dicas": [
         "Pense em uma estância hidromineral menor do Circuito das Águas.",
-        "Theatro Municipal e Fonte Roxo Rodrigues no Parque das Águas apontam para Cambuquira."
+        "Teatro e Fonte Roxo Rodrigues no Parque das Águas apontam para Cambuquira."
       ],
       "pergunta": "Onde é esse lugar?",
-      "reasonToVisit": "Para viver uma estância hidromineral menor entre fontes, parque e teatro histórico.",
-      "experiences": ["Visitar o Theatro Municipal de Cambuquira", "Conhecer a Fonte Roxo Rodrigues", "Passear pelo Parque das Águas"],
+      "reasonToVisit": "Para conhecer uma estância hidromineral entre fontes, parque e teatro.",
+      "experiences": ["Conhecer o teatro no centro de Cambuquira", "Conhecer a Fonte Roxo Rodrigues", "Passear pelo Parque das Águas"],
       "travelProfiles": ["aguas", "cultura", "historia"],
       "idealStay": "um-dia",
       "nearbyCityIds": ["lambari", "campanha", "caxambu", "sao-lourenco"],
@@ -1566,7 +1566,7 @@
         "cruzilia"
       ],
       "indiceCorreto": 2,
-      "curiosidade": "Carrancas combina caminhos antigos com poços e quedas d’água, incluindo o Complexo da Zilda e sua igreja matriz histórica.",
+      "curiosidade": "Carrancas reúne poços e quedas d’água no Complexo da Zilda, além da histórica Igreja Matriz de Nossa Senhora da Conceição.",
       "dicas": [
         "Procure uma cidade pequena conhecida por complexos de cachoeiras e formações rochosas.",
         "Complexo da Zilda e Igreja Matriz de Nossa Senhora da Conceição apontam para Carrancas."
@@ -1615,7 +1615,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para juntar queijos da Mantiqueira, cinema de praça e a memória do cavalo Mangalarga Marchador.",
-      "experiences": ["Conhecer o Cine Vitória", "Visitar o museu do Mangalarga Marchador na Fazenda Traituba", "Provar os queijos da Mantiqueira"],
+      "experiences": ["Conhecer o Cine Vitória", "Visitar o Museu Nacional do Cavalo Mangalarga Marchador no centro de Cruzília", "Provar os queijos da Mantiqueira"],
       "travelProfiles": ["gastronomia", "cultura", "rural"],
       "idealStay": "fim-de-semana",
       "nearbyCityIds": ["baependi", "caxambu", "sao-lourenco", "carrancas"],
@@ -1741,7 +1741,7 @@
         "O Avião Monumento e a torre da Matriz apontam para Paraguaçu."
       ],
       "pergunta": "Onde é esse lugar?",
-      "reasonToVisit": "Para conhecer a cafeicultura local por meio do Avião Monumento e da torre da Matriz.",
+      "reasonToVisit": "Para conhecer o Avião Monumento, a Igreja Matriz e a memória da cafeicultura local.",
       "experiences": ["Ver o Avião Monumento", "Visitar a Igreja Matriz de Paraguaçu", "Conhecer a memória da cafeicultura"],
       "travelProfiles": ["cafe", "cultura", "historia"],
       "idealStay": "bate-volta",
@@ -1785,7 +1785,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para descobrir a Capital Nacional do Polvilho entre a vista do Cruzeiro e a produção local.",
-      "experiences": ["Contemplar a Vista do Cruzeiro", "Conhecer o polvilho Caribé", "Observar a paisagem da Serra da Mantiqueira"],
+      "experiences": ["Contemplar a Vista do Cruzeiro", "Conhecer a tradição da produção de polvilho", "Observar a paisagem da Serra da Mantiqueira"],
       "travelProfiles": ["gastronomia", "rural", "montanha"],
       "idealStay": "bate-volta",
       "nearbyCityIds": ["santa-rita-do-sapucai", "pouso-alegre", "piranguinho", "brazopolis"],
@@ -1871,7 +1871,7 @@
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para conhecer as Serras Verdes do Sul de Minas e a identidade dos morangos de Bom Repouso.",
-      "experiences": ["Contemplar a paisagem das Serras Verdes", "Conhecer a produção de morangos", "Visitar a Igreja de Nossa Senhora das Graças"],
+      "experiences": ["Contemplar a paisagem das Serras Verdes", "Conhecer a produção de morangos", "Conhecer o Santuário de Nossa Senhora das Graças"],
       "travelProfiles": ["rural", "gastronomia", "montanha"],
       "idealStay": "fim-de-semana",
       "nearbyCityIds": ["goncalves", "camanducaia", "bueno-brandao", "cambuquira"],
@@ -2121,7 +2121,7 @@
       "curiosidade": "As torres da antiga cerâmica lembram a fábrica que produzia telhas francesas na década de 1940, quando o lugar ainda era distrito de Bom Jardim de Minas.",
       "dicas": [
         "Pense em um pequeno município do Sul de Minas cuja história cresceu ao redor dos trilhos e de atividades produtivas locais.",
-        "A antiga estação ferroviária e as torres da Cerâmica Nossa Senhora Aparecida são as pistas mais específicas desta rodada."
+        "O cruzamento ferroviário e as torres da antiga Cerâmica Nossa Senhora Aparecida são as pistas mais específicas desta rodada."
       ],
       "pergunta": "Onde é esse lugar?",
       "reasonToVisit": "Para conhecer a memória ferroviária e as torres da antiga cerâmica que marcou a produção local.",
