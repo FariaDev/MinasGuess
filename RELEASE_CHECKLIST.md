@@ -30,7 +30,7 @@ continuam abertos até validação em aparelhos reais.
 
 ```bash
 npm run qa:local
-VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release
+VITE_SITE_URL=https://minasguess.com.br npm run build:release
 ```
 
 Confirme no `dist/client/index.html` que canonical, `og:url`, as imagens
@@ -89,25 +89,25 @@ indica que esse teste foi realizado.
 
 ## Hospedagem
 
-Preview atual (Worker Cloudflare **`minasguess-web`**):
+Produção (Worker Cloudflare **`minasguess-web`**):
 
-- URL: https://minasguess-web.lucasfaria947.workers.dev
+- URL oficial: https://minasguess.com.br
+- Hostname legado: https://minasguess-web.lucasfaria947.workers.dev (301 para a origem oficial, preservando caminho e query)
 - Build de release:
-  `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release`
+  `VITE_SITE_URL=https://minasguess.com.br npm run build:release`
 - Deploy: `npx wrangler deploy --config dist/server/wrangler.json`
 
 Checklist:
 
-- [x] preview HTTPS no ar (workers.dev); domínio customizado ainda opcional
-- [x] `VITE_SITE_URL` do HTML publicado bate com a origem workers.dev
+- [ ] domínio customizado HTTPS no ar; workers.dev preservado como redirecionamento
+- [ ] `VITE_SITE_URL` do HTML publicado bate com `https://minasguess.com.br`
       (canonical / og:url / og:image absolutos)
 - [x] fallback de SPA serve `index.html` para deep-links (`?screen=…`)
 - [x] tipos MIME de AVIF, WebP, MP3, JS, PNG e HTML razoáveis no preview
 - [x] `index.html` com cache curto / revalidate (`max-age=0, must-revalidate`)
 - [x] headers de cache por prefixo servidos pelo `worker/index.ts`
 - [ ] preview social conferido em uma ferramenta de Open Graph
-- [ ] `robots.txt` / `sitemap.xml` / JSON-LD revisados se houver troca de
-      domínio (três arquivos citam a origem workers.dev)
+- [ ] `robots.txt` / `sitemap.xml` / JSON-LD publicados com a origem oficial
 - [ ] beta observada com 5–8 pessoas antes de mudanças visuais
 - [ ] autoria/licença dos assets em `public/result-journey/` confirmada e
       registrada conforme o README desse diretório

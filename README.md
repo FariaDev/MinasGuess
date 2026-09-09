@@ -11,8 +11,7 @@ pipeline editorial deste projeto.
 
 ## Jogar
 
-- **Preview público (Worker Cloudflare):**  
-  [https://minasguess-web.lucasfaria947.workers.dev](https://minasguess-web.lucasfaria947.workers.dev)
+- **Aplicação oficial:** [https://minasguess.com.br](https://minasguess.com.br)
 - Progresso (ranking, Passaporte, Fetimons, conquistas e segredos) fica só no
   **localStorage** do navegador. Não há contas, backend nem ranking global.
 
@@ -146,7 +145,7 @@ npx playwright install chromium firefox webkit
 | --- | --- |
 | Servidor local | `npm run dev` |
 | Build de produção local | `npm run build` |
-| Build de release (canonical/OG absolutos) | `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release` |
+| Build de release (canonical/OG absolutos) | `VITE_SITE_URL=https://minasguess.com.br npm run build:release` |
 | TypeScript estrito | `npm run typecheck` |
 | Budget de bundle | `npm run budget` |
 | Budget de bytes da Home | `npm run network:check` |
@@ -219,11 +218,13 @@ exige um resultado real associado à aba; sem snapshot válido, volta à Home.
 ## Deploy (Cloudflare Worker)
 
 Worker: **`minasguess-web`**  
-URL atual: **https://minasguess-web.lucasfaria947.workers.dev**
+URL oficial: **https://minasguess.com.br**
+
+Hostname legado: **https://minasguess-web.lucasfaria947.workers.dev** (redireciona permanentemente, preservando caminho e query)
 
 ```bash
 # 1) Build com metadados absolutos (OG / canonical)
-VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release
+VITE_SITE_URL=https://minasguess.com.br npm run build:release
 
 # 2) Publicar assets + worker (config gerada em dist/server/)
 npx wrangler deploy --config dist/server/wrangler.json

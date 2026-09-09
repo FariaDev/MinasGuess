@@ -67,7 +67,7 @@ O que ainda precisa ser validado é o negócio: percepção de usuários externo
 
 Usar somente a versão oficial:
 
-<https://minasguess-web.lucasfaria947.workers.dev/>
+<https://minasguess.com.br/>
 
 Antes da banca:
 
