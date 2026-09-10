@@ -18,10 +18,15 @@ const CACHE_RULES: readonly CacheRule[] = [
 
 const ANALYTICS_PLACEHOLDER = '@@CF_ANALYTICS_TOKEN@@'
 const ANALYTICS_TAG_PATTERN = /<script[^>]*data-cf-beacon[^>]*><\/script>\s*/i
+const LEGACY_HOSTNAME = 'minasguess-web.lucasfaria947.workers.dev'
+const CANONICAL_ORIGIN = 'https://minasguess.com.br'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.hostname === LEGACY_HOSTNAME) {
+      return Response.redirect(`${CANONICAL_ORIGIN}${url.pathname}${url.search}`, 301)
+    }
     const assetResponse = await env.ASSETS.fetch(request)
     const response = new Response(assetResponse.body, assetResponse)
     applySecurityHeaders(response.headers)

@@ -163,8 +163,9 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - CI: `validate.yml` roda o qa completo incluindo o budget de bundle
   (`npm run budget`); `lighthouse.yml` é informativo (não bloqueia merge).
 - SEO estático: `public/robots.txt`, `public/sitemap.xml` e JSON-LD no
-  `index.html` apontam para a origem workers.dev atual; trocar nos três pontos
-  em caso de domínio próprio.
+  `index.html` apontam para `https://minasguess.com.br`. O hostname legado
+  workers.dev permanece disponível somente para o redirecionamento permanente
+  implementado no Worker.
 
 ### Já rejeitado — não reabrir
 
