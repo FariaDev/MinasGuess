@@ -333,3 +333,32 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   `offline:check` mediu 1,76 MB restrito; o pior caso ficou em 1,93 MB.
 - Os commits `47ebe55` e `f238a4a` já estavam em `main` por bypass do
   ruleset; esta correção segue por branch e PR. Sem publicação nesta etapa.
+
+## Registro 2026-09-21 — Responsividade mobile autorizada
+
+- Curiosidade da foto no Quiz: o texto completo fica acessível por rolagem
+  dentro do balão (`max-block-size` por breakpoint) em vez de line-clamp;
+  foco teclado, `role="region"` com nome acessível e pista de gradiente só
+  existem quando há overflow, e a pista some ao chegar ao fim
+  (`CuriosityNote` em `Quiz.tsx`, CSS em `QuizDecision`/`QuizOverlays`).
+  O balão tem `pointer-events:none` para o toque alcançar a foto; somente
+  a janela rolável volta a `pointer-events:auto`, e o overflow usa
+  propriedades físicas (`overflow-y`/`overscroll-behavior-y`) por
+  compatibilidade com Safari/Android antigos. Gestos reais cobertos por
+  E2E dedicado (`quiz-curiosity-scroll.spec.ts`): roda, teclado e toque
+  via CDP chegam ao fim, a pista some e nada dispara ampliar imagem ou
+  avança a rodada.
+- Alvos de toque em 44 px (`--size-touch-min`): botão de planejar do
+  Carimbo, link "Planejar visita" da passagem (override de 36 px removido)
+  e link de portal do Caderno.
+- Dica da jornada: fonte mínima no mobile sobe de 0,58 rem para 0,75 rem
+  com quebra segura (sem nowrap), sem estourar o rodapé ou o pular.
+- Auditoria de 7 viewports confirmou ausência de overflow horizontal em
+  Home, Modos e setups reais ("Montar disputa"/"Montar rota"). O suposto
+  corte da Coleção em 667×375 e de `.stampMeta` em 320 era falso positivo
+  de medição: a foto do carimbo é fundo escurecido por design e as metas
+  não transbordam (verificação em DOM). Nenhuma mudança nesses pontos.
+- Validação local: content/audio, build+SW, lint, 455 unitários, budget
+  (496,9 kB), E2E mobile/landscape/a11y/cross-browser/coleção, incluindo o
+  spec de gestos da curiosidade. Evidências e scripts de auditoria ficam
+  fora do repositório; sem publicação.

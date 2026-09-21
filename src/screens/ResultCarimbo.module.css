@@ -387,7 +387,7 @@
 
 .travelPlanButton {
   flex: 0 0 auto;
-  min-height: 42px;
+  min-height: var(--size-touch-min);
   padding: 0.42rem 0.7rem;
   border: 2px solid var(--ink);
   border-radius: 999px;

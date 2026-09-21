@@ -318,7 +318,6 @@
   .arrival h2 > small { font-size: clamp(1.45rem, 7vw, 2rem); }
   .reason { max-width: 31rem; font-size: 1rem; }
   .planning { display: grid; gap: 0.35rem; }
-  .planning > a { min-height: 36px; }
   .route { width: 100%; margin-block-start: 0.35rem; }
   .routeMarker { width: 2.25rem; height: 2.25rem; }
   .transitionFooter { align-items: start; }

@@ -354,11 +354,7 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
         >
           Ampliar imagem
         </button>
-        {feedbackState && !answerSettling ? <div className={styles.photoCuriosity} data-testid="quiz-photo-note">
-          <CuriositySpeech className={styles.photoCuriositySpeech} mascotSide="end" tone={feedbackKind ?? 'note'}>
-            <span data-note={city.curiosity}>{city.curiosity}</span>
-          </CuriositySpeech>
-        </div> : null}
+        {feedbackState && !answerSettling ? <CuriosityNote curiosity={city.curiosity} tone={feedbackKind} /> : null}
       </ClueFrame>
 
       <section
@@ -504,6 +500,56 @@ export function Quiz({ content, state, tourismPrototype = null, travelIntent = {
       onComplete={finishTourismTransition}
     /> : null}
   </section>
+}
+
+/**
+ * Curiosidade da foto no Quiz: o balão mantém o enquadramento atual (mesma
+ * altura, ancorado na borda inferior), e o texto completo fica acessível por
+ * rolagem quando excede a janela do balão. O foco teclado, o nome acessível e
+ * a pista de rolagem só existem quando há overflow. Escopo do Quiz: outros
+ * usos de CuriositySpeech (nenhum hoje) não recebem este comportamento.
+ */
+function CuriosityNote({ curiosity, tone }: Readonly<{ curiosity: string; tone: 'correct' | 'wrong' | 'timeout' | null }>) {
+  const textRef = useRef<HTMLSpanElement>(null)
+  const [overflowing, setOverflowing] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
+
+  const sync = useCallback(() => {
+    const el = textRef.current
+    if (!el) return
+    const overflows = el.scrollHeight > el.clientHeight + 2
+    setOverflowing(overflows)
+    setAtEnd(overflows && el.scrollTop + el.clientHeight >= el.scrollHeight - 2)
+  }, [])
+
+  useEffect(() => {
+    sync()
+    const el = textRef.current
+    if (!el || typeof ResizeObserver !== 'function') return undefined
+    const observer = new ResizeObserver(sync)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [sync, curiosity])
+
+  return <div
+    className={styles.photoCuriosity}
+    data-testid="quiz-photo-note"
+    data-scrollable={overflowing ? 'true' : undefined}
+    data-at-end={overflowing && atEnd ? 'true' : undefined}
+  >
+    <CuriositySpeech className={styles.photoCuriositySpeech} mascotSide="end" tone={tone ?? 'note'}>
+      <span
+        ref={textRef}
+        data-note={curiosity}
+        className={styles.photoCuriosityText}
+        tabIndex={overflowing ? 0 : undefined}
+        role={overflowing ? 'region' : undefined}
+        aria-label={overflowing ? 'Texto completo da curiosidade. Role com as setas ou o toque.' : undefined}
+        onScroll={sync}
+        onFocus={sync}
+      >{curiosity}</span>
+    </CuriositySpeech>
+  </div>
 }
 
 function formatCountdown(milliseconds: number): string {
