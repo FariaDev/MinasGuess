@@ -215,7 +215,10 @@
   }
   .photoCuriositySpeech :global(p) {
     font-size: 0.95rem;
-    -webkit-line-clamp: 4;
+  }
+
+  .photoCuriosity .photoCuriosityText {
+    max-block-size: 5.4em;
   }
 
   .decisionCard {

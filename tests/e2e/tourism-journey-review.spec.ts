@@ -97,7 +97,7 @@ test('uses tourism as a responsive transition between rounds and keeps planning 
   await expect(notebook.getByRole('link', { name: /Planejar no portal oficial/i })).toBeVisible()
 })
 
-test('expands the map behind the final Pablo journey overview', async ({ page }, testInfo) => {
+test('keeps one continuous map behind the final Pablo journey overview', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'The full animated review runs once in Chromium.')
   test.setTimeout(90_000)
 
@@ -133,9 +133,14 @@ test('expands the map behind the final Pablo journey overview', async ({ page },
     await viewport.click({ force: true })
     await expect(journey).toHaveAttribute('data-journey-stage', 'overview', { timeout: 15_000 })
 
-    const backdrop = page.getByTestId('journey-map-backdrop')
-    await expect(backdrop).toHaveCSS('opacity', '1')
-    expect(await backdrop.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain('mapa-sul-minas.avif')
+    // O mapa existe uma única vez, em coordenadas do mundo (.world). A cópia
+    // fixa no viewport (.mapBackdrop) foi removida: ela rendia o mesmo mapa em
+    // outra escala/offset e criava a emenda com rio duplicado no overview.
+    await expect(page.getByTestId('journey-map-backdrop')).toHaveCount(0)
+    const worldImage = await page.getByTestId('journey-world').evaluate((element) => getComputedStyle(element).backgroundImage)
+    expect(worldImage).toContain('mapa-sul-minas.avif')
+    // Um único bloco image-set (avif/webp/png) — nenhuma segunda cópia do mapa.
+    expect(worldImage.match(/image-set\(/g)).toHaveLength(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
     const skipSize = await page.getByTestId('journey-skip').evaluate((button) => button.getBoundingClientRect().toJSON())
     expect(skipSize.width).toBeGreaterThanOrEqual(44)

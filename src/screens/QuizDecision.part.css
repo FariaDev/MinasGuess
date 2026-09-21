@@ -361,19 +361,61 @@
   transform: translateY(-0.35rem);
 }
 
-.photoCuriositySpeech :global(strong) {
-  font-size: 0.78rem;
-  letter-spacing: 0.07em;
-}
-
 .photoCuriositySpeech :global(p) {
   font-size: clamp(0.95rem, 1.6vw, 1.1rem);
   line-height: 1.35;
   font-weight: 700;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  overflow: hidden;
+  position: relative;
+}
+
+/* Texto completo da curiosidade: a janela do balão rola (mesma altura de
+   hoje, ancorada na foto) em vez de truncar; sem overflow não há barra nem
+   foco. O estado data-scrollable é aplicado pelo CuriosityNote do Quiz.
+   Propriedades físicas (overflow-y/overscroll-behavior-y): o texto é
+   horizontal e Safari/Android antigos não suportam overflow-block. */
+.photoCuriosityText {
+  display: block;
+  max-block-size: 6.75em;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--quiz-ink) 30%, transparent) transparent;
+}
+
+/* O pai tem pointer-events:none para o toque atravessar até a foto; só a
+   janela rolável volta a receber roda/toque/arrasto, mantendo o resto do
+   balão transparente a cliques. */
+.photoCuriosity[data-scrollable='true'] .photoCuriosityText {
+  pointer-events: auto;
+}
+
+.photoCuriosity :global([data-note]):focus-visible {
+  outline: 3px solid var(--quiz-clay);
+  outline-offset: -3px;
+}
+
+/* Pista de rolagem: gradiente discreto no rodapé do balão; some ao chegar ao fim. */
+.photoCuriosity[data-scrollable='true'] .photoCuriositySpeech :global(p)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 1.15rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklch, var(--color-papel) 92%, var(--color-latao)) 10%,
+    transparent 96%
+  );
+}
+
+.photoCuriosity[data-at-end='true'] .photoCuriositySpeech :global(p)::after {
+  content: none;
+}
+
+.photoCuriositySpeech :global(strong) {
+  font-size: 0.78rem;
+  letter-spacing: 0.07em;
 }
 
 @media (min-width: 62rem) {
@@ -399,7 +441,10 @@
 
   .photoCuriositySpeech :global(p) {
     font-size: clamp(1rem, 1.35vw, 1.15rem);
-    -webkit-line-clamp: 6;
+  }
+
+  .photoCuriosity .photoCuriosityText {
+    max-block-size: 8.1em;
   }
 }
 

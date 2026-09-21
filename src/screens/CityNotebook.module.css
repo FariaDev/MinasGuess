@@ -251,7 +251,7 @@
 .planningLink {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--size-touch-min);
   color: var(--color-barro);
   font-size: 0.84rem;
   font-weight: 900;

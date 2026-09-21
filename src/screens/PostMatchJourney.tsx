@@ -39,6 +39,7 @@ type RouteProgressRefs = Readonly<{
 const CURVES = buildJourneyCurves()
 const CAMERA_TRANSITIONS = buildJourneyCameraTransitions()
 const MAX_REVEAL_BITMAP_DIMENSION = 2_048
+const REVEAL_BRUSH_SIZE = 256
 const JOURNEY_ATTENTION_DELAY_MS = 1_500
 const JOURNEY_ATTENTION_CYCLE_MS = 840
 export function PostMatchJourney({ model, onContinue, overviewHoldMs = POST_MATCH_TIMING.overviewMs }: Readonly<{
@@ -189,7 +190,6 @@ export function PostMatchJourney({ model, onContinue, overviewHoldMs = POST_MATC
         isCurrent,
         reveal,
         camera,
-        viewportRef,
         missedListRef,
         finishToResult,
         routeProgress: { segments: routeSegmentsRef, knots: routeKnotsRef },
@@ -251,7 +251,6 @@ export function PostMatchJourney({ model, onContinue, overviewHoldMs = POST_MATC
       onPointerDown={handleJourneyPointerDown}
       onKeyDown={handleJourneyKeyDown}
     >
-      <div className={styles.mapBackdrop} data-testid="journey-map-backdrop" aria-hidden="true" />
       <div
         className={styles.world}
         data-testid="journey-world"
@@ -340,6 +339,28 @@ export function PostMatchJourney({ model, onContinue, overviewHoldMs = POST_MATC
   </section>
 }
 
+/**
+ * Bakes the soft erase brush once: a radial alpha profile on an offscreen
+ * canvas. The per-frame erase becomes one scaled `drawImage` under
+ * `destination-out` instead of allocating a `createRadialGradient` and filling
+ * a path on every frame.
+ */
+function createRevealBrush(): HTMLCanvasElement | null {
+  const brush = document.createElement('canvas')
+  brush.width = REVEAL_BRUSH_SIZE
+  brush.height = REVEAL_BRUSH_SIZE
+  const context = brush.getContext('2d')
+  if (!context) return null
+  const radius = REVEAL_BRUSH_SIZE / 2
+  const gradient = context.createRadialGradient(radius, radius, 0, radius, radius, radius)
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 1)')
+  gradient.addColorStop(0.56, 'rgba(0, 0, 0, 0.82)')
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, REVEAL_BRUSH_SIZE, REVEAL_BRUSH_SIZE)
+  return brush
+}
+
 function createRevealController(canvas: HTMLCanvasElement): RevealController {
   const width = JOURNEY_WORLD.width
   const height = JOURNEY_WORLD.height
@@ -351,6 +372,8 @@ function createRevealController(canvas: HTMLCanvasElement): RevealController {
   if (!context) return { reset: () => undefined, clear: () => undefined, revealAt: () => undefined, revealCity: () => undefined, revealAllAt: () => undefined }
   context.scale(bitmapScale, bitmapScale)
 
+  let brush: HTMLCanvasElement | null = null
+  try { brush = createRevealBrush() } catch { brush = null }
   let lastPoint: JourneyPoint | null = null
   const clear = () => {
     context?.clearRect(0, 0, width, height)
@@ -369,6 +392,11 @@ function createRevealController(canvas: HTMLCanvasElement): RevealController {
   }
   const eraseSpot = (point: JourneyPoint, radius: number, intensity = 1) => {
     if (!context) return
+    if (brush) {
+      context.globalAlpha = Math.min(1, intensity)
+      context.drawImage(brush, point.x - radius, point.y - radius, radius * 2, radius * 2)
+      return
+    }
     const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius)
     gradient.addColorStop(0, `rgba(0, 0, 0, ${Math.min(1, intensity)})`)
     gradient.addColorStop(0.56, `rgba(0, 0, 0, ${Math.min(1, intensity * 0.82)})`)
@@ -415,6 +443,9 @@ function createRevealController(canvas: HTMLCanvasElement): RevealController {
     context.globalCompositeOperation = 'destination-out'
     eraseSpot({ x: width / 2, y: height / 2 }, Math.max(90, Math.hypot(width, height) * eased), 1)
     context.restore()
+    // O pincel tem alpha zero no raio externo, então o disco só apaga de fato o
+    // canvas inteiro muito depois de alcançar o canto; só o clear final garante
+    // o estado totalmente transparente.
     if (progress >= 1) clear()
   }
   return { reset, clear, revealAt, revealCity, revealAllAt }
@@ -424,7 +455,6 @@ async function playPresentation({
   isCurrent,
   reveal,
   camera,
-  viewportRef,
   missedListRef,
   finishToResult,
   routeProgress,
@@ -440,7 +470,6 @@ async function playPresentation({
   isCurrent: () => boolean
   reveal: RevealController
   camera: ReturnType<typeof useJourneyCamera>
-  viewportRef: ElementRef<HTMLDivElement>
   missedListRef: ElementRef<HTMLUListElement>
   finishToResult: () => void
   routeProgress: RouteProgressRefs
@@ -456,7 +485,7 @@ async function playPresentation({
   setStage('revealing')
   setVisiblePosts(1)
   reveal.reset()
-  camera.focus(focusPoint(0), focusZoomForPost(0, viewportRef), 0)
+  camera.focus(focusPoint(0), focusZoomForPost(0, camera), 0)
   setJourneyInteractionPhase(interaction, 'focused')
   setStatus('Primeiro post em foco · toque no mural para continuar.')
   if (!(await waitForJourneyAdvance(isCurrent, interaction.advanceResolverRef))) return
@@ -466,7 +495,7 @@ async function playPresentation({
     const curve = CURVES[index]!
     const transition = CAMERA_TRANSITIONS[index]!
     const startZoom = camera.getState().zoom
-    const endZoom = focusZoomForPost(index + 1, viewportRef)
+    const endZoom = focusZoomForPost(index + 1, camera)
     const travelZoom = routeCameraZoom(startZoom, endZoom)
     interaction.speedStateRef.current = createJourneySpeedState()
     interaction.setBoosted(false)
@@ -758,8 +787,7 @@ function focusPoint(index: number): JourneyPoint {
   return journeyPostCenter(layout)
 }
 
-function focusZoomForPost(index: number, viewportRef: ElementRef<HTMLDivElement>): number {
+function focusZoomForPost(index: number, camera: ReturnType<typeof useJourneyCamera>): number {
   const layout = JOURNEY_POST_LAYOUTS[index] ?? JOURNEY_POST_LAYOUTS[0]!
-  const viewport = viewportRef.current
-  return focusZoomForViewport({ width: viewport?.clientWidth ?? 0, height: viewport?.clientHeight ?? 0 }, layout)
+  return focusZoomForViewport(camera.getViewportSize(), layout)
 }
