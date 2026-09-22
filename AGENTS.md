@@ -374,7 +374,11 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   e `/brand/` sobe para 30 dias (`max-age=2592000`), o mínimo que o insight de
   cache ignora. Foto editorial substituída pode persistir até 30 dias no cache
   HTTP de quem já visitou; o cache do Service Worker continua versionado por
-  build.
+  build. As URLs de brand ganham `?v=6` (`BRAND_ASSET_VERSION` em
+  `src/brand/assets.ts`; sincronizar `index.html`, `public/site.webmanifest`
+  e `public/ai-catalog.json`) e o Service Worker casa o cache ignorando a
+  query, então arte de marca trocada pede bump da versão em vez de esperar o
+  TTL.
 - `public/llms.txt` e `public/ai-catalog.json` passam a existir de verdade: o
   fallback SPA devolvia HTML nos dois e o Lighthouse acusava schema ARD
   inválido e llms.txt sem título e sem links. O catálogo segue o schema ARD

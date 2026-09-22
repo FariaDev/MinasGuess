@@ -1,5 +1,5 @@
 import styles from './Brand.module.css'
-import { BRAND_NAVBAR_LOCKUP } from './assets'
+import { BRAND_NAVBAR_LOCKUP, brandAsset } from './assets'
 import { useNetworkPolicy } from '../app/network-policy'
 
 export function BrandWordmark({ className }: Readonly<{ className?: string }>) {
@@ -9,7 +9,7 @@ export function BrandWordmark({ className }: Readonly<{ className?: string }>) {
 }
 
 export function BrandMonogram({ className }: Readonly<{ className?: string }>) {
-  return <img aria-hidden="true" alt="" className={`${styles.monogram} ${className ?? ''}`} data-testid="brand-monogram" src="/brand/minasguess-monogram.svg" />
+  return <img aria-hidden="true" alt="" className={`${styles.monogram} ${className ?? ''}`} data-testid="brand-monogram" src={brandAsset('/brand/minasguess-monogram.svg')} />
 }
 
 export function BrandNavbarMark() {
