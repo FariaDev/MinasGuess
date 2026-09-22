@@ -55,6 +55,7 @@ export default {
     }
     const nonce = crypto.randomUUID().replaceAll('-', '')
     html = html.replace('<script type="application/ld+json">', `<script type="application/ld+json" nonce="${nonce}">`)
+    html = html.replace('<script id="minasguess-home-image-preload">', `<script id="minasguess-home-image-preload" nonce="${nonce}">`)
     const finalResponse = new Response(html, response)
     finalResponse.headers.set('Content-Security-Policy', [
       "default-src 'self'",
