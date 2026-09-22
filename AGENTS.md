@@ -375,8 +375,9 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   cache ignora. Foto editorial substituída pode persistir até 30 dias no cache
   HTTP de quem já visitou; o cache do Service Worker continua versionado por
   build. As URLs de brand ganham `?v=6` (`BRAND_ASSET_VERSION` em
-  `src/brand/assets.ts`; sincronizar `index.html`, `public/site.webmanifest`
-  e `public/ai-catalog.json`) e o Service Worker casa o cache ignorando a
+  `src/brand/assets.ts`; sincronizar `index.html`, `public/site.webmanifest`,
+  `public/ai-catalog.json` e `public/.well-known/ai-catalog.json`) e o
+  Service Worker casa o cache ignorando a
   query, então arte de marca trocada pede bump da versão em vez de esperar o
   TTL.
 - `public/llms.txt` e `public/ai-catalog.json` passam a existir de verdade: o
@@ -384,7 +385,9 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   inválido e llms.txt sem título e sem links. O catálogo segue o schema ARD
   (`specVersion` 1.0).
 - Os botões da galeria de rotas declaram o nome acessível igual ao texto
-  visível, sem vírgula, fechando o `label-content-name-mismatch`.
+  visível, sem vírgula. Isso **não** fechou o `label-content-name-mismatch`
+  em produção: o axe cola os textos de elementos phrasing sem espaço. O
+  fechamento real está no registro seguinte.
 - A geometria do "Improve image delivery" ficou de fora de propósito: o audit
   compara pixels intrínsecos com a caixa CSS (exige ~1×) enquanto o emulador
   usa DPR 1,75 e celulares reais 2–3× — corrigir significa embaçar as fotos.
@@ -394,3 +397,23 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 - Validação local: content/audio/brand/runtime checks, build+SW, lint, 455
   unitários, budget (496,9 kB), offline:budget (pior caso restrito 1,87 MB),
   network:check e offline:check aprovados. Sem publicação.
+
+## Registro 2026-09-22 — Fechamento de ard-schema e label-content-name-mismatch
+
+- `public/.well-known/ai-catalog.json` passa a publicar o mesmo catálogo ARD
+  da raiz: o audit `ard-schema` busca esse caminho e recebia o fallback SPA
+  (`Unexpected token '<'`). O teste E2E cobre os dois caminhos, o schema ARD
+  e a igualdade entre eles.
+- O `label-content-name-mismatch` exigiu um `<br>` sem caixa
+  (`.captionBreak { display: none }`) entre o nome e a cidade do cartão da
+  galeria: o `visibleVirtual` do axe cola textos de elementos phrasing sem
+  espaço (`ÁguasCaxambu`) e converte `br` em espaço, então a quebra faz o
+  texto visível casar com o nome acessível, sem efeito visual (bounding
+  boxes idênticos com e sem o `<br>`). O teste E2E roda a regra isolada,
+  como o Lighthouse — os sweeps WCAG existentes não a incluem.
+- Revisão independente: APPROVE, com os achados menores aplicados. Sem
+  mudança de imagem ou de visual; demais otimizações seguem fora desta
+  rodada.
+- Validação: 459 unitários, lint, build, e2e de catálogo/acessibilidade
+  (15) e visuais da galeria (45 em desktop+mobile) aprovados. Sem
+  publicação nesta etapa.

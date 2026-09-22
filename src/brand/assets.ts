@@ -1,8 +1,8 @@
 /**
  * Brand assets are served from long-lived cache, so every brand URL carries
  * this version. Bump it whenever any file under `public/brand/` is replaced
- * (keep `index.html`, `public/site.webmanifest` and `public/ai-catalog.json`
- * in sync).
+ * (keep `index.html`, `public/site.webmanifest`, `public/ai-catalog.json`
+ * and `public/.well-known/ai-catalog.json` in sync).
  */
 export const BRAND_ASSET_VERSION = '6'
 
