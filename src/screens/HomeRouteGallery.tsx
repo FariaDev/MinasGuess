@@ -83,6 +83,7 @@ export function HomeRouteGallery({
             <span className={styles.destinationCaption}>
               <span>
                 <strong>{route.label}</strong>
+                <br className={styles.captionBreak} />
                 <small>{item.featuredCity}</small>
               </span>
             </span>
