@@ -76,7 +76,10 @@ async function main() {
   const summary = evaluateBundleBudget(entryName, sizes)
   const entryGzipBytes = gzipSync(await readFile(join(assetsDir, entryName))).byteLength
   const initialCssNames = [...html.matchAll(/<link\b[^>]*href=["']\/assets\/([^"']+\.css)["'][^>]*>/gi)].map((match) => match[1])
-  const initialCssGzipBytes = (await Promise.all(initialCssNames.map(async (name) => gzipSync(await readFile(join(assetsDir, name))).byteLength))).reduce((sum, value) => sum + value, 0)
+  const linkedCssGzipBytes = (await Promise.all(initialCssNames.map(async (name) => gzipSync(await readFile(join(assetsDir, name))).byteLength))).reduce((sum, value) => sum + value, 0)
+  const inlineCss = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1] ?? '').join('\n')
+  const inlineCssGzipBytes = inlineCss ? gzipSync(inlineCss).byteLength : 0
+  const initialCssGzipBytes = linkedCssGzipBytes + inlineCssGzipBytes
   if (entryGzipBytes > BUNDLE_BUDGETS.entryGzip) summary.failures.push(`entry gzip ${entryGzipBytes} B exceeds budget ${BUNDLE_BUDGETS.entryGzip} B`)
   if (initialCssGzipBytes > BUNDLE_BUDGETS.initialCssGzip) summary.failures.push(`initial CSS gzip ${initialCssGzipBytes} B exceeds budget ${BUNDLE_BUDGETS.initialCssGzip} B`)
   console.log(`bundle-budget: entry ${entryName} ${(summary.entryBytes / 1024).toFixed(1)} kB raw / ${(entryGzipBytes / 1024).toFixed(1)} kB gzip · CSS ${(initialCssGzipBytes / 1024).toFixed(1)} kB gzip · ${chunkNames.length} chunks · total ${(summary.totalBytes / 1024).toFixed(1)} kB · largest ${summary.largestName} ${(summary.largestBytes / 1024).toFixed(1)} kB`)
