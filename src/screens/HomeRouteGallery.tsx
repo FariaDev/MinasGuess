@@ -70,7 +70,7 @@ export function HomeRouteGallery({
           ref={active ? activeDestinationRef : undefined}
         >
           <button
-            aria-label={`${route.label}, ${item.featuredCity}`}
+            aria-label={`${route.label} ${item.featuredCity}`}
             aria-pressed={active}
             className={styles.destination}
             data-testid={`home-route-gallery-${route.id}`}

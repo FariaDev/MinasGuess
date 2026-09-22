@@ -1,0 +1,13 @@
+# MinasGuess
+
+> Jogo de geografia e turismo sobre o Sul de Minas: observe fotografias reais, decifre pistas e descubra cidades mineiras e rotas turísticas reais.
+
+## Jogo
+
+- [Jogar agora](https://minasguess.com.br/?screen=modes): quatro modos de jogo a partir de fotografias reais de cidades do Sul de Minas.
+- [Coleção](https://minasguess.com.br/?screen=collection): carimbo das cidades descobertas, Fetimons, segredos e conquistas.
+
+## Sobre
+
+- [Início](https://minasguess.com.br/): manifesto do jogo e a galeria das cinco rotas turísticas.
+- [Créditos e fontes](https://minasguess.com.br/?screen=credits): autoria, títulos originais e licenças das fotografias usadas como pistas.

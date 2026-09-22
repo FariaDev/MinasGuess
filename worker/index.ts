@@ -9,11 +9,11 @@ type CacheRule = Readonly<{ prefix: string; value: string }>
 const CACHE_RULES: readonly CacheRule[] = [
   { prefix: '/assets/', value: 'public, max-age=31536000, immutable' },
   { prefix: '/fonts/', value: 'public, max-age=31536000, immutable' },
-  { prefix: '/content/images/', value: 'public, max-age=604800' },
-  { prefix: '/audio/', value: 'public, max-age=604800' },
-  { prefix: '/collectibles/', value: 'public, max-age=604800' },
-  { prefix: '/result-journey/', value: 'public, max-age=604800' },
-  { prefix: '/brand/', value: 'public, max-age=86400' },
+  { prefix: '/content/images/', value: 'public, max-age=2592000' },
+  { prefix: '/audio/', value: 'public, max-age=2592000' },
+  { prefix: '/collectibles/', value: 'public, max-age=2592000' },
+  { prefix: '/result-journey/', value: 'public, max-age=2592000' },
+  { prefix: '/brand/', value: 'public, max-age=2592000' },
 ]
 
 const ANALYTICS_PLACEHOLDER = '@@CF_ANALYTICS_TOKEN@@'

@@ -9,7 +9,7 @@ export const ROUTE_GALLERY_ASSET_IDS = new Set([
   'conceicao-dos-ouros-2',
   'capitolio-1',
 ])
-export const ROUTE_GALLERY_AVIF_QUALITY = 62
+export const ROUTE_GALLERY_AVIF_QUALITY = 46
 export const ROUTE_GALLERY_WEBP_QUALITY = 80
 export const FALLBACK_WIDTH = 960
 export const FALLBACK_QUALITY = 84

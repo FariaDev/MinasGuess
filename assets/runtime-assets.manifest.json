@@ -13,64 +13,64 @@
         "source": "public/brand/minasguess-navbar-512.webp",
         "output": "public/brand/minasguess-navbar-256.webp",
         "sourceSha256": "51200a0d83070d280b77c6e3faaafbde4d29e7dcab224592a1766e49d5194662",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "c06ae94060875af578936381cb0d667b2f1139c37f81050834fc0f9d226e6471"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "8e8cf2a2e1bede7080ec8562defd14539b12e42a24b46ae06798a2ecd6ad4dc8"
       },
       "mascot-festa-webp": {
         "source": "public/brand/mascote/festa.webp",
         "output": "public/brand/mascote/festa-256.webp",
         "sourceSha256": "8cd6c3d8ee0ffaab5467e84d5fc2cd9743083ce037058fe22c97669ce60325bc",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "a22b916c37afb8289fffbe2b27d69e0b7e1c80c2242dff1ab30cf7d4524d786d"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "a692ec803ca60d14cccb84c6203d320ee6ae84cedab6243d0ef171b55bf5eeaa"
       },
       "mascot-bussola-webp": {
         "source": "public/brand/mascote/bussola.webp",
         "output": "public/brand/mascote/bussola-256.webp",
         "sourceSha256": "85a9e5c3f8b8966616001d5ed0e5d0795086005fdf984ffe06d5cc911f06f13a",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "44c046d84438c9276c9f084fe94fbff90e60e2970b973abb4c6303ddc0f54248"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "6b69589389fa4ac08eaa70ae430733f64532f6f202a337c1383d2666a945123c"
       },
       "mascot-cafe-webp": {
         "source": "public/brand/mascote/cafe.webp",
         "output": "public/brand/mascote/cafe-256.webp",
         "sourceSha256": "c370d3c09361bce7bbbef242f76f4eebdd64ddd7460681cf87c49ca93bbb172f",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "a8b142bec7d967dda67f9f511304efeb6bec75f054060f4872aafdc4d4262ef1"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "a35b9d6311dff5fb6a339b34122e6558e3d0317b207826c32e3c0e199d1106a2"
       },
       "mascot-foco-webp": {
         "source": "public/brand/mascote/foco.webp",
         "output": "public/brand/mascote/foco-256.webp",
         "sourceSha256": "afd9faa55b10395f7e1a3cc8ed7892e753af3677cad9115323b603040b9bd247",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "00e46c26e98e2990af5ab9e920cff4c26a520fe1f23851826c98d5ebb1339a14"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "ceb931eb5d7d0cb8b1952e525a7c4d45e3595523f599b7b71219bbc158596512"
       },
       "mascot-onda-webp": {
         "source": "public/brand/mascote/onda.webp",
         "output": "public/brand/mascote/onda-256.webp",
         "sourceSha256": "f2247e19ba1d369fa335687eecdd6f1ed57e8376387b17d84b7b84f871c9277e",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "bcd7870f2159cea1332bb48afecd643850170ba0b3caf76cc30ec63a98970e39"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "6941fe596b11dc8dcc1d49faa1930966ddb8735e856b8d8d79d82166b465189d"
       },
       "mascot-triste-webp": {
         "source": "public/brand/mascote/triste.webp",
         "output": "public/brand/mascote/triste-256.webp",
         "sourceSha256": "386a28f99fd17f9198c8024a7874835ee144d449e3433c9e9e99ee16e1e854d8",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "a055130f30ba1bd4d39e6d33db4dcf98bbcca3e3e6bd67dd188d60f11b40df4e"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "cbfeab3f705546869e5ee70cb91e1b0ed256337eb00dfecd3b81ee06a6625578"
       },
       "mascot-corrida-webp": {
         "source": "public/brand/mascote/corrida.webp",
         "output": "public/brand/mascote/corrida-256.webp",
         "sourceSha256": "5fc361cdde1d2ab7b48acdfd9b02fb019c602adf7fa58ea3b8913f5d11a02ce5",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "e02da57f0c98118d4e9b64d31d962076e9abc480ea725383fdf21ffa00da4c96"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "da6cad48b2c614f0bc788511823640fdd0704f9327ddbff8dc056497eaef0b37"
       },
       "mascot-canto-webp": {
         "source": "public/brand/mascote/canto.webp",
         "output": "public/brand/mascote/canto-256.webp",
         "sourceSha256": "2cee9cf033602c43e0e52e6bb68eb0dc3085be80fd36fcd5eb41f513173d74b3",
-        "optionsSha256": "4c9925cd3ccd003fed16c50505a01d48707d6adeae27efa88c6684f84be3b40b",
-        "outputSha256": "b2781b5758548397b0d2688afc7c6b6ab3dfbabcf128255db5217813e3866088"
+        "optionsSha256": "112e0c4ffd2d735bd45d47acb335a3b16e5d2698a23c5cfbb9acf145db9d1849",
+        "outputSha256": "0af18a2964e940fe8ebd88012b657f0dbd43aa1407a7c6269e18084fba807cb4"
       },
       "mascot-festa-png": {
         "source": "public/brand/mascote/festa.png",

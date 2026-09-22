@@ -1,0 +1,23 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "MinasGuess",
+    "documentationUrl": "https://minasguess.com.br/llms.txt",
+    "logoUrl": "https://minasguess.com.br/brand/icon-512.png?v=6"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:minasguess.com.br:site:llms-txt",
+      "displayName": "Guia do MinasGuess para agentes",
+      "type": "text/markdown",
+      "url": "https://minasguess.com.br/llms.txt",
+      "description": "Guia em português sobre o MinasGuess: o jogo de geografia, seus modos, as cidades mineiras e as rotas turísticas do Sul de Minas.",
+      "tags": ["turismo", "geografia", "educacao", "jogo", "sul-de-minas"],
+      "representativeQueries": [
+        "O que é o MinasGuess?",
+        "Quais cidades do Sul de Minas aparecem no MinasGuess?",
+        "Quais rotas turísticas o MinasGuess apresenta?"
+      ]
+    }
+  ]
+}
