@@ -394,3 +394,26 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 - Validação local: content/audio/brand/runtime checks, build+SW, lint, 455
   unitários, budget (496,9 kB), offline:budget (pior caso restrito 1,87 MB),
   network:check e offline:check aprovados. Sem publicação.
+
+## Registro 2026-09-22 — Publicação e PageSpeed pós-deploy
+
+- Commit `fc7b7ca` publicado no Worker `minasguess-web`; Version ID
+  `4b21ef4c-e4c4-4c42-86f8-e8e21488d6a5`. Gate local completo (`qa:local`):
+  459 unitários e 297 E2E aprovados (140 skips previstos). Produção conferida:
+  canonical/OG absolutos, CSP por nonce em GET, 301 do hostname legado com
+  caminho+query, caches 30 dias/immutable, `llms.txt` e `ai-catalog.json`
+  reais, brand `?v=6`, SW/manifesto iguais aos artefatos locais, SW ativo e
+  segunda visita funcionando offline pelo shell em cache.
+- PageSpeed: performance **0,97 mobile / 1,00 desktop** (antes 0,91/1,00);
+  FCP 1,8 s e LCP 2,2 s no mobile (antes 2,3 s/3,1 s). Render-blocking,
+  LCP discovery e llms-txt passam; cache caiu para 4 kB (só o beacon do
+  Cloudflare); agentic-browsing subiu para 0,75.
+- Pendências confirmadas em produção: (1) `ard-schema` ainda falha porque o
+  audit busca `/.well-known/ai-catalog.json`, que responde o fallback SPA —
+  publicar o catálogo também nesse caminho; (2) `label-content-name-mismatch`
+  persiste nos botões da galeria: o DOM junta `strong`/`small` sem espaço
+  ("ÁguasCaxambu") enquanto o `aria-label` carrega espaço — inserir um espaço
+  de texto entre os dois nós resolve sem mudança visual; (3) geometria do
+  image delivery e residuais de JS/beacon seguem como registrado acima.
+  Playtest em aparelhos reais, preview social e o restante dos itens manuais
+  do `RELEASE_CHECKLIST.md` continuam abertos.
