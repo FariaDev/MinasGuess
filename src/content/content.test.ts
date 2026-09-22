@@ -109,9 +109,9 @@ describe('generated MinasGuess content', () => {
     expect(requiresAssetRegeneration(true, false)).toBe(false)
   })
 
-  it('keeps Home gallery AVIF quality and compresses only 480px gameplay photos', () => {
-    expect(avifQualityFor('caxambu-1', 480)).toBe(62)
-    expect(avifQualityFor('caxambu-1', 720)).toBe(62)
+  it('encodes Home gallery AVIF at the delivery budget and compresses only 480px gameplay photos', () => {
+    expect(avifQualityFor('caxambu-1', 480)).toBe(46)
+    expect(avifQualityFor('caxambu-1', 720)).toBe(46)
     expect(avifQualityFor('lambari-2', 480)).toBe(48)
     expect(avifQualityFor('lambari-2', 720)).toBe(55)
   })

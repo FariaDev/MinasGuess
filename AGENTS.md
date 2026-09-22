@@ -362,3 +362,31 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   (496,9 kB), E2E mobile/landscape/a11y/cross-browser/coleção, incluindo o
   spec de gestos da curiosidade. Evidências e scripts de auditoria ficam
   fora do repositório; sem publicação.
+
+## Registro 2026-09-22 — Pontos do PageSpeed além do caminho crítico
+
+- Compressão de imagem passou a respeitar o teto do Lighthouse
+  (bytes ≤ pixels/6): as fotos da galeria da Home saem de AVIF qualidade 62
+  para 46 em todas as larguras, e os derivados WebP de brand reencodam com
+  qualidade 78 e effort 6. As fotos de jogo mantêm 48/55. A política fica
+  fixada em `src/content/content.test.ts`.
+- Cache de `/content/images/`, `/audio/`, `/collectibles/`, `/result-journey/`
+  e `/brand/` sobe para 30 dias (`max-age=2592000`), o mínimo que o insight de
+  cache ignora. Foto editorial substituída pode persistir até 30 dias no cache
+  HTTP de quem já visitou; o cache do Service Worker continua versionado por
+  build.
+- `public/llms.txt` e `public/ai-catalog.json` passam a existir de verdade: o
+  fallback SPA devolvia HTML nos dois e o Lighthouse acusava schema ARD
+  inválido e llms.txt sem título e sem links. O catálogo segue o schema ARD
+  (`specVersion` 1.0).
+- Os botões da galeria de rotas declaram o nome acessível igual ao texto
+  visível, sem vírgula, fechando o `label-content-name-mismatch`.
+- A geometria do "Improve image delivery" ficou de fora de propósito: o audit
+  compara pixels intrínsecos com a caixa CSS (exige ~1×) enquanto o emulador
+  usa DPR 1,75 e celulares reais 2–3× — corrigir significa embaçar as fotos.
+  As fichas estreitas da galeria (crop de 37% da foto) também não passam sem
+  cair para qualidade ~q30. Opções ficam com o owner: seleção por
+  `min-resolution: 2dppx`, ou aceitar o resíduo.
+- Validação local: content/audio/brand/runtime checks, build+SW, lint, 455
+  unitários, budget (496,9 kB), offline:budget (pior caso restrito 1,87 MB),
+  network:check e offline:check aprovados. Sem publicação.
