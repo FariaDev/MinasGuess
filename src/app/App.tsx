@@ -458,6 +458,8 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     return travel
   }, [backupReminder, runtime])
 
+  useEffect(() => runtime.watchExternalProgress(() => { refreshCollectionState() }), [refreshCollectionState, runtime])
+
   const updateTravelIntent = useCallback((cityId: string, intent: CityTravelIntent | null) => {
     if (suppressPersistence) return
     setTravelIntentProgress(runtime.travelIntent.set(cityId, intent))
