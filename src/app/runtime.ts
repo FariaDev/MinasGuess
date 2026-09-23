@@ -6,6 +6,7 @@ import { createReplayProfileRepository } from '../persistence/replay-profile'
 import { createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
 import { createSessionStorage } from '../persistence/session-storage'
+import { watchMinasguessStorageChanges } from '../persistence/storage-events'
 import { createTravelStampRepository } from '../persistence/travel-stamp'
 import { createTravelIntentRepository } from '../persistence/travel-intent'
 import type { GameClock, GameRng } from '../game-core'
@@ -37,6 +38,11 @@ export type AppRuntime = Readonly<{
   replayProfile: ReturnType<typeof createReplayProfileRepository>
   secrets: ReturnType<typeof createSecretsRepository>
   resetPersistenceCaches(): void
+  /**
+   * Track progress written by another tab. Persisted data wins over cached
+   * merges, so a restore is never undone by a tab that loaded earlier.
+   */
+  watchExternalProgress(listener: () => void): () => void
 }>
 
 export function createAppRuntime(content: ContentManifest, overrides: AppDependencies): AppRuntime {
@@ -63,6 +69,24 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     replayProfile.reset()
     secrets.reset()
   }
+  const externalProgressListeners = new Set<() => void>()
+  let stopWatchingExternalProgress: (() => void) | null = null
+  const watchExternalProgress = (listener: () => void) => {
+    externalProgressListeners.add(listener)
+    stopWatchingExternalProgress ??= watchMinasguessStorageChanges(() => {
+      // Another tab wrote progress. Cached merges belong to a snapshot the
+      // other tab may have replaced, so re-read before the next mutation.
+      if (persistence.getSnapshot() === 'available') resetPersistenceCaches()
+      for (const subscriber of externalProgressListeners) subscriber()
+    })
+    return () => {
+      externalProgressListeners.delete(listener)
+      if (externalProgressListeners.size === 0) {
+        stopWatchingExternalProgress?.()
+        stopWatchingExternalProgress = null
+      }
+    }
+  }
   return {
     content,
     session,
@@ -81,6 +105,7 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     replayProfile,
     secrets,
     resetPersistenceCaches,
+    watchExternalProgress,
   }
 }
 
