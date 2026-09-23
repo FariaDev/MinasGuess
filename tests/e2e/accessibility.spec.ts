@@ -21,6 +21,15 @@ for (const screen of screens) {
   })
 }
 
+test('route gallery keeps visible text inside each accessible name', async ({ page }) => {
+  await page.goto('/?screen=home')
+  await expect(page.getByRole('heading', { name: /Reconheça a cidade\. encontre o próximo lugar/i })).toBeVisible()
+  const results = await new AxeBuilder({ page })
+    .withRules(['label-content-name-mismatch'])
+    .analyze()
+  expect(results.violations, formatViolations(results.violations)).toEqual([])
+})
+
 test('City Notebook and enlarged photograph have no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
   test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Nested dialog accessibility runs on desktop and mobile')
   await page.addInitScript(() => {

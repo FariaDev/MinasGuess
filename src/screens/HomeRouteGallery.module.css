@@ -155,6 +155,8 @@
   text-wrap: balance;
 }
 
+.captionBreak { display: none; }
+
 .destinationCaption small {
   max-width: 100%;
   overflow: hidden;
