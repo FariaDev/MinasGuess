@@ -42,7 +42,7 @@
 .galleryIntro h2,
 .galleryStory h3 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-weight: 400;
 }
 
@@ -148,14 +148,12 @@
 
 .destinationCaption strong {
   color: var(--ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(1.35rem, 2vw, 1.8rem);
   font-weight: 400;
   line-height: 1;
   text-wrap: balance;
 }
-
-.captionBreak { display: none; }
 
 .destinationCaption small {
   max-width: 100%;

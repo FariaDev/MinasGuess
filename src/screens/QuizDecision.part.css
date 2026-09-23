@@ -57,7 +57,7 @@
   background: transparent;
   color: var(--quiz-ink);
   cursor: pointer;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2.25rem;
   line-height: 1;
 }
@@ -512,7 +512,7 @@
 .question {
   margin: 0;
   color: var(--quiz-ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2.75rem, 3.8vw, 4rem);
   font-weight: 400;
   line-height: 0.9;

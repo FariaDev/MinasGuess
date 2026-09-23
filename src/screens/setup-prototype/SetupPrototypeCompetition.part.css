@@ -105,7 +105,7 @@
 .competitionIntro h1,
 .customIntro h1 {
   margin: 0.15rem 0 0.65rem;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(3.35rem, 7vw, 6.5rem);
   font-weight: 400;
   line-height: 0.86;
@@ -234,7 +234,7 @@
 
 .playerPortrait h2 {
   margin: -0.65rem 0 0.7rem;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 400;
   line-height: 1;
@@ -290,7 +290,7 @@
   border-radius: 50%;
   background: var(--sun);
   box-shadow: 5px 5px 0 var(--ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(1.5rem, 4vw, 2.6rem);
 }
 
@@ -397,7 +397,7 @@
 
 .formSection h2 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2rem, 3.4vw, 2.8rem);
   font-weight: 400;
   line-height: 0.95;
