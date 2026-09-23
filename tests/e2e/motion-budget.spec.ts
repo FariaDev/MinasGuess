@@ -69,6 +69,9 @@ test('removes Home autoplay and Collection and Credits motion when reduced motio
   await expect.poll(() => page.getByTestId('collection-screen').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
 
   await page.goto('/?screen=quiz')
+  // Leave the pointer away from the ticket: the button shifts 2px on hover and
+  // a cursor parked on its edge makes it jitter between the two positions.
+  await page.mouse.move(4, 4)
   await page.getByTestId('quiz-hint-button').click()
   const hintSheet = page.getByRole('dialog', { name: 'Dica da parada' })
   await expect(hintSheet).toBeVisible()
