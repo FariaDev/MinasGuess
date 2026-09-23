@@ -5,29 +5,37 @@ compatibilidade, não abre uma nova rodada de redesign.
 
 ## Última publicação verificada
 
-- Data: **22/09/2026**
-- Commits publicados: **`1682629`** (PR #30) e **`c41b6ae`** (PR #22 recuperado)
+- Data: **23/09/2026**
+- Commit publicado: **`5779556`** (merge do PR #33; inclui o merge do PR #32 em
+  `9cc5676`)
 - Cloudflare Worker: **`minasguess-web`**
-- Version ID: **`39a053e8-ae91-440d-871c-06a06012b698`**
-- Validação: CI completo verde nos dois commits (inclui `Approved web
-  application`, Chromium em 2 shards e Firefox/WebKit); `qa:core` local
-  aprovado com o novo `cls:check`.
-- Produção conferida: Home 200; catálogo ARD nos três caminhos
-  (`/ai-catalog.json`, `/.well-known/ai-catalog.json`,
-  `/.well-known/ard.json`) idênticos e com `rel="ard"` anunciado no
-  documento; correções editoriais das 50 cidades presentes (frases novas
-  no ar, antigas ausentes); SW ativo, segunda visita controlada e Home
-  servida do cache com a rede desligada.
-- PageSpeed (3 execuções mobile, 2 desktop válidas): performance
-  **0,98 mobile / 1,00 desktop**; CLS **0,0161 / 0,015**; FCP 1,8 s /
-  0,48 s; LCP 2,1 s / 0,6 s; TBT 0 ms. `label-content-name-mismatch`,
-  `llms-txt`, `font-display`, `render-blocking` e `lcp-discovery` passam;
-  `ard-schema` 0,9 (item *Low* de media type mantido por semântica);
-  `forced-reflow` só apresenta reflow não atribuído; cache (4 KiB) e legacy
-  (11 KiB) são exclusivamente o beacon do Cloudflare; `unused-javascript`
-  (24 KiB) e `image-delivery` (38/109 KiB) documentados no AGENTS.md.
+- Version ID: **`1b4041f5-f233-4b9e-a9ab-4defc09ceab2`**
+- Validação local antes do deploy: `npm run qa:local` aprovado — **464
+  unitários** (76 arquivos) e **330 E2E**, sem falhas; `budget` 497,6 kB;
+  `network:check` 552 kB normal (28 transfers, Modos 110 ms) e 366 kB
+  restrito (Modos 98 ms), 14/5 chunks preparados; `offline:budget` 1,900 MB
+  restrito e 2,630 MB normal; `offline:check` 1,79 MB restrito e partida solo
+  2,27 MB; `cls:check` mobile 0,0000 / desktop 0,0150.
+- Build de release com `VITE_SITE_URL=https://minasguess.com.br` aprovado
+  (`RELEASE_BUILD_OK`, canonical/OG/beacon presentes no HTML).
+- Produção conferida: canonical, `og:url` e `og:image` absolutos; **CSP por
+  nonce em GET**; 301 do hostname legado preservando caminho e query; cache de
+  30 dias em `/content/images/`, `/audio/`, `/brand/`, `/collectibles/` e
+  `/result-journey/`, `assets/` com 1 ano immutable e `index.html` com
+  `no-cache`; `llms.txt`, `robots.txt` e `sitemap.xml` reais; catálogo ARD
+  idêntico nos três caminhos (`specVersion` 1.0); brand com `?v=6`; JSON-LD
+  presente; `sw.js` e `offline-assets.json` **byte a byte iguais** aos
+  artefatos locais.
+- Produção no navegador: Home renderiza e Modos abre pela Home; Service Worker
+  controla a página e a Home renderiza com a rede cortada; botão de dica
+  mantém **uma** posição com o ponteiro na borda (hover aplicado), sem
+  `transform` sob movimento reduzido, e a folha abre sem animação com Escape
+  devolvendo o foco; sincronização entre abas em **ações sucessivas** conferida
+  com o spec `tests/e2e/multi-tab.spec.ts` rodado contra a origem publicada
+  (cópia restaurada adotada pela outra aba sem recarregar e sem ressuscitar o
+  progresso antigo).
 - Fingerprint do Service Worker:
-  `e2ffb900df1694e4eb4326418361722357e9ee03bf315f4cf71347198d4839d5`.
+  `b5372567d51ad621b247e5e4e94e6b0ffaa4a67967718c0ebcc6c7129d794787`.
 
 Esta seção registra evidência da última entrega. Os itens manuais abaixo
 continuam abertos até validação em aparelhos reais.
