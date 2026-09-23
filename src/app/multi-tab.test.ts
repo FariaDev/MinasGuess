@@ -65,7 +65,7 @@ describe('two tabs sharing browser storage', () => {
     expect(achievements(backing)).toEqual(['first-trip', 'three-hits'])
   })
 
-  it('counts matches finished in either tab and keeps both local ranking entries', () => {
+  it('counts matches finished one after the other in either tab and keeps both local ranking entries', () => {
     const backing = sharedStorage()
     const tabA = mountTab(backing)
     const tabB = mountTab(backing)
@@ -101,6 +101,71 @@ describe('two tabs sharing browser storage', () => {
       .toEqual(['tab-b-match', 'tab-a-match'])
     expect(achievements(backing)).toEqual(['first-trip', 'three-hits'])
   })
+
+  /**
+   * Boundary of the strategy: two writes in the same instant are last-write-wins.
+   * Both tabs read before either writes and write after, so the browser has no
+   * chance to deliver a storage event between the two synchronous blocks.
+   */
+  it('documents the last-write-wins window between two writes in the same instant', () => {
+    const backing = sharedStorage()
+    const tabB = mountTab(backing)
+    // Tab A keeps the snapshot it read before tab B wrote and writes after it.
+    const tabA = mountTab(staleView(backing))
+
+    finishMatch({
+      result: classicResult(),
+      resultId: 'tab-b-match',
+      date: '2026-09-22T12:00:00.000Z',
+      content,
+      storage: tabB.runtime.storage,
+      travel: tabB.runtime.travel,
+      achievements: tabB.runtime.achievements,
+      secrets: tabB.runtime.secrets,
+      replayProfile: tabB.runtime.replayProfile,
+    })
+    finishMatch({
+      result: classicResult(400),
+      resultId: 'tab-a-match',
+      date: '2026-09-22T12:00:00.000Z',
+      content,
+      storage: tabA.runtime.storage,
+      travel: tabA.runtime.travel,
+      achievements: tabA.runtime.achievements,
+      secrets: tabA.runtime.secrets,
+      replayProfile: tabA.runtime.replayProfile,
+    })
+
+    // Tab A's write wins: the tab B match left the storage, and the ranking entry
+    // is not recovered because that repository keeps no in-memory cache.
+    expect(readJson(backing, TRAVEL_PROGRESS_KEY)).toMatchObject({
+      partidasJogadas: 1,
+      processedResultIds: ['tab-a-match'],
+    })
+    expect((readJson(backing, RANKING_KEYS.classic) as readonly { id: string }[]).map((entry) => entry.id))
+      .toEqual(['tab-a-match'])
+
+    // The clobbered tab still holds its own match, so its next write restores the
+    // union of ids; the counter stays one match behind, because merges take the max.
+    finishMatch({
+      result: classicResult(500),
+      resultId: 'tab-b-second',
+      date: '2026-09-22T12:00:00.000Z',
+      content,
+      storage: tabB.runtime.storage,
+      travel: tabB.runtime.travel,
+      achievements: tabB.runtime.achievements,
+      secrets: tabB.runtime.secrets,
+      replayProfile: tabB.runtime.replayProfile,
+    })
+
+    const travel = readJson(backing, TRAVEL_PROGRESS_KEY) as {
+      partidasJogadas: number
+      processedResultIds: readonly string[]
+    }
+    expect([...travel.processedResultIds].sort()).toEqual(['tab-a-match', 'tab-b-match', 'tab-b-second'])
+    expect(travel.partidasJogadas).toBe(2)
+  })
 })
 
 /** A browser tab: the App runtime plus the external-progress watch it mounts. */
@@ -109,6 +174,25 @@ function mountTab(backing: EnumerableStorage) {
   const refreshes = { count: 0 }
   runtime.watchExternalProgress(() => { refreshes.count += 1 })
   return { runtime, get refreshes() { return refreshes.count } }
+}
+
+/**
+ * A tab whose reads stay on the snapshot taken now, while writes reach the real
+ * storage: it models a read that happened before the other tab wrote.
+ */
+function staleView(backing: EnumerableStorage): EnumerableStorage {
+  const snapshot = new Map<string, string>()
+  for (let index = 0; index < backing.length; index += 1) {
+    const key = backing.key(index)
+    if (key) snapshot.set(key, backing.getItem(key) ?? '')
+  }
+  return {
+    get length() { return backing.length },
+    key: (index) => backing.key(index),
+    getItem: (key) => snapshot.get(key) ?? null,
+    setItem: (key, value) => { backing.setItem(key, value); snapshot.set(key, value) },
+    removeItem: (key) => { backing.removeItem(key); snapshot.delete(key) },
+  }
 }
 
 /** The browser delivers a `storage` event to every other tab that shares the origin. */
