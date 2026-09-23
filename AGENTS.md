@@ -592,17 +592,24 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   cronometrado e "Baixar cópia desta aba" em `src/app/App.tsx`, com a partida
   jogável (as escritas continuam engolidas por `writeJson`). Nenhum código
   novo foi necessário.
-- **#10 (foco na folha de dica)**: cobertura E2E ampliada. `accessibility.spec.ts`
-  passa a verificar Tab/Shift+Tab presos na folha, o fundo `inert` enquanto ela
-  está aberta e o retorno do foco no Escape; `motion-budget.spec.ts` verifica a
-  folha sem animação sob `prefers-reduced-motion` ainda focável e fechável. O
-  passo novo precisou afastar o ponteiro no projeto `tablet`: o botão de dica
-  se desloca 2 px no hover e, com o cursor na borda, oscila entre as duas
-  posições, deixando o clique sem estabilizar. Dois resíduos ficam para decisão
-  do owner, sem mudança visual nesta rodada: a neutralização do hover em
-  `prefers-reduced-motion` perde na especificidade para
-  `.hintButton:not(:disabled):hover`, e o cursor exatamente na borda de ataque
-  pode fazer o botão oscilar.
+- **#10 (folha de dica: foco, oscilação e reduced motion)**: cobertura E2E
+  ampliada — `accessibility.spec.ts` verifica Tab/Shift+Tab presos na folha, o
+  fundo `inert` enquanto ela está aberta e o retorno do foco no Escape. Além
+  disso o botão de dica se deslocava 2 px no hover e, com o cursor na borda de
+  ataque, alternava entre duas posições a cada frame, deixando o clique sem
+  estabilizar. A regra de hover agora muda só cor e sombra
+  (`QuizDecision.part.css`), preservando o "afundar" pela sombra de 3 px para
+  1 px e mantendo a aparência normal; o deslocamento saiu do hover. A
+  neutralização em `prefers-reduced-motion` (`QuizOverlays.part.css`) ganhou
+  especificidade acima de `.hintButton:active` para não depender da ordem dos
+  arquivos no bundle. Cobertura em `motion-budget.spec.ts`: com o ponteiro
+  parado na borda superior o botão mantém **uma** posição entre frames (antes
+  eram duas), o `transform` segue `none` durante o toque sob movimento
+  reduzido e a folha abre sem animação, focável e fechável por Escape —
+  verificado nos cinco projetos Chromium, com o guard vermelho antes da
+  correção. O mesmo padrão de `translate(2px, 2px)` no hover continua nas
+  alternativas de resposta e em outros botões do jogo, sem alteração nesta
+  rodada.
 - **#12 (conquistas e segredos)**: novo `tests/e2e/collection-progress.spec.ts`
   completa uma partida real (Clássico, ordem determinística), confere as
   descobertas no board do Carimbo e verifica conquistas e segredos na Coleção

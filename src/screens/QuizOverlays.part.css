@@ -452,6 +452,11 @@
   .screen[data-phase="answered-feedback"] .hintRow,
   .screen[data-phase="answered-feedback"] .modeNote,
   .screen[data-phase="answered-feedback"] .options :global([data-answer-state="idle"]) { display: none; }
-  .hintButton:hover,
-  .hintButton:active { transform: none; }
+  /*
+   * Especificidade acima de `.hintButton:active`: com os mesmos seletores a
+   * neutralização dependia da ordem em que os arquivos entram no bundle, e o
+   * botão podia continuar encolhendo sob movimento reduzido.
+   */
+  .hintButton:not(:disabled):hover,
+  .hintButton:not(:disabled):active { transform: none; }
 }
