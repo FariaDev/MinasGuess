@@ -595,7 +595,14 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 - **#10 (foco na folha de dica)**: cobertura E2E ampliada. `accessibility.spec.ts`
   passa a verificar Tab/Shift+Tab presos na folha, o fundo `inert` enquanto ela
   está aberta e o retorno do foco no Escape; `motion-budget.spec.ts` verifica a
-  folha sem animação sob `prefers-reduced-motion` ainda focável e fechável.
+  folha sem animação sob `prefers-reduced-motion` ainda focável e fechável. O
+  passo novo precisou afastar o ponteiro no projeto `tablet`: o botão de dica
+  se desloca 2 px no hover e, com o cursor na borda, oscila entre as duas
+  posições, deixando o clique sem estabilizar. Dois resíduos ficam para decisão
+  do owner, sem mudança visual nesta rodada: a neutralização do hover em
+  `prefers-reduced-motion` perde na especificidade para
+  `.hintButton:not(:disabled):hover`, e o cursor exatamente na borda de ataque
+  pode fazer o botão oscilar.
 - **#12 (conquistas e segredos)**: novo `tests/e2e/collection-progress.spec.ts`
   completa uma partida real (Clássico, ordem determinística), confere as
   descobertas no board do Carimbo e verifica conquistas e segredos na Coleção
