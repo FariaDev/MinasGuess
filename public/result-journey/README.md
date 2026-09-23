@@ -25,7 +25,23 @@ para esses cinco PNGs.
 Antes de um cutover com domínio próprio, Lucas deve guardar uma confirmação
 do colaborador de que os arquivos são originais ou derivados autorizados do
 mascote do MinasGuess e de que o mapa pode ser usado no jogo. A proveniência
-permanece um item explícito do `RELEASE_CHECKLIST.md`.
+permanece um item explícito do `RELEASE_CHECKLIST.md` e da issue #19.
+
+### Arquivos a confirmar
+
+Confirmação escrita pendente (autoria ou autorização + uso e distribuição no
+jogo). Os sha256 abaixo identificam exatamente os arquivos recebidos:
+
+| Arquivo | Papel | sha256 |
+| --- | --- | --- |
+| `characters/mascot-compass-standing.png` | pose do mascote na jornada | `120900ed4b139ae4ffb0cff6d73e0852329a54ace7f802de87f749bad8ea9ab3` |
+| `characters/mascot-compass-kneeling.png` | pose do mascote na jornada | `f61cd2aedafe996771e0abf8995476aa576f5297096f4e976c331c63ed3a9ba7` |
+| `characters/mascot-jumping.png` | pose do mascote na jornada | `e286d23df265c7076f317fb6135a5542ccf9d7a28ff68c9aa773b428545d5202` |
+| `characters/mascot-thumbs-up.png` | pose do mascote na jornada | `c9414980827a2049ed9a80ccb143cf95c322fae1a7242cdccc82d7e792499e52` |
+| `mapa-sul-minas.png` | mapa do percurso (1672×941) | `635e50a7188a5cb01489af07375b47f9b4dc7bf8b7b39cd8c6aacd6e4aa7821a` |
+
+Responder a confirmação com: autoria ou autorização, data, licença (ou termo de
+uso), origem de cada arquivo e o crédito que deve aparecer na tela de Créditos.
 
 Os PNGs originais permanecem como fallback e registro do material recebido.
 Derivados WebP das quatro poses e derivados AVIF/WebP do mapa foram produzidos

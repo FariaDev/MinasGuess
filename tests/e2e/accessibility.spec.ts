@@ -61,16 +61,34 @@ test('Credits source search has distinct links and no automated structural WCAG 
   await expectAxeClean(page)
 })
 
-test('Quiz hint ticket has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
+test('Quiz hint ticket keeps focus inside, closes on Escape, and has no automated structural WCAG A/AA violations', async ({ page }, testInfo) => {
   test.skip(!['desktop', 'mobile'].includes(testInfo.project.name), 'Hint dialog accessibility runs on desktop and mobile')
   await page.goto('/?screen=quiz')
   const hintButton = page.getByTestId('quiz-hint-button')
   await hintButton.click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Fechar dica' })).toBeFocused()
+  const sheet = page.getByRole('dialog', { name: 'Dica da parada' })
+  await expect(sheet).toBeVisible()
+  const closeHint = page.getByRole('button', { name: 'Fechar dica' })
+  const nextHint = page.getByRole('button', { name: /Usar próxima · −25/ })
+  await expect(closeHint).toBeFocused()
+  // The round behind the sheet is inert while the ticket is open.
+  await expect(page.getByTestId('quiz-options')).toHaveAttribute('inert', '')
+  await expect(page.getByTestId('quiz-decision-card')).not.toHaveAttribute('inert', '')
+
+  await page.keyboard.press('Tab')
+  await expect(nextHint).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(closeHint).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(nextHint).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(closeHint).toBeFocused()
+
   await expectAxeClean(page)
   await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
   await expect(hintButton).toBeFocused()
+  await expect(page.getByTestId('quiz-options')).not.toHaveAttribute('inert', '')
 })
 
 test('tourism transition is modal, traps focus, and keeps Escape from abandoning the match', async ({ page }, testInfo) => {

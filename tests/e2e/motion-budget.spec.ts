@@ -68,6 +68,15 @@ test('removes Home autoplay and Collection and Credits motion when reduced motio
   await page.goto('/?screen=collection')
   await expect.poll(() => page.getByTestId('collection-screen').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
 
+  await page.goto('/?screen=quiz')
+  await page.getByTestId('quiz-hint-button').click()
+  const hintSheet = page.getByRole('dialog', { name: 'Dica da parada' })
+  await expect(hintSheet).toBeVisible()
+  await expect.poll(() => hintSheet.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  await expect(page.getByRole('button', { name: 'Fechar dica' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('quiz-hint-button')).toBeFocused()
+
   await page.goto('/?screen=credits')
   await expect.poll(() => page.locator('section[aria-labelledby="credits-title"]').evaluate((element) => getComputedStyle(element).animationName)).toContain('credits-fade')
 })
