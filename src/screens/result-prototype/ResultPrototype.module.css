@@ -154,7 +154,7 @@
 .folha h1 {
   margin: 0;
   color: var(--ink);
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: clamp(5.2rem, 14vw, 8.5rem);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -222,7 +222,7 @@
   background: var(--gold);
   box-shadow: 4px 4px 0 var(--ink);
   color: var(--ink);
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: clamp(2.1rem, 5vw, 2.8rem);
   font-weight: 400;
   font-variant-numeric: tabular-nums;

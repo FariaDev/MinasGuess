@@ -112,7 +112,7 @@
   display: grid;
   max-width: 56rem;
   color: var(--color-ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-weight: 400;
   line-height: 0.88;
   text-wrap: balance;

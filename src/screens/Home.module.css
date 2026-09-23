@@ -38,7 +38,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2rem, 3vw, 3rem);
   line-height: 1;
   text-decoration: none;
@@ -154,7 +154,7 @@
 .hero h1 {
   max-width: 43rem;
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(3.75rem, 6vw, 5rem);
   font-weight: 400;
   letter-spacing: 0.005em;
@@ -214,7 +214,7 @@
 .manifesto h2 {
   max-width: 58rem;
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(4.5rem, 8vw, 8rem);
   font-weight: 400;
   letter-spacing: -0.035em;

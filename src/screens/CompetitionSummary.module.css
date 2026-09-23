@@ -81,7 +81,7 @@
 
 .panel h1 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2.2rem, 7vw, 3.2rem);
   font-weight: 400;
   line-height: 0.95;
@@ -155,7 +155,7 @@
 }
 
 .stat strong {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2rem;
   font-weight: 400;
   line-height: 1;
@@ -205,7 +205,7 @@
 }
 
 .big {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2rem;
   line-height: 1;
 }
@@ -249,7 +249,7 @@
 }
 
 .duelName {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 1.35rem;
   font-weight: 400;
   line-height: 1;
@@ -266,7 +266,7 @@
 
 .duelWinsValue {
   color: var(--ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2rem;
   font-weight: 400;
   line-height: 1;
@@ -298,7 +298,7 @@
 
 .duelStats dd {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 1.15rem;
   font-weight: 400;
   line-height: 1;
@@ -317,7 +317,7 @@
   background: var(--sun);
   box-shadow: 2px 2px 0 var(--ink);
   color: var(--ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 1rem;
   font-weight: 400;
   letter-spacing: 0.04em;
@@ -396,7 +396,7 @@
 }
 
 .matchScore {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 1.25rem;
   font-weight: 400;
   line-height: 1;

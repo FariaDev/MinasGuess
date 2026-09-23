@@ -27,7 +27,7 @@
 .routeSection h2,
 .routeSection h3 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-weight: 400;
 }
 
@@ -113,7 +113,7 @@
   background: transparent;
   color: color-mix(in oklch, var(--green) 72%, var(--paper));
   cursor: pointer;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(1.15rem, 1.7vw, 1.5rem);
 }
 
@@ -190,7 +190,7 @@
 }
 
 .photoFrame figcaption span { color: var(--green); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
-.photoFrame figcaption strong { font-family: "Londrina Solid", sans-serif; font-size: 1.65rem; font-weight: 400; }
+.photoFrame figcaption strong { font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif; font-size: 1.65rem; font-weight: 400; }
 
 .continuityCopy {
   display: grid;
@@ -324,7 +324,7 @@
 }
 
 .destinationCaption strong {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(1.35rem, 2vw, 1.8rem);
   font-weight: 400;
   line-height: 1;

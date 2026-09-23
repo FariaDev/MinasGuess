@@ -98,7 +98,7 @@
   background: transparent;
   color: var(--result-ink);
   cursor: pointer;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2.5rem;
   line-height: 1;
 }
@@ -212,7 +212,7 @@
 .verdictRow h1 {
   max-width: 48rem;
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(4rem, 7vw, 7rem);
   font-weight: 400;
   line-height: 0.86;
@@ -250,7 +250,7 @@
 
 .scoreBlock strong {
   color: var(--result-sun);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(3.5rem, 6.5vw, 5.5rem);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -367,7 +367,7 @@
 
 .metricGrid > div > strong {
   color: var(--result-ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2.5rem, 4vw, 3.75rem);
   font-weight: 400;
   line-height: 0.9;
@@ -453,7 +453,7 @@
   border-radius: 50%;
   background: color-mix(in oklch, var(--result-forest) 88%, transparent);
   color: var(--result-sun);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 0.72rem;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -507,7 +507,7 @@
   justify-content: end;
   gap: 0.25rem;
   color: var(--result-ink);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2rem;
   font-weight: 400;
   line-height: 1;

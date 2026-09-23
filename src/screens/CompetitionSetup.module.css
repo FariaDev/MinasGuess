@@ -71,7 +71,7 @@
 
 .intro h1 {
   margin: 0.15rem 0 0.35rem;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2.4rem, 6vw, 3.6rem);
   font-weight: 400;
   line-height: 0.95;
@@ -212,7 +212,7 @@
 }
 
 .previewName {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 1.35rem;
   line-height: 1;
 }

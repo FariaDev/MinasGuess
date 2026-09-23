@@ -441,6 +441,36 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   (15) e visuais da galeria (45 em desktop+mobile) aprovados. Sem
   publicação nesta etapa.
 
+## Registro 2026-09-22 — CLS zero com fallbacks de métricas compatíveis
+
+- O CLS medido em produção vinha do swap das web fonts. Os `@font-face` em
+  `src/styles/global.css` ganharam faces de fallback (`DM Sans Fallback`,
+  `Teachers Fallback`, `Londrina Solid Fallback`) em `local()` com
+  `size-adjust`, `ascent-override`, `descent-override` e
+  `line-gap-override` calibrados contra as métricas reais das web fonts. As
+  pilhas em `tokens.css` e nas ocorrências de `"Londrina Solid"` incluem as
+  faces novas. Tipografia e layout finais intactos: h1, parágrafo do hero e
+  legenda da pilha medem altura idêntica com fallback e com a web font.
+- A calibração inicial a 100 px estava errada para a DM Sans: o eixo `opsz`
+  da fonte variável muda a largura por tamanho (razão web/fallback 1,031 a
+  16 px contra 0,921 medido a 100 px). Recalibrada nos tamanhos reais, o
+  parágrafo do hero deixou de cair de 3 para 2 linhas no fallback — era o
+  deslocamento de 23 px que restava.
+- Investigação do carregamento: as cinco faces WOFF2 usam `font-display:
+  swap`, são descobertas só pelo CSS render-blocking (sem preload, que
+  anteciparia 141 kB de fontes) e já são subsetadas por `subset-fonts.mjs`.
+  As faces de fallback declaram `font-display: swap` para não bloquearem.
+- Validação em build de produção com fontes atrasadas em 2,5 s: CLS
+  **0,0000 em 6 execuções** (mobile e desktop) contra 0,0403/0,0225 do
+  mesmo protocolo antes da correção. O deslocamento de 0,015 restante no
+  modo DEV não existe no build de produção. Acessibilidade (sweeps WCAG e
+  regra `label-content-name-mismatch`), 459 unitários, lint, build e os
+  visuais de Home/galeria (75 e2e) aprovados.
+- A galeria de rotas deixou de depender do mapeamento `br` → espaço do
+  axe: o nome acessível passa a vir do conteúdo (sem `aria-label`), com um
+  espaço de texto real entre o nome e a cidade — igual para qualquer
+  extração, incluindo a do axe.
+
 ## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
 
 - Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID

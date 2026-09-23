@@ -90,7 +90,7 @@
 
 .cardHeader h2 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2.4rem, 4vw, 3.5rem);
   font-weight: 400;
   line-height: 0.9;
@@ -183,7 +183,7 @@
 .historySpotlight > div strong { color: var(--result-sun); }
 .historySpotlight h3 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2rem, 3.5vw, 3rem);
   font-weight: 400;
   line-height: 0.9;
@@ -293,7 +293,7 @@
   grid-auto-flow: column;
   align-items: baseline;
   gap: 0.25rem;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: 2rem;
   font-weight: 400;
 }

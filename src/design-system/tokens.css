@@ -1,7 +1,7 @@
 :root {
   /* Tipografia: caderno legível no corpo, editorial nos lugares e números. */
-  --font-body: "DM Sans", system-ui, sans-serif;
-  --font-display: "Teachers", "DM Sans", system-ui, sans-serif;
+  --font-body: "DM Sans", "DM Sans Fallback", system-ui, sans-serif;
+  --font-display: "Teachers", "Teachers Fallback", "DM Sans", "DM Sans Fallback", system-ui, sans-serif;
   --font-ui: var(--font-body);
   --font-heading: var(--font-display);
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;

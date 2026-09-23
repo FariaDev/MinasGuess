@@ -70,7 +70,6 @@ export function HomeRouteGallery({
           ref={active ? activeDestinationRef : undefined}
         >
           <button
-            aria-label={`${route.label} ${item.featuredCity}`}
             aria-pressed={active}
             className={styles.destination}
             data-testid={`home-route-gallery-${route.id}`}
@@ -82,9 +81,7 @@ export function HomeRouteGallery({
             </span>
             <span className={styles.destinationCaption}>
               <span>
-                <strong>{route.label}</strong>
-                {/* Sem caixa: o axe conta um espaço aqui no texto visível (ver teste de acessibilidade). */}
-                <br className={styles.captionBreak} />
+                <strong>{route.label}</strong>{' '}
                 <small>{item.featuredCity}</small>
               </span>
             </span>
