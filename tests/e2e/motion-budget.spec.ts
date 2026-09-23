@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 test('reserves expressive motion for one beat at a time', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.999 })
@@ -68,6 +68,39 @@ test('removes Home autoplay and Collection and Credits motion when reduced motio
   await page.goto('/?screen=collection')
   await expect.poll(() => page.getByTestId('collection-screen').evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
 
+  await page.goto('/?screen=quiz')
+  const hintButton = page.getByTestId('quiz-hint-button')
+  const hintBox = await hintButton.boundingBox()
+  if (!hintBox) throw new Error('Quiz hint ticket did not expose a bounding box')
+  // Park the pointer on the ticket's top border: a hover that moves the button
+  // slips it out from under the cursor and oscillates between two positions.
+  await page.mouse.move(hintBox.x + hintBox.width / 2, hintBox.y + 1)
+  await expect.poll(() => hintButton.evaluate((element) => element.matches(':hover'))).toBe(true)
+  await expect.poll(() => distinctPositions(hintButton)).toBe(1)
+  // Reduced motion also removes the press feedback, which used to win on specificity.
+  await page.mouse.down()
+  await expect.poll(() => hintButton.evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+  await page.mouse.up()
+  const hintSheet = page.getByRole('dialog', { name: 'Dica da parada' })
+  await expect(hintSheet).toBeVisible()
+  await expect.poll(() => hintSheet.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
+  await expect(page.getByRole('button', { name: 'Fechar dica' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(hintButton).toBeFocused()
+
   await page.goto('/?screen=credits')
   await expect.poll(() => page.locator('section[aria-labelledby="credits-title"]').evaluate((element) => getComputedStyle(element).animationName)).toContain('credits-fade')
 })
+
+/** How many distinct positions the element holds across consecutive frames. */
+function distinctPositions(locator: Locator): Promise<number> {
+  return locator.evaluate(async (element) => {
+    const seen = new Set<string>()
+    for (let index = 0; index < 24; index += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const rect = element.getBoundingClientRect()
+      seen.add(`${Math.round(rect.x)}:${Math.round(rect.y)}`)
+    }
+    return seen.size
+  })
+}

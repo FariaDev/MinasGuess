@@ -596,10 +596,15 @@
   transition: background-color 160ms ease-out, box-shadow 160ms ease-out, transform 120ms ease-out;
 }
 
+/*
+ * Só cor e sombra: deslocar a caixa no hover tira o botão de debaixo do
+ * ponteiro quando o cursor está na borda de ataque, e ele passa a oscilar
+ * entre as duas posições a cada frame. A sombra menor preserva o toque de
+ * "afundar" sem mover o alvo.
+ */
 .hintButton:not(:disabled):hover {
   background: color-mix(in oklch, var(--quiz-sun) 72%, var(--quiz-cream));
   box-shadow: 1px 1px 0 var(--quiz-ink);
-  transform: translate(2px, 2px);
 }
 
 .hintButton:active { transform: scale(0.96); }

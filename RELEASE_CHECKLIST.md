@@ -72,17 +72,24 @@ publicado no Chrome real.
 - [ ] Firefox: `npm run test:cross-browser` aprovado.
 - [ ] WebKit/Safari: `npm run test:cross-browser` aprovado.
 - [ ] Safari real no macOS: Home, áudio após interação, Clássico, Desafio,
-      Competição/Personalizado se usados no playtest, visualizador, Coleção e
-      Créditos.
+      Competição/Personalizado se usados no playtest, visualizador, transição
+      turística, Caderno de cidade, Coleção, Créditos e os dois botões de
+      compartilhamento (issue #2).
+
+## Validação humana (uma rodada, três issues)
+
+Use o [protocolo de validação humana](PLAYTEST_PROTOCOL.md) e preencha o
+registro em branco antes de marcar os itens abaixo. Este documento ainda não
+indica que a rodada foi realizada.
+
+- [ ] issue #1: 5–8 pessoas concluíram o roteiro (ou parte, com notas);
+- [ ] issue #2: notas por dispositivo abaixo;
+- [ ] issue #6: bloco de share, ranking e Coleção pós-reload concluído.
 
 ## Celular real
 
 Testar pelo menos um iPhone/Safari e um Android/Chrome quando houver aparelhos
 disponíveis:
-
-Use o [protocolo de playtest manual](PLAYTEST_PROTOCOL.md) e preencha o
-registro em branco antes de marcar os itens abaixo. Este documento ainda não
-indica que esse teste foi realizado.
 
 - [ ] safe areas e barras do navegador não cobrem ações;
 - [ ] sem zoom involuntário ao tocar controles;
@@ -90,8 +97,12 @@ indica que esse teste foi realizado.
 - [ ] troca de pistas e visualizador respondem a toque, pinça e arraste;
 - [ ] teclado não é necessário para concluir uma partida;
 - [ ] Clássico e Desafio chegam ao resultado;
+- [ ] transição turística e folha de dica abrem e fecham por toque;
 - [ ] Créditos abrem pelo rodapé da Home e links externos funcionam;
-- [ ] recarregar mantém ranking local e não quebra a rota atual.
+- [ ] recarregar mantém ranking local e não quebra a rota atual;
+- [ ] compartilhar partida e carimbo funciona pelo share nativo do aparelho;
+- [ ] “Preparar partida offline” conclui o preparo e a partida roda com a rede
+      cortada.
 
 ## Hospedagem
 

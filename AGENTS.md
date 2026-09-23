@@ -561,3 +561,82 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   diagnosticado. Não se afirma CLS zero em todos os aparelhos.
 - Fluxos em produção: Home, Modos e offline conferidos (SW ativo, segunda
   visita controlada e Home renderizada com a rede desligada via emulação).
+
+## Registro 2026-09-23 — Triagem das issues abertas (#1, #2, #6, #8, #9, #10, #12, #19)
+
+- **#8 (duas abas)**: reproduzido antes de qualquer alteração. As abas
+  compartilham o `localStorage`, mas cada uma guarda em memória uma versão
+  mesclada e grava a próxima mutação a partir dela; a aba que carregou antes
+  regravava o snapshot que a outra havia substituído. Sintoma exato: restaurar
+  uma cópia menor na Coleção voltava com partidas, cidades e conquistas
+  antigas. Estratégia adotada: o evento `storage` (somente chaves
+  `minasguess_`, mais `clear()`) invalida os caches dos repositórios e o App
+  relê o progresso visível, então **dados persistidos vencem a cópia em
+  memória**; quando a gravação desta aba já falhou (`failed`/`unavailable`),
+  os caches são preservados para não descartar o progresso pendente que a
+  issue #9 promete manter e exportar. Implementação em
+  `src/persistence/storage-events.ts` e `AppRuntime.watchExternalProgress`
+  (`src/app/runtime.ts`, consumido em `src/app/App.tsx`). Duas gravações no
+  mesmo instante continuam sendo **last-write-wins consciente**; os merges de
+  leitura (união de ids/cidades, `max` de contadores) cobrem o caso
+  sequencial, que é o realista. Testes novos: `src/app/multi-tab.test.ts`
+  (dois runtimes sobre um storage), `src/persistence/storage-events.test.ts` e
+  `tests/e2e/multi-tab.spec.ts` (duas páginas reais no mesmo contexto). Ambos
+  falharam antes da correção e passam depois. O prefixo da chave fica local em
+  `storage-events.ts` de propósito: importar `backup-types` cria um chunk
+  compartilhado novo e estoura o orçamento de assets preparados do Modos
+  (`network:check` mediu 15/5 contra o teto 14/5).
+- **#9 (localStorage indisponível)**: fechada com a implementação e os testes
+  já integrados — detecção de falha em `src/persistence/session-storage.ts`
+  (`available`/`unavailable`/`failed`), aviso não bloqueante fora do Quiz
+  cronometrado e "Baixar cópia desta aba" em `src/app/App.tsx`, com a partida
+  jogável (as escritas continuam engolidas por `writeJson`). Nenhum código
+  novo foi necessário.
+- **#10 (folha de dica: foco, oscilação e reduced motion)**: cobertura E2E
+  ampliada — `accessibility.spec.ts` verifica Tab/Shift+Tab presos na folha, o
+  fundo `inert` enquanto ela está aberta e o retorno do foco no Escape. Além
+  disso o botão de dica se deslocava 2 px no hover e, com o cursor na borda de
+  ataque, alternava entre duas posições a cada frame, deixando o clique sem
+  estabilizar. A regra de hover agora muda só cor e sombra
+  (`QuizDecision.part.css`), preservando o "afundar" pela sombra de 3 px para
+  1 px e mantendo a aparência normal; o deslocamento saiu do hover. A
+  neutralização em `prefers-reduced-motion` (`QuizOverlays.part.css`) ganhou
+  especificidade acima de `.hintButton:active` para não depender da ordem dos
+  arquivos no bundle. Cobertura em `motion-budget.spec.ts`: com o ponteiro
+  parado na borda superior o botão mantém **uma** posição entre frames (antes
+  eram duas), o `transform` segue `none` durante o toque sob movimento
+  reduzido e a folha abre sem animação, focável e fechável por Escape —
+  verificado nos cinco projetos Chromium, com o guard vermelho antes da
+  correção. O mesmo padrão de `translate(2px, 2px)` no hover continua nas
+  alternativas de resposta e em outros botões do jogo, sem alteração nesta
+  rodada.
+- **#12 (conquistas e segredos)**: novo `tests/e2e/collection-progress.spec.ts`
+  completa uma partida real (Clássico, ordem determinística), confere as
+  descobertas no board do Carimbo e verifica conquistas e segredos na Coleção
+  antes e depois do reload. As referências antigas a notice
+  (`CollectionNotice`) não existem mais no produto: o feedback contextual
+  atual (comprovante na foto, microconfirmação, presente na folha de dica) é o
+  que o teste cobre.
+- **#1/#2/#6 (validação humana)**: `PLAYTEST_PROTOCOL.md` passou a descrever
+  **uma rodada única** — playtest de 5–8 pessoas, bloco de aparelhos e
+  navegadores reais e bloco de share/ranking/Coleção pós-reload — no produto e
+  domínio atuais (`https://minasguess.com.br`), com quadro de registro e o
+  registro por issue. `RELEASE_CHECKLIST.md` acompanha os mesmos itens e
+  aponta para essa rodada. A rodada continua pendente de pessoas e aparelhos
+  reais: nenhum teste automatizado foi usado como substituto.
+- **#19 (assets do Pablo)**: `public/result-journey/README.md` ganhou a tabela
+  dos cinco PNGs (quatro poses + mapa) com sha256, para a confirmação escrita
+  referenciar arquivos exatos. Nenhuma licença foi presumida, nenhum asset foi
+  substituído e ninguém foi contatado; a confirmação segue pendente com o
+  owner.
+- Validação local: `qa:core` completo aprovado (463 unitários, 76 arquivos),
+  `sw:check` (fingerprint `ee4a3298a9a397837627f2e80341adacbcd3bc9ceaf979e7632af7631e548886`),
+  `budget` (497,6 kB, teto 615 kB), `offline:budget` (pior caso restrito
+  1,900 MB / normal 2,630 MB), `network:check` (normal 552 kB com 14/5 chunks
+  preparados, restrito 366 kB, Modos 89/96 ms), `offline:check`
+  (1,83 MB restrito; partida solo 2,45 MB; competição 2 planos) e `cls:check`
+  (mobile 0,0000; desktop 0,0150). E2E alvo: `multi-tab`, `collection-progress`,
+  `accessibility`, `motion-budget`, `collection` e `collection-backup`.
+  Sem publicação nesta rodada: o deploy do commit `1682629`/`c41b6ae`
+  registrado no PR #31 é de outro fluxo.
+
