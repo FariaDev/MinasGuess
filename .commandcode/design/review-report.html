@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>MinasGuess - Review Report</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+	<style>
+		body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+		.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+		.report-section { border: 1px solid #222226; background: #0a0a0b; position: relative; }
+		.corner-box { position: absolute; width: 20px; height: 20px; border: 1px solid #222226; background: #000; }
+	</style>
+</head>
+<body class="bg-black text-[#fafafa]">
+	<main class="mx-auto w-full max-w-6xl px-5 py-8 md:px-10 md:py-12">
+		<header class="report-section mb-8 p-6 md:p-8">
+			<div class="corner-box left-0 top-0 -translate-x-1/2 -translate-y-1/2"></div>
+			<div class="corner-box right-0 top-0 translate-x-1/2 -translate-y-1/2"></div>
+			<div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+				<div>
+					<div class="mono mb-2 text-xs tracking-widest text-[#666]">// REVIEW</div>
+					<h1 class="text-4xl font-bold tracking-tight md:text-6xl">MinasGuess</h1>
+					<p class="mt-3 text-sm text-[#666]">Result prototype · Carimbo · Decide surface · perfect / mixed / timeout</p>
+				</div>
+				<div class="mono text-left text-xs text-[#666] md:text-right">
+					<div>COMMANDCODE REPORT</div>
+					<div class="text-[#444]">2026-08-23</div>
+				</div>
+			</div>
+		</header>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="corner-box left-0 top-0 -translate-x-1/2 -translate-y-1/2"></div>
+			<div class="corner-box right-0 top-0 translate-x-1/2 -translate-y-1/2"></div>
+			<div class="grid gap-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+				<div>
+					<div class="mono mb-2 text-xs tracking-widest text-[#666]">// OVERALL</div>
+					<div class="text-6xl font-bold tracking-tight md:text-7xl">34</div>
+					<div class="mt-1 text-lg text-[#666]">/ 50</div>
+					<div class="mt-4 inline-flex border border-[#ef4444]/30 bg-[#ef4444]/10 px-3 py-1 text-sm text-[#ef4444]">Block</div>
+				</div>
+				<div>
+					<div class="mono mb-3 text-xs tracking-widest text-[#666]">// TL;DR</div>
+					<p class="text-sm leading-6 text-[#a0a0a0]">The Carimbo direction now reads as a match result: title, rectangular MG stamp, score, mascot, one-line caption, and a clear replay action. It still makes the player pass through a six-card route gallery, leaves too much empty cream in the stage, makes the local ranking look like result cards, and clips the stage and route at 320px.</p>
+					<p class="mt-4 text-sm leading-6 text-[#fbbf24]">Next: /design responsive first, then relayout the route as proof and tighten title → score → action. Keep the brand lockup, palette, stamp, mascot, FALA mark, and local-only scope.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// HEURISTIC SCORES</div>
+			<div class="overflow-x-auto">
+				<table class="w-full min-w-[720px] border-collapse text-sm">
+					<thead>
+						<tr class="border-b border-[#222226] text-left mono text-xs text-[#666]">
+							<th class="py-3 pr-4 font-normal">#</th>
+							<th class="py-3 pr-4 font-normal">HEURISTIC</th>
+							<th class="py-3 pr-4 font-normal">SCORE</th>
+							<th class="py-3 font-normal">KEY FINDING</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">1</td><td class="py-4 pr-4 text-[#fafafa]">First impression</td><td class="py-4 pr-4 text-[#fbbf24]">7 / 10</td><td class="py-4 text-[#a0a0a0]">Clearly a result now, but the stage is larger than its claim and proof.</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">2</td><td class="py-4 pr-4 text-[#fafafa]">Hierarchy</td><td class="py-4 pr-4 text-[#fbbf24]">6 / 10</td><td class="py-4 text-[#a0a0a0]">Title, score stamp, route, and ranking compete more than they need to.</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">3</td><td class="py-4 pr-4 text-[#fafafa]">Color voice</td><td class="py-4 pr-4 text-[#34d399]">8 / 10</td><td class="py-4 text-[#a0a0a0]">Established MinasGuess palette is coherent and stateful.</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">4</td><td class="py-4 pr-4 text-[#fafafa]">Type voice</td><td class="py-4 pr-4 text-[#fbbf24]">7 / 10</td><td class="py-4 text-[#a0a0a0]">Display title is right; title and score still form two competing focal points.</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">5</td><td class="py-4 pr-4 text-[#fafafa]">Interaction feel</td><td class="py-4 pr-4 text-[#fbbf24]">6 / 10</td><td class="py-4 text-[#a0a0a0]">Replay and focus are good; route order, ranking scan, motion stack, and 320px overflow are not.</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// COGNITIVE LOAD / RISK</div>
+			<div class="grid gap-6 md:grid-cols-2">
+				<div>
+					<div class="mb-3 text-xl font-semibold">High</div>
+					<ul class="space-y-3 text-sm text-[#a0a0a0]">
+						<li><span class="mono mr-2 text-[#34d399]">PASS</span>Match stamp, title, one-line caption, timeout state, and replay verb are clear.</li>
+						<li><span class="mono mr-2 text-[#34d399]">PASS</span>Navbar lockup and brand palette stay within the established product language.</li>
+						<li><span class="mono mr-2 text-[#fbbf24]">WATCH</span>Route gallery and empty cream stage delay the Decide close.</li>
+						<li><span class="mono mr-2 text-[#fbbf24]">WATCH</span>Local ranking reads as current/prior result cards; motion temporarily softens route proof.</li>
+						<li><span class="mono mr-2 text-[#ef4444]">FAIL</span>Stage and route exceed the available 320px content width and are clipped.</li>
+					</ul>
+				</div>
+				<div>
+					<div class="mono mb-3 text-xs tracking-widest text-[#666]">// NEXT MODES</div>
+					<div class="flex flex-wrap gap-2">
+						<span class="border border-[#f43f5e]/50 px-3 py-1 text-sm text-[#f43f5e]">/design responsive</span>
+						<span class="border border-[#333] px-3 py-1 text-sm text-[#a0a0a0]">/design relayout</span>
+						<span class="border border-[#333] px-3 py-1 text-sm text-[#a0a0a0]">/design typeset</span>
+						<span class="border border-[#333] px-3 py-1 text-sm text-[#a0a0a0]">/design surface</span>
+						<span class="border border-[#333] px-3 py-1 text-sm text-[#a0a0a0]">/design motion</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// WHAT'S WORKING</div>
+			<div class="grid gap-4 md:grid-cols-3">
+				<article class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Match artifact</h2><p class="text-sm leading-6 text-[#a0a0a0]">The rectangular Minas Gerais stamp and MG mark make the score belong to the match, not a city.</p></article>
+				<article class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Result title</h2><p class="text-sm leading-6 text-[#a0a0a0]">Performance titles are now visible display headings and the first real answer to the end-of-match question.</p></article>
+				<article class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">State language</h2><p class="text-sm leading-6 text-[#a0a0a0]">Perfect, mixed, and timeout combine text, marks, pose, and clay/gold treatment; timeout has no celebration.</p></article>
+				<article class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Close action</h2><p class="text-sm leading-6 text-[#a0a0a0]">`Jogar novamente` names the dominant next step; sharing, home, and collection remain secondary.</p></article>
+				<article class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Brand discipline</h2><p class="text-sm leading-6 text-[#a0a0a0]">Navbar lockup, gold, mata, Folha, cream, and clay remain authored without inventing a new brand language.</p></article>
+				<article class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Focus visibility</h2><p class="text-sm leading-6 text-[#a0a0a0]">Inspected controls expose visible gold or clay focus outlines instead of silently swallowing keyboard focus.</p></article>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// PRIORITY ISSUES</div>
+			<div class="space-y-5">
+				<article class="border border-[#2a1d22] bg-[#110b0d] p-5"><div class="mono mb-2 text-xs text-[#f43f5e]">HIGH · Responsive</div><h2 class="mb-2 text-lg font-semibold">Carimbo is clipped at 320px</h2><p class="mb-4 text-sm leading-6 text-[#a0a0a0]">At a 320px viewport the result content column is 288px, while the measured stage and route are about 337px wide and end at 353px. The right side of the result is outside the viewport even though the document itself does not provide a usable horizontal path.</p><div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: /design responsive — remove min-content width from the Carimbo grid item, make the seal/mascot composition fluid or wrapping, and verify 320px with no cut-off artifact.</div></article>
+				<article class="border border-[#1f1f24] p-5"><div class="mono mb-2 text-xs text-[#fbbf24]">MEDIUM · Surface</div><h2 class="mb-2 text-lg font-semibold">Route proof still behaves like a gallery</h2><p class="mb-4 text-sm leading-6 text-[#a0a0a0]">Six equal photo houses occupy the entire band between the match stage and `Jogar novamente`. In mixed and timeout, the route is useful evidence, but its gallery mass makes the player browse before reaching the decision.</p><div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: /design relayout — compress the route into a recap where status and city scan first, then place the replay action closer to the verdict.</div></article>
+				<article class="border border-[#1f1f24] p-5"><div class="mono mb-2 text-xs text-[#fbbf24]">MEDIUM · Layout</div><h2 class="mb-2 text-lg font-semibold">The cream stage has dead mass</h2><p class="mb-4 text-sm leading-6 text-[#a0a0a0]">The cream paper is correct, but desktop leaves broad unused fields around the title, stamp, mascot, and caption. The no-discovery timeout state makes the empty poster-like field most visible.</p><div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: /design relayout — keep the cream material and tighten the stage around the claim, proof, caption, and optional discovery.</div></article>
+				<article class="border border-[#1f1f24] p-5"><div class="mono mb-2 text-xs text-[#fbbf24]">MEDIUM · Type</div><h2 class="mb-2 text-lg font-semibold">Title and score still compete</h2><p class="mb-4 text-sm leading-6 text-[#a0a0a0]">The performance title is correctly a display heading, but the large gold score is also a display focal point. The next layer drops into small stamp labels, route labels, and ranking details without one unmistakable title → proof → detail cadence.</p><div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: /design typeset — retain the performance title as the only display heading, make the score clearly supporting proof, and keep the caption/route/ranking at a deliberate detail scale.</div></article>
+				<article class="border border-[#1f1f24] p-5"><div class="mono mb-2 text-xs text-[#fbbf24]">MEDIUM · Surface</div><h2 class="mb-2 text-lg font-semibold">The local ranking does not look like a ranking</h2><p class="mb-4 text-sm leading-6 text-[#a0a0a0]">The two rows contain valid local-only data, but bordered cards labelled `Tentativa atual` and `Registro 2` read as a current/prior comparison. Position, hits/time, and score do not form stable ranking lanes.</p><div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: /design surface — align the existing position, result, hits/time, and score into a compact ruled scoreboard. Do not add accounts or global ranking.</div></article>
+				<article class="border border-[#1f1f24] p-5"><div class="mono mb-2 text-xs text-[#fbbf24]">MEDIUM · Motion</div><h2 class="mb-2 text-lg font-semibold">Entrance motion exceeds the result budget</h2><p class="mb-4 text-sm leading-6 text-[#a0a0a0]">Perfect combines paper movement, stamp slam, score tick, burst particles, discovery drop, and staggered route-card entrances. The initial mixed capture showed late route cards still washed out while the result was already available.</p><div class="border-l border-[#fbbf24] pl-4 text-sm leading-6 text-[#fbbf24]">FIX: /design motion — use one expressive stamp beat, keep score and route legible immediately, and make secondary evidence static or a short low-amplitude settle while preserving reduced motion.</div></article>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// FINDINGS TABLE</div>
+			<div class="overflow-x-auto">
+				<table class="w-full min-w-[980px] border-collapse text-sm">
+					<thead><tr class="border-b border-[#222226] text-left mono text-xs text-[#666]"><th class="py-3 pr-4 font-normal">#</th><th class="py-3 pr-4 font-normal">SEV</th><th class="py-3 pr-4 font-normal">DISC</th><th class="py-3 pr-4 font-normal">LOCATION</th><th class="py-3 pr-4 font-normal">BEFORE</th><th class="py-3 font-normal">AFTER</th></tr></thead>
+					<tbody>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">1</td><td class="py-4 pr-4 text-[#f43f5e]">HIGH</td><td class="py-4 pr-4">Responsive</td><td class="py-4 pr-4 mono text-xs text-[#a0a0a0]">CSS:1213-1219</td><td class="py-4 pr-4 text-[#a0a0a0]">337px stage/route inside 288px at 320px</td><td class="py-4 text-[#a0a0a0]">Fluid, shrinkable Carimbo with no clipping</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">2</td><td class="py-4 pr-4 text-[#fbbf24]">MED</td><td class="py-4 pr-4">Surface</td><td class="py-4 pr-4 mono text-xs text-[#a0a0a0]">TSX:246-265</td><td class="py-4 pr-4 text-[#a0a0a0]">Six equal photo houses before replay</td><td class="py-4 text-[#a0a0a0]">Compact route recap; replay closer to verdict</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">3</td><td class="py-4 pr-4 text-[#fbbf24]">MED</td><td class="py-4 pr-4">Layout</td><td class="py-4 pr-4 mono text-xs text-[#a0a0a0]">CSS:248-257</td><td class="py-4 pr-4 text-[#a0a0a0]">Large unused cream fields</td><td class="py-4 text-[#a0a0a0]">Tighter cream stage, including timeout</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">4</td><td class="py-4 pr-4 text-[#fbbf24]">MED</td><td class="py-4 pr-4">Type</td><td class="py-4 pr-4 mono text-xs text-[#a0a0a0]">TSX:221-243</td><td class="py-4 pr-4 text-[#a0a0a0]">Title and score are competing display masses</td><td class="py-4 text-[#a0a0a0]">One heading, score proof, deliberate detail ladder</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">5</td><td class="py-4 pr-4 text-[#fbbf24]">MED</td><td class="py-4 pr-4">Surface</td><td class="py-4 pr-4 mono text-xs text-[#a0a0a0]">TSX:472-492</td><td class="py-4 pr-4 text-[#a0a0a0]">Two result cards called a ranking</td><td class="py-4 text-[#a0a0a0]">Aligned local scoreboard using current data</td></tr>
+						<tr class="border-b border-[#1a1a1e]"><td class="py-4 pr-4 text-[#555]">6</td><td class="py-4 pr-4 text-[#fbbf24]">MED</td><td class="py-4 pr-4">Motion</td><td class="py-4 pr-4 mono text-xs text-[#a0a0a0]">CSS:15-20, 260, 328, 478-527</td><td class="py-4 pr-4 text-[#a0a0a0]">Six overlapping entrance beats and delayed proof</td><td class="py-4 text-[#a0a0a0]">One stamp gesture; proof legible immediately</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// CONSIDERED BUT REJECTED</div>
+			<div class="grid gap-4 md:grid-cols-2">
+				<div class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Replace the cream stage</h2><p class="text-sm leading-6 text-[#a0a0a0]">Rejected. The paper surface is valid brand language; reduce its dead mass instead of adding a photo, pattern, or new color.</p></div>
+				<div class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Reopen removed motifs</h2><p class="text-sm leading-6 text-[#a0a0a0]">Rejected. The rectangular match stamp, standing Fetimon, flat FALA mark, and no replay-on-click feedback are already aligned with the supplied owner direction.</p></div>
+				<div class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Expand ranking scope</h2><p class="text-sm leading-6 text-[#a0a0a0]">Rejected. No accounts or global ranking; the finding is only about making the existing local data scan as a ranking.</p></div>
+				<div class="border border-[#1f1f24] p-4"><h2 class="mb-2 text-sm font-semibold">Review adjacent surfaces</h2><p class="text-sm leading-6 text-[#a0a0a0]">Rejected. Folha, Rota, official Result, Collection, and Pablo’s post-match journey are outside this review.</p></div>
+			</div>
+		</section>
+
+		<section class="report-section mb-8 p-6 md:p-8">
+			<div class="mono mb-6 text-xs tracking-widest text-[#666]">// VERIFICATION</div>
+			<div class="grid gap-6 md:grid-cols-2">
+				<div><h2 class="mb-3 text-xl font-semibold">Ran</h2><ul class="space-y-3 text-sm leading-6 text-[#a0a0a0]"><li><span class="mono mr-2 text-[#34d399]">PASS</span>Desktop and mobile render checks for perfect, mixed, and timeout.</li><li><span class="mono mr-2 text-[#34d399]">PASS</span>Settled and entrance captures of stage, route, discoveries, actions, and ranking.</li><li><span class="mono mr-2 text-[#34d399]">PASS</span>320px geometry check: 288px column versus approximately 337px Carimbo stage and route.</li><li><span class="mono mr-2 text-[#34d399]">PASS</span>Source inspection of ResultPrototype.tsx, ResultPrototype.module.css, and result-prototype-model.ts.</li><li><span class="mono mr-2 text-[#34d399]">PASS</span>Focus smoke check found visible outlines on inspected controls.</li></ul></div>
+				<div><h2 class="mb-3 text-xl font-semibold">Not verified</h2><ul class="space-y-3 text-sm leading-6 text-[#a0a0a0]"><li><span class="mono mr-2 text-[#fbbf24]">OPEN</span>Full physical keyboard and screen-reader walk.</li><li><span class="mono mr-2 text-[#fbbf24]">OPEN</span>Runtime emulation of prefers-reduced-motion.</li><li><span class="mono mr-2 text-[#fbbf24]">OPEN</span>Touch-device hit-target feel on hardware.</li></ul></div>
+			</div>
+		</section>
+
+		<footer class="mono py-8 text-center text-xs tracking-widest text-[#444]">Generated with CommandCode - 2026-08-23 · Verdict: BLOCK</footer>
+	</main>
+</body>
+</html>

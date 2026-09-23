@@ -1,0 +1,31 @@
+{
+  "viewport": "desktop-wide",
+  "condition": "sem-todos",
+  "rep": 1,
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 345,
+      "avgMs": 38.5,
+      "p95": 100.1,
+      "slowOver33": 144
+    },
+    "revealing/scrolling": {
+      "frames": 127,
+      "avgMs": 12.7,
+      "p95": 17.6,
+      "slowOver33": 2
+    },
+    "revealing/finishing": {
+      "frames": 41,
+      "avgMs": 17.1,
+      "p95": 17.6,
+      "slowOver33": 0
+    },
+    "overview/finishing": {
+      "frames": 49,
+      "avgMs": 23.8,
+      "p95": 82.5,
+      "slowOver33": 6
+    }
+  }
+}

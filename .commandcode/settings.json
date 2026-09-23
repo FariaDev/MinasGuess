@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(ls -la ~/.grok 2>/dev/null; ls -la ~/.config/grok 2>/dev/null; ls -la ~/Library/Application\\ Support/Grok* 2>/dev/null; find ~ -maxdepth 3 -iname \"*grok*\" -not -path \"*/Library/*\" -not -path \"*/node_modules/*\" 2>/dev/null | head -30)",
+      "Shell(for:*)",
+      "Shell(do:*)",
+      "Shell(done:*)",
+      "Shell(ls -la dist/client/assets/ResultExperience-* 2>/dev/null; echo \"===\"; grep -o 'ResultExperience-[^\"]*\\.js' dist/client/index.html 2>/dev/null | head -3; echo \"===\"; git status --short dist/ 2>/dev/null | head -5; echo \"===\"; grep -o 'ResultExperience[^\"]*' dist/client/index.html | head -3)",
+      "Shell(npm:*)",
+      "Shell(node -e const u=require('react-dom/test-utils'); console.log(Object.keys(u)); console.log('act', typeof u.act))",
+      "Shell(python3 -c import json,sys; d=json.load(sys.stdin); print(json.dumps(d.get('exports',{}), indent=2)); print('main:', d.get('main')))",
+      "Shell(grep:*)",
+      "Shell(npx tsc -p tsconfig.app.json --noEmit 2 >& 1)",
+      "Shell(sleep:*)",
+      "Shell(curl -s http://127.0.0.1:4174/?screen=result&prototype=board&variant=carimbo&state=perfect -o /tmp/carimbo.html -w %{http_code})",
+      "Shell(curl -s http://127.0.0.1:4174/src/screens/result-prototype/ResultPrototype.tsx)",
+      "Shell(ls -la .env* 2>/dev/null; echo \"ENV FILES ABOVE\"; echo \"===\"; env | grep -i \"vite\\|mode\\|node_env\" | head; echo \"===\"; cat package.json | python3 -c \"import json,sys; d=json.load(sys.stdin); print('vite dep:', d['devDependencies'].get('vite'))\")",
+      "Shell(NODE_ENV=development npx playwright test --project=desktop-low --project=mobile --project=desktop --project=tablet --project=ultrawide 2 >& 1)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

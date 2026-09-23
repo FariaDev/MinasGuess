@@ -1,0 +1,31 @@
+{
+  "viewport": "desktop-wide",
+  "condition": "sem-backdrop-topbar",
+  "rep": 0,
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 492,
+      "avgMs": 25.1,
+      "p95": 83.3,
+      "slowOver33": 130
+    },
+    "revealing/scrolling": {
+      "frames": 126,
+      "avgMs": 12.8,
+      "p95": 17.6,
+      "slowOver33": 2
+    },
+    "revealing/finishing": {
+      "frames": 41,
+      "avgMs": 17.1,
+      "p95": 17.6,
+      "slowOver33": 0
+    },
+    "overview/finishing": {
+      "frames": 49,
+      "avgMs": 22.1,
+      "p95": 82.5,
+      "slowOver33": 5
+    }
+  }
+}

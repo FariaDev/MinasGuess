@@ -1,0 +1,31 @@
+{
+  "viewport": "mobile",
+  "condition": "sem-backdrop-topbar",
+  "rep": 0,
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 649,
+      "avgMs": 18.5,
+      "p95": 50.1,
+      "slowOver33": 75
+    },
+    "revealing/scrolling": {
+      "frames": 132,
+      "avgMs": 11.9,
+      "p95": 17.6,
+      "slowOver33": 2
+    },
+    "revealing/finishing": {
+      "frames": 42,
+      "avgMs": 16.7,
+      "p95": 16.8,
+      "slowOver33": 0
+    },
+    "overview/finishing": {
+      "frames": 55,
+      "avgMs": 20.3,
+      "p95": 66.7,
+      "slowOver33": 7
+    }
+  }
+}

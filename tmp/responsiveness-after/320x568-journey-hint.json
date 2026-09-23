@@ -1,0 +1,21 @@
+{
+  "viewport": {
+    "name": "320x568",
+    "width": 320,
+    "height": 568
+  },
+  "hint": {
+    "fontSize": "12px",
+    "h": 41,
+    "lines": 3,
+    "text": "Toque no mural para continuar"
+  },
+  "skip": {
+    "h": 44,
+    "minH": "44px"
+  },
+  "viewportH": 405,
+  "footerH": 64,
+  "scrollW": 320,
+  "clientW": 320
+}

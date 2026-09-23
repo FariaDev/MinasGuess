@@ -1,0 +1,113 @@
+{
+  "top": [
+    {
+      "name": "RasterTask",
+      "count": 2136,
+      "totalMs": 8339.1,
+      "maxMs": 23.8
+    },
+    {
+      "name": "RunTask",
+      "count": 3387,
+      "totalMs": 3731.3,
+      "maxMs": 58.1
+    },
+    {
+      "name": "Commit",
+      "count": 83,
+      "totalMs": 125.2,
+      "maxMs": 4.3
+    },
+    {
+      "name": "PrePaint",
+      "count": 94,
+      "totalMs": 48.1,
+      "maxMs": 37.4
+    },
+    {
+      "name": "Paint",
+      "count": 146,
+      "totalMs": 48.1,
+      "maxMs": 2.3
+    },
+    {
+      "name": "FunctionCall",
+      "count": 148,
+      "totalMs": 24.6,
+      "maxMs": 2.9
+    },
+    {
+      "name": "Layerize",
+      "count": 82,
+      "totalMs": 23.8,
+      "maxMs": 1
+    },
+    {
+      "name": "UpdateLayoutTree",
+      "count": 86,
+      "totalMs": 19.6,
+      "maxMs": 2.3
+    },
+    {
+      "name": "FireAnimationFrame",
+      "count": 70,
+      "totalMs": 17.6,
+      "maxMs": 2.4
+    },
+    {
+      "name": "EvaluateScript",
+      "count": 2,
+      "totalMs": 13.3,
+      "maxMs": 13.2
+    },
+    {
+      "name": "EventDispatch",
+      "count": 35,
+      "totalMs": 8,
+      "maxMs": 3.9
+    },
+    {
+      "name": "Layout",
+      "count": 5,
+      "totalMs": 7.4,
+      "maxMs": 6.3
+    },
+    {
+      "name": "RunMicrotasks",
+      "count": 25,
+      "totalMs": 6.4,
+      "maxMs": 3.7
+    },
+    {
+      "name": "HitTest",
+      "count": 15,
+      "totalMs": 4.5,
+      "maxMs": 1.2
+    },
+    {
+      "name": "ImageDecodeTask",
+      "count": 69,
+      "totalMs": 3.5,
+      "maxMs": 3.2
+    },
+    {
+      "name": "Decode LazyPixelRef",
+      "count": 1,
+      "totalMs": 3,
+      "maxMs": 3
+    },
+    {
+      "name": "Decode Image",
+      "count": 1,
+      "totalMs": 3,
+      "maxMs": 3
+    },
+    {
+      "name": "UpdateLayer",
+      "count": 307,
+      "totalMs": 1.4,
+      "maxMs": 0.8
+    }
+  ],
+  "slowFrames": []
+}

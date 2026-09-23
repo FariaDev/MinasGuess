@@ -1,0 +1,31 @@
+{
+  "viewport": "desktop-wide",
+  "condition": "sem-blend-papel",
+  "rep": 0,
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 769,
+      "avgMs": 15.6,
+      "p95": 34.4,
+      "slowOver33": 59
+    },
+    "revealing/scrolling": {
+      "frames": 135,
+      "avgMs": 11.5,
+      "p95": 17.6,
+      "slowOver33": 1
+    },
+    "revealing/finishing": {
+      "frames": 41,
+      "avgMs": 16.7,
+      "p95": 17.5,
+      "slowOver33": 0
+    },
+    "overview/finishing": {
+      "frames": 60,
+      "avgMs": 20.6,
+      "p95": 149.2,
+      "slowOver33": 6
+    }
+  }
+}
