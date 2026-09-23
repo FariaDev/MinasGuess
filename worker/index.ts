@@ -9,19 +9,24 @@ type CacheRule = Readonly<{ prefix: string; value: string }>
 const CACHE_RULES: readonly CacheRule[] = [
   { prefix: '/assets/', value: 'public, max-age=31536000, immutable' },
   { prefix: '/fonts/', value: 'public, max-age=31536000, immutable' },
-  { prefix: '/content/images/', value: 'public, max-age=604800' },
-  { prefix: '/audio/', value: 'public, max-age=604800' },
-  { prefix: '/collectibles/', value: 'public, max-age=604800' },
-  { prefix: '/result-journey/', value: 'public, max-age=604800' },
-  { prefix: '/brand/', value: 'public, max-age=86400' },
+  { prefix: '/content/images/', value: 'public, max-age=2592000' },
+  { prefix: '/audio/', value: 'public, max-age=2592000' },
+  { prefix: '/collectibles/', value: 'public, max-age=2592000' },
+  { prefix: '/result-journey/', value: 'public, max-age=2592000' },
+  { prefix: '/brand/', value: 'public, max-age=2592000' },
 ]
 
 const ANALYTICS_PLACEHOLDER = '@@CF_ANALYTICS_TOKEN@@'
 const ANALYTICS_TAG_PATTERN = /<script[^>]*data-cf-beacon[^>]*><\/script>\s*/i
+const LEGACY_HOSTNAME = 'minasguess-web.lucasfaria947.workers.dev'
+const CANONICAL_ORIGIN = 'https://minasguess.com.br'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    if (url.hostname === LEGACY_HOSTNAME) {
+      return Response.redirect(`${CANONICAL_ORIGIN}${url.pathname}${url.search}`, 301)
+    }
     const assetResponse = await env.ASSETS.fetch(request)
     const response = new Response(assetResponse.body, assetResponse)
     applySecurityHeaders(response.headers)
@@ -50,6 +55,7 @@ export default {
     }
     const nonce = crypto.randomUUID().replaceAll('-', '')
     html = html.replace('<script type="application/ld+json">', `<script type="application/ld+json" nonce="${nonce}">`)
+    html = html.replace('<script id="minasguess-home-image-preload">', `<script id="minasguess-home-image-preload" nonce="${nonce}">`)
     const finalResponse = new Response(html, response)
     finalResponse.headers.set('Content-Security-Policy', [
       "default-src 'self'",

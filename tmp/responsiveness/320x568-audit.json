@@ -1,0 +1,595 @@
+{
+  "viewport": {
+    "name": "320x568",
+    "width": 320,
+    "height": 568
+  },
+  "steps": {
+    "home": {
+      "overflowX": 0,
+      "overflowElements": [
+        {
+          "tag": "li",
+          "cls": "_destinationItem_9zwwq_79",
+          "left": 266,
+          "right": 502
+        },
+        {
+          "tag": "button",
+          "cls": "_destination_9zwwq_64",
+          "left": 266,
+          "right": 502
+        },
+        {
+          "tag": "span",
+          "cls": "_destinationPhoto_9zwwq_103",
+          "left": 266,
+          "right": 502
+        },
+        {
+          "tag": "span",
+          "cls": "_progressivePhoto_9zwwq_116",
+          "left": 268,
+          "right": 500
+        },
+        {
+          "tag": "picture",
+          "cls": "",
+          "left": 268,
+          "right": 500
+        },
+        {
+          "tag": "img",
+          "cls": "",
+          "left": 268,
+          "right": 500
+        },
+        {
+          "tag": "span",
+          "cls": "_destinationCaption_9zwwq_137",
+          "left": 266,
+          "right": 502
+        },
+        {
+          "tag": "span",
+          "cls": "",
+          "left": 268,
+          "right": 450
+        },
+        {
+          "tag": "strong",
+          "cls": "",
+          "left": 268,
+          "right": 450
+        },
+        {
+          "tag": "small",
+          "cls": "",
+          "left": 268,
+          "right": 450
+        }
+      ],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "modes": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12.8,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "modes-competicao": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12.8,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "setup-competicao": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12.8,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "modes-personalizado": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12.8,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "setup-personalizado": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "quiz-rodada": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 6,
+      "clipped": [],
+      "overlays": []
+    },
+    "quiz-dica-dialog": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 6,
+      "clipped": [],
+      "overlays": [
+        {
+          "id": "_hintSheet_1q1ts_1",
+          "w": 320,
+          "h": 328,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "Fechar dica",
+            "h": 46,
+            "bottom": 493,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "quiz-feedback": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 8,
+      "clipped": [
+        {
+          "cls": "_body_1d7y2_95",
+          "scrollH": 205,
+          "clientH": 82
+        }
+      ],
+      "overlays": []
+    },
+    "quiz-passagem": {
+      "overflowX": 0,
+      "overflowElements": [
+        {
+          "tag": "div",
+          "cls": "_map_yjmfp_18",
+          "left": -2,
+          "right": 322
+        }
+      ],
+      "smallTapCount": 1,
+      "smallTapTop": [
+        {
+          "tag": "a",
+          "id": "",
+          "w": 288,
+          "h": 36
+        }
+      ],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 22,
+      "clipped": [
+        {
+          "cls": "_body_1d7y2_95",
+          "scrollH": 205,
+          "clientH": 82
+        }
+      ],
+      "overlays": [
+        {
+          "id": "quiz-tourism-transition",
+          "w": 320,
+          "h": 568,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "",
+            "h": 44,
+            "bottom": 58,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "jornada-overview": {
+      "overflowX": 0,
+      "overflowElements": [
+        {
+          "tag": "div",
+          "cls": "_world_k07dy_1",
+          "left": -787,
+          "right": 1098
+        },
+        {
+          "tag": "div",
+          "cls": "_paperLayer_k07dy_1",
+          "left": -787,
+          "right": 1098
+        },
+        {
+          "tag": "canvas",
+          "cls": "_backgroundReveal_k07dy_1",
+          "left": -787,
+          "right": 1098
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -787,
+          "right": 1098
+        },
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -571,
+          "right": 796
+        },
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -571,
+          "right": -155
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -571,
+          "right": -158
+        },
+        {
+          "tag": "circle",
+          "cls": "",
+          "left": -162,
+          "right": -155
+        },
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -158,
+          "right": 258
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -158,
+          "right": 254
+        }
+      ],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 9.3,
+      "smallTextCount": 53,
+      "clipped": [
+        {
+          "cls": "_viewport_k07dy_1",
+          "scrollH": 448,
+          "clientH": 405
+        },
+        {
+          "cls": "_missedList_k07dy_1",
+          "scrollH": 453,
+          "clientH": 248
+        }
+      ],
+      "overlays": []
+    },
+    "resultado": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 6,
+      "smallTapTop": [
+        {
+          "tag": "button",
+          "id": "result-travel-intent-camanducaia",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-sao-lourenco",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-ouro-fino",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-goncalves",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-santa-rita-do-sapucai",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-bueno-brandao",
+          "w": 126,
+          "h": 42
+        }
+      ],
+      "controls": [],
+      "minFontPx": 10.9,
+      "smallTextCount": 14,
+      "clipped": [],
+      "overlays": []
+    },
+    "resultado-caderno": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 7,
+      "smallTapTop": [
+        {
+          "tag": "a",
+          "id": "_planningLink_3fywb_251",
+          "w": 271,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-camanducaia",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-sao-lourenco",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-ouro-fino",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-goncalves",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-santa-rita-do-sapucai",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-bueno-brandao",
+          "w": 126,
+          "h": 42
+        }
+      ],
+      "controls": [],
+      "minFontPx": 10.9,
+      "smallTextCount": 21,
+      "clipped": [],
+      "overlays": [
+        {
+          "id": "city-notebook",
+          "w": 320,
+          "h": 568,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "Fechar",
+            "h": 44,
+            "bottom": 60,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "colecao": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 288,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "fontSize": "16px",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        }
+      ],
+      "minFontPx": 11.2,
+      "smallTextCount": 17,
+      "clipped": [
+        {
+          "cls": "_stampMeta_mj971_422",
+          "scrollH": 50,
+          "clientH": 34
+        }
+      ],
+      "overlays": []
+    },
+    "colecao-busca-teclado": {
+      "semTeclado": {
+        "top": 362,
+        "bottom": 406,
+        "vh": 568
+      },
+      "alturaReduzida": {
+        "top": 362,
+        "bottom": 406,
+        "vh": 329,
+        "visible": false
+      }
+    },
+    "colecao-seus-dados": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 288,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "fontSize": "16px",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        }
+      ],
+      "minFontPx": 11.2,
+      "smallTextCount": 17,
+      "clipped": [
+        {
+          "cls": "_stampMeta_mj971_422",
+          "scrollH": 50,
+          "clientH": 34
+        }
+      ],
+      "overlays": []
+    },
+    "colecao-caderno": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 1,
+      "smallTapTop": [
+        {
+          "tag": "a",
+          "id": "_planningLink_3fywb_251",
+          "w": 271,
+          "h": 40
+        }
+      ],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 288,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "fontSize": "16px",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        }
+      ],
+      "minFontPx": 10.9,
+      "smallTextCount": 24,
+      "clipped": [
+        {
+          "cls": "_stampMeta_mj971_422",
+          "scrollH": 50,
+          "clientH": 34
+        }
+      ],
+      "overlays": [
+        {
+          "id": "city-notebook",
+          "w": 320,
+          "h": 568,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "Fechar",
+            "h": 44,
+            "bottom": 60,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "creditos": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 238,
+          "h": 48,
+          "visible": true
+        }
+      ],
+      "minFontPx": 11.9,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "creditos-busca-teclado": {
+      "top": 358,
+      "bottom": 406,
+      "vh": 568,
+      "visible": true
+    }
+  }
+}

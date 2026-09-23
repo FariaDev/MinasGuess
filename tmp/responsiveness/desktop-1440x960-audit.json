@@ -1,0 +1,525 @@
+{
+  "viewport": {
+    "name": "desktop-1440x960",
+    "width": 1440,
+    "height": 960
+  },
+  "steps": {
+    "home": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "modes": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 13,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "modes-competicao": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 13,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "setup-competicao": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12.8,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "modes-personalizado": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 13,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "setup-personalizado": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 12,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "quiz-rodada": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 10,
+      "clipped": [],
+      "overlays": []
+    },
+    "quiz-dica-dialog": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 6,
+      "clipped": [],
+      "overlays": [
+        {
+          "id": "_hintSheet_1q1ts_1",
+          "w": 420,
+          "h": 251,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "Fechar dica",
+            "h": 46,
+            "bottom": 626,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "quiz-feedback": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 10,
+      "clipped": [],
+      "overlays": []
+    },
+    "quiz-passagem": {
+      "overflowX": 0,
+      "overflowElements": [
+        {
+          "tag": "div",
+          "cls": "_map_yjmfp_18",
+          "left": -11,
+          "right": 1451
+        }
+      ],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": null,
+      "smallTextCount": 20,
+      "clipped": [],
+      "overlays": [
+        {
+          "id": "quiz-tourism-transition",
+          "w": 1440,
+          "h": 960,
+          "scrollable": true,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "",
+            "h": 50,
+            "bottom": 67,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "jornada-overview": {
+      "overflowX": 0,
+      "overflowElements": [
+        {
+          "tag": "div",
+          "cls": "_world_k07dy_1",
+          "left": -2097,
+          "right": 3511
+        },
+        {
+          "tag": "div",
+          "cls": "_paperLayer_k07dy_1",
+          "left": -2097,
+          "right": 3511
+        },
+        {
+          "tag": "canvas",
+          "cls": "_backgroundReveal_k07dy_1",
+          "left": -2097,
+          "right": 3511
+        },
+        {
+          "tag": "svg",
+          "cls": "",
+          "left": -2097,
+          "right": 3511
+        },
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -1456,
+          "right": 2614
+        },
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -1456,
+          "right": -217
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -1456,
+          "right": -228
+        },
+        {
+          "tag": "circle",
+          "cls": "",
+          "left": -238,
+          "right": -217
+        },
+        {
+          "tag": "g",
+          "cls": "",
+          "left": -228,
+          "right": 1011
+        },
+        {
+          "tag": "path",
+          "cls": "",
+          "left": -228,
+          "right": 1001
+        }
+      ],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [],
+      "minFontPx": 9.9,
+      "smallTextCount": 53,
+      "clipped": [
+        {
+          "cls": "_missedList_k07dy_1",
+          "scrollH": 453,
+          "clientH": 304
+        }
+      ],
+      "overlays": []
+    },
+    "resultado": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 6,
+      "smallTapTop": [
+        {
+          "tag": "button",
+          "id": "result-travel-intent-monte-siao",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-guape",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-campanha",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-bom-repouso",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-guaxupe",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-baependi",
+          "w": 126,
+          "h": 42
+        }
+      ],
+      "controls": [],
+      "minFontPx": 10.9,
+      "smallTextCount": 14,
+      "clipped": [],
+      "overlays": []
+    },
+    "resultado-caderno": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 7,
+      "smallTapTop": [
+        {
+          "tag": "a",
+          "id": "_planningLink_3fywb_251",
+          "w": 271,
+          "h": 40
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-monte-siao",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-guape",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-campanha",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-bom-repouso",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-guaxupe",
+          "w": 126,
+          "h": 42
+        },
+        {
+          "tag": "button",
+          "id": "result-travel-intent-baependi",
+          "w": 126,
+          "h": 42
+        }
+      ],
+      "controls": [],
+      "minFontPx": 10.9,
+      "smallTextCount": 21,
+      "clipped": [],
+      "overlays": [
+        {
+          "id": "city-notebook",
+          "w": 928,
+          "h": 896,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "Fechar",
+            "h": 44,
+            "bottom": 102,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "colecao": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 480,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "fontSize": "16px",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        }
+      ],
+      "minFontPx": 11.2,
+      "smallTextCount": 15,
+      "clipped": [
+        {
+          "cls": "",
+          "scrollH": 168,
+          "clientH": 146
+        },
+        {
+          "cls": "",
+          "scrollH": 168,
+          "clientH": 146
+        }
+      ],
+      "overlays": []
+    },
+    "colecao-busca-teclado": {
+      "semTeclado": {
+        "top": 350,
+        "bottom": 394,
+        "vh": 960
+      },
+      "alturaReduzida": {
+        "top": 350,
+        "bottom": 394,
+        "vh": 557,
+        "visible": true
+      }
+    },
+    "colecao-seus-dados": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 480,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "fontSize": "16px",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        }
+      ],
+      "minFontPx": 11.2,
+      "smallTextCount": 15,
+      "clipped": [
+        {
+          "cls": "",
+          "scrollH": 168,
+          "clientH": 146
+        },
+        {
+          "cls": "",
+          "scrollH": 168,
+          "clientH": 146
+        }
+      ],
+      "overlays": []
+    },
+    "colecao-caderno": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 1,
+      "smallTapTop": [
+        {
+          "tag": "a",
+          "id": "_planningLink_3fywb_251",
+          "w": 271,
+          "h": 40
+        }
+      ],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 480,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "fontSize": "16px",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        }
+      ],
+      "minFontPx": 10.9,
+      "smallTextCount": 22,
+      "clipped": [
+        {
+          "cls": "",
+          "scrollH": 168,
+          "clientH": 146
+        },
+        {
+          "cls": "",
+          "scrollH": 168,
+          "clientH": 146
+        }
+      ],
+      "overlays": [
+        {
+          "id": "city-notebook",
+          "w": 928,
+          "h": 896,
+          "scrollable": false,
+          "withinViewport": true,
+          "primaryCta": {
+            "text": "Fechar",
+            "h": 44,
+            "bottom": 102,
+            "inViewport": true
+          }
+        }
+      ]
+    },
+    "creditos": {
+      "overflowX": 0,
+      "overflowElements": [],
+      "smallTapCount": 0,
+      "smallTapTop": [],
+      "controls": [
+        {
+          "tag": "input",
+          "type": "search",
+          "fontSize": "16px",
+          "w": 597,
+          "h": 48,
+          "visible": true
+        }
+      ],
+      "minFontPx": 11.9,
+      "smallTextCount": 0,
+      "clipped": [],
+      "overlays": []
+    },
+    "creditos-busca-teclado": {
+      "top": 573,
+      "bottom": 621,
+      "vh": 960,
+      "visible": true
+    }
+  }
+}

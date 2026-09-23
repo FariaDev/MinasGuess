@@ -1,0 +1,122 @@
+{
+  "320x568": {
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "tapTargets": 0
+    },
+    "curiosityScrollProbe": {
+      "atEnd": true,
+      "scrollTop": 144,
+      "scrollH": 226,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "w": 288,
+      "h": 44,
+      "minH": "44px"
+    },
+    "travelIntent": {
+      "count": 6,
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "360x640": {
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "tapTargets": 0
+    },
+    "curiosityScrollProbe": {
+      "atEnd": true,
+      "scrollTop": 62,
+      "scrollH": 144,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "w": 328,
+      "h": 44,
+      "minH": "44px"
+    },
+    "travelIntent": {
+      "count": 6,
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "393x851": {
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "tapTargets": 0
+    },
+    "curiosityScrollProbe": {
+      "atEnd": true,
+      "scrollTop": 62,
+      "scrollH": 144,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "w": 347,
+      "h": 44,
+      "minH": "44px"
+    },
+    "travelIntent": {
+      "count": 6,
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "667x375": {
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "tapTargets": 0
+    },
+    "curiosityScrollProbe": {
+      "atEnd": true,
+      "scrollTop": 41,
+      "scrollH": 123,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "w": 347,
+      "h": 44,
+      "minH": "44px"
+    },
+    "travelIntent": {
+      "count": 6,
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "844x390": {
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "tapTargets": 0
+    },
+    "curiosityScrollProbe": {
+      "atEnd": true,
+      "scrollTop": 123,
+      "scrollH": 226,
+      "clientH": 103
+    },
+    "passagemLink": {
+      "w": 93,
+      "h": 44,
+      "minH": "44px"
+    },
+    "travelIntent": {
+      "count": 6,
+      "h": 44,
+      "minH": "44px"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "viewport": {
+    "name": "mobile",
+    "width": 393,
+    "height": 851
+  },
+  "canvasSize": {
+    "width": 2048,
+    "height": 1170
+  },
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 924,
+      "avgMs": 12.8,
+      "p50": 15.7,
+      "p95": 33.4,
+      "max": 826.86,
+      "slowOver33": 31,
+      "slowOver50": 9
+    },
+    "revealing/scrolling": {
+      "frames": 135,
+      "avgMs": 11.4,
+      "p50": 16.2,
+      "p95": 17.5,
+      "max": 183.43,
+      "slowOver33": 1,
+      "slowOver50": 1
+    },
+    "revealing/finishing": {
+      "frames": 41,
+      "avgMs": 17.1,
+      "p50": 16.7,
+      "p95": 17.6,
+      "max": 33.3,
+      "slowOver33": 0,
+      "slowOver50": 0
+    },
+    "overview/finishing": {
+      "frames": 59,
+      "avgMs": 17.2,
+      "p50": 0,
+      "p95": 83.4,
+      "max": 200,
+      "slowOver33": 7,
+      "slowOver50": 4
+    }
+  },
+  "network": [
+    {
+      "url": "/result-journey/characters/mascot-compass-kneeling.webp",
+      "bytes": 26656,
+      "status": 200
+    },
+    {
+      "url": "/content/images/bom-repouso-1/480.avif",
+      "bytes": 10430,
+      "status": 200
+    },
+    {
+      "url": "/content/images/aiuruoca-1/480.avif",
+      "bytes": 8731,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/mapa-sul-minas.avif",
+      "bytes": 89844,
+      "status": 200
+    },
+    {
+      "url": "/content/images/carmo-de-minas-1/480.avif",
+      "bytes": 9038,
+      "status": 200
+    },
+    {
+      "url": "/content/images/guaxupe-1/480.avif",
+      "bytes": 7806,
+      "status": 200
+    },
+    {
+      "url": "/content/images/sao-goncalo-do-sapucai-1/480.avif",
+      "bytes": 10297,
+      "status": 200
+    },
+    {
+      "url": "/content/images/cristina-1/480.avif",
+      "bytes": 15470,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-thumbs-up.webp",
+      "bytes": 32696,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-compass-standing.webp",
+      "bytes": 18352,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-jumping.webp",
+      "bytes": 17136,
+      "status": 200
+    }
+  ]
+}

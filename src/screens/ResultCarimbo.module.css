@@ -93,7 +93,7 @@
   margin: 0;
   max-width: 28rem;
   color: var(--ink);
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: clamp(2.6rem, 5.5vw, 4.2rem);
   font-weight: 400;
   line-height: 0.92;
@@ -173,7 +173,7 @@
 .seal strong {
   margin: 0;
   color: var(--gold);
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: clamp(3.8rem, 8vw, 5.4rem);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -295,7 +295,7 @@
 
 .inkMark strong {
   color: var(--gold-text);
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: 1.15rem;
   font-weight: 400;
 }
@@ -387,7 +387,7 @@
 
 .travelPlanButton {
   flex: 0 0 auto;
-  min-height: 42px;
+  min-height: var(--size-touch-min);
   padding: 0.42rem 0.7rem;
   border: 2px solid var(--ink);
   border-radius: 999px;
@@ -771,7 +771,7 @@
 .rankBoard li[data-current="true"] .rankCopy small { color: color-mix(in oklch, var(--ink) 72%, transparent); }
 
 .rankBoard li > b {
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: 1.85rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;

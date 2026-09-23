@@ -1,0 +1,230 @@
+{
+  "label": "skip-before",
+  "viewport": {
+    "name": "desktop-wide",
+    "width": 1440,
+    "height": 960
+  },
+  "rep": 0,
+  "canvasSize": {
+    "width": 2048,
+    "height": 1170
+  },
+  "loadMs": 6157,
+  "skipLatencyMs": 7,
+  "journeyToResultMs": 124,
+  "network": [
+    {
+      "url": "/assets/mascote-uTypmw0A.js",
+      "bytes": 1433,
+      "status": 200
+    },
+    {
+      "url": "/assets/Brand-rPJzJ-Vk.js",
+      "bytes": 2589,
+      "status": 200
+    },
+    {
+      "url": "/assets/jsx-runtime-Qy3n81sD.js",
+      "bytes": 7922,
+      "status": 200
+    },
+    {
+      "url": "/assets/index-B1RZBDSK.js",
+      "bytes": 219685,
+      "status": 200
+    },
+    {
+      "url": "/content/images/goncalves-1/480.avif",
+      "bytes": 43790,
+      "status": 200
+    },
+    {
+      "url": "/content/images/passa-quatro-1/480.avif",
+      "bytes": 27555,
+      "status": 200
+    },
+    {
+      "url": "/content/images/conceicao-dos-ouros-2/480.avif",
+      "bytes": 37487,
+      "status": 200
+    },
+    {
+      "url": "/content/images/capitolio-1/480.avif",
+      "bytes": 28950,
+      "status": 200
+    },
+    {
+      "url": "/assets/App-3ui3yawH.js",
+      "bytes": 55052,
+      "status": 200
+    },
+    {
+      "url": "/assets/catalog-BqzsVuDM.js",
+      "bytes": 652,
+      "status": 200
+    },
+    {
+      "url": "/assets/reducer-Cb4bAG3k.js",
+      "bytes": 8836,
+      "status": 200
+    },
+    {
+      "url": "/assets/rules-CbEVQcyT.js",
+      "bytes": 1217,
+      "status": 200
+    },
+    {
+      "url": "/assets/competition-CiwuDqym.js",
+      "bytes": 714,
+      "status": 200
+    },
+    {
+      "url": "/assets/reducer-B3ndPmHe.js",
+      "bytes": 1816,
+      "status": 200
+    },
+    {
+      "url": "/assets/secrets-yojT-lio.js",
+      "bytes": 5863,
+      "status": 200
+    },
+    {
+      "url": "/assets/attribution-loader-COrdMdG_.js",
+      "bytes": 289,
+      "status": 200
+    },
+    {
+      "url": "/assets/ModeSelection-DhAq6fSb.js",
+      "bytes": 7920,
+      "status": 200
+    },
+    {
+      "url": "/assets/OfflinePreparation-CmjpsgXW.js",
+      "bytes": 3198,
+      "status": 200
+    },
+    {
+      "url": "/assets/content-manifest-CDhc1ISQ.json",
+      "bytes": 212061,
+      "status": 200
+    },
+    {
+      "url": "/assets/TravelIntentControls-BVayI--k.js",
+      "bytes": 8673,
+      "status": 200
+    },
+    {
+      "url": "/assets/Quiz-Cxd1MSXY.js",
+      "bytes": 47922,
+      "status": 200
+    },
+    {
+      "url": "/assets/Primitives-COIp-2PH.js",
+      "bytes": 3959,
+      "status": 200
+    },
+    {
+      "url": "/content/images/santa-rita-do-sapucai-2/1280.avif",
+      "bytes": 67847,
+      "status": 200
+    },
+    {
+      "url": "/content/images/varginha-2/1280.avif",
+      "bytes": 49929,
+      "status": 200
+    },
+    {
+      "url": "/assets/CityNotebook-D1UxyARv.js",
+      "bytes": 16193,
+      "status": 200
+    },
+    {
+      "url": "/assets/ResultExperience-8ch_T3ry.js",
+      "bytes": 59054,
+      "status": 200
+    },
+    {
+      "url": "/assets/attributions-DBwUWiS_.json",
+      "bytes": 81134,
+      "status": 200
+    },
+    {
+      "url": "/content/images/caxambu-1/480.avif",
+      "bytes": 44751,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/mapa-sul-minas.avif",
+      "bytes": 89844,
+      "status": 200
+    },
+    {
+      "url": "/content/images/pocos-de-caldas-1/960.avif",
+      "bytes": 101400,
+      "status": 200
+    },
+    {
+      "url": "/content/images/pocos-de-caldas-2/1280.avif",
+      "bytes": 148679,
+      "status": 200
+    },
+    {
+      "url": "/content/images/tres-pontas-2/1280.avif",
+      "bytes": 126022,
+      "status": 200
+    },
+    {
+      "url": "/content/images/itajuba-2/1280.avif",
+      "bytes": 64875,
+      "status": 200
+    },
+    {
+      "url": "/content/images/eloi-mendes-2/1280.avif",
+      "bytes": 67492,
+      "status": 200
+    },
+    {
+      "url": "/content/images/santa-rita-do-sapucai-1/480.avif",
+      "bytes": 18937,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-compass-kneeling.webp",
+      "bytes": 26656,
+      "status": 200
+    },
+    {
+      "url": "/content/images/varginha-1/480.avif",
+      "bytes": 8985,
+      "status": 200
+    },
+    {
+      "url": "/content/images/tres-pontas-1/480.avif",
+      "bytes": 6909,
+      "status": 200
+    },
+    {
+      "url": "/content/images/pocos-de-caldas-1/480.avif",
+      "bytes": 20628,
+      "status": 200
+    },
+    {
+      "url": "/content/images/itajuba-1/480.avif",
+      "bytes": 15728,
+      "status": 200
+    },
+    {
+      "url": "/content/images/eloi-mendes-1/480.avif",
+      "bytes": 9966,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-thumbs-up.webp",
+      "bytes": 32696,
+      "status": 200
+    }
+  ],
+  "imageBytes": 1039126,
+  "totalBytes": 1785308
+}

@@ -42,6 +42,93 @@
   font-display: swap;
 }
 
+/* Fallbacks com métricas compatíveis: enquanto a web font não chega, o texto
+   renderiza em Arial/Helvetica local com largura e métricas verticais
+   ajustadas para as mesmas da web font, então o swap não desloca o layout. */
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans"), local("Arimo"), local("Roboto");
+  font-style: normal;
+  font-weight: 100 649;
+  font-display: swap;
+  size-adjust: 103.1%;
+  ascent-override: 95.99%;
+  descent-override: 30.06%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial Bold"), local("Helvetica Neue Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Arial"), local("Roboto");
+  font-style: normal;
+  font-weight: 650 950;
+  font-display: swap;
+  size-adjust: 101.2%;
+  ascent-override: 97.84%;
+  descent-override: 30.64%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Teachers Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans"), local("Arimo"), local("Roboto");
+  font-style: normal;
+  font-weight: 100 649;
+  font-display: swap;
+  size-adjust: 95.8%;
+  ascent-override: 98.12%;
+  descent-override: 27.14%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Teachers Fallback";
+  src: local("Arial Bold"), local("Helvetica Neue Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Arial"), local("Roboto");
+  font-style: normal;
+  font-weight: 650 950;
+  font-display: swap;
+  size-adjust: 99%;
+  ascent-override: 94.95%;
+  descent-override: 26.26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Teachers Fallback";
+  src: local("Arial Italic"), local("Helvetica Neue Italic"), local("Liberation Sans Italic"), local("Arimo Italic"), local("Arial");
+  font-style: italic;
+  font-weight: 100 950;
+  font-display: swap;
+  size-adjust: 95.8%;
+  ascent-override: 98.12%;
+  descent-override: 27.14%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Londrina Solid Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans"), local("Arimo"), local("Roboto");
+  font-style: normal;
+  font-weight: 100 649;
+  font-display: swap;
+  size-adjust: 83.72%;
+  ascent-override: 113.48%;
+  descent-override: 28.67%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Londrina Solid Fallback";
+  src: local("Arial Bold"), local("Helvetica Neue Bold"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Arial"), local("Roboto");
+  font-style: normal;
+  font-weight: 650 950;
+  font-display: swap;
+  size-adjust: 79.1%;
+  ascent-override: 120.11%;
+  descent-override: 30.34%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
   accent-color: var(--color-focus-ring);

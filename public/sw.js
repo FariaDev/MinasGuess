@@ -95,7 +95,7 @@ self.addEventListener('fetch', (event) => {
 
   if (!IMMUTABLE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return
   event.respondWith((async () => {
-    const cached = await caches.match(request, { ignoreVary: true })
+    const cached = await caches.match(request, { ignoreVary: true, ignoreSearch: true })
     if (cached) return cached
     const response = await fetch(request)
     if (response.ok) {
@@ -131,7 +131,7 @@ async function prepareMatchAssets(data, port, signal) {
     for (const [index, url] of quote.urls.entries()) {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
       const request = new Request(url, { credentials: 'same-origin' })
-      const cached = await cache.match(request)
+      const cached = await cache.match(request, { ignoreSearch: true })
       const expectedBytes = quote.manifest.assets[url]?.bytes ?? 0
       if (!cached) {
         const response = await fetch(request, { signal })

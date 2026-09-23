@@ -1,0 +1,106 @@
+{
+  "viewport": {
+    "name": "desktop-wide",
+    "width": 1440,
+    "height": 960
+  },
+  "canvasSize": {
+    "width": 2048,
+    "height": 1170
+  },
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 452,
+      "avgMs": 27.4,
+      "p50": 15.8,
+      "p95": 83.4,
+      "max": 981.56,
+      "slowOver33": 135,
+      "slowOver50": 88
+    },
+    "revealing/scrolling": {
+      "frames": 135,
+      "avgMs": 11.5,
+      "p50": 16.6,
+      "p95": 17.4,
+      "max": 199.2,
+      "slowOver33": 1,
+      "slowOver50": 1
+    },
+    "revealing/finishing": {
+      "frames": 41,
+      "avgMs": 17.1,
+      "p50": 16.7,
+      "p95": 17.5,
+      "max": 32.6,
+      "slowOver33": 0,
+      "slowOver50": 0
+    },
+    "overview/finishing": {
+      "frames": 35,
+      "avgMs": 31.4,
+      "p50": 0,
+      "p95": 149.3,
+      "max": 284,
+      "slowOver33": 12,
+      "slowOver50": 6
+    }
+  },
+  "network": [
+    {
+      "url": "/result-journey/characters/mascot-compass-kneeling.webp",
+      "bytes": 26656,
+      "status": 200
+    },
+    {
+      "url": "/content/images/santa-rita-do-sapucai-1/480.avif",
+      "bytes": 18937,
+      "status": 200
+    },
+    {
+      "url": "/content/images/varginha-1/480.avif",
+      "bytes": 8985,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/mapa-sul-minas.avif",
+      "bytes": 89844,
+      "status": 200
+    },
+    {
+      "url": "/content/images/tres-pontas-1/480.avif",
+      "bytes": 6909,
+      "status": 200
+    },
+    {
+      "url": "/content/images/itajuba-1/480.avif",
+      "bytes": 15728,
+      "status": 200
+    },
+    {
+      "url": "/content/images/pocos-de-caldas-1/480.avif",
+      "bytes": 20628,
+      "status": 200
+    },
+    {
+      "url": "/content/images/eloi-mendes-1/480.avif",
+      "bytes": 9966,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-thumbs-up.webp",
+      "bytes": 32696,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-compass-standing.webp",
+      "bytes": 18352,
+      "status": 200
+    },
+    {
+      "url": "/result-journey/characters/mascot-jumping.webp",
+      "bytes": 17136,
+      "status": 200
+    }
+  ]
+}

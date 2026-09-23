@@ -1,0 +1,58 @@
+{
+  "320x568": {
+    "competition": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar disputa",
+      "hasSetupForm": false
+    },
+    "custom": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar rota",
+      "hasSetupForm": false
+    }
+  },
+  "667x375": {
+    "competition": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar disputa",
+      "hasSetupForm": false
+    },
+    "custom": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar rota",
+      "hasSetupForm": false
+    }
+  },
+  "tablet-834x1112": {
+    "competition": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar disputa",
+      "hasSetupForm": false
+    },
+    "custom": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar rota",
+      "hasSetupForm": false
+    }
+  },
+  "desktop-1440x960": {
+    "competition": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar disputa",
+      "hasSetupForm": false
+    },
+    "custom": {
+      "url": "?screen=modes",
+      "overflowX": false,
+      "heading": "Montar rota",
+      "hasSetupForm": false
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "protocolo": "baseline x fix, partida Clássica REAL, cache frio, CPU 4x + Fast 3G (200 KB/s down, 94 KB/s up, RTT 150ms), Math.random pinado",
+  "baseline": "worktree temporário em HEAD 94f622e (build release própria, porta 4681), sem interferir no diff",
+  "after": "build release do diff (porta 4682)",
+  "producao_full": {
+    "desktop-wide": {
+      "traveling": { "avgMs": "53.2 -> 51.5", "p95": "100 -> 83.4", "slowOver33": "135 -> 138" },
+      "overview": { "avgMs": "43.6 -> 36.3", "p95": "200 -> 200", "slowOver33": "10 -> 8" },
+      "scrolling": { "avgMs": "29 -> 28.9", "p95": "17.6 -> 17.5" }
+    },
+    "mobile": {
+      "traveling": { "avgMs": "36.4 -> 32.8", "p95": "50.9 -> 50", "slowOver33": "115 -> 107" },
+      "overview": { "avgMs": "22.6 -> 19.5", "p95": "100 -> 83.4", "slowOver33": "6 -> 6" },
+      "scrolling": { "avgMs": "29 -> 29", "p95": "17.5 -> 17.5" }
+    }
+  },
+  "skip_responsivo_cold_cache": { "desktop-wide": "7ms -> 7ms", "mobile": "3ms -> 2ms" },
+  "imagens_completas_ao_entrar_no_foco": "todos os posts 100% (score 7/7, hits 2/2, ranking 1/1, summary 1/1, missed 4/4), antes e depois iguais",
+  "rede": "bytes idênticos antes/depois (desktop 1.074.614 B, mobile 430.323 B) — nenhuma melhoria de rede alegada",
+  "stall_820ms": {
+    "conclusao": "artefato de medição, não stall real",
+    "evidencia": "durante o foco ninguém agenda rAF (dwell 2,5s no driver de produção; 120ms no dev), então o primeiro frame da fase seguinte carrega o gap inteiro (~2.8s produção, ~820ms dev); trace CDP de produção mostra nenhuma task de main-thread > 58ms (FunctionCall max 2,9ms, slowFrames vazio)",
+    "custo_real": "RasterTask 8,3s em janela de ~3,4s (rasterização fora do main-thread) é o custo dominante em aparelho fraco"
+  },
+  "dev_cpu4x": {
+    "desktop-wide": { "traveling": { "avg": "18 -> 15.6", "p95": "50.1 -> 34.8" }, "overview": { "avg": "38.3 -> 17.8", "p95": "215.7 -> 50.1" } },
+    "mobile": { "traveling": { "avg": "22.9 -> 12.7", "p95": "66.6 -> 33.6", "slowOver33": "120 -> 49" }, "overview": { "avg": "24.3 -> 18.1", "p95": "133.4 -> 83.3" } }
+  },
+  "correcoes_pos_revisao": [
+    "revealAllAt: early-clear em radius >= fullCanvasRadius removido (brush tem alpha zero no raio externo; cantos não eram apagados); clear só em progress >= 1 como antes",
+    "comentário da câmera ajustado: leitura após escrita PODE forçar layout dependendo da invalidação",
+    "harness de teste: resizeCallbacks deixou de ser consumido (múltiplos resizes); teste de segundo resize adicionado"
+  ],
+  "tradeoff_visual": "remoção do .mapBackdrop mudou o overview de mapa full-bleed (com cópia em outra escala = emenda/rio duplicado) para folha do mapa centralizada sobre mesa de papel. Correção mínima, sem redesenho; no retrato mobile a folha ocupa menos da tela.",
+  "arquivos": [
+    "src/screens/PostMatchJourney.tsx",
+    "src/screens/PostMatchJourneyStage.part.css",
+    "src/screens/PostMatchJourneyPosts.part.css",
+    "src/screens/post-match-camera.ts",
+    "src/screens/post-match-camera.test.ts",
+    "tests/e2e/tourism-journey-review.spec.ts"
+  ]
+}

@@ -31,7 +31,7 @@
 }
 
 .hintSheet > span { color: var(--quiz-clay-text); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-.hintSheet h2 { margin: 0; font-family: "Londrina Solid", sans-serif; font-size: 2.25rem; font-weight: 400; }
+.hintSheet h2 { margin: 0; font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif; font-size: 2.25rem; font-weight: 400; }
 .hintSheet p { margin: 0.2rem 0 0.6rem; line-height: 1.45; }
 .hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
@@ -215,7 +215,10 @@
   }
   .photoCuriositySpeech :global(p) {
     font-size: 0.95rem;
-    -webkit-line-clamp: 4;
+  }
+
+  .photoCuriosity .photoCuriosityText {
+    max-block-size: 5.4em;
   }
 
   .decisionCard {
@@ -301,7 +304,7 @@
   }
 
   .hintSheet > span { color: var(--quiz-clay-text); font-size: 0.875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-  .hintSheet h2 { margin: 0.35rem 0; font-family: "Londrina Solid", sans-serif; font-size: 2rem; font-weight: 400; }
+  .hintSheet h2 { margin: 0.35rem 0; font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif; font-size: 2rem; font-weight: 400; }
   .hintSheet p { margin: 0.4rem 0 1rem; line-height: 1.5; }
   .hintSheet > div:last-child { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 

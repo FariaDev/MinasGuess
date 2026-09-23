@@ -1,0 +1,31 @@
+{
+  "viewport": "mobile",
+  "condition": "sem-drop-shadow",
+  "rep": 0,
+  "frameStats": {
+    "revealing/traveling": {
+      "frames": 605,
+      "avgMs": 20,
+      "p95": 50.5,
+      "slowOver33": 90
+    },
+    "revealing/scrolling": {
+      "frames": 133,
+      "avgMs": 11.9,
+      "p95": 17.5,
+      "slowOver33": 1
+    },
+    "revealing/finishing": {
+      "frames": 41,
+      "avgMs": 17.1,
+      "p95": 17.6,
+      "slowOver33": 0
+    },
+    "overview/finishing": {
+      "frames": 56,
+      "avgMs": 23.8,
+      "p95": 150,
+      "slowOver33": 7
+    }
+  }
+}

@@ -93,7 +93,7 @@
 
 .panel h1 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2.4rem, 8vw, 3.4rem);
   font-weight: 400;
   line-height: 0.95;

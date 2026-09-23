@@ -1,0 +1,315 @@
+{
+  "viewport": {
+    "name": "desktop-wide",
+    "width": 1440,
+    "height": 960
+  },
+  "reps": [
+    {
+      "rep": 0,
+      "canvasSize": {
+        "width": 2048,
+        "height": 1170
+      },
+      "frameStats": {
+        "revealing/traveling": {
+          "frames": 453,
+          "avgMs": 26.9,
+          "p50": 15.2,
+          "p95": 83.4,
+          "max": 847.26,
+          "slowOver33": 133,
+          "slowOver50": 82
+        },
+        "revealing/scrolling": {
+          "frames": 134,
+          "avgMs": 11.6,
+          "p50": 15.6,
+          "p95": 18.4,
+          "max": 199.89,
+          "slowOver33": 1,
+          "slowOver50": 1
+        },
+        "revealing/finishing": {
+          "frames": 43,
+          "avgMs": 16.3,
+          "p50": 16.6,
+          "p95": 18.5,
+          "max": 31.5,
+          "slowOver33": 0,
+          "slowOver50": 0
+        },
+        "overview/finishing": {
+          "frames": 34,
+          "avgMs": 38.3,
+          "p50": 16.7,
+          "p95": 215.7,
+          "max": 351,
+          "slowOver33": 11,
+          "slowOver50": 6
+        }
+      },
+      "network": [
+        {
+          "url": "/result-journey/characters/mascot-compass-kneeling.webp",
+          "bytes": 26656,
+          "status": 200
+        },
+        {
+          "url": "/content/images/santa-rita-do-sapucai-1/480.avif",
+          "bytes": 18937,
+          "status": 200
+        },
+        {
+          "url": "/content/images/varginha-1/480.avif",
+          "bytes": 8985,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/mapa-sul-minas.avif",
+          "bytes": 89844,
+          "status": 200
+        },
+        {
+          "url": "/content/images/pocos-de-caldas-1/480.avif",
+          "bytes": 20628,
+          "status": 200
+        },
+        {
+          "url": "/content/images/tres-pontas-1/480.avif",
+          "bytes": 6909,
+          "status": 200
+        },
+        {
+          "url": "/content/images/eloi-mendes-1/480.avif",
+          "bytes": 9966,
+          "status": 200
+        },
+        {
+          "url": "/content/images/itajuba-1/480.avif",
+          "bytes": 15728,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-thumbs-up.webp",
+          "bytes": 32696,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-compass-standing.webp",
+          "bytes": 18352,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-jumping.webp",
+          "bytes": 17136,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "rep": 1,
+      "canvasSize": {
+        "width": 2048,
+        "height": 1170
+      },
+      "frameStats": {
+        "revealing/traveling": {
+          "frames": 756,
+          "avgMs": 15.8,
+          "p50": 14.8,
+          "p95": 49.3,
+          "max": 814.66,
+          "slowOver33": 90,
+          "slowOver50": 14
+        },
+        "revealing/scrolling": {
+          "frames": 135,
+          "avgMs": 11.5,
+          "p50": 15.7,
+          "p95": 18.4,
+          "max": 199.93,
+          "slowOver33": 1,
+          "slowOver50": 1
+        },
+        "revealing/finishing": {
+          "frames": 42,
+          "avgMs": 16.7,
+          "p50": 16.7,
+          "p95": 18.5,
+          "max": 18.6,
+          "slowOver33": 0,
+          "slowOver50": 0
+        },
+        "overview/finishing": {
+          "frames": 35,
+          "avgMs": 30.5,
+          "p50": 0,
+          "p95": 133.3,
+          "max": 283.3,
+          "slowOver33": 10,
+          "slowOver50": 5
+        }
+      },
+      "network": [
+        {
+          "url": "/result-journey/characters/mascot-compass-kneeling.webp",
+          "bytes": 26656,
+          "status": 200
+        },
+        {
+          "url": "/content/images/santa-rita-do-sapucai-1/480.avif",
+          "bytes": 18937,
+          "status": 200
+        },
+        {
+          "url": "/content/images/varginha-1/480.avif",
+          "bytes": 8985,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/mapa-sul-minas.avif",
+          "bytes": 89844,
+          "status": 200
+        },
+        {
+          "url": "/content/images/tres-pontas-1/480.avif",
+          "bytes": 6909,
+          "status": 200
+        },
+        {
+          "url": "/content/images/itajuba-1/480.avif",
+          "bytes": 15728,
+          "status": 200
+        },
+        {
+          "url": "/content/images/eloi-mendes-1/480.avif",
+          "bytes": 9966,
+          "status": 200
+        },
+        {
+          "url": "/content/images/pocos-de-caldas-1/480.avif",
+          "bytes": 20628,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-thumbs-up.webp",
+          "bytes": 32696,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-compass-standing.webp",
+          "bytes": 18352,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-jumping.webp",
+          "bytes": 17136,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "rep": 2,
+      "canvasSize": {
+        "width": 2048,
+        "height": 1170
+      },
+      "frameStats": {
+        "revealing/traveling": {
+          "frames": 674,
+          "avgMs": 18,
+          "p50": 14.7,
+          "p95": 50.1,
+          "max": 811.46,
+          "slowOver33": 95,
+          "slowOver50": 35
+        },
+        "revealing/scrolling": {
+          "frames": 135,
+          "avgMs": 11.6,
+          "p50": 15.9,
+          "p95": 18.4,
+          "max": 214.79,
+          "slowOver33": 1,
+          "slowOver50": 1
+        },
+        "revealing/finishing": {
+          "frames": 42,
+          "avgMs": 16.7,
+          "p50": 16.6,
+          "p95": 18.4,
+          "max": 18.7,
+          "slowOver33": 0,
+          "slowOver50": 0
+        },
+        "overview/finishing": {
+          "frames": 34,
+          "avgMs": 53,
+          "p50": 15.9,
+          "p95": 248.9,
+          "max": 801,
+          "slowOver33": 11,
+          "slowOver50": 8
+        }
+      },
+      "network": [
+        {
+          "url": "/result-journey/characters/mascot-compass-kneeling.webp",
+          "bytes": 26656,
+          "status": 200
+        },
+        {
+          "url": "/content/images/santa-rita-do-sapucai-1/480.avif",
+          "bytes": 18937,
+          "status": 200
+        },
+        {
+          "url": "/content/images/varginha-1/480.avif",
+          "bytes": 8985,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/mapa-sul-minas.avif",
+          "bytes": 89844,
+          "status": 200
+        },
+        {
+          "url": "/content/images/pocos-de-caldas-1/480.avif",
+          "bytes": 20628,
+          "status": 200
+        },
+        {
+          "url": "/content/images/tres-pontas-1/480.avif",
+          "bytes": 6909,
+          "status": 200
+        },
+        {
+          "url": "/content/images/itajuba-1/480.avif",
+          "bytes": 15728,
+          "status": 200
+        },
+        {
+          "url": "/content/images/eloi-mendes-1/480.avif",
+          "bytes": 9966,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-thumbs-up.webp",
+          "bytes": 32696,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-compass-standing.webp",
+          "bytes": 18352,
+          "status": 200
+        },
+        {
+          "url": "/result-journey/characters/mascot-jumping.webp",
+          "bytes": 17136,
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

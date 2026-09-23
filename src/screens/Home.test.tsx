@@ -134,22 +134,22 @@ describe('Home manifesto', () => {
     expect(routes).toHaveTextContent('História')
     expect(routes).toHaveTextContent('Sabores e café')
     expect(routes).toHaveTextContent('Furnas')
-    for (const routeName of ['Águas, Caxambu', 'Serras e cachoeiras, Gonçalves', 'História, Passa Quatro', 'Sabores e café, Conceição dos Ouros', 'Furnas, Capitólio']) {
+    for (const routeName of ['Águas Caxambu', 'Serras e cachoeiras Gonçalves', 'História Passa Quatro', 'Sabores e café Conceição dos Ouros', 'Furnas Capitólio']) {
       expect(screen.getByRole('button', { name: routeName })).toBeEnabled()
     }
     expect(screen.queryByText('Clássico')).toBeNull()
 
-    expect(screen.getByRole('button', { name: 'Águas, Caxambu' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Águas Caxambu' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('home-route-gallery-story')).toHaveTextContent('Poços de Caldas')
     expect([...screen.getByTestId('home-route-gallery-aguas').querySelectorAll('source')].map((source) => source.type))
       .toEqual(['image/avif', 'image/webp'])
 
-    fireEvent.click(screen.getByRole('button', { name: 'História, Passa Quatro' }))
-    expect(screen.getByRole('button', { name: 'História, Passa Quatro' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'História Passa Quatro' }))
+    expect(screen.getByRole('button', { name: 'História Passa Quatro' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByTestId('home-route-gallery-story')).toHaveTextContent('Passa Quatro')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Furnas, Capitólio' }))
-    expect(screen.getByRole('button', { name: 'Furnas, Capitólio' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Furnas Capitólio' }))
+    expect(screen.getByRole('button', { name: 'Furnas Capitólio' })).toHaveAttribute('aria-pressed', 'true')
     expect(onChooseRoute).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Explorar rota Furnas' }))

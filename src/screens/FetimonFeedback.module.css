@@ -45,7 +45,7 @@
 }
 
 .feedback[data-discovery="new"] > strong {
-  font-family: "Londrina Solid", var(--font-display), sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display), sans-serif;
   font-size: 1.7rem;
   font-weight: 400;
   line-height: 1;

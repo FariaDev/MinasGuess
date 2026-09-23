@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: baseline;
   color: var(--color-latao);
-  font-family: "Londrina Solid", var(--font-display);
+  font-family: "Londrina Solid", "Londrina Solid Fallback", var(--font-display);
   font-size: inherit;
   font-weight: 400;
   letter-spacing: -0.025em;

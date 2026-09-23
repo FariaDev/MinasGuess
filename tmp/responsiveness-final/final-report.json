@@ -1,0 +1,303 @@
+{
+  "320x568": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "focusable": true
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 287,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 41,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "360x640": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "focusable": true
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 205,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 41,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "393x851": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "focusable": true
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 185,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 41,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "667x375": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "focusable": true
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 185,
+      "clientH": 82
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 41,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "844x390": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "focusable": true
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 533,
+      "clientH": 103
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 26,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "tablet-834x1112": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": "true",
+      "overflowing": true,
+      "textComplete": true,
+      "focusable": true
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 144,
+      "clientH": 103
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 26,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  },
+  "desktop-1440x960": {
+    "home": {
+      "overflowX": false
+    },
+    "setupCompeticao": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "setupPersonalizado": {
+      "overflowX": false,
+      "url": "?screen=modes"
+    },
+    "quizFeedback": {
+      "scrollable": null,
+      "overflowing": false,
+      "textComplete": true,
+      "focusable": false
+    },
+    "curiosityScroll": {
+      "atEnd": true,
+      "scrollH": 149,
+      "clientH": 149
+    },
+    "passagemLink": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "journeyHint": {
+      "fontSize": "12px",
+      "h": 26,
+      "lines": 0,
+      "footerH": 64,
+      "overflowX": false
+    },
+    "travelIntent": {
+      "h": 44,
+      "minH": "44px"
+    },
+    "notebookPlanningLink": {
+      "h": 44,
+      "minH": "44px"
+    }
+  }
+}

@@ -40,7 +40,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(2rem, 3.2vw, 2.7rem);
   line-height: 1;
 }
@@ -91,7 +91,7 @@
 
 .details h2 {
   margin: 0;
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(3.75rem, 6.3vw, 5.6rem);
   font-weight: 400;
   line-height: 0.82;
@@ -316,7 +316,7 @@
 }
 
 .hub span {
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(1.8rem, 3.3vw, 2.7rem);
   transform: rotate(-5deg);
 }
@@ -330,7 +330,7 @@
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--cream);
-  font-family: "Londrina Solid", sans-serif;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
   font-size: clamp(1.25rem, 2vw, 1.75rem);
   font-weight: 400;
   line-height: 1;

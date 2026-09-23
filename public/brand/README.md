@@ -24,6 +24,12 @@
 
 ## Regras
 
+- URLs de brand carregam a versão da arte (`?v=6`, constante
+  `BRAND_ASSET_VERSION` em `src/brand/assets.ts`), porque o cache HTTP desses
+  arquivos é longo (30 dias). Ao substituir qualquer arquivo de `brand/`,
+  incremente a versão também em `index.html`, `public/site.webmanifest` e
+  `public/ai-catalog.json`.
+
 - A assinatura da navbar fica nivelada, sem inclinação.
 - Nas barras de navegação a assinatura é o **lockup estável** (imagem; não
   alterna para o monograma), inclusive em Créditos.

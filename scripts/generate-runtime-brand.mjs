@@ -28,7 +28,7 @@ const jobs = [
   width,
   format,
   options: format === 'webp'
-    ? { resize: { width, withoutEnlargement: true }, webp: { quality: 80, effort: 5 } }
+    ? { resize: { width, withoutEnlargement: true }, webp: { quality: 78, effort: 6 } }
     : { resize: { width, withoutEnlargement: true }, png: { compressionLevel: 9 } },
 }))
 

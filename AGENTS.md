@@ -163,8 +163,9 @@ Preserve worktrees sujas e mudanças não relacionadas.
 - CI: `validate.yml` roda o qa completo incluindo o budget de bundle
   (`npm run budget`); `lighthouse.yml` é informativo (não bloqueia merge).
 - SEO estático: `public/robots.txt`, `public/sitemap.xml` e JSON-LD no
-  `index.html` apontam para a origem workers.dev atual; trocar nos três pontos
-  em caso de domínio próprio.
+  `index.html` apontam para `https://minasguess.com.br`. O hostname legado
+  workers.dev permanece disponível somente para o redirecionamento permanente
+  implementado no Worker.
 
 ### Já rejeitado — não reabrir
 
@@ -332,3 +333,207 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   `offline:check` mediu 1,76 MB restrito; o pior caso ficou em 1,93 MB.
 - Os commits `47ebe55` e `f238a4a` já estavam em `main` por bypass do
   ruleset; esta correção segue por branch e PR. Sem publicação nesta etapa.
+
+## Registro 2026-09-21 — Responsividade mobile autorizada
+
+- Curiosidade da foto no Quiz: o texto completo fica acessível por rolagem
+  dentro do balão (`max-block-size` por breakpoint) em vez de line-clamp;
+  foco teclado, `role="region"` com nome acessível e pista de gradiente só
+  existem quando há overflow, e a pista some ao chegar ao fim
+  (`CuriosityNote` em `Quiz.tsx`, CSS em `QuizDecision`/`QuizOverlays`).
+  O balão tem `pointer-events:none` para o toque alcançar a foto; somente
+  a janela rolável volta a `pointer-events:auto`, e o overflow usa
+  propriedades físicas (`overflow-y`/`overscroll-behavior-y`) por
+  compatibilidade com Safari/Android antigos. Gestos reais cobertos por
+  E2E dedicado (`quiz-curiosity-scroll.spec.ts`): roda, teclado e toque
+  via CDP chegam ao fim, a pista some e nada dispara ampliar imagem ou
+  avança a rodada.
+- Alvos de toque em 44 px (`--size-touch-min`): botão de planejar do
+  Carimbo, link "Planejar visita" da passagem (override de 36 px removido)
+  e link de portal do Caderno.
+- Dica da jornada: fonte mínima no mobile sobe de 0,58 rem para 0,75 rem
+  com quebra segura (sem nowrap), sem estourar o rodapé ou o pular.
+- Auditoria de 7 viewports confirmou ausência de overflow horizontal em
+  Home, Modos e setups reais ("Montar disputa"/"Montar rota"). O suposto
+  corte da Coleção em 667×375 e de `.stampMeta` em 320 era falso positivo
+  de medição: a foto do carimbo é fundo escurecido por design e as metas
+  não transbordam (verificação em DOM). Nenhuma mudança nesses pontos.
+- Validação local: content/audio, build+SW, lint, 455 unitários, budget
+  (496,9 kB), E2E mobile/landscape/a11y/cross-browser/coleção, incluindo o
+  spec de gestos da curiosidade. Evidências e scripts de auditoria ficam
+  fora do repositório; sem publicação.
+
+## Registro 2026-09-22 — Pontos do PageSpeed além do caminho crítico
+
+- Compressão de imagem passou a respeitar o teto do Lighthouse
+  (bytes ≤ pixels/6): as fotos da galeria da Home saem de AVIF qualidade 62
+  para 46 em todas as larguras, e os derivados WebP de brand reencodam com
+  qualidade 78 e effort 6. As fotos de jogo mantêm 48/55. A política fica
+  fixada em `src/content/content.test.ts`.
+- Cache de `/content/images/`, `/audio/`, `/collectibles/`, `/result-journey/`
+  e `/brand/` sobe para 30 dias (`max-age=2592000`), o mínimo que o insight de
+  cache ignora. Foto editorial substituída pode persistir até 30 dias no cache
+  HTTP de quem já visitou; o cache do Service Worker continua versionado por
+  build. As URLs de brand ganham `?v=6` (`BRAND_ASSET_VERSION` em
+  `src/brand/assets.ts`; sincronizar `index.html`, `public/site.webmanifest`,
+  `public/ai-catalog.json` e `public/.well-known/ai-catalog.json`) e o
+  Service Worker casa o cache ignorando a
+  query, então arte de marca trocada pede bump da versão em vez de esperar o
+  TTL.
+- `public/llms.txt` e `public/ai-catalog.json` passam a existir de verdade: o
+  fallback SPA devolvia HTML nos dois e o Lighthouse acusava schema ARD
+  inválido e llms.txt sem título e sem links. O catálogo segue o schema ARD
+  (`specVersion` 1.0).
+- Os botões da galeria de rotas declaram o nome acessível igual ao texto
+  visível, sem vírgula. Isso **não** fechou o `label-content-name-mismatch`
+  em produção: o axe cola os textos de elementos phrasing sem espaço. O
+  fechamento real está no registro seguinte.
+- A geometria do "Improve image delivery" ficou de fora de propósito: o audit
+  compara pixels intrínsecos com a caixa CSS (exige ~1×) enquanto o emulador
+  usa DPR 1,75 e celulares reais 2–3× — corrigir significa embaçar as fotos.
+  As fichas estreitas da galeria (crop de 37% da foto) também não passam sem
+  cair para qualidade ~q30. Opções ficam com o owner: seleção por
+  `min-resolution: 2dppx`, ou aceitar o resíduo.
+- Validação local: content/audio/brand/runtime checks, build+SW, lint, 455
+  unitários, budget (496,9 kB), offline:budget (pior caso restrito 1,87 MB),
+  network:check e offline:check aprovados. Sem publicação.
+
+## Registro 2026-09-22 — Publicação e PageSpeed pós-deploy
+
+- Commit `fc7b7ca` publicado no Worker `minasguess-web`; Version ID
+  `4b21ef4c-e4c4-4c42-86f8-e8e21488d6a5`. Gate local completo (`qa:local`):
+  459 unitários e 297 E2E aprovados (140 skips previstos). Produção conferida:
+  canonical/OG absolutos, CSP por nonce em GET, 301 do hostname legado com
+  caminho+query, caches 30 dias/immutable, `llms.txt` e `ai-catalog.json`
+  reais, brand `?v=6`, SW/manifesto iguais aos artefatos locais, SW ativo e
+  segunda visita funcionando offline pelo shell em cache.
+- PageSpeed: performance **0,97 mobile / 1,00 desktop** (antes 0,91/1,00);
+  FCP 1,8 s e LCP 2,2 s no mobile (antes 2,3 s/3,1 s). Render-blocking,
+  LCP discovery e llms-txt passam; cache caiu para 4 kB (só o beacon do
+  Cloudflare); agentic-browsing subiu para 0,75.
+- Pendências confirmadas em produção: (1) `ard-schema` ainda falha porque o
+  audit busca `/.well-known/ai-catalog.json`, que responde o fallback SPA —
+  publicar o catálogo também nesse caminho; (2) `label-content-name-mismatch`
+  persiste nos botões da galeria: o DOM junta `strong`/`small` sem espaço
+  ("ÁguasCaxambu") enquanto o `aria-label` carrega espaço — inserir um espaço
+  de texto entre os dois nós resolve sem mudança visual; (3) geometria do
+  image delivery e residuais de JS/beacon seguem como registrado acima.
+  Playtest em aparelhos reais, preview social e o restante dos itens manuais
+  do `RELEASE_CHECKLIST.md` continuam abertos.
+
+## Registro 2026-09-22 — Fechamento de ard-schema e label-content-name-mismatch
+
+- `public/.well-known/ai-catalog.json` passa a publicar o mesmo catálogo ARD
+  da raiz: o audit `ard-schema` busca esse caminho e recebia o fallback SPA
+  (`Unexpected token '<'`). O teste E2E cobre os dois caminhos, o schema ARD
+  e a igualdade entre eles.
+- O `label-content-name-mismatch` exigiu um `<br>` sem caixa
+  (`.captionBreak { display: none }`) entre o nome e a cidade do cartão da
+  galeria: o `visibleVirtual` do axe cola textos de elementos phrasing sem
+  espaço (`ÁguasCaxambu`) e converte `br` em espaço, então a quebra faz o
+  texto visível casar com o nome acessível, sem efeito visual (bounding
+  boxes idênticos com e sem o `<br>`). O teste E2E roda a regra isolada,
+  como o Lighthouse — os sweeps WCAG existentes não a incluem.
+- Revisão independente: APPROVE, com os achados menores aplicados. Sem
+  mudança de imagem ou de visual; demais otimizações seguem fora desta
+  rodada.
+- Validação: 459 unitários, lint, build, e2e de catálogo/acessibilidade
+  (15) e visuais da galeria (45 em desktop+mobile) aprovados. Sem
+  publicação nesta etapa.
+
+## Registro 2026-09-22 — CLS zero com fallbacks de métricas compatíveis
+
+- O CLS medido em produção vinha do swap das web fonts. Os `@font-face` em
+  `src/styles/global.css` ganharam faces de fallback (`DM Sans Fallback`,
+  `Teachers Fallback`, `Londrina Solid Fallback`) em `local()` com
+  `size-adjust`, `ascent-override`, `descent-override` e
+  `line-gap-override` calibrados contra as métricas reais das web fonts. As
+  pilhas em `tokens.css` e nas ocorrências de `"Londrina Solid"` incluem as
+  faces novas. Tipografia e layout finais intactos: h1, parágrafo do hero e
+  legenda da pilha medem altura idêntica com fallback e com a web font.
+- A calibração inicial a 100 px estava errada para a DM Sans: o eixo `opsz`
+  da fonte variável muda a largura por tamanho (razão web/fallback 1,031 a
+  16 px contra 0,921 medido a 100 px). Recalibrada nos tamanhos reais, o
+  parágrafo do hero deixou de cair de 3 para 2 linhas no fallback — era o
+  deslocamento de 23 px que restava.
+- Investigação do carregamento: as cinco faces WOFF2 usam `font-display:
+  swap`, são descobertas só pelo CSS render-blocking (sem preload, que
+  anteciparia 141 kB de fontes) e já são subsetadas por `subset-fonts.mjs`.
+  As faces de fallback declaram `font-display: swap` para não bloquearem.
+- Validação em build de produção com fontes atrasadas em 2,5 s: CLS
+  **0,0000 em 6 execuções** (mobile e desktop) contra 0,0403/0,0225 do
+  mesmo protocolo antes da correção. O deslocamento de 0,015 restante no
+  modo DEV não existe no build de produção. Acessibilidade (sweeps WCAG e
+  regra `label-content-name-mismatch`), 459 unitários, lint, build e os
+  visuais de Home/galeria (75 e2e) aprovados.
+- A galeria de rotas deixou de depender do mapeamento `br` → espaço do
+  axe: o nome acessível passa a vir do conteúdo (sem `aria-label`), com um
+  espaço de texto real entre o nome e a cidade — igual para qualquer
+  extração, incluindo a do axe.
+
+## Registro 2026-09-22 — Avisos do PageSpeed: reflow, ARD canônico e limites medidos
+
+- Reflow forçado (~46 ms, mobile): localizado no efeito de centralização da
+  galeria de rotas (`HomeRouteGallery`), que media `getBoundingClientRect`
+  no primeiro rAF — antes da pintura do frame do commit, forçando o layout
+  sincronamente. O segundo rAF mede com o layout já calculado e a escrita
+  segue única. Lighthouse local 13.5 contra `vite preview`: `forced-reflow`
+  passa (era score 0 na análise de produção).
+- ARD canônico: a spec v0.91 define `/.well-known/ard.json` e `rel="ard"`
+  como fonte corrente e trata `ai-catalog.json` como predecessor opcional.
+  O repositório publica os três caminhos idênticos e o documento anuncia
+  `rel="ard"`; os testes e2e cobrem os três e o anúncio. O aviso de media
+  type (`text/markdown`) permanece: a única variante markdown da spec é
+  `text/markdown; profile="urn:air:agent-skills"` e o guia não é uma skill.
+- Calibração dos fallbacks: no Chromium/macOS, Helvetica é métrica-idêntico
+  ao Arial (razões iguais até a 4ª casa a 16 px e 47 px), então a calibração
+  vale para a família Arial/Helvetica/Liberation/Arimo — que passam a vir
+  antes do Roboto nas cadeias `local()`. Roboto não foi medido: as métricas
+  verticais são exatas por construção (overrides absolutos), mas a largura
+  de quebra pode divergir no Android. **Não se afirma CLS zero em todos os
+  aparelhos**; as medições valem para Chromium headless/macOS com Arial.
+- CLS desktop 0,015 na Home: investigação encerrada como artefato de ordem
+  da primeira pintura — presente com fontes bloqueadas e normais,
+  indiferente a `text-wrap`, imagens e ao rAF da galeria, primeiro shift em
+  ~40–250 ms com fonte `BODY`. É anterior a esta rodada (o PSI desktop já
+  media 0,015–0,02). O novo `npm run cls:check` separa os tetos por viewport
+  (mobile 0,005 / desktop 0,02) para continuar pegando a classe de regressão
+  de swap de fontes (0,0403/0,0225 antes da correção).
+- Teste reproduzível de CLS: `npm run cls:check` roda contra o build de
+  produção (`vite preview`), atrasa `/fonts/**` em 2,5 s, aguarda
+  `document.fonts`, mede `layout-shift` em mobile e desktop e falha acima
+  dos tetos. Integrado ao `qa:core`.
+- Imagens apontadas: as fotos (480/960) e o mascote (`bussola.webp`) não têm
+  seleção errada de `sizes` — o excedente vem da granularidade dos
+  candidatos (256/480, 720/960) contra o DPR do audit e do teto de
+  compressão px/6 em arquivos já ajustados. Experimento do mascote: q66
+  economiza 14% com degradação de traços finos — recusado. Sem mudança de
+  imagem nesta rodada, sem perda de nitidez.
+- 4 KiB de cache e 11 KiB de legacy JavaScript: exclusivamente
+  `static.cloudflareinsights.com/beacon.min.js` (cache de 24 h). Confirmado
+  com Lighthouse local, onde os dois audits passam sem o beacon. Dependência
+  externa registrada; analytics preservado.
+- JS não usado (24 KiB na entrada): a cobertura do build mostra que o não
+  executado é dominado por internals do React (78 KiB de 687 KiB) e por
+  fábricas de jogo/competição mantidas quentes de propósito para a transição
+  Home → Modos (contrato do `network:check`: 14/5 chunks e 250 ms). Sem
+  ganho demonstrável sem quebrar o contrato; permanece documentado.
+
+## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
+
+- Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID
+  `140b42e2-73dd-44e1-8e9e-8c257bde6ba8`. Gate `qa:local`: 459 unitários e
+  317 E2E aprovados (140 skips previstos). O catálogo ARD foi conferido em
+  produção nos dois caminhos, JSON válido e idêntico entre eles.
+- PageSpeed (3 execuções): `label-content-name-mismatch` **passa** e o
+  `ard-schema` sai de reprovação para 0,9 — sobra um item *Low*: o media
+  type `text/markdown` da entrada não está na lista de discovery do ARD (a
+  variante listada é `text/markdown; profile="urn:air:agent-skills"`);
+  escolher entre a semântica atual e o type listado é decisão do owner.
+  `render-blocking`, `LCP discovery` e `llms-txt` seguem passando.
+- CLS medido três vezes: **0,089 mobile / 0,015 desktop**, persistente. A
+  causa é o swap das web fonts (`LondrinaSolid-Regular.woff2` responde por
+  0,049, `DMSans-VariableFont` por 0,016 e o reflow do `body` por 0,024); o
+  FCP mais cedo pinta o texto antes das fontes, ampliando o shift medido.
+  Correção candidata para outra rodada (`font-display: optional` ou
+  métricas de fallback) é mudança tipográfica e ficou fora desta.

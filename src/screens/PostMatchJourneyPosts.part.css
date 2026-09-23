@@ -636,21 +636,19 @@
   inline-size: min(28rem, calc(100% - 10rem));
   padding: 0.35rem 0.6rem;
   opacity: 0.78;
-  overflow: hidden;
   transform: translate(-50%, -50%);
   border: 0;
   background: transparent;
   box-shadow: none;
   color: var(--color-mata);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.08em;
-  line-height: 1.1;
+  line-height: 1.25;
   text-align: center;
-  text-overflow: ellipsis;
+  text-wrap: balance;
   text-transform: uppercase;
-  white-space: nowrap;
   transition: color var(--motion-state) var(--ease-out), opacity var(--motion-state) var(--ease-out);
 }
 
@@ -812,7 +810,7 @@
   .interactionHint {
     inset-inline-start: calc((100% - 6.5rem) / 2);
     inline-size: min(17rem, calc(100% - 9.25rem));
-    font-size: 0.58rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -831,10 +829,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mapBackdrop {
-    transition: none;
-  }
-
   .post {
     transition-duration: 1ms;
   }

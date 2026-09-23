@@ -5,23 +5,28 @@ compatibilidade, não abre uma nova rodada de redesign.
 
 ## Última publicação verificada
 
-- Data: **07/09/2026**
-- Commit publicado: **`47ebe55`**
+- Data: **22/09/2026**
+- Commit publicado: **`1fcd8bf`**
 - Cloudflare Worker: **`minasguess-web`**
-- Version ID: **`69dfc904-48e7-432d-a47e-8db7d8f56607`**
-- Validação local: **450 unitários + 294 E2E**, sem falhas finais;
-  unitários com dois workers e E2E em dois shards (128 skips previstos).
+- Version ID: **`140b42e2-73dd-44e1-8e9e-8c257bde6ba8`**
+- Validação local: **459 unitários + 317 E2E**, sem falhas finais
+  (140 skips previstos), via `npm run qa:local`.
 - Conteúdo, áudio, assets, lint, build, SW e budgets aprovados.
-- Rede local sem SW no medidor: **424 kB restrita**, Modos **92 ms**;
-  pacote preparado preserva **14 JS / 5 CSS**.
-- Offline local: **2,69 MB normal / 1,93 MB restrito** no pior pacote solo
-  (seis cidades de maior peso; tetos 4 MB / 2 MB).
 - Build de release com canonical/OG absolutos aprovado.
-- Produção: Home e Coleção responderam `200`; CSP, HSTS, canonical,
-  entry `index-DScEhLxZ.js`, ausência do placeholder de analytics e igualdade
-  do SW/manifesto offline com os artefatos locais confirmadas após o deploy.
+- Produção conferida: canonical/og:url/og:image absolutos, CSP por nonce em
+  GET, 301 do hostname legado preservando caminho+query, caches
+  30 dias/immutable, `llms.txt` e `ai-catalog.json` publicados como arquivos
+  reais (com cópia idêntica em `/.well-known/ai-catalog.json`), brand com
+  `?v=6`, e SW/manifesto offline byte a byte iguais aos artefatos locais.
+- Service Worker ativo em produção com caches versionados pelo fingerprint;
+  segunda visita renderiza a Home offline pelo shell em cache.
+- PageSpeed (3 execuções pós-deploy): performance **0,95–0,96 mobile /
+  1,00 desktop**; `label-content-name-mismatch` confirmado passando e
+  `ard-schema` em 0,9 com um único item *Low* de media type (detalhe no
+  AGENTS.md). CLS 0,089 mobile / 0,015 desktop, causado por swap de web
+  fonts e investigado no AGENTS.md.
 - Fingerprint do Service Worker:
-  `1d8aa06963a1f8152ca322f43eef0ecb1cfad40b853f73d9d2cb83b747fdd94d`.
+  `91c32f53c63f1fa774c26eda2bb344db005d3246674ce314fb2a5e2f8309c487`.
 
 Esta seção registra evidência da última entrega. Os itens manuais abaixo
 continuam abertos até validação em aparelhos reais.
@@ -30,7 +35,7 @@ continuam abertos até validação em aparelhos reais.
 
 ```bash
 npm run qa:local
-VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release
+VITE_SITE_URL=https://minasguess.com.br npm run build:release
 ```
 
 Confirme no `dist/client/index.html` que canonical, `og:url`, as imagens
@@ -89,25 +94,25 @@ indica que esse teste foi realizado.
 
 ## Hospedagem
 
-Preview atual (Worker Cloudflare **`minasguess-web`**):
+Produção (Worker Cloudflare **`minasguess-web`**):
 
-- URL: https://minasguess-web.lucasfaria947.workers.dev
+- URL oficial: https://minasguess.com.br
+- Hostname legado: https://minasguess-web.lucasfaria947.workers.dev (301 para a origem oficial, preservando caminho e query)
 - Build de release:
-  `VITE_SITE_URL=https://minasguess-web.lucasfaria947.workers.dev npm run build:release`
+  `VITE_SITE_URL=https://minasguess.com.br npm run build:release`
 - Deploy: `npx wrangler deploy --config dist/server/wrangler.json`
 
 Checklist:
 
-- [x] preview HTTPS no ar (workers.dev); domínio customizado ainda opcional
-- [x] `VITE_SITE_URL` do HTML publicado bate com a origem workers.dev
+- [ ] domínio customizado HTTPS no ar; workers.dev preservado como redirecionamento
+- [ ] `VITE_SITE_URL` do HTML publicado bate com `https://minasguess.com.br`
       (canonical / og:url / og:image absolutos)
 - [x] fallback de SPA serve `index.html` para deep-links (`?screen=…`)
 - [x] tipos MIME de AVIF, WebP, MP3, JS, PNG e HTML razoáveis no preview
 - [x] `index.html` com cache curto / revalidate (`max-age=0, must-revalidate`)
 - [x] headers de cache por prefixo servidos pelo `worker/index.ts`
 - [ ] preview social conferido em uma ferramenta de Open Graph
-- [ ] `robots.txt` / `sitemap.xml` / JSON-LD revisados se houver troca de
-      domínio (três arquivos citam a origem workers.dev)
+- [ ] `robots.txt` / `sitemap.xml` / JSON-LD publicados com a origem oficial
 - [ ] beta observada com 5–8 pessoas antes de mudanças visuais
 - [ ] autoria/licença dos assets em `public/result-journey/` confirmada e
       registrada conforme o README desse diretório
