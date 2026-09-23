@@ -471,6 +471,54 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   espaço de texto real entre o nome e a cidade — igual para qualquer
   extração, incluindo a do axe.
 
+## Registro 2026-09-22 — Avisos do PageSpeed: reflow, ARD canônico e limites medidos
+
+- Reflow forçado (~46 ms, mobile): localizado no efeito de centralização da
+  galeria de rotas (`HomeRouteGallery`), que media `getBoundingClientRect`
+  no primeiro rAF — antes da pintura do frame do commit, forçando o layout
+  sincronamente. O segundo rAF mede com o layout já calculado e a escrita
+  segue única. Lighthouse local 13.5 contra `vite preview`: `forced-reflow`
+  passa (era score 0 na análise de produção).
+- ARD canônico: a spec v0.91 define `/.well-known/ard.json` e `rel="ard"`
+  como fonte corrente e trata `ai-catalog.json` como predecessor opcional.
+  O repositório publica os três caminhos idênticos e o documento anuncia
+  `rel="ard"`; os testes e2e cobrem os três e o anúncio. O aviso de media
+  type (`text/markdown`) permanece: a única variante markdown da spec é
+  `text/markdown; profile="urn:air:agent-skills"` e o guia não é uma skill.
+- Calibração dos fallbacks: no Chromium/macOS, Helvetica é métrica-idêntico
+  ao Arial (razões iguais até a 4ª casa a 16 px e 47 px), então a calibração
+  vale para a família Arial/Helvetica/Liberation/Arimo — que passam a vir
+  antes do Roboto nas cadeias `local()`. Roboto não foi medido: as métricas
+  verticais são exatas por construção (overrides absolutos), mas a largura
+  de quebra pode divergir no Android. **Não se afirma CLS zero em todos os
+  aparelhos**; as medições valem para Chromium headless/macOS com Arial.
+- CLS desktop 0,015 na Home: investigação encerrada como artefato de ordem
+  da primeira pintura — presente com fontes bloqueadas e normais,
+  indiferente a `text-wrap`, imagens e ao rAF da galeria, primeiro shift em
+  ~40–250 ms com fonte `BODY`. É anterior a esta rodada (o PSI desktop já
+  media 0,015–0,02). O novo `npm run cls:check` separa os tetos por viewport
+  (mobile 0,005 / desktop 0,02) para continuar pegando a classe de regressão
+  de swap de fontes (0,0403/0,0225 antes da correção).
+- Teste reproduzível de CLS: `npm run cls:check` roda contra o build de
+  produção (`vite preview`), atrasa `/fonts/**` em 2,5 s, aguarda
+  `document.fonts`, mede `layout-shift` em mobile e desktop e falha acima
+  dos tetos. Integrado ao `qa:core`.
+- Imagens apontadas: as fotos (480/960) e o mascote (`bussola.webp`) não têm
+  seleção errada de `sizes` — o excedente vem da granularidade dos
+  candidatos (256/480, 720/960) contra o DPR do audit e do teto de
+  compressão px/6 em arquivos já ajustados. Experimento do mascote: q66
+  economiza 14% com degradação de traços finos — recusado. Sem mudança de
+  imagem nesta rodada, sem perda de nitidez.
+- 4 KiB de cache e 11 KiB de legacy JavaScript: exclusivamente
+  `static.cloudflareinsights.com/beacon.min.js` (cache de 24 h). Confirmado
+  com Lighthouse local, onde os dois audits passam sem o beacon. Dependência
+  externa registrada; analytics preservado.
+- JS não usado (24 KiB na entrada): a cobertura do build mostra que o não
+  executado é dominado por internals do React (78 KiB de 687 KiB) e por
+  fábricas de jogo/competição mantidas quentes de propósito para a transição
+  Home → Modos (contrato do `network:check`: 14/5 chunks e 250 ms). Sem
+  ganho demonstrável sem quebrar o contrato; permanece documentado.
+
 ## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
 
 - Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID

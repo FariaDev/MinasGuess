@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const CATALOG_PATHS = ['/ai-catalog.json', '/.well-known/ai-catalog.json'] as const
+const CATALOG_PATHS = ['/ai-catalog.json', '/.well-known/ai-catalog.json', '/.well-known/ard.json'] as const
 const IDENTIFIER_PATTERN = /^urn:air:[a-zA-Z0-9.-]+(:[a-zA-Z0-9._-]+)+$/
 
 for (const path of CATALOG_PATHS) {
@@ -30,7 +30,12 @@ for (const path of CATALOG_PATHS) {
   })
 }
 
-test('both ARD catalog paths serve identical content', async ({ request }) => {
+test('every ARD entry source serves identical content', async ({ request }) => {
   const bodies = await Promise.all(CATALOG_PATHS.map(async (path) => (await request.get(path)).text()))
-  expect(bodies[0]).toBe(bodies[1])
+  for (const body of bodies.slice(1)) expect(body).toBe(bodies[0])
+})
+
+test('the Home document advertises the canonical ARD source', async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  expect(html).toContain('rel="ard" href="/.well-known/ard.json"')
 })

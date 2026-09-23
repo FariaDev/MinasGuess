@@ -26,12 +26,17 @@ export function HomeRouteGallery({
     const centerActiveDestination = () => {
       window.cancelAnimationFrame(frame)
       frame = window.requestAnimationFrame(() => {
-        const active = activeDestinationRef.current
-        const gallery = active?.parentElement
-        if (!active || !gallery) return
-        const activeRect = active.getBoundingClientRect()
-        const galleryRect = gallery.getBoundingClientRect()
-        gallery.scrollLeft += activeRect.left - galleryRect.left - (gallery.clientWidth - activeRect.width) / 2
+        // No segundo frame o layout do commit já foi calculado: medir aqui não
+        // força reflow sincronamente (o primeiro frame roda antes da pintura).
+        frame = window.requestAnimationFrame(() => {
+          const active = activeDestinationRef.current
+          const gallery = active?.parentElement
+          if (!active || !gallery) return
+          const activeRect = active.getBoundingClientRect()
+          const galleryRect = gallery.getBoundingClientRect()
+          const galleryWidth = gallery.clientWidth
+          gallery.scrollLeft += activeRect.left - galleryRect.left - (galleryWidth - activeRect.width) / 2
+        })
       })
     }
 
