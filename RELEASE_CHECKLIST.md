@@ -6,27 +6,28 @@ compatibilidade, não abre uma nova rodada de redesign.
 ## Última publicação verificada
 
 - Data: **22/09/2026**
-- Commit publicado: **`1fcd8bf`**
+- Commits publicados: **`1682629`** (PR #30) e **`c41b6ae`** (PR #22 recuperado)
 - Cloudflare Worker: **`minasguess-web`**
-- Version ID: **`140b42e2-73dd-44e1-8e9e-8c257bde6ba8`**
-- Validação local: **459 unitários + 317 E2E**, sem falhas finais
-  (140 skips previstos), via `npm run qa:local`.
-- Conteúdo, áudio, assets, lint, build, SW e budgets aprovados.
-- Build de release com canonical/OG absolutos aprovado.
-- Produção conferida: canonical/og:url/og:image absolutos, CSP por nonce em
-  GET, 301 do hostname legado preservando caminho+query, caches
-  30 dias/immutable, `llms.txt` e `ai-catalog.json` publicados como arquivos
-  reais (com cópia idêntica em `/.well-known/ai-catalog.json`), brand com
-  `?v=6`, e SW/manifesto offline byte a byte iguais aos artefatos locais.
-- Service Worker ativo em produção com caches versionados pelo fingerprint;
-  segunda visita renderiza a Home offline pelo shell em cache.
-- PageSpeed (3 execuções pós-deploy): performance **0,95–0,96 mobile /
-  1,00 desktop**; `label-content-name-mismatch` confirmado passando e
-  `ard-schema` em 0,9 com um único item *Low* de media type (detalhe no
-  AGENTS.md). CLS 0,089 mobile / 0,015 desktop, causado por swap de web
-  fonts e investigado no AGENTS.md.
+- Version ID: **`39a053e8-ae91-440d-871c-06a06012b698`**
+- Validação: CI completo verde nos dois commits (inclui `Approved web
+  application`, Chromium em 2 shards e Firefox/WebKit); `qa:core` local
+  aprovado com o novo `cls:check`.
+- Produção conferida: Home 200; catálogo ARD nos três caminhos
+  (`/ai-catalog.json`, `/.well-known/ai-catalog.json`,
+  `/.well-known/ard.json`) idênticos e com `rel="ard"` anunciado no
+  documento; correções editoriais das 50 cidades presentes (frases novas
+  no ar, antigas ausentes); SW ativo, segunda visita controlada e Home
+  servida do cache com a rede desligada.
+- PageSpeed (3 execuções mobile, 2 desktop válidas): performance
+  **0,98 mobile / 1,00 desktop**; CLS **0,0161 / 0,015**; FCP 1,8 s /
+  0,48 s; LCP 2,1 s / 0,6 s; TBT 0 ms. `label-content-name-mismatch`,
+  `llms-txt`, `font-display`, `render-blocking` e `lcp-discovery` passam;
+  `ard-schema` 0,9 (item *Low* de media type mantido por semântica);
+  `forced-reflow` só apresenta reflow não atribuído; cache (4 KiB) e legacy
+  (11 KiB) são exclusivamente o beacon do Cloudflare; `unused-javascript`
+  (24 KiB) e `image-delivery` (38/109 KiB) documentados no AGENTS.md.
 - Fingerprint do Service Worker:
-  `91c32f53c63f1fa774c26eda2bb344db005d3246674ce314fb2a5e2f8309c487`.
+  `e2ffb900df1694e4eb4326418361722357e9ee03bf315f4cf71347198d4839d5`.
 
 Esta seção registra evidência da última entrega. Os itens manuais abaixo
 continuam abertos até validação em aparelhos reais.

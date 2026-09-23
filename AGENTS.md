@@ -471,6 +471,25 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   espaço de texto real entre o nome e a cidade — igual para qualquer
   extração, incluindo a do axe.
 
+## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
+
+- Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID
+  `140b42e2-73dd-44e1-8e9e-8c257bde6ba8`. Gate `qa:local`: 459 unitários e
+  317 E2E aprovados (140 skips previstos). O catálogo ARD foi conferido em
+  produção nos dois caminhos, JSON válido e idêntico entre eles.
+- PageSpeed (3 execuções): `label-content-name-mismatch` **passa** e o
+  `ard-schema` sai de reprovação para 0,9 — sobra um item *Low*: o media
+  type `text/markdown` da entrada não está na lista de discovery do ARD (a
+  variante listada é `text/markdown; profile="urn:air:agent-skills"`);
+  escolher entre a semântica atual e o type listado é decisão do owner.
+  `render-blocking`, `LCP discovery` e `llms-txt` seguem passando.
+- CLS medido três vezes: **0,089 mobile / 0,015 desktop**, persistente. A
+  causa é o swap das web fonts (`LondrinaSolid-Regular.woff2` responde por
+  0,049, `DMSans-VariableFont` por 0,016 e o reflow do `body` por 0,024); o
+  FCP mais cedo pinta o texto antes das fontes, ampliando o shift medido.
+  Correção candidata para outra rodada (`font-display: optional` ou
+  métricas de fallback) é mudança tipográfica e ficou fora desta.
+
 ## Registro 2026-09-22 — Avisos do PageSpeed: reflow, ARD canônico e limites medidos
 
 - Reflow forçado (~46 ms, mobile): localizado no efeito de centralização da
@@ -519,21 +538,26 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   Home → Modos (contrato do `network:check`: 14/5 chunks e 250 ms). Sem
   ganho demonstrável sem quebrar o contrato; permanece documentado.
 
-## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
+## Registro 2026-09-22 — Publicação da rodada e recuperação do editorial
 
-- Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID
-  `140b42e2-73dd-44e1-8e9e-8c257bde6ba8`. Gate `qa:local`: 459 unitários e
-  317 E2E aprovados (140 skips previstos). O catálogo ARD foi conferido em
-  produção nos dois caminhos, JSON válido e idêntico entre eles.
-- PageSpeed (3 execuções): `label-content-name-mismatch` **passa** e o
-  `ard-schema` sai de reprovação para 0,9 — sobra um item *Low*: o media
-  type `text/markdown` da entrada não está na lista de discovery do ARD (a
-  variante listada é `text/markdown; profile="urn:air:agent-skills"`);
-  escolher entre a semântica atual e o type listado é decisão do owner.
-  `render-blocking`, `LCP discovery` e `llms-txt` seguem passando.
-- CLS medido três vezes: **0,089 mobile / 0,015 desktop**, persistente. A
-  causa é o swap das web fonts (`LondrinaSolid-Regular.woff2` responde por
-  0,049, `DMSans-VariableFont` por 0,016 e o reflow do `body` por 0,024); o
-  FCP mais cedo pinta o texto antes das fontes, ampliando o shift medido.
-  Correção candidata para outra rodada (`font-display: optional` ou
-  métricas de fallback) é mudança tipográfica e ficou fora desta.
+- Commits publicados: `1682629` (PR #30 — fallbacks de métricas, galeria sem
+  `<br>`, `cls:check`, reflow, ARD canônico) e `c41b6ae` (PR #22 recuperado).
+  Version ID `39a053e8-ae91-440d-871c-06a06012b698`; fingerprint do SW
+  `e2ffb900df1694e4eb4326418361722357e9ee03bf315f4cf71347198d4839d5`.
+- O PR #22 (correções editoriais das 50 cidades) nunca entrou na main: o
+  deploy de 08/09 saiu da branch isolada e os deploys seguintes, a partir da
+  main, retiraram as correções de produção. Recuperado com merge da main +
+  regeneração dos manifestos pelo pipeline; produção confirmada com as
+  frases novas e sem as antigas. **Nunca publicar branch antiga isolada.**
+- PageSpeed (3 execuções mobile / 2 desktop válidas, medido antes do #22,
+  que só altera conteúdo): performance 0,98 / 1,00; CLS 0,0161 / 0,015;
+  FCP 1,8 s / 0,48 s; LCP 2,1 s / 0,6 s; TBT 0 ms.
+  `label-content-name-mismatch`, `llms-txt`, `font-display`,
+  `render-blocking` e `lcp-discovery` passam. `forced-reflow` mantém apenas
+  reflow não atribuído — a entrada que apontava para o nosso código sumiu.
+- CLS residual mobile 0,0161: legenda da pilha (DM Sans 750) com quebra pela
+  seta "→" na largura do card; os componentes Londrina (0,049) e reflow do
+  body (0,024) zeraram. Desktop 0,015 = artefato de primeira pintura já
+  diagnosticado. Não se afirma CLS zero em todos os aparelhos.
+- Fluxos em produção: Home, Modos e offline conferidos (SW ativo, segunda
+  visita controlada e Home renderizada com a rede desligada via emulação).
