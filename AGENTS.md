@@ -398,6 +398,29 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   unitários, budget (496,9 kB), offline:budget (pior caso restrito 1,87 MB),
   network:check e offline:check aprovados. Sem publicação.
 
+## Registro 2026-09-22 — Publicação e PageSpeed pós-deploy
+
+- Commit `fc7b7ca` publicado no Worker `minasguess-web`; Version ID
+  `4b21ef4c-e4c4-4c42-86f8-e8e21488d6a5`. Gate local completo (`qa:local`):
+  459 unitários e 297 E2E aprovados (140 skips previstos). Produção conferida:
+  canonical/OG absolutos, CSP por nonce em GET, 301 do hostname legado com
+  caminho+query, caches 30 dias/immutable, `llms.txt` e `ai-catalog.json`
+  reais, brand `?v=6`, SW/manifesto iguais aos artefatos locais, SW ativo e
+  segunda visita funcionando offline pelo shell em cache.
+- PageSpeed: performance **0,97 mobile / 1,00 desktop** (antes 0,91/1,00);
+  FCP 1,8 s e LCP 2,2 s no mobile (antes 2,3 s/3,1 s). Render-blocking,
+  LCP discovery e llms-txt passam; cache caiu para 4 kB (só o beacon do
+  Cloudflare); agentic-browsing subiu para 0,75.
+- Pendências confirmadas em produção: (1) `ard-schema` ainda falha porque o
+  audit busca `/.well-known/ai-catalog.json`, que responde o fallback SPA —
+  publicar o catálogo também nesse caminho; (2) `label-content-name-mismatch`
+  persiste nos botões da galeria: o DOM junta `strong`/`small` sem espaço
+  ("ÁguasCaxambu") enquanto o `aria-label` carrega espaço — inserir um espaço
+  de texto entre os dois nós resolve sem mudança visual; (3) geometria do
+  image delivery e residuais de JS/beacon seguem como registrado acima.
+  Playtest em aparelhos reais, preview social e o restante dos itens manuais
+  do `RELEASE_CHECKLIST.md` continuam abertos.
+
 ## Registro 2026-09-22 — Fechamento de ard-schema e label-content-name-mismatch
 
 - `public/.well-known/ai-catalog.json` passa a publicar o mesmo catálogo ARD
@@ -417,3 +440,22 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
 - Validação: 459 unitários, lint, build, e2e de catálogo/acessibilidade
   (15) e visuais da galeria (45 em desktop+mobile) aprovados. Sem
   publicação nesta etapa.
+
+## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
+
+- Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID
+  `140b42e2-73dd-44e1-8e9e-8c257bde6ba8`. Gate `qa:local`: 459 unitários e
+  317 E2E aprovados (140 skips previstos). O catálogo ARD foi conferido em
+  produção nos dois caminhos, JSON válido e idêntico entre eles.
+- PageSpeed (3 execuções): `label-content-name-mismatch` **passa** e o
+  `ard-schema` sai de reprovação para 0,9 — sobra um item *Low*: o media
+  type `text/markdown` da entrada não está na lista de discovery do ARD (a
+  variante listada é `text/markdown; profile="urn:air:agent-skills"`);
+  escolher entre a semântica atual e o type listado é decisão do owner.
+  `render-blocking`, `LCP discovery` e `llms-txt` seguem passando.
+- CLS medido três vezes: **0,089 mobile / 0,015 desktop**, persistente. A
+  causa é o swap das web fonts (`LondrinaSolid-Regular.woff2` responde por
+  0,049, `DMSans-VariableFont` por 0,016 e o reflow do `body` por 0,024); o
+  FCP mais cedo pinta o texto antes das fontes, ampliando o shift medido.
+  Correção candidata para outra rodada (`font-display: optional` ou
+  métricas de fallback) é mudança tipográfica e ficou fora desta.

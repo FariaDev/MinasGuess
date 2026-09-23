@@ -5,23 +5,28 @@ compatibilidade, não abre uma nova rodada de redesign.
 
 ## Última publicação verificada
 
-- Data: **07/09/2026**
-- Commit publicado: **`47ebe55`**
+- Data: **22/09/2026**
+- Commit publicado: **`1fcd8bf`**
 - Cloudflare Worker: **`minasguess-web`**
-- Version ID: **`69dfc904-48e7-432d-a47e-8db7d8f56607`**
-- Validação local: **450 unitários + 294 E2E**, sem falhas finais;
-  unitários com dois workers e E2E em dois shards (128 skips previstos).
+- Version ID: **`140b42e2-73dd-44e1-8e9e-8c257bde6ba8`**
+- Validação local: **459 unitários + 317 E2E**, sem falhas finais
+  (140 skips previstos), via `npm run qa:local`.
 - Conteúdo, áudio, assets, lint, build, SW e budgets aprovados.
-- Rede local sem SW no medidor: **424 kB restrita**, Modos **92 ms**;
-  pacote preparado preserva **14 JS / 5 CSS**.
-- Offline local: **2,69 MB normal / 1,93 MB restrito** no pior pacote solo
-  (seis cidades de maior peso; tetos 4 MB / 2 MB).
 - Build de release com canonical/OG absolutos aprovado.
-- Produção: Home e Coleção responderam `200`; CSP, HSTS, canonical,
-  entry `index-DScEhLxZ.js`, ausência do placeholder de analytics e igualdade
-  do SW/manifesto offline com os artefatos locais confirmadas após o deploy.
+- Produção conferida: canonical/og:url/og:image absolutos, CSP por nonce em
+  GET, 301 do hostname legado preservando caminho+query, caches
+  30 dias/immutable, `llms.txt` e `ai-catalog.json` publicados como arquivos
+  reais (com cópia idêntica em `/.well-known/ai-catalog.json`), brand com
+  `?v=6`, e SW/manifesto offline byte a byte iguais aos artefatos locais.
+- Service Worker ativo em produção com caches versionados pelo fingerprint;
+  segunda visita renderiza a Home offline pelo shell em cache.
+- PageSpeed (3 execuções pós-deploy): performance **0,95–0,96 mobile /
+  1,00 desktop**; `label-content-name-mismatch` confirmado passando e
+  `ard-schema` em 0,9 com um único item *Low* de media type (detalhe no
+  AGENTS.md). CLS 0,089 mobile / 0,015 desktop, causado por swap de web
+  fonts e investigado no AGENTS.md.
 - Fingerprint do Service Worker:
-  `1d8aa06963a1f8152ca322f43eef0ecb1cfad40b853f73d9d2cb83b747fdd94d`.
+  `91c32f53c63f1fa774c26eda2bb344db005d3246674ce314fb2a5e2f8309c487`.
 
 Esta seção registra evidência da última entrega. Os itens manuais abaixo
 continuam abertos até validação em aparelhos reais.
