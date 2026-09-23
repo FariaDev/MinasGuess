@@ -375,8 +375,9 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   cache ignora. Foto editorial substituída pode persistir até 30 dias no cache
   HTTP de quem já visitou; o cache do Service Worker continua versionado por
   build. As URLs de brand ganham `?v=6` (`BRAND_ASSET_VERSION` em
-  `src/brand/assets.ts`; sincronizar `index.html`, `public/site.webmanifest`
-  e `public/ai-catalog.json`) e o Service Worker casa o cache ignorando a
+  `src/brand/assets.ts`; sincronizar `index.html`, `public/site.webmanifest`,
+  `public/ai-catalog.json` e `public/.well-known/ai-catalog.json`) e o
+  Service Worker casa o cache ignorando a
   query, então arte de marca trocada pede bump da versão em vez de esperar o
   TTL.
 - `public/llms.txt` e `public/ai-catalog.json` passam a existir de verdade: o
@@ -384,7 +385,9 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   inválido e llms.txt sem título e sem links. O catálogo segue o schema ARD
   (`specVersion` 1.0).
 - Os botões da galeria de rotas declaram o nome acessível igual ao texto
-  visível, sem vírgula, fechando o `label-content-name-mismatch`.
+  visível, sem vírgula. Isso **não** fechou o `label-content-name-mismatch`
+  em produção: o axe cola os textos de elementos phrasing sem espaço. O
+  fechamento real está no registro seguinte.
 - A geometria do "Improve image delivery" ficou de fora de propósito: o audit
   compara pixels intrínsecos com a caixa CSS (exige ~1×) enquanto o emulador
   usa DPR 1,75 e celulares reais 2–3× — corrigir significa embaçar as fotos.
@@ -417,3 +420,42 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   image delivery e residuais de JS/beacon seguem como registrado acima.
   Playtest em aparelhos reais, preview social e o restante dos itens manuais
   do `RELEASE_CHECKLIST.md` continuam abertos.
+
+## Registro 2026-09-22 — Fechamento de ard-schema e label-content-name-mismatch
+
+- `public/.well-known/ai-catalog.json` passa a publicar o mesmo catálogo ARD
+  da raiz: o audit `ard-schema` busca esse caminho e recebia o fallback SPA
+  (`Unexpected token '<'`). O teste E2E cobre os dois caminhos, o schema ARD
+  e a igualdade entre eles.
+- O `label-content-name-mismatch` exigiu um `<br>` sem caixa
+  (`.captionBreak { display: none }`) entre o nome e a cidade do cartão da
+  galeria: o `visibleVirtual` do axe cola textos de elementos phrasing sem
+  espaço (`ÁguasCaxambu`) e converte `br` em espaço, então a quebra faz o
+  texto visível casar com o nome acessível, sem efeito visual (bounding
+  boxes idênticos com e sem o `<br>`). O teste E2E roda a regra isolada,
+  como o Lighthouse — os sweeps WCAG existentes não a incluem.
+- Revisão independente: APPROVE, com os achados menores aplicados. Sem
+  mudança de imagem ou de visual; demais otimizações seguem fora desta
+  rodada.
+- Validação: 459 unitários, lint, build, e2e de catálogo/acessibilidade
+  (15) e visuais da galeria (45 em desktop+mobile) aprovados. Sem
+  publicação nesta etapa.
+
+## Registro 2026-09-22 — Publicação dos fechamentos ard-schema e label
+
+- Commit `1fcd8bf` publicado no Worker `minasguess-web`; Version ID
+  `140b42e2-73dd-44e1-8e9e-8c257bde6ba8`. Gate `qa:local`: 459 unitários e
+  317 E2E aprovados (140 skips previstos). O catálogo ARD foi conferido em
+  produção nos dois caminhos, JSON válido e idêntico entre eles.
+- PageSpeed (3 execuções): `label-content-name-mismatch` **passa** e o
+  `ard-schema` sai de reprovação para 0,9 — sobra um item *Low*: o media
+  type `text/markdown` da entrada não está na lista de discovery do ARD (a
+  variante listada é `text/markdown; profile="urn:air:agent-skills"`);
+  escolher entre a semântica atual e o type listado é decisão do owner.
+  `render-blocking`, `LCP discovery` e `llms-txt` seguem passando.
+- CLS medido três vezes: **0,089 mobile / 0,015 desktop**, persistente. A
+  causa é o swap das web fonts (`LondrinaSolid-Regular.woff2` responde por
+  0,049, `DMSans-VariableFont` por 0,016 e o reflow do `body` por 0,024); o
+  FCP mais cedo pinta o texto antes das fontes, ampliando o shift medido.
+  Correção candidata para outra rodada (`font-display: optional` ou
+  métricas de fallback) é mudança tipográfica e ficou fora desta.

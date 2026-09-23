@@ -83,6 +83,8 @@ export function HomeRouteGallery({
             <span className={styles.destinationCaption}>
               <span>
                 <strong>{route.label}</strong>
+                {/* Sem caixa: o axe conta um espaço aqui no texto visível (ver teste de acessibilidade). */}
+                <br className={styles.captionBreak} />
                 <small>{item.featuredCity}</small>
               </span>
             </span>
