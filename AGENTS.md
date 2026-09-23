@@ -640,3 +640,48 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   Sem publicação nesta rodada: o deploy do commit `1682629`/`c41b6ae`
   registrado no PR #31 é de outro fluxo.
 
+## Registro 2026-09-23 — Integração dos PRs #32/#33 e publicação
+
+- **Integração**: PR #32 (`fix/multi-tab-storage-sync`) e PR #33
+  (`test/issue-coverage-and-human-validation`) mergeados na `main` sem bypass —
+  o ruleset `Protect main` exige apenas PR (0 aprovações obrigatórias; os
+  commits estão atribuídos ao owner). Merge commits: `9cc5676` (PR #32) e
+  `5779556` (PR #33, head da `main` publicada, já com a `main` do #32 dentro).
+  A revisão externa apontou 0 bloqueadores e o CodeRabbit 0 issues em cada PR.
+- **Gate antes do deploy**: `npm run qa:local` aprovado na `main` integrada —
+  **464 unitários** (76 arquivos, os 3 casos de `src/app/multi-tab.test.ts`
+  incluídos) e **330 E2E**, sem falhas; `budget` 497,6 kB; `network:check`
+  552 kB normal / 366 kB restrito com 14/5 chunks preparados e Modos em
+  110/98 ms; `offline:budget` 1,900 MB restrito e 2,630 MB normal;
+  `offline:check` 1,79 MB restrito e partida solo 2,27 MB; `cls:check` mobile
+  0,0000 / desktop 0,0150.
+- **Publicação**: build de release com `VITE_SITE_URL=https://minasguess.com.br`
+  (`RELEASE_BUILD_OK`) e deploy no Worker `minasguess-web`; Version ID
+  `1b4041f5-f233-4b9e-a9ab-4defc09ceab2`; fingerprint do Service Worker
+  `b5372567d51ad621b247e5e4e94e6b0ffaa4a67967718c0ebcc6c7129d794787`;
+  `sw.js` e `offline-assets.json` byte a byte iguais aos artefatos locais.
+- **Verificação em produção**: canonical/og:url/og:image absolutos; CSP por
+  nonce em GET; 301 do hostname legado preservando caminho+query; cache de 30
+  dias em `/content/images/`, `/audio/`, `/brand/`, `/collectibles/`,
+  `/result-journey/` e 1 ano immutable em `/assets/`; `llms.txt`, `robots.txt`,
+  `sitemap.xml` e os três caminhos do catálogo ARD (`specVersion` 1.0,
+  idênticos); brand `?v=6`; JSON-LD presente. No navegador: Home e Modos pela
+  Home; Service Worker ativo e Home renderizada com a rede cortada; botão de
+  dica com **uma** posição sob o ponteiro na borda (hover aplicado), sem
+  `transform` durante o toque sob movimento reduzido, folha sem animação e
+  Escape devolvendo o foco; `tests/e2e/multi-tab.spec.ts` rodado contra a
+  origem publicada (cópia restaurada adotada pela outra aba sem recarregar e
+  sem ressuscitar o progresso antigo) e `collection-progress.spec.ts` também
+  verde na origem publicada.
+- **Escopo do que foi entregue**: sincronização entre abas em **ações
+  sucessivas**; gravações simultâneas seguem last-write-wins e continuam
+  rastreadas na issue #8, que permanece aberta. A #10 (folha de dica: foco,
+  oscilação e reduced motion) e a #12 (partida → conquistas/segredos → Coleção
+  pós-reload) foram fechadas com evidência de integração e produção. #1, #2,
+  #6 (validação humana) e #19 (autoria dos assets) seguem abertas.
+- **Pendências não repetidas nesta rodada**: PageSpeed não foi remedido (fora do
+  pedido, sem novas otimizações), preview social manual, rodada humana em
+  aparelhos reais e a confirmação escrita do Pablo seguem conforme a
+  `RELEASE_CHECKLIST.md`.
+
+
