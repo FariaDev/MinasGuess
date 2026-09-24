@@ -33,8 +33,15 @@ const LazyGameApp = lazy(() => screenFromSearch(window.location.search) === 'mod
   ? loadModesGameApp()
   : loadCoreGameApp())
 
+// The TV loop has no game session or persistence and loads only on its own URL.
+const Exhibition = lazy(() => import('../screens/exhibition/Exhibition'))
+
 export function RootApp() {
   const [fullApp, setFullApp] = useState(() => shouldLoadFullApp(window.location.search))
+
+  if (new URLSearchParams(window.location.search).get('screen') === 'exhibition') {
+    return <Suspense fallback={<main role="status">Preparando a exposição…</main>}><Exhibition /></Suspense>
+  }
 
   if (fullApp) {
     const PreparedGameApp = screenFromSearch(window.location.search) === 'modes' ? preparedModesApp : null

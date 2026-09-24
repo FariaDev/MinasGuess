@@ -1,0 +1,401 @@
+/* TV chrome around the real Quiz / Carimbo / Coleção surfaces. */
+.exhibition {
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  height: 100svh;
+  padding: clamp(1rem, 2.3vw, 3rem) clamp(1.25rem, 3.3vw, 5rem);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(1rem, 2.8vh, 2.5rem);
+  background: var(--color-limestone);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-quiet-border);
+}
+
+.header > a:first-child {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.headerNote {
+  color: var(--color-content-secondary);
+  font-size: clamp(1rem, 1.4vw, 1.65rem);
+  font-weight: 650;
+}
+
+.site {
+  color: var(--color-ink);
+  font-size: clamp(1rem, 1.65vw, 2rem);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site span {
+  color: var(--color-content-secondary);
+  padding-left: .6em;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 5rem);
+  min-height: 0;
+}
+
+.quizStage,
+.resultStage {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.resultStage {
+  align-items: center;
+  justify-items: center;
+  overflow: visible;
+}
+
+.quizBoard {
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+}
+
+.quizBoard :global([data-testid="quiz-board"]) {
+  min-height: 0;
+  height: 100%;
+}
+
+.decision {
+  pointer-events: none;
+}
+
+.curiosityNoMascot {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.curiosityNoMascot :global([class*="bubble"]) {
+  margin-inline-end: 0.85rem;
+}
+
+.curiosityNoMascot :global([class*="bubble"])::before {
+  content: none;
+}
+
+.resultBoard {
+  --paper: var(--color-limestone);
+  --cream: var(--color-papel);
+  --ink: var(--color-ink);
+  --forest: var(--color-mata);
+  --green: var(--color-folha);
+  --gold: var(--color-latao);
+  --gold-text: color-mix(in oklch, var(--gold) 62%, var(--ink));
+  --clay: var(--color-barro);
+  --clay-text: oklch(0.50 0.115 39);
+  width: min(100%, 68rem);
+  max-width: none;
+  margin-inline: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+.resultBoard > section {
+  height: auto;
+  overflow: visible;
+  grid-template-areas:
+    "title seal"
+    "note seal";
+}
+
+.copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: clamp(1rem, 2vh, 2rem);
+  min-width: 0;
+  animation: enter var(--motion-screen) var(--ease-out) both;
+}
+
+.copy h1 {
+  margin: 0;
+  font-family: "Londrina Solid", "Londrina Solid Fallback", sans-serif;
+  font-size: clamp(3.5rem, 5.6vw, 8rem);
+  font-weight: 400;
+  line-height: .97;
+  text-wrap: balance;
+}
+
+.support {
+  margin: 0;
+  max-width: 32ch;
+  color: var(--color-content-secondary);
+  font-size: clamp(1.05rem, 1.65vw, 2rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.nextNote {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-quiet-border);
+  font-size: clamp(.95rem, 1.2vw, 1.5rem);
+  font-weight: 750;
+  color: var(--color-content-secondary);
+}
+
+.albumStage {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
+}
+
+.stamps {
+  --collection-ink: var(--color-ink);
+  --collection-paper: var(--color-limestone);
+  --collection-cream: var(--color-papel);
+  --collection-forest: var(--color-mata);
+  --collection-green: var(--color-folha);
+  --collection-gold: var(--color-latao);
+  --collection-clay: var(--color-barro);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: stretch;
+  align-content: stretch;
+  gap: clamp(.75rem, 1.5vw, 2rem);
+  max-height: 70vh;
+  animation: none;
+}
+
+.stamps li > button {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  animation: stamp-in 350ms var(--ease-out) both;
+  animation-delay: calc(var(--stamp-order) * 100ms);
+}
+
+.stampPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stampPhoto picture,
+.stampPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stampPhoto img { opacity: .55; }
+
+.stampPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--color-mata) 18%, transparent), var(--color-mata) 86%);
+}
+
+.stamps :global([class*="stampIndex"]),
+.stamps :global([class*="stampSeal"]),
+.stamps :global([class*="stampName"]),
+.stamps :global([class*="stampMeta"]) {
+  position: relative;
+  z-index: 1;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 60px;
+  padding: .9rem 1.6rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 16px;
+  background: var(--color-latao);
+  color: var(--color-ink);
+  box-shadow: 5px 5px 0 var(--color-ink);
+  text-decoration: none;
+  font-size: clamp(1.15rem, 1.6vw, 1.8rem);
+  font-weight: 850;
+}
+
+.play:hover {
+  box-shadow: 2px 2px 0 var(--color-ink);
+  transform: translate(3px, 3px);
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  position: relative;
+}
+
+.progress {
+  display: flex;
+  width: 100%;
+  gap: .5rem;
+}
+
+.progress button {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.progress button::before,
+.progress button > span {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--color-quiet-border);
+}
+
+.progress button::before { content: ''; }
+
+.progress button > span {
+  background: var(--color-latao);
+  transform-origin: left;
+}
+
+.progress button[aria-current] > span { background: var(--color-ink); }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.controls button,
+.controls a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .35rem .7rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-content-secondary);
+  font-size: .9rem;
+  font-weight: 750;
+  cursor: pointer;
+  text-underline-offset: .2em;
+}
+
+.controls button:hover,
+.controls button[aria-pressed='true'] {
+  border-color: var(--color-paper-edge);
+  background: var(--color-papel);
+  color: var(--color-ink);
+}
+
+.fullscreenError {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding: .75rem;
+  background: var(--color-papel);
+  border: 1px solid var(--color-ink);
+  border-radius: 8px;
+}
+
+.loading {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2rem;
+  min-height: 100svh;
+  padding: 3rem;
+  text-align: center;
+}
+
+.photoFailure {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 3rem;
+  color: var(--color-papel);
+  text-align: center;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(.4rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes stamp-in {
+  from { opacity: 0; transform: translateY(.6rem) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 761px) and (max-height: 800px) {
+  .exhibition {
+    padding: .7rem 1.5rem .55rem;
+    gap: .65rem;
+  }
+  .header { padding-bottom: .35rem; gap: 1rem; }
+  .headerNote { font-size: 1rem; }
+  .progress button { height: 32px; }
+  .progress button::before,
+  .progress button > span { top: 14px; }
+  .decision :global(button) { min-height: 2.75rem; }
+}
+
+@media (max-width: 960px) {
+  .footer { grid-template-columns: 1fr; gap: .5rem; }
+  .progress { width: 100%; }
+  .controls { width: 100%; justify-content: space-between; }
+}
+
+@media (max-width: 760px) {
+  .exhibition { height: auto; padding: 1rem 1.25rem; gap: 1.25rem; }
+  .header { gap: .7rem; flex-wrap: wrap; padding-bottom: .5rem; }
+  .headerNote { display: none; }
+  .site { font-size: .9rem; }
+  .stage,
+  .albumStage,
+  .quizStage,
+  .resultStage { grid-template-columns: 1fr; gap: 1.5rem; }
+  .copy { padding-block: .5rem; }
+  .copy h1 { font-size: clamp(2.8rem, 10vw, 4rem); }
+  .support { max-width: none; }
+  .stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, 12rem);
+    max-height: none;
+    gap: .75rem;
+  }
+  .footer { grid-template-columns: 1fr; gap: .5rem; }
+  .progress { width: 100%; }
+  .controls { width: 100%; justify-content: space-between; gap: 0; flex-wrap: wrap; }
+  .controls button,
+  .controls a { padding-inline: .5rem; font-size: .85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy,
+  .stamps li > button { animation: none; }
+  .play:hover { transform: none; }
+}
