@@ -1,6 +1,7 @@
 import { lazy, startTransition, Suspense, useState, type ComponentType } from 'react'
 import { loadContentManifest } from '../content/content-manifest'
 import { Home } from '../screens/Home'
+import { exhibitionSurfaceFromLocation } from '../screens/exhibition/exhibition-routes'
 import { homeLandingContent } from './home-content'
 import { screenFromSearch } from './routes'
 import { createRootExperienceLoader } from './root-experience-loader'
@@ -33,14 +34,20 @@ const LazyGameApp = lazy(() => screenFromSearch(window.location.search) === 'mod
   ? loadModesGameApp()
   : loadCoreGameApp())
 
-// The TV loop has no game session or persistence and loads only on its own URL.
+// Exhibition surfaces have no game session or persistence and load only on their URLs.
 const Exhibition = lazy(() => import('../screens/exhibition/Exhibition'))
+const UnlockedCollection = lazy(() => import('../screens/exhibition/UnlockedCollection'))
 
 export function RootApp() {
   const [fullApp, setFullApp] = useState(() => shouldLoadFullApp(window.location.search))
+  const exhibitionSurface = exhibitionSurfaceFromLocation(window.location.search, window.location.pathname)
 
-  if (new URLSearchParams(window.location.search).get('screen') === 'exhibition') {
+  if (exhibitionSurface === 'exhibition') {
     return <Suspense fallback={<main role="status">Preparando a exposição…</main>}><Exhibition /></Suspense>
+  }
+
+  if (exhibitionSurface === 'collection-unlocked') {
+    return <Suspense fallback={<main role="status">Abrindo o álbum…</main>}><UnlockedCollection /></Suspense>
   }
 
   if (fullApp) {

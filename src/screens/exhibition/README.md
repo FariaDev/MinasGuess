@@ -31,7 +31,19 @@ continuam locais ao site; abrir a página pela primeira vez exige o servidor.
 Não há garantia de pacote offline da exposição. A URL de produção só passa
 a existir após uma publicação autorizada.
 
+Há também o álbum completo da Coleção, com as 50 cidades, os três Fetimons,
+os segredos e as conquistas já abertos. Ele reutiliza a tela oficial e não
+grava progresso. Abra por um destes caminhos:
+
+- <http://127.0.0.1:5173/colecao>
+- <http://127.0.0.1:5173/collection-unlocked>
+- <http://127.0.0.1:5173/?screen=collection-unlocked>
+
+A Coleção real do jogador continua em `/?screen=collection`. O loop da TV
+não muda.
+
 Teste funcional: `npm run test:e2e -- exhibition.spec.ts --project=desktop-low`.
 Os testes cobrem ciclo, pausa, movimento reduzido, teclado, imagem ausente,
 isolamento do progresso, entrada no jogo, dimensões e acessibilidade das cenas.
+O álbum completo: `npm run test:e2e -- unlocked-collection.spec.ts --project=desktop`.
 Antes do evento, confira a distância de leitura e o enquadramento na TV real.
