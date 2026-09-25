@@ -684,4 +684,55 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   aparelhos reais e a confirmação escrita do Pablo seguem conforme a
   `RELEASE_CHECKLIST.md`.
 
+## Registro 2026-09-24 — Nossa história, guia de Santa Rita, menu mobile e Carta Coringa
+
+- **Home**: “Nossa história” (`#atlas-historia`) entra entre a galeria de rotas
+  e o manifesto, no mesmo padrão editorial das outras seções, com a origem
+  real do jogo (a procura do projeto para a FETIN, a proposta da Maria Clara, a
+  campanha de turismo de Santa Rita) e quatro fatos verificáveis. Sem datas,
+  prêmios ou parcerias que o repositório não possa comprovar. A navegação
+  central ganha “Nossa história” e “Santa Rita”; **abaixo de 60 rem** os cinco
+  itens passam a viver numa divulgação “Menu” (`aria-expanded`/`aria-controls`,
+  fecha por Escape, por toque fora e ao escolher um item, devolvendo o foco ao
+  botão no Escape). Antes, os links centrais simplesmente desapareciam nessa
+  largura.
+- **Guia público** `?screen=santa-rita` (“O que fazer em Santa Rita do
+  Sapucaí”): cinco experiências (praça Santa Rita e santuário, Museu Histórico
+  Dr. Delfim Moreira, Centro de Memória Inatel, Serra do Paredão com o Parque
+  Ecológico Municipal, Santo Cruzeiro), cada uma com fontes oficiais ou
+  primárias (Prefeitura, Santuário de Santa Rita de Cássia, Instituto
+  Brasileiro de Museus, Inatel, CONARQ) e um campo “o que confirmar antes de
+  ir”. Nenhum horário, preço ou endereço é afirmado sem a página que o publica;
+  contato de terceiro aparece atribuído à fonte. O texto declara curadoria
+  inicial e revisão editorial pendente. Chega pela navegação da Home, pelo
+  botão “Guia da cidade” do Caderno de Santa Rita na Coleção e pelo
+  `public/llms.txt`.
+- **Bundle**: o guia é importado **estático** pelo chunk do App. Qualquer
+  entrada lazy nova, mesmo pequena e sem o manifesto de conteúdo, tira o React
+  DOM para um chunk compartilhado e faz o `network:check` medir 5 chunks
+  críticos de JS contra o teto de 4; a decisão está comentada no `App.tsx` e o
+  orçamento segue 4/2 JS/CSS com 14/5 preparados.
+- **Carta Coringa**: capítulo novo da Coleção (nome das cidades bloqueadas,
+  nunca a foto) com confirmação explícita e sem gasto em cidade já descoberta
+  ou com o passaporte completo. A carta é única por progresso salvo e o gasto é
+  um compare-and-set em `src/persistence/joker-card.ts` — a segunda aba perde a
+  corrida e uma gravação de carimbo recusada devolve a carta
+  (`storage-failed`, não “usada”). O carimbo entra na rota e conta para as metas
+  de cidade, mas a descoberta por carta **não** é acerto: acertos, pontuação,
+  partidas jogadas, ranking e conquistas ficam intactos. A cópia `.json` da
+  Coleção carrega a carta junto (`minasguess_`) e não existe conta: a carta vale
+  para o progresso daquele navegador.
+- **Validação**: `qa:core` aprovado (494 unitários em 80 arquivos; `budget`
+  520,0 kB contra o teto de 615 kB; `offline:budget` 1,931 MB restrito e
+  2,661 MB normal; `cls:check` mobile 0,0000 / desktop 0,0150; `network:check`
+  560 kB normal e 374 kB restrito, Modos em 105/80 ms). E2E completo: **358
+  aprovados e 179 skips previstos, sem falhas**, com os novos
+  `city-guide.spec.ts` e `joker-card.spec.ts`, a Home e o sweep de
+  acessibilidade cobrindo a tela nova. Dois bugs reais apareceram no caminho e
+  ficaram corrigidos: a Home leve da rota `?screen=home` não abria o guia e o
+  índice das escolhas da carta falhava contraste WCAG AA.
+- **Pendências**: revisão editorial do guia com quem conhece Santa Rita e a
+  confirmação dos contatos citados; a rodada humana em aparelhos reais segue
+  como na `RELEASE_CHECKLIST.md`. Mudança local, sem publicação.
+
 
