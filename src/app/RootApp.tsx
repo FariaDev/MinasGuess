@@ -59,6 +59,7 @@ export function RootApp() {
       onCollection={() => open('?screen=collection')}
       onCredits={() => open('?screen=credits')}
       onCityGuide={() => open('?screen=santa-rita')}
+      onStory={() => open('?screen=historia')}
     />
   </Suspense>
 }

@@ -9,6 +9,7 @@ const screens = [
   { id: 'credits', url: '/?screen=credits', heading: 'Créditos' },
   { id: 'collection', url: '/?screen=collection', heading: 'Cidades descobertas' },
   { id: 'santa-rita', url: '/?screen=santa-rita', heading: 'O que fazer em Santa Rita do Sapucaí' },
+  { id: 'historia', url: '/?screen=historia', heading: 'A ideia nasceu numa procura de projeto para a FETIN.' },
 ] as const
 
 for (const screen of screens) {

@@ -1,6 +1,6 @@
 import type { GameState } from '../game-core'
 
-export type TechnicalScreen = 'home' | 'modes' | 'quiz' | 'result' | 'credits' | 'collection' | 'santa-rita'
+export type TechnicalScreen = 'home' | 'modes' | 'quiz' | 'result' | 'credits' | 'collection' | 'santa-rita' | 'historia'
 export type InitialRoute = TechnicalScreen | 'instructions'
 export type RoundState = Extract<GameState, { phase: 'active-round' | 'answered-feedback' }>
 export type ResultState = Extract<GameState, { phase: 'result-completed' | 'result-timeout' }>
@@ -8,7 +8,7 @@ export type ResultState = Extract<GameState, { phase: 'result-completed' | 'resu
 export function screenFromSearch(search: string): InitialRoute {
   const screen = new URLSearchParams(search).get('screen')
   if (screen === 'instructions') return 'instructions'
-  return screen === 'modes' || screen === 'quiz' || screen === 'result' || screen === 'credits' || screen === 'collection' || screen === 'santa-rita'
+  return screen === 'modes' || screen === 'quiz' || screen === 'result' || screen === 'credits' || screen === 'collection' || screen === 'santa-rita' || screen === 'historia'
     ? screen
     : 'home'
 }

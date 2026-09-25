@@ -226,6 +226,100 @@ describe('Joker Card persistence', () => {
     repository.reset()
     expect(repository.read().usedCityId).toBe('varginha')
   })
+
+  it('completes the spend when a transient read failure follows the accepted write', () => {
+    // The browser accepts the card and then refuses the immediate read. The
+    // card really is spent, so the confirmation is retried instead of answered
+    // with a refusal the tab cannot back.
+    const backing = new FlakyCardReadBacking()
+    backing.failReadsAfterCardWrite = 1
+    const persistence = createSessionStorage(backing)
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+      discardPending: persistence.discardPending,
+    })
+
+    const result = repository.use('caxambu', CONTEXT)
+
+    expect(result).toEqual({
+      status: 'used',
+      progress: { version: 1, usedCityId: 'caxambu', usedAt: NOW, usedToken: 'token-a' },
+      token: 'token-a',
+    })
+    expect(JSON.parse(backing.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('caxambu')
+  })
+
+  it('never answers with a refused spend when the accepted write cannot be confirmed', () => {
+    const backing = new FlakyCardReadBacking()
+    backing.failReadsAfterCardWrite = Number.POSITIVE_INFINITY
+    const persistence = createSessionStorage(backing)
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+      discardPending: persistence.discardPending,
+    })
+
+    const result = repository.use('caxambu', CONTEXT)
+
+    // Not `storage-failed`, which claims the card is still available for a new
+    // attempt, and not `used`, which the browser never confirmed: unknown.
+    expect(result.status).toBe('unconfirmed')
+    expect(result.token).toBeNull()
+    // What this tab shows and exports is the record the browser accepted.
+    expect(result.progress.usedCityId).toBe('caxambu')
+    expect(readJson(persistence.exportStorage(), JOKER_CARD_KEY)).toMatchObject({
+      usedCityId: 'caxambu',
+      usedToken: 'token-a',
+    })
+    backing.allowReads()
+    expect(JSON.parse(backing.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('caxambu')
+  })
+
+  it('adopts the use another tab confirmed when this refused write is dropped', () => {
+    // The browser refuses our card write, and the record it really holds is a
+    // use another tab confirmed in the meantime. The answer must follow the
+    // persisted value, not the record this tab read before trying to write.
+    const shared = { version: 1, usedCityId: 'baependi', usedAt: NOW, usedToken: 'token-b' }
+    const backing = new RacingCardBacking(JSON.stringify(shared))
+    const persistence = createSessionStorage(backing)
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+      discardPending: persistence.discardPending,
+    })
+
+    const result = repository.use('caxambu', CONTEXT)
+
+    expect(result).toEqual({ status: 'already-used', progress: shared, token: null })
+    // Reads and the export adopt the same record: no Caxambu anywhere.
+    expect(repository.read().usedCityId).toBe('baependi')
+    expect(persistence.storage.getItem(JOKER_CARD_KEY)).toBe(JSON.stringify(shared))
+    expect(readJson(persistence.exportStorage(), JOKER_CARD_KEY)).toEqual(shared)
+  })
+
+  it('reports an unknown card state when this refused write cannot be read again', () => {
+    // The write is refused and the browser also refuses to show what it holds:
+    // claiming the card is available would be a guess.
+    const backing = new CardWriteThenReadRefusing()
+    const persistence = createSessionStorage(backing)
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+      discardPending: persistence.discardPending,
+    })
+
+    const result = repository.use('caxambu', CONTEXT)
+
+    expect(result.status).toBe('unconfirmed')
+    expect(result.token).toBeNull()
+    // The refused record left the queue: the export carries no card at all.
+    expect(readJson(persistence.exportStorage(), JOKER_CARD_KEY)).toBeNull()
+  })
 })
 
 function memory(initial: Readonly<Record<string, string>> = {}): StorageLike {
@@ -254,6 +348,64 @@ class QuotaBacking implements StorageLike {
   getItem(key: string) { return this.values.get(key) ?? null }
   setItem(key: string, value: string) {
     if (this.rejectCards && key === JOKER_CARD_KEY) throw new Error('quota')
+    this.values.set(key, value)
+  }
+}
+
+/** Backing storage that fails the reads of the card right after a card write. */
+class FlakyCardReadBacking implements StorageLike {
+  values = new Map<string, string>()
+  /** Reads to fail after the next accepted card write; `Infinity` keeps failing. */
+  failReadsAfterCardWrite = 0
+  failReads = 0
+  /** The browser accepts reads again. */
+  allowReads() {
+    this.failReadsAfterCardWrite = 0
+    this.failReads = 0
+  }
+  getItem(key: string) {
+    if (key === JOKER_CARD_KEY && this.failReads > 0) {
+      this.failReads -= 1
+      throw new Error('temporary refusal')
+    }
+    return this.values.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.values.set(key, value)
+    if (key === JOKER_CARD_KEY) this.failReads = this.failReadsAfterCardWrite
+  }
+}
+
+/** Backing storage that holds another tab's record and refuses our card write. */
+class RacingCardBacking implements StorageLike {
+  values = new Map<string, string>()
+  private readonly sharedRecord: string
+  constructor(sharedRecord: string) {
+    this.sharedRecord = sharedRecord
+  }
+  getItem(key: string) { return this.values.get(key) ?? null }
+  setItem(key: string, value: string) {
+    if (key === JOKER_CARD_KEY) {
+      this.values.set(key, this.sharedRecord)
+      throw new Error('quota')
+    }
+    this.values.set(key, value)
+  }
+}
+
+/** Backing storage that refuses the card write and every later read of the card. */
+class CardWriteThenReadRefusing implements StorageLike {
+  values = new Map<string, string>()
+  failReads = false
+  getItem(key: string) {
+    if (key === JOKER_CARD_KEY && this.failReads) throw new Error('blocked')
+    return this.values.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    if (key === JOKER_CARD_KEY) {
+      this.failReads = true
+      throw new Error('quota')
+    }
     this.values.set(key, value)
   }
 }

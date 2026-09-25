@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
 import { hasCityGuide, SANTA_RITA_GUIDE_SCREEN } from '../content/city-guides'
+import { STORY_SCREEN } from '../content/story'
 import { screenFromSearch } from './routes'
 
 /**
- * Screens that stand apart from a match: Credits, Collection and the published
- * city guides. They are reachable by URL and by the Home navigation.
+ * Screens that stand apart from a match: Credits, Collection, the published city
+ * guides and the story of the project. They are reachable by URL and by the Home
+ * navigation.
  */
-export type InformationalScreen = 'credits' | 'collection' | (typeof SANTA_RITA_GUIDE_SCREEN) | null
+export type InformationalScreen = 'credits' | 'collection' | (typeof SANTA_RITA_GUIDE_SCREEN) | (typeof STORY_SCREEN) | null
 
 /**
  * Routing for the informational screens, including the guide return path: the
@@ -22,7 +24,7 @@ export function useInformationalScreens(options: Readonly<{
   const { refresh, restoreUrl } = options
   const [screen, setScreen] = useState<InformationalScreen>(() => {
     const route = screenFromSearch(window.location.search)
-    return route === 'credits' || route === 'collection' || route === SANTA_RITA_GUIDE_SCREEN ? route : null
+    return route === 'credits' || route === 'collection' || route === SANTA_RITA_GUIDE_SCREEN || route === STORY_SCREEN ? route : null
   })
   const guideReturnRef = useRef<InformationalScreen>(null)
 

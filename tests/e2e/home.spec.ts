@@ -71,8 +71,8 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
     await navToggle.click()
     await expect(navToggle).toHaveAttribute('aria-expanded', 'true')
     await expect(previewNavigation).toBeVisible()
-    await expect(previewNavigation.getByRole('link', { name: 'Nossa história' })).toHaveAttribute('href', '#atlas-historia')
-    await expect(previewNavigation.getByRole('button', { name: 'Santa Rita' })).toBeVisible()
+    await expect(previewNavigation.getByTestId('home-story-nav')).toBeVisible()
+    await expect(previewNavigation.getByTestId('home-city-guide-nav')).toBeVisible()
     await previewNavigation.getByRole('link', { name: 'O jogo' }).click()
     await expect(navToggle).toHaveAttribute('aria-expanded', 'false')
     await expect(previewNavigation).toBeHidden()
@@ -167,23 +167,29 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page.getByRole('button', { name: 'Jogar Desafio' })).toBeVisible()
 })
 
-test('tells the origin of the game in the Nossa história section', async ({ page }, testInfo) => {
+test('invites the story screen from the Nossa história section', async ({ page }) => {
   await page.goto('/?screen=home')
 
   const story = page.getByTestId('home-story')
   await story.scrollIntoViewIfNeeded()
   await expect(story.getByRole('heading', { name: /FETIN/ })).toBeVisible()
   await expect(story).toContainText('Maria Clara')
-  await expect(story).toContainText('Santa Rita do Sapucaí')
   await expect(story).toContainText('Construct 3')
+  // The landing only invites: the long copy lives on its own screen.
+  await expect(story).not.toContainText('campanha de projetos turísticos')
+  await expect(story.locator('li')).toHaveCount(0)
+  // No automatic offline claim survives on the landing.
+  expect(await story.innerText()).not.toMatch(/offline/i)
   // Only confirmed facts: no dates, prizes or announced partnerships.
   expect(await story.innerText()).not.toMatch(/\b(?:19|20)\d{2}\b/)
   expect(await story.innerText()).not.toMatch(/premia|vencedor|ganhou|parceria com/i)
-  if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') {
-    await page.getByTestId('home-nav-toggle').click()
-  }
-  await expect(page.getByRole('link', { name: 'Nossa história' })).toHaveAttribute('href', '#atlas-historia')
-  await expect(story.getByRole('button', { name: 'Quem construiu e as fontes' })).toBeVisible()
+
+  await story.getByTestId('home-story-invite').click()
+  await expect(page).toHaveURL(/\?screen=historia$/)
+  const screen = page.getByTestId('story-screen')
+  await expect(screen.getByRole('heading', { level: 1, name: /FETIN/ })).toBeVisible()
+  await expect(screen.getByTestId('story-origin')).toContainText('campanha de projetos turísticos')
+  await expect(screen.getByRole('button', { name: 'Quem construiu e as fontes' })).toBeVisible()
 })
 
 test('keeps the mobile disclosure and its accessibility contract on small screens', async ({ page }, testInfo) => {
@@ -198,8 +204,8 @@ test('keeps the mobile disclosure and its accessibility contract on small screen
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
   await expect(nav).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Nossa história' })).toBeVisible()
-  await expect(nav.getByRole('button', { name: 'Santa Rita' })).toBeVisible()
+  await expect(nav.getByTestId('home-story-nav')).toBeVisible()
+  await expect(nav.getByTestId('home-city-guide-nav')).toBeVisible()
   await expect(nav.getByRole('button', { name: 'Modos' })).toBeVisible()
 
   // The panel stays inside the viewport and keeps touch targets.

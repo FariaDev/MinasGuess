@@ -60,9 +60,10 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
   // only survives while it still matches it, so restoring a copy that predates
   // the use brings the selector back — without a reload and without an effect.
   const expectsUsedCard = outcome?.status === 'used' || outcome?.status === 'already-used'
-  // `undo-failed` is the one answer that describes an uncertain card: the tab
-  // could not confirm the return, so the warning must survive either state.
-  const cardStateMatches = outcome?.status === 'undo-failed' || expectsUsedCard === (usedCityId !== null)
+  // The answers that describe an unknown card: the tab could not confirm the
+  // spend nor the return, so they must survive either state of the record.
+  const unsettled = outcome?.status === 'unconfirmed'
+  const cardStateMatches = unsettled || outcome?.status === 'undo-failed' || expectsUsedCard === (usedCityId !== null)
   const message = outcome !== null && cardStateMatches
     ? outcomeMessage(outcome, selectedCity?.name ?? null)
     : null
@@ -104,10 +105,10 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
         <h2 id="collection-joker-title">Carta Coringa</h2>
       </div>
       <span
-        className={isUsed ? styles.statusUsed : styles.statusReady}
+        className={isUsed && !unsettled ? styles.statusUsed : unsettled ? styles.statusPending : styles.statusReady}
         data-testid="collection-joker-status"
       >
-        {isUsed ? 'Usada' : 'Disponível'}
+        {unsettled ? 'Em conferência' : isUsed ? 'Usada' : 'Disponível'}
       </span>
     </div>
 
@@ -118,7 +119,9 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
       na cópia que você restaurar).
     </p>
 
-    {isUsed ? <div className={styles.result} data-testid="collection-joker-used">
+    {/* An unknown state claims nothing: no “Usada”, no selector and no spend
+        offered while the card record cannot be confirmed. */}
+    {unsettled ? null : isUsed ? <div className={styles.result} data-testid="collection-joker-used">
       <p>
         <strong>{usedCity ? `Usada em ${usedCity.name}.` : 'Usada em uma cidade fora do catálogo atual.'}</strong> O
         carimbo, o Caderno e o compartilhamento dessa cidade já estão liberados na Coleção.
@@ -219,6 +222,8 @@ function outcomeMessage(outcome: JokerCardUseOutcome, selectedName: string | nul
       return 'Todas as cidades já estão descobertas — a carta continua guardada, sem gasto.'
     case 'undo-failed':
       return 'Não foi possível guardar a descoberta nem confirmar a devolução da carta. Recarregue a página antes de tentar de novo.'
+    case 'unconfirmed':
+      return 'O navegador não confirmou o estado da carta, e nenhum carimbo entrou no Passaporte. Recarregue a página antes de tentar de novo: se a gravação tiver sido aceita, o carimbo entra quando a leitura voltar.'
     case 'unsupported':
       return 'Este navegador não oferece a trava entre abas que garante o uso único da carta. A carta não foi gasta: tente em um navegador atualizado.'
     default:

@@ -15,6 +15,13 @@ export const JOKER_CARD_VERSION = 1
  */
 export const JOKER_CARD_LOCK_NAME = 'minasguess_joker_card_v1'
 
+/**
+ * Reads tried to confirm an accepted write before the attempt answers with
+ * `unconfirmed`. The write already landed, so a temporary refusal of the read
+ * must not become a refusal of the spend.
+ */
+const CONFIRMATION_READ_ATTEMPTS = 3
+
 export type JokerCardProgress = Readonly<{
   version: typeof JOKER_CARD_VERSION
   /** City stamped by the card, or `null` while the card is still available. */
@@ -37,6 +44,14 @@ export type JokerCardUseStatus =
   | 'storage-failed'
   /** The stamp failed and the browser did not confirm the card came back. */
   | 'undo-failed'
+  /**
+   * The browser never confirmed the state of the card: the shared record could
+   * not be read before the attempt, the write was accepted but could not be read
+   * back, or a refused write could not be checked. The caller must not claim the
+   * card is available, and the next confirmed read completes or clears it (see
+   * the command `reconcile`).
+   */
+  | 'unconfirmed'
   /** The browser has no cross-tab lock, so the single use cannot be guaranteed. */
   | 'unsupported'
 
@@ -111,11 +126,24 @@ export function createJokerCardRepository(
     return { ok: result.ok, progress: normaliseProgress(parseJson(result.value)) }
   }
 
+  /**
+   * Reads the shared record right after an accepted write. The card is already
+   * spent, so a refusal the tab cannot back (saying the card is still available)
+   * would be worse than reading again: a transient failure is retried before the
+   * attempt answers.
+   */
+  const confirmWrite = (): Readonly<{ ok: boolean; progress: JokerCardProgress }> => {
+    let result = readPersisted()
+    for (let attempt = 1; !result.ok && attempt < CONFIRMATION_READ_ATTEMPTS; attempt += 1) result = readPersisted()
+    return result
+  }
+
   const use = (cityId: string, context: JokerCardContext): JokerCardUseResult => {
     const truth = readPersisted()
-    // Without a confirmed read there is nothing to compare against: refuse
-    // instead of spending a card the browser may already consider used.
-    if (!truth.ok) return { status: 'storage-failed', progress: read(), token: null }
+    // Without a confirmed read there is nothing to compare against and nothing
+    // can be spent: the tab says the state is unknown instead of guessing that
+    // the card is still available.
+    if (!truth.ok) return { status: 'unconfirmed', progress: read(), token: null }
     const current = truth.progress
     if (current.usedCityId) return { status: 'already-used', progress: current, token: null }
     if (!cityId || context.discoveredCities[cityId]) {
@@ -130,17 +158,28 @@ export function createJokerCardRepository(
     const token = nextToken()
     const next: JokerCardProgress = { version: JOKER_CARD_VERSION, usedCityId: cityId, usedAt: now(), usedToken: token }
     if (!writeJson(storage, JOKER_CARD_KEY, next)) {
-      // The card is only spent when the browser accepts it: the refused record
-      // leaves no pending entry behind, because the tab (and the exported copy)
-      // would otherwise show a card the shared progress still has available.
+      // The refused record leaves no pending entry behind, because the tab (and
+      // the exported copy) would otherwise show a card the shared progress still
+      // has available. Dropping it re-reads the browser, which may already hold
+      // a use another tab confirmed: the answer follows that value instead of
+      // the record this tab read before trying to write.
       discardPending(JOKER_CARD_KEY)
-      return { status: 'storage-failed', progress: current, token: null }
+      const after = readPersisted()
+      if (!after.ok) return { status: 'unconfirmed', progress: read(), token: null }
+      return after.progress.usedCityId
+        ? { status: 'already-used', progress: after.progress, token: null }
+        : { status: 'storage-failed', progress: after.progress, token: null }
     }
-    const confirmed = readPersisted()
-    if (!confirmed.ok || confirmed.progress.usedToken !== token) {
-      return { status: 'storage-failed', progress: read(), token: null }
-    }
-    return { status: 'used', progress: next, token }
+    const confirmed = confirmWrite()
+    // The write landed but the browser never showed the value again: neither
+    // “usada” nor “disponível” can be claimed, so the attempt says so and the
+    // next confirmed read finishes the discovery.
+    if (!confirmed.ok) return { status: 'unconfirmed', progress: read(), token: null }
+    if (confirmed.progress.usedToken === token) return { status: 'used', progress: next, token }
+    // Another writer took the record (or cleared it) before the confirmation:
+    // its value is the shared truth from now on.
+    if (confirmed.progress.usedCityId) return { status: 'already-used', progress: confirmed.progress, token: null }
+    return { status: 'storage-failed', progress: confirmed.progress, token: null }
   }
 
   /**

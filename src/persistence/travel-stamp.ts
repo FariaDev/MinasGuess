@@ -40,6 +40,9 @@ export type TravelRestore = Readonly<{
   persisted: boolean
 }>
 
+/** The passport the browser really holds, without the unsaved changes of this tab. */
+export type TravelPersistedRead = Readonly<{ ok: boolean; progress: TravelProgress }>
+
 export function createTravelStampRepository(
   storage: StorageLike | null | undefined,
   totalCities: number,
@@ -56,6 +59,11 @@ export function createTravelStampRepository(
   const read = (): TravelProgress => {
     sessionProgress = mergeProgress(sessionProgress, normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY)))
     return sessionProgress
+  }
+
+  const readPersisted = (): TravelPersistedRead => {
+    const result = persisted(TRAVEL_PROGRESS_KEY)
+    return { ok: result.ok, progress: normaliseProgress(parseJson(result.value)) }
   }
 
   const reset = (): TravelProgress => {
@@ -130,7 +138,37 @@ export function createTravelStampRepository(
     return { progress: next, persisted: !adopt && writeJson(storage, TRAVEL_PROGRESS_KEY, next) }
   }
 
-  return { read, reset, apply, discoverCity, restore }
+  /**
+   * Grants a stamp the browser never received, taking the persisted passport as
+   * the base. It completes an interrupted spend (the persisted card record is
+   * the proof of the spend), and it never writes an unsaved change of this tab
+   * back as if the browser had accepted it.
+   */
+  const reconcileStamp = (cityId: string, cityName: string): TravelCityDiscovery => {
+    const truth = readPersisted()
+    if (!truth.ok) return { progress: read(), isNew: false, persisted: false }
+    const base = truth.progress
+    if (!cityId || !cityName || base.discoveredCities[cityId]) {
+      return { progress: base, isNew: false, persisted: true }
+    }
+    const next: TravelProgress = {
+      version: 1,
+      partidasJogadas: base.partidasJogadas,
+      discoveredCities: { ...base.discoveredCities, [cityId]: cityName },
+      processedResultIds: base.processedResultIds,
+    }
+    if (!writeJson(storage, TRAVEL_PROGRESS_KEY, next)) {
+      // The refused stamp leaves no pending entry behind: reads and the export
+      // keep showing the passport the browser really holds.
+      discardPending(TRAVEL_PROGRESS_KEY)
+      sessionProgress = base
+      return { progress: base, isNew: true, persisted: false }
+    }
+    sessionProgress = next
+    return { progress: next, isNew: true, persisted: true }
+  }
+
+  return { read, readPersisted, reset, apply, discoverCity, reconcileStamp, restore }
 }
 
 function sameProgress(first: TravelProgress, second: TravelProgress): boolean {

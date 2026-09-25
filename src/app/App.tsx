@@ -26,12 +26,14 @@ import { readResumableResult, writeResumableResult } from './result-resume'
 import { createAppRuntime, type AppDependencies, type AppRuntime } from './runtime'
 import type { ContentManifest } from '../content/schema'
 import { cityGuideCityForScreen, SANTA_RITA_GUIDE_SCREEN } from '../content/city-guides'
+import { STORY_SCREEN } from '../content/story'
 /**
- * The visit guide travels with the App chunk on purpose: a new lazy entry adds
- * a critical chunk to the Home entrypoint (see `network:check`), and the guide
- * copy is small.
+ * The visit guide and the story of the project travel with the App chunk on
+ * purpose: a new lazy entry adds a critical chunk to the Home entrypoint (see
+ * `network:check`), and the copy of both screens is small.
  */
 import { CityGuide } from '../screens/city-guide/CityGuide'
+import { Story } from '../screens/Story'
 import { useInformationalScreens } from './use-informational-screens'
 import { useJokerCard } from './use-joker-card'
 import type { JokerCardCommandResult } from './commands/joker-card'
@@ -769,6 +771,10 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
       onBack={closeCityGuide}
       onPlay={playFromCityGuide}
     /> : null}
+    {informationalScreen === STORY_SCREEN ? <Story
+      onBack={closeInformational}
+      onCredits={() => openInformational('credits')}
+    /> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu'
       ? homeRoutePrototype && LazyHomeRoutePrototype
         ? <DeferredScreen><LazyHomeRoutePrototype
@@ -779,7 +785,7 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
           onCollection={() => openInformational('collection')}
           onCredits={() => openInformational('credits')}
         /></DeferredScreen>
-        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onPrepareModes={prepareModesOnIntent} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} onCityGuide={() => openCityGuide('santa-rita-do-sapucai')} />
+        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onPrepareModes={prepareModesOnIntent} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} onCityGuide={() => openCityGuide('santa-rita-do-sapucai')} onStory={() => openInformational(STORY_SCREEN)} />
       : null}
     {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <DeferredScreen><ModeSelectionScreen
       onSelect={handleModeSelect}

@@ -257,13 +257,17 @@ describe('Carta Coringa command', () => {
     expect(JSON.parse(backing.getItem(TRAVEL_PROGRESS_KEY)!).discoveredCities).toEqual({ caxambu: 'Caxambu' })
   })
 
-  it('keeps the card in this tab when the browser has no storage at all', async () => {
+  it('reports an unknown card state when the browser has no storage at all', async () => {
+    // Nothing can be read from this tab, so claiming “a carta continua
+    // disponível” would be a guess: the app says the state is unknown and keeps
+    // the emergency copy available (see the persistence notice in `App.tsx`).
     const persistence = createSessionStorage(null)
     const commands = commandFor(persistence.storage, persistence.readPersisted)
 
     const result = await commands.use('caxambu')
 
-    expect(result.status).toBe('storage-failed')
+    expect(result.status).toBe('unconfirmed')
+    expect(result.cityName).toBeNull()
     expect(result.joker.usedCityId).toBeNull()
     expect(result.travel.discoveredCities).toEqual({})
   })
@@ -292,6 +296,111 @@ describe('Carta Coringa command', () => {
     expect(result.cityName).toBeNull()
     expect(JSON.parse(storage.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('baependi')
     expect(storage.getItem(TRAVEL_PROGRESS_KEY)).toBeNull()
+  })
+
+  it('stamps the city when the confirmation read recovers inside the same attempt', async () => {
+    // A transient read failure right after the accepted card write cannot cost
+    // the player the discovery: the same attempt confirms and stamps.
+    const backing = new FlakyCardReadBacking()
+    backing.failReadsAfterCardWrite = 1
+    const persistence = createSessionStorage(backing)
+    const commands = commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+
+    const result = await commands.use('caxambu')
+
+    expect(result.status).toBe('used')
+    expect(result.cityName).toBe('Caxambu')
+    expect(result.travel.discoveredCities).toEqual({ caxambu: 'Caxambu' })
+    expect(result.travel.partidasJogadas).toBe(0)
+    const exported = exportData(persistence)
+    expect(exported[JOKER_CARD_KEY]).toMatchObject({ usedCityId: 'caxambu' })
+    expect(exported[TRAVEL_PROGRESS_KEY]?.discoveredCities).toEqual({ caxambu: 'Caxambu' })
+  })
+
+  it('keeps an unconfirmed spend recoverable and completes it on the next load', async () => {
+    const backing = new FlakyCardReadBacking()
+    backing.failReadsAfterCardWrite = Number.POSITIVE_INFINITY
+    const persistence = createSessionStorage(backing)
+    const interrupted = await commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+      .use('caxambu')
+
+    // Response: the discovery was not stamped and the card state is unknown —
+    // never “a carta continua disponível”, which the browser did not confirm.
+    expect(interrupted.status).toBe('unconfirmed')
+    expect(interrupted.cityName).toBeNull()
+    expect(interrupted.travel.discoveredCities).toEqual({})
+    expect(interrupted.joker.usedCityId).toBe('caxambu')
+    // Backup in the uncertain moment: it mirrors the browser, which holds the
+    // accepted card and no stamp at all.
+    expect(exportData(persistence)[JOKER_CARD_KEY]).toMatchObject({ usedCityId: 'caxambu' })
+    expect(exportData(persistence)[TRAVEL_PROGRESS_KEY]?.discoveredCities ?? {}).toEqual({})
+
+    // Reload: reads work again. The persisted card names the city the browser
+    // really holds, so the next load finishes the discovery instead of leaving
+    // the card and the passport contradicting each other.
+    backing.allowReads()
+    const reloaded = commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+    const completed = await reloaded.reconcile()
+
+    expect(completed?.status).toBe('used')
+    expect(completed?.cityName).toBe('Caxambu')
+    expect(completed?.travel.discoveredCities).toEqual({ caxambu: 'Caxambu' })
+    expect(completed?.travel.partidasJogadas).toBe(0)
+    expect(completed?.joker.usedCityId).toBe('caxambu')
+    // Backup after the recovery: card and passport agree.
+    const exported = exportData(persistence)
+    expect(exported[JOKER_CARD_KEY]).toMatchObject({ usedCityId: 'caxambu' })
+    expect(exported[TRAVEL_PROGRESS_KEY]?.discoveredCities).toEqual({ caxambu: 'Caxambu' })
+    // The next load has nothing left to complete.
+    expect(await commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+      .reconcile()).toBeNull()
+  })
+
+  it('answers with the use another tab confirmed when the card write is refused', async () => {
+    const shared = { version: 1, usedCityId: 'baependi', usedAt: NOW, usedToken: 'token-b' }
+    const backing = new RacingCardBacking(JSON.stringify(shared))
+    const persistence = createSessionStorage(backing)
+    const commands = commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+
+    const result = await commands.use('caxambu')
+
+    // Response: the record the browser holds, never the old progress this tab
+    // read before its refused write.
+    expect(result.status).toBe('already-used')
+    expect(result.cityName).toBeNull()
+    expect(result.joker).toEqual(shared)
+    expect(result.travel.discoveredCities).toEqual({})
+    // Read: the card is used in the browser.
+    expect(createJokerCardRepository(persistence.storage, { persisted: persistence.readPersisted }).read().usedCityId)
+      .toBe('baependi')
+    // Displayed state: the chapter derives “Usada” and the city from `result.joker`.
+    expect(result.joker.usedCityId).toBe('baependi')
+    // Export: the same record, and no refused Caxambu anywhere.
+    const exported = exportData(persistence)
+    expect(exported[JOKER_CARD_KEY]).toEqual(shared)
+    expect(exported[TRAVEL_PROGRESS_KEY] ?? null).toBeNull()
+  })
+
+  it('leaves a card and a passport that already agree alone', async () => {
+    const storage = memory()
+    const commands = commandFor(storage)
+    expect((await commands.use('caxambu')).status).toBe('used')
+
+    expect(await commands.reconcile()).toBeNull()
+    expect(JSON.parse(storage.getItem(TRAVEL_PROGRESS_KEY)!).discoveredCities).toEqual({ caxambu: 'Caxambu' })
+  })
+
+  it('never completes a spend without the cross-tab lock or outside the catalog', async () => {
+    const usedCard = JSON.stringify({ version: 1, usedCityId: 'caxambu', usedAt: NOW, usedToken: 'token-a' })
+    const stored = memory({ [JOKER_CARD_KEY]: usedCard })
+    expect(await commandFor(stored, createPersistedReader(stored), null).reconcile()).toBeNull()
+    expect(stored.getItem(TRAVEL_PROGRESS_KEY)).toBeNull()
+
+    const outsideCatalog = memory({
+      [JOKER_CARD_KEY]: JSON.stringify({ version: 1, usedCityId: 'cidade-antiga', usedAt: NOW, usedToken: 'token-a' }),
+    })
+    expect(await commandFor(outsideCatalog).reconcile()).toBeNull()
+    expect(outsideCatalog.getItem(TRAVEL_PROGRESS_KEY)).toBeNull()
   })
 })
 
@@ -371,6 +480,53 @@ class SessionBacking implements StorageLike {
     if (this.rejectCard && key === JOKER_CARD_KEY) throw new Error('quota')
     this.values.set(key, value)
   }
+}
+
+/** Backing storage that fails the reads of the card right after a card write. */
+class FlakyCardReadBacking implements StorageLike {
+  values = new Map<string, string>()
+  /** Reads to fail after the next accepted card write; `Infinity` keeps failing. */
+  failReadsAfterCardWrite = 0
+  failReads = 0
+  /** The browser accepts reads again. */
+  allowReads() {
+    this.failReadsAfterCardWrite = 0
+    this.failReads = 0
+  }
+  getItem(key: string) {
+    if (key === JOKER_CARD_KEY && this.failReads > 0) {
+      this.failReads -= 1
+      throw new Error('temporary refusal')
+    }
+    return this.values.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.values.set(key, value)
+    if (key === JOKER_CARD_KEY) this.failReads = this.failReadsAfterCardWrite
+  }
+}
+
+/** Backing storage that holds another tab's record and refuses our card write. */
+class RacingCardBacking implements StorageLike {
+  values = new Map<string, string>()
+  private readonly sharedRecord: string
+  constructor(sharedRecord: string) {
+    this.sharedRecord = sharedRecord
+  }
+  getItem(key: string) { return this.values.get(key) ?? null }
+  setItem(key: string, value: string) {
+    if (key === JOKER_CARD_KEY) {
+      this.values.set(key, this.sharedRecord)
+      throw new Error('quota')
+    }
+    this.values.set(key, value)
+  }
+}
+
+/** Emergency copy of the tab, exactly as the Collection downloads it. */
+function exportData(persistence: ReturnType<typeof createSessionStorage>): Record<string, { discoveredCities?: Record<string, string> } & Record<string, unknown>> {
+  const port = createBackupPort(persistence.exportStorage())
+  return JSON.parse(port!.exportJson(NOW)).data
 }
 
 function travelJson(discoveredCities: Record<string, string>): string {

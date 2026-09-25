@@ -14,14 +14,7 @@ export type HomeRoutePreviews = Readonly<Record<ThematicRouteId, Readonly<{
   cityNames: readonly string[]
 }>>>
 
-const STORY_BULLETS = [
-  'Quatro modos: Clássico, Desafio, Competição e Personalizado.',
-  '50 cidades do Sul de Minas e 100 fotografias de fontes públicas, com autoria e licença registradas.',
-  'Coleção com Caderno por cidade, Fetimons da FETIN, Segredos e Conquistas.',
-  'Funciona offline depois da primeira visita e o progresso sai numa cópia .json.',
-] as const
-
-export function Home({ clues, routePreviews, routeSection, onChooseMode, onPrepareModes, onChooseRoute, onCollection, onCredits, onCityGuide }: Readonly<{
+export function Home({ clues, routePreviews, routeSection, onChooseMode, onPrepareModes, onChooseRoute, onCollection, onCredits, onCityGuide, onStory }: Readonly<{
   clues: readonly ClueMedia[]
   routePreviews: HomeRoutePreviews
   routeSection?: ReactNode
@@ -31,6 +24,8 @@ export function Home({ clues, routePreviews, routeSection, onChooseMode, onPrepa
   onCollection: () => void
   onCredits: () => void
   onCityGuide?: () => void
+  /** Opens the public “Nossa história” screen: the landing only invites. */
+  onStory?: () => void
 }>) {
   const [activeRouteId, setActiveRouteId] = useState<ThematicRouteId>(THEMATIC_ROUTES[0].id)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -87,8 +82,16 @@ export function Home({ clues, routePreviews, routeSection, onChooseMode, onPrepa
       >
         <a href="#atlas-manifesto" onClick={closeMenu}>O jogo</a>
         <a href="#atlas-rotas" onClick={closeMenu}>Rotas</a>
-        <a href="#atlas-historia" onClick={closeMenu}>Nossa história</a>
         <button
+          data-testid="home-story-nav"
+          onClick={() => {
+            closeMenu()
+            onStory?.()
+          }}
+          type="button"
+        >Nossa história</button>
+        <button
+          data-testid="home-city-guide-nav"
           onClick={() => {
             closeMenu()
             onCityGuide?.()
@@ -139,20 +142,11 @@ export function Home({ clues, routePreviews, routeSection, onChooseMode, onPrepa
         <p className={styles.eyebrow}>Nossa história</p>
         <h2 id="atlas-story-title">A ideia nasceu numa procura de projeto para a FETIN.</h2>
         <p>
-          Maria Clara propôs o jogo quando a equipe procurava o que apresentar no festival de
-          tecnologia e inovação do Inatel. A motivação veio de uma campanha de projetos turísticos
-          para a cidade: a ideia era fazer um turismo que beneficiasse Santa Rita do Sapucaí e
-          olhasse também para os seus problemas.
+          Maria Clara propôs o jogo e o primeiro protótipo saiu em Construct 3. A história
+          completa, com a campanha de turismo que motivou a equipe e o que o projeto é hoje,
+          fica na tela Nossa história.
         </p>
-        <p>
-          O primeiro protótipo foi feito no Construct 3. Ele foi arquivado e o jogo virou aplicação
-          web: a mesma ideia, agora com fotografia real, progresso guardado no próprio navegador e
-          funcionamento offline.
-        </p>
-        <ul className={styles.storyList} data-testid="home-story-bullets">
-          {STORY_BULLETS.map((item) => <li key={item}>{item}</li>)}
-        </ul>
-        <button className={styles.secondaryButton} onClick={onCredits} type="button">Quem construiu e as fontes</button>
+        <button className={styles.secondaryButton} data-testid="home-story-invite" onClick={() => onStory?.()} type="button">Ler a história completa</button>
       </div>
     </section>
 

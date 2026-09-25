@@ -39,7 +39,8 @@
 }
 
 .statusReady,
-.statusUsed {
+.statusUsed,
+.statusPending {
   border: 2px solid var(--ink);
   border-radius: 999px;
   padding: 0.3rem 0.85rem;
@@ -55,6 +56,13 @@
   border-color: color-mix(in oklch, var(--ink) 35%, transparent);
   background: var(--cream);
   color: var(--green);
+}
+/* Unknown card state: the same paper as the restored card, without a claim. */
+.statusPending {
+  border-style: dashed;
+  border-color: var(--clay);
+  background: var(--paper);
+  color: var(--clay-text);
 }
 
 .lead {

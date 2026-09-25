@@ -304,29 +304,44 @@ describe('Home story and navigation', () => {
     onCredits: vi.fn(),
   }
 
-  it('tells the real origin of the game without inventing results', () => {
-    render(<Home {...homeProps} />)
+  it('invites the story screen without duplicating the long copy', () => {
+    const onStory = vi.fn()
+    render(<Home {...homeProps} onStory={onStory} />)
 
     const story = screen.getByTestId('home-story')
     expect(story).toHaveAttribute('id', 'atlas-historia')
     expect(story).toHaveTextContent('Nossa história')
     expect(story).toHaveTextContent('Maria Clara')
     expect(story).toHaveTextContent('FETIN')
-    expect(story).toHaveTextContent('Santa Rita do Sapucaí')
     expect(story).toHaveTextContent('Construct 3')
-    expect(story.querySelectorAll('li').length).toBeGreaterThan(0)
-    // The section lists what the project really is; no dates, prizes or partners.
+    // The long text lives on its own screen: the landing only invites to it.
+    expect(story).not.toHaveTextContent('campanha de projetos turísticos')
+    expect(story.querySelectorAll('li')).toHaveLength(0)
+    // No automatic offline claim survives on the landing.
+    expect(story.textContent).not.toMatch(/offline/i)
+    // Still no dates, prizes or partners invented on the invitation.
     expect(story.textContent).not.toMatch(/\b(?:19|20)\d{2}\b/)
     expect(story.textContent).not.toMatch(/premia|vencedor|ganhou|parceria com/i)
     // The story sits before the manifesto, still inside the same landing.
     expect(story.nextElementSibling).toBe(screen.getByTestId('home-manifesto'))
+
+    fireEvent.click(screen.getByTestId('home-story-invite'))
+    expect(onStory).toHaveBeenCalledOnce()
+  })
+
+  it('opens the story screen from the navigation', () => {
+    const onStory = vi.fn()
+    render(<Home {...homeProps} onStory={onStory} />)
+
+    fireEvent.click(screen.getByTestId('home-story-nav'))
+    expect(onStory).toHaveBeenCalledOnce()
   })
 
   it('opens the published visit guide from the navigation', () => {
     const onCityGuide = vi.fn()
     render(<Home {...homeProps} onCityGuide={onCityGuide} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Santa Rita' }))
+    fireEvent.click(screen.getByTestId('home-city-guide-nav'))
     expect(onCityGuide).toHaveBeenCalledOnce()
   })
 
@@ -338,7 +353,8 @@ describe('Home story and navigation', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(toggle).toHaveAttribute('aria-controls', 'atlas-nav')
     expect(nav).toHaveAttribute('data-open', 'false')
-    expect(screen.getByRole('link', { name: 'Nossa história' })).toHaveAttribute('href', '#atlas-historia')
+    expect(screen.getByTestId('home-story-nav')).toBeVisible()
+    expect(screen.getByTestId('home-city-guide-nav')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Modos' })).toBeVisible()
 
     fireEvent.click(toggle)

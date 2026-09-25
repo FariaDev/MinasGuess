@@ -164,6 +164,37 @@ describe('Carta Coringa chapter', () => {
     expect(screen.queryByTestId('collection-joker-selector')).toBeNull()
   })
 
+  it('explains an unknown card instead of claiming it is available', async () => {
+    const chapter = (progress: JokerCardProgress) => <CollectionJokerCard
+      cities={[{ id: 'caxambu', name: 'Caxambu', discovered: progress.usedCityId === 'caxambu' }]}
+      port={{ progress, onUse: async () => outcome('unconfirmed') }}
+    />
+    const view = render(chapter(available))
+
+    fireEvent.click(screen.getByText('Caxambu'))
+    fireEvent.click(screen.getByTestId('collection-joker-use'))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
+
+    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveAttribute('data-joker-status', 'unconfirmed'))
+    const message = screen.getByTestId('collection-joker-message')
+    expect(message).toHaveTextContent('não confirmou o estado da carta')
+    expect(message).toHaveTextContent('nenhum carimbo entrou')
+    expect(message).not.toHaveTextContent(/continua disponível/)
+    // Neither “Disponível” nor “Usada”: the state of the record is unknown.
+    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Em conferência')
+    // No second spend is offered while the record cannot be confirmed.
+    expect(screen.queryByTestId('collection-joker-selector')).toBeNull()
+    expect(screen.queryByTestId('collection-joker-use')).toBeNull()
+
+    // The app can publish a used record while the answer stays unknown (the
+    // write was accepted): the warning must survive that state instead of the
+    // chapter claiming the stamp was liberated.
+    view.rerender(chapter(spent('caxambu')))
+    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Em conferência')
+    expect(screen.getByTestId('collection-joker-message')).toHaveTextContent('não confirmou')
+    expect(screen.queryByTestId('collection-joker-used')).toBeNull()
+  })
+
   it('runs one attempt at a time even with a double click', async () => {
     let resolveUse: (value: JokerCardUseOutcome) => void = () => undefined
     const onUse = vi.fn(() => new Promise<JokerCardUseOutcome>((resolve) => { resolveUse = resolve }))

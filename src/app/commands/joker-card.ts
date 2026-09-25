@@ -30,7 +30,9 @@ export type JokerCardCommandResult = Readonly<{
  * Order matters: the card is consumed first and only then the stamp is written,
  * so one card can never become two discoveries. When the stamp cannot be saved
  * the card is released and the passport snapshot is written back, keeping screen,
- * reads and the exported copy coherent.
+ * reads and the exported copy coherent. An attempt the browser never confirmed
+ * stays recoverable: `reconcile` finishes the discovery from the persisted card
+ * record as soon as the shared value can be read again.
  *
  * The command never touches ranking, hits, score, partidasJogadas or the
  * achievement catalog: a Joker Card discovery is not a match result.
@@ -56,6 +58,50 @@ export function createJokerCardCommands(deps: Readonly<{
       }
     }
     return deps.locks.runExclusive(async () => spend(cityId))
+  }
+
+  /**
+   * Completes a spend whose stamp never reached the browser: an accepted card
+   * write whose confirmation read failed, or an undo the browser refused.
+   *
+   * The persisted card record is the proof of the spend and it names the city,
+   * so the next confirmed read finishes the discovery instead of leaving the
+   * card and the passport contradicting each other. It runs inside the same
+   * exclusive section as a spend, is idempotent, and never invents a stamp for
+   * an id outside the catalog or for a card that was really returned.
+   *
+   * Returns `null` when there is nothing to complete (or when the browser
+   * offers no lock to serialize the repair).
+   */
+  const reconcile = async (): Promise<JokerCardCommandResult | null> => {
+    if (!deps.locks) return null
+    return deps.locks.runExclusive(async () => completeInterruptedSpend())
+  }
+
+  const completeInterruptedSpend = (): JokerCardCommandResult | null => {
+    const card = deps.jokerCards.readPersisted()
+    if (!card.ok) return null
+    const usedCityId = card.progress.usedCityId
+    if (!usedCityId) return null
+    const passport = deps.travel.readPersisted()
+    if (!passport.ok || passport.progress.discoveredCities[usedCityId]) return null
+    const city = deps.content.cities.find((candidate) => candidate.id === usedCityId) ?? null
+    if (!city) return null
+
+    const discovery = deps.travel.reconcileStamp(city.id, city.name)
+    if (!discovery.persisted) return null
+    const synced = deps.secrets.syncCollections({
+      discoveredCount: Object.keys(discovery.progress.discoveredCities).length,
+      fetimonCount: deps.fetimonCount(),
+    })
+    return {
+      status: 'used',
+      cityName: city.name,
+      unlockedSecretTitles: synced.newlyUnlocked.map((secret) => secret.title),
+      joker: card.progress,
+      travel: discovery.progress,
+      secrets: synced.progress,
+    }
   }
 
   const spend = (cityId: string): JokerCardCommandResult => {
@@ -116,5 +162,5 @@ export function createJokerCardCommands(deps: Readonly<{
     secrets: deps.secrets.read(),
   })
 
-  return { use }
+  return { use, reconcile }
 }

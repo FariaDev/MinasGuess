@@ -5,6 +5,8 @@ import { isResultState, isRoundState, screenForGameState, screenFromSearch } fro
 describe('app routes', () => {
   it('parses supported review routes and falls back to Home', () => {
     expect(screenFromSearch('?screen=collection')).toBe('collection')
+    expect(screenFromSearch('?screen=historia')).toBe('historia')
+    expect(screenFromSearch('?screen=santa-rita')).toBe('santa-rita')
     expect(screenFromSearch('?screen=instructions')).toBe('instructions')
     expect(screenFromSearch('?screen=unknown')).toBe('home')
     expect(screenFromSearch('')).toBe('home')
