@@ -2,6 +2,7 @@ import type { ContentManifest } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { createAchievementRepository } from '../persistence/achievements'
 import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
+import { createJokerCardRepository } from '../persistence/joker-card'
 import { createReplayProfileRepository } from '../persistence/replay-profile'
 import { createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
@@ -37,6 +38,7 @@ export type AppRuntime = Readonly<{
   achievements: ReturnType<typeof createAchievementRepository>
   replayProfile: ReturnType<typeof createReplayProfileRepository>
   secrets: ReturnType<typeof createSecretsRepository>
+  jokerCards: ReturnType<typeof createJokerCardRepository>
   resetPersistenceCaches(): void
   /**
    * Track progress written by another tab. Persisted data wins over cached
@@ -61,6 +63,7 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
   const travelIntent = createTravelIntentRepository(storage)
   const achievements = createAchievementRepository(storage)
   const secrets = createSecretsRepository(storage)
+  const jokerCards = createJokerCardRepository(storage)
   const resetPersistenceCaches = () => {
     fetimons.reset()
     travel.reset()
@@ -68,6 +71,7 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     achievements.reset()
     replayProfile.reset()
     secrets.reset()
+    jokerCards.reset()
   }
   const externalProgressListeners = new Set<() => void>()
   let stopWatchingExternalProgress: (() => void) | null = null
@@ -104,6 +108,7 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     achievements,
     replayProfile,
     secrets,
+    jokerCards,
     resetPersistenceCaches,
     watchExternalProgress,
   }

@@ -1,6 +1,7 @@
 export * from './achievements'
 export * from './backup-reminder'
 export * from './fetimon-collection'
+export * from './joker-card'
 export * from './ranking'
 export * from './replay-profile'
 export * from './review-cities'

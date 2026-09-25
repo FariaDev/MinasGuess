@@ -8,6 +8,7 @@ const screens = [
   { id: 'result', url: '/?screen=result&preview=board', heading: /Queijim Supremo|Lenda do Sul de Minas|Conhecedor das Praças|Mineiro em Treinamento|Turista Perdido|Tempo esgotado no caminho/i },
   { id: 'credits', url: '/?screen=credits', heading: 'Créditos' },
   { id: 'collection', url: '/?screen=collection', heading: 'Cidades descobertas' },
+  { id: 'santa-rita', url: '/?screen=santa-rita', heading: 'O que fazer em Santa Rita do Sapucaí' },
 ] as const
 
 for (const screen of screens) {

@@ -294,3 +294,79 @@ describe('Home manifesto', () => {
     expect(screen.getByTestId('home-photo-interaction-cue')).toBeInTheDocument()
   })
 })
+
+describe('Home story and navigation', () => {
+  const homeProps = {
+    clues: [preview(1), preview(2)],
+    routePreviews,
+    onChooseMode: vi.fn(),
+    onCollection: vi.fn(),
+    onCredits: vi.fn(),
+  }
+
+  it('tells the real origin of the game without inventing results', () => {
+    render(<Home {...homeProps} />)
+
+    const story = screen.getByTestId('home-story')
+    expect(story).toHaveAttribute('id', 'atlas-historia')
+    expect(story).toHaveTextContent('Nossa história')
+    expect(story).toHaveTextContent('Maria Clara')
+    expect(story).toHaveTextContent('FETIN')
+    expect(story).toHaveTextContent('Santa Rita do Sapucaí')
+    expect(story).toHaveTextContent('Construct 3')
+    expect(story.querySelectorAll('li').length).toBeGreaterThan(0)
+    // The section lists what the project really is; no dates, prizes or partners.
+    expect(story.textContent).not.toMatch(/\b(?:19|20)\d{2}\b/)
+    expect(story.textContent).not.toMatch(/premia|vencedor|ganhou|parceria com/i)
+    // The story sits before the manifesto, still inside the same landing.
+    expect(story.nextElementSibling).toBe(screen.getByTestId('home-manifesto'))
+  })
+
+  it('opens the published visit guide from the navigation', () => {
+    const onCityGuide = vi.fn()
+    render(<Home {...homeProps} onCityGuide={onCityGuide} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Santa Rita' }))
+    expect(onCityGuide).toHaveBeenCalledOnce()
+  })
+
+  it('keeps every area reachable through the mobile disclosure', async () => {
+    render(<Home {...homeProps} />)
+
+    const toggle = screen.getByTestId('home-nav-toggle')
+    const nav = screen.getByTestId('home-primary-nav')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', 'atlas-nav')
+    expect(nav).toHaveAttribute('data-open', 'false')
+    expect(screen.getByRole('link', { name: 'Nossa história' })).toHaveAttribute('href', '#atlas-historia')
+    expect(screen.getByRole('button', { name: 'Modos' })).toBeVisible()
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(nav).toHaveAttribute('data-open', 'true')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Rotas' }))
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(nav).toHaveAttribute('data-open', 'false')
+  })
+
+  it('closes the mobile disclosure with Escape and with a touch outside', async () => {
+    render(<Home {...homeProps} />)
+
+    const toggle = screen.getByTestId('home-nav-toggle')
+    const nav = screen.getByTestId('home-primary-nav')
+
+    fireEvent.click(toggle)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(nav).toHaveAttribute('data-open', 'false')
+    await waitFor(() => expect(toggle).toHaveFocus())
+
+    fireEvent.click(toggle)
+    fireEvent.pointerDown(screen.getByTestId('home-manifesto'))
+    expect(nav).toHaveAttribute('data-open', 'false')
+
+    fireEvent.click(toggle)
+    fireEvent.pointerDown(screen.getByTestId('home-nav-toggle'))
+    expect(nav).toHaveAttribute('data-open', 'true')
+  })
+})

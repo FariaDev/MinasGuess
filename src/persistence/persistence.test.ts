@@ -73,6 +73,30 @@ describe('local persistence adapters', () => {
     expect(reloaded.read().discoveredCities.b).toBeUndefined()
   })
 
+  it('grants a Joker Card stamp without registering a match', () => {
+    const storage = memory({ minasguess_travel_progress_v1: JSON.stringify({ version: 1, partidasJogadas: 4, discoveredCities: { old: 'Antiga' } }) })
+    const repository = createTravelStampRepository(storage, 30)
+
+    const granted = repository.discoverCity('caxambu', 'Caxambu')
+    expect(granted).toMatchObject({ isNew: true, persisted: true })
+    expect(granted.progress).toMatchObject({
+      partidasJogadas: 4,
+      discoveredCities: { old: 'Antiga', caxambu: 'Caxambu' },
+    })
+    expect(repository.read().partidasJogadas).toBe(4)
+    // Repeating the same discovery is idempotent and reports no new stamp.
+    expect(repository.discoverCity('caxambu', 'Caxambu')).toMatchObject({ isNew: false })
+    expect(createTravelStampRepository(storage, 30).read().discoveredCities.caxambu).toBe('Caxambu')
+  })
+
+  it('reports a refused Joker Card stamp when the browser blocks the write', () => {
+    const broken: StorageLike = { getItem: () => null, setItem: () => { throw new Error('quota') } }
+    expect(createTravelStampRepository(broken, 30).discoverCity('caxambu', 'Caxambu')).toMatchObject({
+      isNew: true,
+      persisted: false,
+    })
+  })
+
   it('does not fail when storage access throws', () => {
     const broken: StorageLike = { getItem: () => { throw new Error('no storage') }, setItem: () => { throw new Error('no storage') } }
     expect(createRankingRepository(broken).record(attempt('safe', 1, 1, 1)).entries[0]?.id).toBe('safe')

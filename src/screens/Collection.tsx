@@ -3,6 +3,7 @@ import { BrandButton } from '../brand/Brand'
 import { FETIMONS } from '../collectibles/catalog'
 import { currentClueMedia } from '../content/asset-loader'
 import { requireAttributionBundle, testAttributionBundle } from '../content/attribution-loader'
+import { hasCityGuide } from '../content/city-guides'
 import { cityNotebookEntry } from '../content/city-notebook'
 import type { AttributionBundle, ContentManifest } from '../content/schema'
 import { ACHIEVEMENT_CATALOG, type AchievementProgress } from '../persistence/achievements'
@@ -14,6 +15,7 @@ import type { CityTravelIntent, TravelIntentProgress } from '../persistence/trav
 import { selectReviewCities, type ReviewCity } from '../persistence/review-cities'
 import type { ReplayProfile } from '../persistence/replay-profile'
 import { CityNotebook } from './CityNotebook'
+import { CollectionJokerCard, type CollectionJokerCardPort } from './CollectionJokerCard'
 import { passportSealLabel } from './passport-seal'
 import { ResponsiveImage } from './ResponsiveImage'
 import styles from './collection-prototype/CollectionPrototype.module.css'
@@ -47,9 +49,11 @@ export function Collection({
   replayProfile,
   attributionBundle: attributionBundleProp = testAttributionBundle,
   backup,
+  jokerCard,
   onBack,
   onPlay,
   onTravelIntentChange = () => undefined,
+  onOpenCityGuide,
 }: Readonly<{
   content: ContentManifest
   fetimons: FetimonCollectionProgress
@@ -60,9 +64,13 @@ export function Collection({
   replayProfile?: ReplayProfile
   attributionBundle?: AttributionBundle | null
   backup?: CollectionBackupPort
+  /** Single-use discovery card; the Album itself stays exactly as it is. */
+  jokerCard?: CollectionJokerCardPort
   onBack: () => void
   onPlay: () => void
   onTravelIntentChange?: (cityId: string, intent: CityTravelIntent | null) => void
+  /** Opens the published visit guide of a city, when it has one. */
+  onOpenCityGuide?: (cityId: string) => void
 }>) {
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
   const [stampFilter, setStampFilter] = useState<StampFilter>('todas')
@@ -104,6 +112,15 @@ export function Collection({
       onFilter={setStampFilter}
       onOpen={openCity}
     />
+    {jokerCard ? <CollectionJokerCard
+      cities={content.cities.map((city) => ({
+        id: city.id,
+        name: city.name,
+        discovered: Boolean(travel.discoveredCities[city.id]),
+      }))}
+      onOpenCity={openCity}
+      port={jokerCard}
+    /> : null}
     <MyRouteChapter
       content={content}
       travelIntent={travelIntent}
@@ -120,6 +137,13 @@ export function Collection({
     {backup ? <BackupChapter backup={backup} /> : null}
     {selectedEntry ? <CityNotebook
       entry={selectedEntry}
+      guideAction={hasCityGuide(selectedEntry.id) && onOpenCityGuide ? {
+        label: `O que fazer em ${selectedEntry.name}`,
+        onOpen: () => {
+          setSelectedCityId(null)
+          onOpenCityGuide(selectedEntry.id)
+        },
+      } : undefined}
       intent={travelIntent.intents[selectedEntry.id] ?? null}
       stampUnlocked={Boolean(travel.discoveredCities[selectedEntry.id])}
       onIntentChange={(intent) => onTravelIntentChange(selectedEntry.id, intent)}

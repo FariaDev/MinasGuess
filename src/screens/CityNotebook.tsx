@@ -9,10 +9,12 @@ import { ResponsiveImage } from './ResponsiveImage'
 import { TravelIntentControls } from './TravelIntentControls'
 import styles from './CityNotebook.module.css'
 
-export function CityNotebook({ entry, intent = null, stampUnlocked = true, onIntentChange, onClose }: Readonly<{
+export function CityNotebook({ entry, intent = null, stampUnlocked = true, guideAction, onIntentChange, onClose }: Readonly<{
   entry: CityNotebookEntry
   intent?: CityTravelIntent | null
   stampUnlocked?: boolean
+  /** Published visit guide of this city, when it exists. */
+  guideAction?: Readonly<{ label: string; onOpen: () => void }>
   onIntentChange?: (intent: CityTravelIntent | null) => void
   onClose: () => void
 }>) {
@@ -141,6 +143,12 @@ export function CityNotebook({ entry, intent = null, stampUnlocked = true, onInt
             <a className={styles.planningLink} href={cityPlanningUrl(entry.id)} rel="noreferrer" target="_blank">
               {PLANNING_LINK_LABEL}
             </a>
+            {guideAction ? <button
+              className={styles.planningLink}
+              data-testid="city-notebook-guide"
+              onClick={guideAction.onOpen}
+              type="button"
+            >{guideAction.label}</button> : null}
             <small>{PLANNING_ACCESS_WARNING}</small>
           </div>
           {!stampUnlocked ? <p className={styles.stampLockedNote} data-testid="city-notebook-stamp-locked">

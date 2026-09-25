@@ -25,6 +25,16 @@ import { isResultState, isRoundState, screenForGameState, screenFromSearch } fro
 import { readResumableResult, writeResumableResult } from './result-resume'
 import { createAppRuntime, type AppDependencies, type AppRuntime } from './runtime'
 import type { ContentManifest } from '../content/schema'
+import { cityGuideCityForScreen, SANTA_RITA_GUIDE_SCREEN } from '../content/city-guides'
+/**
+ * The visit guide travels with the App chunk on purpose: a new lazy entry adds
+ * a critical chunk to the Home entrypoint (see `network:check`), and the guide
+ * copy is small.
+ */
+import { CityGuide } from '../screens/city-guide/CityGuide'
+import { useInformationalScreens } from './use-informational-screens'
+import { useJokerCard } from './use-joker-card'
+import type { JokerCardCommandResult } from './commands/joker-card'
 import { prefetchFirstPlannedClue, useRoundRuntime } from './use-round-runtime'
 import { currentNetworkPolicy } from './network-policy'
 import { createOfflineMatchCoordinator, preparationScopeFingerprint, type PreparationScope, type PreparedMatchSession } from './offline-match'
@@ -57,8 +67,6 @@ export type AppScreenOverrides = Readonly<{
 }>
 
 type CustomUi = null | 'setup'
-
-type InformationalScreen = 'credits' | 'collection' | null
 
 type SetupPrototypeRoute = Readonly<{
   target: 'competition' | 'custom'
@@ -131,10 +139,6 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     resume: initialResultRoute.resume,
     quizTourismPrototype,
   }))
-  const [informationalScreen, setInformationalScreen] = useState<InformationalScreen>(() => {
-    const route = screenFromSearch(window.location.search)
-    return route === 'credits' || route === 'collection' ? route : null
-  })
   // Explicit DEV review routes must not write ranking/collections until the player leaves preview.
   const [suppressPersistence, setSuppressPersistence] = useState(() => {
     const route = screenFromSearch(window.location.search)
@@ -185,6 +189,12 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
   const resumedResultStateRef = useRef(initialResultRoute.resume?.state ?? null)
   const userCue = useUserAudio(runtime.audio)
   const [backupCommands] = useState(() => createProgressBackupCommands(runtime.backupStorage, runtime.persistence.exportStorage))
+  /** Publishes the stamp and the secret catch-up of a Carta Coringa discovery. */
+  const handleJokerDiscovery = useCallback((result: JokerCardCommandResult) => {
+    setTravelProgress(result.travel)
+    setSecretsProgress(result.secrets)
+  }, [])
+  const jokerCard = useJokerCard(runtime, { suppressPersistence, onDiscovery: handleJokerDiscovery })
   const [backupReminder] = useState(() => createBackupReminderRepository(runtime.storage))
   const [backupReminderDue, setBackupReminderDue] = useState(() => (
     backupReminder?.isDue(runtime.travel.read().partidasJogadas) ?? false
@@ -411,8 +421,42 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     })
   }, [preparedMatch, startMode])
 
+  const refreshCollectionState = useCallback(() => {
+    const fetimons = runtime.fetimons.read()
+    const travel = runtime.travel.read()
+    // Silent catch-up for passport/Fetimon secrets from progress already on this browser.
+    const synced = runtime.secrets.syncCollections({
+      discoveredCount: Object.keys(travel.discoveredCities).length,
+      fetimonCount: fetimons.foundIds.length,
+    })
+    setFetimonProgress(fetimons)
+    setAchievementProgress(runtime.achievements.read())
+    setTravelProgress(travel)
+    setTravelIntentProgress(runtime.travelIntent.read())
+    setReplayProgress(runtime.replayProfile.read())
+    // The card follows the restored copy: re-read it instead of trusting memory.
+    jokerCard.refresh()
+    setSecretsProgress(synced.progress)
+    setBackupReminderDue(backupReminder?.isDue(travel.partidasJogadas) ?? false)
+    return travel
+  }, [backupReminder, jokerCard, runtime])
+
+  const informationalScreens = useInformationalScreens({
+    refresh: refreshCollectionState,
+    restoreUrl: () => updateUrlFor(gameState),
+  })
+  const {
+    screen: informationalScreen,
+    open: openInformational,
+    close: closeInformational,
+    openGuide: openCityGuide,
+    closeGuide: closeCityGuide,
+  } = informationalScreens
+
+  useEffect(() => runtime.watchExternalProgress(() => { refreshCollectionState() }), [refreshCollectionState, runtime])
+
   const goHome = useCallback(() => {
-    setInformationalScreen(null)
+    informationalScreens.close()
     competitionFlow.clear()
     setCustomUi(null)
     setCustomRouteId(null)
@@ -423,7 +467,7 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     const next = runtime.session.home()
     setGameState(next)
     updateUrlFor(next)
-  }, [competitionFlow, configureResult, enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor])
+  }, [competitionFlow, configureResult, enablePersistence, informationalScreens, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor])
 
   const replay = useCallback(() => {
     enablePersistence()
@@ -439,26 +483,6 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     setGameState(next)
     updateUrlFor(next)
   }, [enablePersistence, resetMatchCollectibles, resetResultTracking, runtime, updateUrlFor, userCue])
-
-  const refreshCollectionState = useCallback(() => {
-    const fetimons = runtime.fetimons.read()
-    const travel = runtime.travel.read()
-    // Silent catch-up for passport/Fetimon secrets from progress already on this browser.
-    const synced = runtime.secrets.syncCollections({
-      discoveredCount: Object.keys(travel.discoveredCities).length,
-      fetimonCount: fetimons.foundIds.length,
-    })
-    setFetimonProgress(fetimons)
-    setAchievementProgress(runtime.achievements.read())
-    setTravelProgress(travel)
-    setTravelIntentProgress(runtime.travelIntent.read())
-    setReplayProgress(runtime.replayProfile.read())
-    setSecretsProgress(synced.progress)
-    setBackupReminderDue(backupReminder?.isDue(travel.partidasJogadas) ?? false)
-    return travel
-  }, [backupReminder, runtime])
-
-  useEffect(() => runtime.watchExternalProgress(() => { refreshCollectionState() }), [refreshCollectionState, runtime])
 
   const updateTravelIntent = useCallback((cityId: string, intent: CityTravelIntent | null) => {
     if (suppressPersistence) return
@@ -576,21 +600,14 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
     setCustomRouteId(routeId)
     setCustomUi('setup')
   }
-  const openInformational = (screen: Exclude<InformationalScreen, null>) => {
-    if (screen === 'collection') refreshCollectionState()
-    setInformationalScreen(screen)
-    window.history.replaceState({}, '', `?screen=${screen}`)
-  }
-  const closeInformational = () => {
-    setInformationalScreen(null)
-    updateUrlFor(gameState)
-  }
-  const playFromCollection = () => {
-    setInformationalScreen(null)
+  const playFromCityGuide = () => startModeSelectionFromInformational('guide:play')
+  const playFromCollection = () => startModeSelectionFromInformational('collection:play')
+  const startModeSelectionFromInformational = (cue: string) => {
+    closeInformational()
     enablePersistence()
     resetResultTracking()
     resetMatchCollectibles()
-    userCue('click', 'collection:play')
+    userCue('click', cue)
     runtime.session.home()
     const next = runtime.session.dispatch({ type: 'open-mode-selection' })
     setGameState(next)
@@ -745,8 +762,13 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
           onBack={closeInformational}
           onPlay={playFromCollection}
         />
-        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} travelIntent={travelIntentProgress} replayProfile={replayProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} onBack={closeInformational} onPlay={playFromCollection} onTravelIntentChange={updateTravelIntent} />}
+        : <LazyCollection content={content} fetimons={fetimonProgress} travel={travelProgress} travelIntent={travelIntentProgress} replayProfile={replayProgress} achievements={achievementProgress} secrets={secretsProgress} backup={collectionBackup} jokerCard={jokerCard.port} onBack={closeInformational} onPlay={playFromCollection} onTravelIntentChange={updateTravelIntent} onOpenCityGuide={openCityGuide} />}
     </DeferredScreen> : null}
+    {informationalScreen === SANTA_RITA_GUIDE_SCREEN ? <CityGuide
+      cityId={cityGuideCityForScreen(SANTA_RITA_GUIDE_SCREEN) ?? ''}
+      onBack={closeCityGuide}
+      onPlay={playFromCityGuide}
+    /> : null}
     {!informationalScreen && !competition && customUi === null && gameState.phase === 'menu'
       ? homeRoutePrototype && LazyHomeRoutePrototype
         ? <DeferredScreen><LazyHomeRoutePrototype
@@ -757,7 +779,7 @@ export function App({ content, dependencies = {}, screens }: Readonly<{
           onCollection={() => openInformational('collection')}
           onCredits={() => openInformational('credits')}
         /></DeferredScreen>
-        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onPrepareModes={prepareModesOnIntent} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} />
+        : <Home clues={featureClues} routePreviews={featureRoutePreviews} onChooseMode={openModeSelection} onPrepareModes={prepareModesOnIntent} onChooseRoute={openThematicRoute} onCollection={() => openInformational('collection')} onCredits={() => openInformational('credits')} onCityGuide={() => openCityGuide('santa-rita-do-sapucai')} />
       : null}
     {!setupPrototype && !informationalScreen && !competition && customUi === null && gameState.phase === 'mode-selection' ? <DeferredScreen><ModeSelectionScreen
       onSelect={handleModeSelect}

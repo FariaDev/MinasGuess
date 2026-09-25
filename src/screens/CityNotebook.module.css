@@ -257,6 +257,15 @@
   font-weight: 900;
   text-underline-offset: 0.2rem;
 }
+button.planningLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: start;
+  text-decoration: underline;
+}
 
 .planningBlock small {
   max-width: 42rem;

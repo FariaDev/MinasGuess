@@ -7,6 +7,10 @@
 - [Jogar agora](https://minasguess.com.br/?screen=modes): quatro modos de jogo a partir de fotografias reais de cidades do Sul de Minas.
 - [Coleção](https://minasguess.com.br/?screen=collection): carimbo das cidades descobertas, Fetimons, segredos e conquistas.
 
+## Turismo
+
+- [O que fazer em Santa Rita do Sapucaí](https://minasguess.com.br/?screen=santa-rita): curadoria inicial de cinco experiências na cidade, cada uma com fontes oficiais ou primárias e o que confirmar antes de ir.
+
 ## Sobre
 
 - [Início](https://minasguess.com.br/): manifesto do jogo e a galeria das cinco rotas turísticas.

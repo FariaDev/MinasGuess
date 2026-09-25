@@ -58,6 +58,7 @@ export function RootApp() {
       onChooseRoute={(routeId) => open(`?screen=modes&route=${encodeURIComponent(routeId)}`)}
       onCollection={() => open('?screen=collection')}
       onCredits={() => open('?screen=credits')}
+      onCityGuide={() => open('?screen=santa-rita')}
     />
   </Suspense>
 }

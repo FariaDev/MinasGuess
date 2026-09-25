@@ -17,6 +17,13 @@ export type TravelStampSummary = Readonly<{
   newCityIds: readonly string[]
 }>
 
+export type TravelCityDiscovery = Readonly<{
+  progress: TravelProgress
+  isNew: boolean
+  /** False when the browser refused the write; the caller must not confirm the discovery. */
+  persisted: boolean
+}>
+
 export function createTravelStampRepository(storage: StorageLike | null | undefined, totalCities: number) {
   let sessionProgress = normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
 
@@ -56,7 +63,26 @@ export function createTravelStampRepository(storage: StorageLike | null | undefi
     return summary(next, newCityIds, totalCities)
   }
 
-  return { read, reset, apply }
+  /**
+   * Grant a stamp without registering a match: the Joker Card discovery must
+   * never change hits, score, ranking or the number of matches played.
+   */
+  const discoverCity = (cityId: string, cityName: string): TravelCityDiscovery => {
+    const progress = read()
+    if (!cityId || !cityName || progress.discoveredCities[cityId]) {
+      return { progress, isNew: false, persisted: true }
+    }
+    const next: TravelProgress = {
+      version: 1,
+      partidasJogadas: progress.partidasJogadas,
+      discoveredCities: { ...progress.discoveredCities, [cityId]: cityName },
+      processedResultIds: progress.processedResultIds,
+    }
+    sessionProgress = next
+    return { progress: next, isNew: true, persisted: writeJson(storage, TRAVEL_PROGRESS_KEY, next) }
+  }
+
+  return { read, reset, apply, discoverCity }
 }
 
 function mergeProgress(first: TravelProgress, second: TravelProgress): TravelProgress {

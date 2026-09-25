@@ -62,8 +62,22 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
 
   await expect(page.getByRole('heading', { name: 'Reconheça a cidade. Encontre o próximo lugar.' })).toBeVisible()
   const previewNavigation = page.getByRole('navigation', { name: 'Navegação principal' })
-  if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') await expect(previewNavigation).toHaveCount(0)
-  else {
+  const navToggle = page.getByTestId('home-nav-toggle')
+  if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') {
+    // The central links stay reachable on small screens: they move behind one Menu button.
+    await expect(previewNavigation).toBeHidden()
+    await expect(navToggle).toBeVisible()
+    await expect(navToggle).toHaveAttribute('aria-expanded', 'false')
+    await navToggle.click()
+    await expect(navToggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(previewNavigation).toBeVisible()
+    await expect(previewNavigation.getByRole('link', { name: 'Nossa história' })).toHaveAttribute('href', '#atlas-historia')
+    await expect(previewNavigation.getByRole('button', { name: 'Santa Rita' })).toBeVisible()
+    await previewNavigation.getByRole('link', { name: 'O jogo' }).click()
+    await expect(navToggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(previewNavigation).toBeHidden()
+  } else {
+    await expect(navToggle).toBeHidden()
     await expect(previewNavigation).toBeVisible()
     const gameLink = page.getByRole('link', { name: 'O jogo' })
     const modesButton = page.getByRole('button', { name: 'Modos' })
@@ -151,6 +165,60 @@ test('keeps the photographic Home functional and responsive', async ({ page }, t
   await expect(page).toHaveURL(/\?screen=modes$/)
   await expect(page.getByTestId('mode-sheet')).toHaveAttribute('data-mode', 'challenge')
   await expect(page.getByRole('button', { name: 'Jogar Desafio' })).toBeVisible()
+})
+
+test('tells the origin of the game in the Nossa história section', async ({ page }, testInfo) => {
+  await page.goto('/?screen=home')
+
+  const story = page.getByTestId('home-story')
+  await story.scrollIntoViewIfNeeded()
+  await expect(story.getByRole('heading', { name: /FETIN/ })).toBeVisible()
+  await expect(story).toContainText('Maria Clara')
+  await expect(story).toContainText('Santa Rita do Sapucaí')
+  await expect(story).toContainText('Construct 3')
+  // Only confirmed facts: no dates, prizes or announced partnerships.
+  expect(await story.innerText()).not.toMatch(/\b(?:19|20)\d{2}\b/)
+  expect(await story.innerText()).not.toMatch(/premia|vencedor|ganhou|parceria com/i)
+  if (testInfo.project.name === 'tablet' || testInfo.project.name === 'mobile') {
+    await page.getByTestId('home-nav-toggle').click()
+  }
+  await expect(page.getByRole('link', { name: 'Nossa história' })).toHaveAttribute('href', '#atlas-historia')
+  await expect(story.getByRole('button', { name: 'Quem construiu e as fontes' })).toBeVisible()
+})
+
+test('keeps the mobile disclosure and its accessibility contract on small screens', async ({ page }, testInfo) => {
+  test.skip(!['tablet', 'mobile'].includes(testInfo.project.name), 'The disclosure only exists below 60rem')
+  await page.goto('/?screen=home')
+
+  const toggle = page.getByTestId('home-nav-toggle')
+  const nav = page.getByRole('navigation', { name: 'Navegação principal' })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(nav).toBeHidden()
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(nav).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Nossa história' })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'Santa Rita' })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'Modos' })).toBeVisible()
+
+  // The panel stays inside the viewport and keeps touch targets.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+  await expect.poll(() => nav.evaluate((element) => [...element.querySelectorAll<HTMLElement>('a[href], button')].every((target) => {
+    const rect = target.getBoundingClientRect()
+    return rect.width >= 44 && rect.height >= 44
+  }))).toBe(true)
+
+  await page.keyboard.press('Escape')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(nav).toBeHidden()
+  await expect(toggle).toBeFocused()
+
+  await toggle.click()
+  await expect(nav).toBeVisible()
+  await page.getByTestId('home-manifesto').click()
+  await expect(nav).toBeHidden()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('explores one photographic route at a time and carries the choice into setup', async ({ page }) => {
