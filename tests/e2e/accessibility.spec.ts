@@ -15,10 +15,7 @@ for (const screen of screens) {
   test(`${screen.id} has no automated structural WCAG A/AA violations`, async ({ page }) => {
     await page.goto(screen.url)
     await expect(page.getByRole('heading', { name: screen.heading })).toBeVisible()
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    expect(results.violations, formatViolations(results.violations)).toEqual([])
+    await expectAxeClean(page)
   })
 }
 
@@ -134,10 +131,23 @@ test('manual result sharing fallback has no automated structural WCAG A/AA viola
 })
 
 async function expectAxeClean(page: import('@playwright/test').Page) {
+  await settleRunningAnimations(page)
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze()
   expect(results.violations, formatViolations(results.violations)).toEqual([])
+}
+
+/**
+ * Axe reads computed colors, so a screen measured during its entrance fade is
+ * measured semi-transparent: the guide fade took the eyebrow to 4.49:1 on a run
+ * that scanned it mid-animation. Endless animations, like the Home photo stack,
+ * are ignored instead of blocking the sweep.
+ */
+async function settleRunningAnimations(page: import('@playwright/test').Page) {
+  await expect.poll(() => page.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.playState === 'running')
+    .every((animation) => animation.effect?.getTiming().iterations === Infinity)), { timeout: 15_000 }).toBe(true)
 }
 
 function formatViolations(violations: readonly { id: string; help: string; nodes: readonly { target: readonly unknown[] }[] }[]) {

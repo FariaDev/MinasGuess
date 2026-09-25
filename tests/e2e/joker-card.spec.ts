@@ -102,9 +102,20 @@ test('spends the card once when two tabs confirm at the same instant', async ({ 
     release?.()
   })
 
-  const spends = await tabA.evaluate(() => (window as unknown as { __jokerSpends: () => number }).__jokerSpends())
-    + await tabB.evaluate(() => (window as unknown as { __jokerSpends: () => number }).__jokerSpends())
-  expect(spends).toBe(1)
+  const spends = () => Promise.all([
+    tabA.evaluate(() => (window as unknown as { __jokerSpends: () => number }).__jokerSpends()),
+    tabB.evaluate(() => (window as unknown as { __jokerSpends: () => number }).__jokerSpends()),
+  ])
+  // The attempts answer honestly: one spend, one refusal. Reading the messages
+  // also waits for the queued attempts, so the write count below is final.
+  const statuses = [
+    await tabA.getByTestId('collection-joker-message').getAttribute('data-joker-status'),
+    await tabB.getByTestId('collection-joker-message').getAttribute('data-joker-status'),
+  ]
+  expect(statuses.filter((status) => status === 'used')).toHaveLength(1)
+  expect(statuses.filter((status) => status === 'already-used')).toHaveLength(1)
+  // One card, one write: two would mean it was really spent twice.
+  expect((await spends()).reduce((total, count) => total + count, 0)).toBe(1)
 
   const card = await stored(tabA, JOKER_KEY)
   expect(['santa-rita-do-sapucai', 'caxambu']).toContain(card?.usedCityId)
@@ -114,14 +125,6 @@ test('spends the card once when two tabs confirm at the same instant', async ({ 
   const travel = await stored(tabA, TRAVEL_KEY)
   expect(Object.keys(travel.discoveredCities)).toEqual([winnerCity])
   expect(travel.discoveredCities[loserCity]).toBeUndefined()
-
-  // The attempts answer honestly: one spend, one refusal.
-  const statuses = [
-    await tabA.getByTestId('collection-joker-message').getAttribute('data-joker-status'),
-    await tabB.getByTestId('collection-joker-message').getAttribute('data-joker-status'),
-  ]
-  expect(statuses.filter((status) => status === 'used')).toHaveLength(1)
-  expect(statuses.filter((status) => status === 'already-used')).toHaveLength(1)
 
   // Both tabs adopt the same single spend without reloading.
   for (const tab of [tabA, tabB]) {
