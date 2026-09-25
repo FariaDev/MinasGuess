@@ -85,6 +85,12 @@ Preserve worktrees sujas e mudanças não relacionadas.
   hero preserva as quatro fotos do catálogo, troca a cada 4 s e pausa em hover,
   foco, aba oculta e movimento reduzido. O olho vetorial do Pablo **não** entra
   na Home: a pilha fotográfica é o único guia visual da abertura.
+- Duas telas públicas próprias: “Nossa história” (`?screen=historia`) e
+  “Santa Rita” (`?screen=santa-rita`) abrem pelo navbar, no desktop e no menu
+  abaixo de 60 rem, e valem como rota direta copiável. A seção da Home só
+  convida para a história; o texto integral e as fontes vivem na tela própria.
+  A landing leve (`RootApp`, mostrada antes de o caderno carregar) precisa
+  receber os mesmos handlers da Home: um handler ausente deixa o botão mudo.
 - ModeSelection preserva o disco tátil com quatro tabs permanentes + **uma**
   ficha. A rosa dos ventos e a agulha do Pablo ocupam o centro do disco.
   Clássico vem pré-selecionado; o nome só inspeciona e o CTA começa ou abre o setup.
@@ -130,6 +136,12 @@ Preserve worktrees sujas e mudanças não relacionadas.
   `?screen=collection&prototype=page&variant=album|destaque|ritmos` mantém as
   três direções para comparação. Estado: `state=em-rota|vazio|avancado|real`
   (prévia sem gravar storage, salvo `real`).
+- Carta Coringa: gravação aceita que a leitura de confirmação não conseguiu
+  comprovar **nunca** vira carta disponível nem carimbo silencioso. A tela da
+  Coleção mostra “Em conferência” (`unconfirmed`) e a próxima abertura ou
+  refresh reconcilia o carimbo a partir da carta persistida. Gravação recusada
+  relê o valor persistido depois de `discardPending` e adota o uso confirmado
+  por outra aba em vez de repetir o progresso antigo.
 - Share da **partida**: PNG + texto, sem nome de cidade. O arquivo **não** leva
   `url` separado (WhatsApp puxava a imagem OG).
 - Share do **carimbo** (Caderno, cidade descoberta): nomeia **essa** cidade.
@@ -858,5 +870,58 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   `apply`/`discoverCity` enquanto nada o reconcilia (promessa da issue #9); o
   caso geral de gravações simultâneas segue na issue #8; a revisão editorial do
   guia continua pendente. Mudança local, sem publicação.
+
+## Registro 2026-09-25 — Carta Coringa recuperável e telas públicas próprias
+
+- **Carta Coringa, gravação aceita sem confirmação**: `joker-card.ts` ganhou o
+  status `unconfirmed` e `confirmWrite()`, que relê o valor gravado até três
+  vezes antes de admitir que não conseguiu comprovar. A tentativa nunca responde
+  “a carta continua disponível” nem carimba em silêncio: a Coleção mostra “Em
+  conferência”, sem seletor e sem oferecer um segundo gasto, enquanto o estado
+  não é confirmado (`CollectionJokerCard`, `.statusPending`).
+- **Reconciliação**: `commands/joker-card.ts` ganhou `reconcile()`, que roda
+  dentro da mesma seção exclusiva, lê a **carta persistida** e, quando ela nomeia
+  uma cidade do catálogo em vigor ainda ausente do Passaporte, completa o
+  carimbo por `travel.reconcileStamp` + `secrets.syncCollections`. Abrir a
+  Coleção (`refresh`) ou recarregar a página chama a reconciliação; um id fora do
+  catálogo, a carta devolvida ou uma leitura ainda recusada não inventam carimbo.
+- **Carta Coringa, gravação recusada**: depois de `discardPending`, `use()` relê
+  o valor persistido e passa a responder `already-used` quando outra aba já
+  gastou a carta (antes devolvia o progresso antigo); se essa releitura falhar, a
+  resposta é `unconfirmed` em vez de `storage-failed`.
+- **Telas públicas próprias**: “Nossa história” (`?screen=historia`;
+  `src/content/story.ts` + `src/screens/Story.tsx`) e “Santa Rita”
+  (`?screen=santa-rita`, já existente) abrem pelo navbar no desktop e no menu
+  abaixo de 60 rem, com rota direta copiável, foco no `h1` e retorno para a Home.
+  A seção da Home virou convite curto (`home-story-invite`) e o texto longo, com
+  as fontes, vive só na tela própria.
+- **Offline sem promessa**: a Home não afirma mais “funciona offline depois da
+  primeira visita”. O fato aparece na tela Nossa história como “partida offline
+  com preparo: o pacote da partida é baixado antes de jogar”.
+- **Defeito que o e2e pegou**: a landing leve (`RootApp`), mostrada antes de o
+  caderno carregar, não recebia `onStory`, então o botão “Nossa história” do
+  navbar ficava mudo nessa janela. O shell passa a abrir `?screen=historia` como
+  já fazia com `?screen=santa-rita` e `?screen=credits`.
+- **Testes**: casos escritos antes da correção (vermelhos de verdade) em
+  `src/persistence/joker-card.test.ts`, `src/app/commands/joker-card.test.ts`,
+  `src/app/use-joker-card.test.tsx` (runtime real + Coleção) e
+  `src/screens/CollectionJokerCard.test.tsx`; a navegação em
+  `src/screens/Story.test.tsx`, `src/app/routes.test.ts`, `src/screens/Home.test.tsx`
+  e nos e2e `public-screens.spec.ts` (navbar desktop e menu, rota copiável,
+  teclado e retorno), `home.spec.ts` e a entrada `historia` de
+  `accessibility.spec.ts`.
+- **Validação (`npm run qa:local`)**: `content:check`, `audio:check`,
+  `brand:check`, manifestos de runtime, `build` + `sw:check` (fingerprint
+  `db133d340473acee21f983aebe05e94795ed7726513fa3978c08605c921c838b`), `budget`
+  (528,4 kB no total; entrada 216,5 kB), `offline:budget` (1,941 MB restrito /
+  2,672 MB normal no pior caso), `cls:check` (mobile 0,0000 / desktop 0,0150),
+  `network:check` (562 kB normal / 376 kB restrito, crítico 4/2, preparados
+  14/5, Modos 119/92 ms), `offline:check` (1,84 MB restrito; partida solo
+  2,37 MB; competição 2 planos) e `lint`. **541 unitários** em 82 arquivos e
+  **374 E2E aprovados, 193 skips previstos, sem falhas**.
+- **Limitações**: a fila pendente de `apply`/`discoverCity` continua sem
+  reconciliação (issue #9); o caso geral de gravações simultâneas segue na issue
+  #8; a curadoria editorial das experiências de Santa Rita continua pendente com
+  o time. Mudança local, sem publicação.
 
 
