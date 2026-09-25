@@ -216,7 +216,9 @@ test('keeps the mobile disclosure and its accessibility contract on small screen
 
   await toggle.click()
   await expect(nav).toBeVisible()
-  await page.getByTestId('home-manifesto').click()
+  // Aim at the manifesto heading: the centre of the section can fall on the
+  // "Jogar agora" that closes it, which would leave the Home instead.
+  await page.getByRole('heading', { name: 'Toda cidade deixa pistas.' }).click()
   await expect(nav).toBeHidden()
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 })
