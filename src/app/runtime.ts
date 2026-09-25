@@ -2,7 +2,7 @@ import type { ContentManifest } from '../content/schema'
 import { createBrowserAudioAdapter, type AudioElementLike, type BrowserAudioAdapter } from '../audio'
 import { createAchievementRepository } from '../persistence/achievements'
 import { createFetimonCollectionRepository } from '../persistence/fetimon-collection'
-import { createJokerCardRepository } from '../persistence/joker-card'
+import { createJokerCardRepository, JOKER_CARD_LOCK_NAME, type JokerCardLocks } from '../persistence/joker-card'
 import { createReplayProfileRepository } from '../persistence/replay-profile'
 import { createSecretsRepository } from '../persistence/secrets'
 import type { StorageLike } from '../persistence/storage'
@@ -20,6 +20,8 @@ export type AppDependencies = Readonly<{
   rng?: GameRng
   resultId?: () => string
   date?: () => string
+  /** Cross-tab exclusive sections; `null` disables single-use mutations. */
+  locks?: JokerCardLocks | null
 }>
 
 export type AppRuntime = Readonly<{
@@ -39,6 +41,8 @@ export type AppRuntime = Readonly<{
   replayProfile: ReturnType<typeof createReplayProfileRepository>
   secrets: ReturnType<typeof createSecretsRepository>
   jokerCards: ReturnType<typeof createJokerCardRepository>
+  /** `null` when the browser offers no cross-tab lock (single-use items refuse). */
+  locks: JokerCardLocks | null
   resetPersistenceCaches(): void
   /**
    * Track progress written by another tab. Persisted data wins over cached
@@ -59,11 +63,14 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     replayHistory: () => replayProfile.read(),
   })
   const fetimons = createFetimonCollectionRepository(storage)
-  const travel = createTravelStampRepository(storage, content.cities.length)
+  // Repositories that must decide from the shared truth read the persisted
+  // value directly: the pending queue of this tab is not a confirmed write.
+  const travel = createTravelStampRepository(storage, content.cities.length, persistence.readPersisted)
   const travelIntent = createTravelIntentRepository(storage)
   const achievements = createAchievementRepository(storage)
   const secrets = createSecretsRepository(storage)
-  const jokerCards = createJokerCardRepository(storage)
+  const jokerCards = createJokerCardRepository(storage, { persisted: persistence.readPersisted })
+  const locks = overrides.locks === undefined ? browserLocks() : overrides.locks
   const resetPersistenceCaches = () => {
     fetimons.reset()
     travel.reset()
@@ -109,8 +116,28 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
     replayProfile,
     secrets,
     jokerCards,
+    locks,
     resetPersistenceCaches,
     watchExternalProgress,
+  }
+}
+
+/**
+ * Web Locks is the only primitive in the browser that serializes a section
+ * across the tabs of the same origin. When it is missing there is no safe
+ * fallback: single-use mutations must refuse instead of racing.
+ */
+function browserLocks(): JokerCardLocks | null {
+  try {
+    const manager = typeof navigator === 'undefined' ? null : navigator.locks
+    if (!manager || typeof manager.request !== 'function') return null
+    return {
+      runExclusive: <T>(task: () => Promise<T>) => (
+        manager.request(JOKER_CARD_LOCK_NAME, () => task()) as Promise<T>
+      ),
+    }
+  } catch {
+    return null
   }
 }
 

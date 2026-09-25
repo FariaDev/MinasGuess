@@ -1,4 +1,4 @@
-import { readJson, type StorageLike, writeJson } from './storage'
+import { createPersistedReader, parseJson, readJson, type PersistedReader, type StorageLike, writeJson } from './storage'
 
 /**
  * The Joker Card is a local-progress item: it belongs to the browser snapshot
@@ -8,11 +8,24 @@ export const JOKER_CARD_KEY = 'minasguess_joker_card_v1'
 
 export const JOKER_CARD_VERSION = 1
 
+/**
+ * Web Locks name of the section that serializes every spend of the card across
+ * the tabs of this origin. The repository itself does not touch it: the command
+ * runs inside it (see `src/app/commands/joker-card.ts`).
+ */
+export const JOKER_CARD_LOCK_NAME = 'minasguess_joker_card_v1'
+
 export type JokerCardProgress = Readonly<{
   version: typeof JOKER_CARD_VERSION
   /** City stamped by the card, or `null` while the card is still available. */
   usedCityId: string | null
   usedAt: string | null
+  /**
+   * Unique per spend. The undo only clears the record that carries this token,
+   * so a tab can never erase a use confirmed by another tab — nor a card that a
+   * restored copy brought back.
+   */
+  usedToken: string | null
 }>
 
 export type JokerCardUseStatus =
@@ -20,75 +33,140 @@ export type JokerCardUseStatus =
   | 'already-used'
   | 'already-discovered'
   | 'all-discovered'
+  /** The browser refused the write; the card stays available (see the release outcome). */
   | 'storage-failed'
+  /** The stamp failed and the browser did not confirm the card came back. */
+  | 'undo-failed'
+  /** The browser has no cross-tab lock, so the single use cannot be guaranteed. */
+  | 'unsupported'
 
-export type JokerCardUseResult = Readonly<{
-  status: JokerCardUseStatus
+export type JokerCardUseResult =
+  | Readonly<{ status: 'used'; progress: JokerCardProgress; token: string }>
+  | Readonly<{ status: Exclude<JokerCardUseStatus, 'used'>; progress: JokerCardProgress; token: null }>
+
+export type JokerCardReleaseOutcome =
+  /** This attempt owned the record and the browser confirmed it is available again. */
+  | 'released'
+  /** Another tab or a restored copy owns the record: it was adopted, never erased. */
+  | 'not-ours'
+  /** The browser did not confirm the undo: the caller must not claim the card is back. */
+  | 'unconfirmed'
+
+export type JokerCardReleaseResult = Readonly<{
+  outcome: JokerCardReleaseOutcome
   progress: JokerCardProgress
 }>
 
 export type JokerCardContext = Readonly<{
   discoveredCities: Readonly<Record<string, string>>
-  totalCities: number
+  /** Cities of the catalog in force: ids from older copies never count here. */
+  catalogCityIds: readonly string[]
 }>
 
 /**
- * Compare-and-set repository for the single-use card.
+ * Serializes one section across the tabs of the same origin (Web Locks API).
+ * Callers must refuse to mutate when it is absent instead of falling back to a
+ * read-then-write, which two tabs can interleave.
+ */
+export type JokerCardLocks = Readonly<{
+  runExclusive: <T>(task: () => Promise<T>) => Promise<T>
+}>
+
+export type JokerCardRepositoryOptions = Readonly<{
+  now?: () => string
+  /** Value the browser holds, shared by every tab; defaults to this storage. */
+  persisted?: PersistedReader
+  /** Injectable for deterministic tests. */
+  nextToken?: () => string
+}>
+
+/**
+ * Storage of the single-use card.
  *
- * `use` re-reads storage inside the same synchronous block that writes the
- * answer, so two tabs clicking at the same instant cannot both spend the same
- * card: the loser sees the winner's write and refuses. Merging is deliberately
- * not used here — a merge would resurrect an already spent card.
+ * Every decision reads the persisted value, never the merged or pending one:
+ * a tab whose write failed keeps its own overlay, and that overlay must not
+ * look like a confirmed spend when another tab already stamped the card.
+ * Combined with the lock held by the command, only one attempt can win, and the
+ * undo is limited to the token this attempt created.
  */
 export function createJokerCardRepository(
   storage: StorageLike | null | undefined,
-  now: () => string = () => new Date().toISOString(),
+  options: JokerCardRepositoryOptions = {},
 ) {
-  let sessionProgress = normaliseProgress(readJson(storage, JOKER_CARD_KEY))
-  let storageWriteFailed = false
+  const now = options.now ?? (() => new Date().toISOString())
+  const persisted = options.persisted ?? createPersistedReader(storage)
+  const nextToken = options.nextToken ?? defaultToken
 
-  const read = (): JokerCardProgress => {
-    if (!storageWriteFailed) sessionProgress = normaliseProgress(readJson(storage, JOKER_CARD_KEY))
-    return sessionProgress
-  }
+  /** What this tab shows: the persisted record plus its own unsaved changes. */
+  const read = (): JokerCardProgress => normaliseProgress(readJson(storage, JOKER_CARD_KEY))
 
-  const reset = (): JokerCardProgress => {
-    storageWriteFailed = false
-    sessionProgress = normaliseProgress(readJson(storage, JOKER_CARD_KEY))
-    return sessionProgress
+  const readPersisted = (): Readonly<{ ok: boolean; progress: JokerCardProgress }> => {
+    const result = persisted(JOKER_CARD_KEY)
+    return { ok: result.ok, progress: normaliseProgress(parseJson(result.value)) }
   }
 
   const use = (cityId: string, context: JokerCardContext): JokerCardUseResult => {
-    const current = normaliseProgress(readJson(storage, JOKER_CARD_KEY))
-    sessionProgress = current
-    if (current.usedCityId) return { status: 'already-used', progress: current }
-    if (!cityId || context.discoveredCities[cityId]) return { status: 'already-discovered', progress: current }
-    const total = Math.max(0, Math.floor(context.totalCities) || 0)
-    if (total > 0 && Object.keys(context.discoveredCities).length >= total) {
-      return { status: 'all-discovered', progress: current }
+    const truth = readPersisted()
+    // Without a confirmed read there is nothing to compare against: refuse
+    // instead of spending a card the browser may already consider used.
+    if (!truth.ok) return { status: 'storage-failed', progress: read(), token: null }
+    const current = truth.progress
+    if (current.usedCityId) return { status: 'already-used', progress: current, token: null }
+    if (!cityId || context.discoveredCities[cityId]) {
+      return { status: 'already-discovered', progress: current, token: null }
+    }
+    const catalog = context.catalogCityIds.filter(Boolean)
+    const discoveredInCatalog = catalog.filter((id) => Boolean(context.discoveredCities[id])).length
+    if (catalog.length > 0 && discoveredInCatalog >= catalog.length) {
+      return { status: 'all-discovered', progress: current, token: null }
     }
 
-    const next: JokerCardProgress = { version: JOKER_CARD_VERSION, usedCityId: cityId, usedAt: now() }
-    if (writeJson(storage, JOKER_CARD_KEY, next)) {
-      sessionProgress = next
-      return { status: 'used', progress: next }
+    const token = nextToken()
+    const next: JokerCardProgress = { version: JOKER_CARD_VERSION, usedCityId: cityId, usedAt: now(), usedToken: token }
+    if (!writeJson(storage, JOKER_CARD_KEY, next)) {
+      // The card is only spent when the browser accepts it.
+      return { status: 'storage-failed', progress: current, token: null }
     }
-    // The card is only spent when the browser confirms it: the caller must
-    // release it instead of charging the player for nothing.
-    storageWriteFailed = true
-    sessionProgress = current
-    return { status: 'storage-failed', progress: current }
+    const confirmed = readPersisted()
+    if (!confirmed.ok || confirmed.progress.usedToken !== token) {
+      return { status: 'storage-failed', progress: read(), token: null }
+    }
+    return { status: 'used', progress: next, token }
   }
 
-  /** Undo a spent card when the matching discovery could not be saved. */
-  const release = (): JokerCardProgress => {
-    const next = normaliseProgress(null)
-    sessionProgress = next
-    storageWriteFailed = !writeJson(storage, JOKER_CARD_KEY, next)
-    return next
+  /**
+   * Undoes a spend that this tab just made because its stamp could not be
+   * saved. It clears the persisted record only when it still carries our token;
+   * any other record (another tab, or a restored copy) is adopted as the truth
+   * of this tab instead of being erased.
+   */
+  const release = (token: string): JokerCardReleaseResult => {
+    const truth = readPersisted()
+    if (!truth.ok) return { outcome: 'unconfirmed', progress: read() }
+    const current = truth.progress
+    if (current.usedCityId === null) {
+      // Nothing to clear: normalize this tab's view of a refused spend.
+      writeJson(storage, JOKER_CARD_KEY, emptyProgress())
+      return { outcome: 'released', progress: emptyProgress() }
+    }
+    if (current.usedToken !== token) {
+      writeJson(storage, JOKER_CARD_KEY, current)
+      return { outcome: 'not-ours', progress: current }
+    }
+    const available = emptyProgress()
+    if (!writeJson(storage, JOKER_CARD_KEY, available)) return { outcome: 'unconfirmed', progress: available }
+    const confirmed = readPersisted()
+    if (confirmed.ok && confirmed.progress.usedCityId === null) return { outcome: 'released', progress: available }
+    return { outcome: 'unconfirmed', progress: read() }
   }
 
-  return { read, reset, use, release }
+  /**
+   * The repository keeps no cache: every read goes to storage. The runtime still
+   * calls this after a restore, and it stays as the contract for that.
+   */
+  const reset = (): JokerCardProgress => read()
+
+  return { read, readPersisted, reset, use, release }
 }
 
 export type JokerCardRepository = ReturnType<typeof createJokerCardRepository>
@@ -97,9 +175,21 @@ export function isJokerCardAvailable(progress: JokerCardProgress): boolean {
   return progress.usedCityId === null
 }
 
+export function emptyProgress(): JokerCardProgress {
+  return { version: JOKER_CARD_VERSION, usedCityId: null, usedAt: null, usedToken: null }
+}
+
+function defaultToken(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 function normaliseProgress(value: unknown): JokerCardProgress {
   const item = value && typeof value === 'object' ? value as Record<string, unknown> : {}
   const usedCityId = typeof item.usedCityId === 'string' && item.usedCityId ? item.usedCityId : null
   const usedAt = usedCityId && typeof item.usedAt === 'string' && item.usedAt ? item.usedAt : null
-  return { version: JOKER_CARD_VERSION, usedCityId, usedAt }
+  // Snapshots written before the token existed stay readable: they simply have
+  // no undo of their own, which is the conservative side of the rule.
+  const usedToken = usedCityId && typeof item.usedToken === 'string' && item.usedToken ? item.usedToken : null
+  return { version: JOKER_CARD_VERSION, usedCityId, usedAt, usedToken }
 }

@@ -55,6 +55,19 @@ const PREFEITURA: CityGuideSource = {
   kind: 'oficial',
 }
 
+/**
+ * The slug still says "caldas" from an older CMS, but the page is the parish of
+ * Santa Rita do Sapucaí (title, Praça Santa Rita and the municipal 22 de maio
+ * feast). Do not "fix" it: the canonical slug guess returns 404.
+ */
+const ARQUIDIOCESE_SANTUARIO: CityGuideSource = {
+  id: 'arquidiocese-santuario-santa-rita',
+  publisher: 'Arquidiocese de Pouso Alegre',
+  page: 'Santuário Santa Rita de Cássia – Santa Rita do Sapucaí',
+  url: 'https://arquidiocesepa.org.br/arquidiocese/paroquias/santuario-santa-rita-de-caldas-santa-rita-do-sapucai/',
+  kind: 'oficial',
+}
+
 const PREFEITURA_UNIDADES: CityGuideSource = {
   id: 'pmsrs-unidades-conservacao',
   publisher: 'Prefeitura Municipal de Santa Rita do Sapucaí',
@@ -76,25 +89,16 @@ export const SANTA_RITA_GUIDE: CityGuide = {
     {
       id: 'praca-e-santuario',
       title: 'Praça Santa Rita e Santuário de Santa Rita de Cássia',
-      place: 'Praça Santa Rita, na entrada da cidade',
+      place: 'Praça Santa Rita, S/N — Centro',
       proposal:
-        'A praça recebe quem chega e tem o Santuário de Santa Rita de Cássia em uma das extremidades. A festa da padroeira, em 22 de maio, é a data magna do município segundo a Prefeitura. O passeio é caminhar pela praça, entrar no santuário e entender por que a cidade carrega o nome da santa.',
+        'O Santuário de Santa Rita de Cássia fica na Praça Santa Rita, no Centro, e a devoção à padroeira é a data magna do município: a Prefeitura registra o 22 de maio como o dia da festa da Padroeira, celebrada com conotações religiosas, folclóricas e socioculturais. A Arquidiocese de Pouso Alegre conta que a história do santuário começa em 1822, com a promessa de um casal de portugueses à Santa Rita. O passeio é caminhar pela praça, entrar no santuário e entender por que a cidade carrega o nome da santa.',
       combine: [
-        'Vá fora do horário de missa se quiser circular pela praça com calma.',
-        'Pergunte no santuário pela agenda de missas e novenas — a programação é publicada pela própria paróquia.',
-        'Deixe a praça para o fim do dia: é onde a cidade se encontra.',
+        'Vá fora do horário de celebração se quiser circular pela praça com calma.',
+        'Pergunte na paróquia pela agenda de missas e novenas: a programação é da própria comunidade.',
+        'Deixe a praça para o fim do dia, quando a cidade se encontra por ali.',
       ],
-      confirm: 'Agenda de celebrações e visitação ao santuário, no site oficial da paróquia.',
-      sources: [
-        {
-          id: 'santuario-agenda',
-          publisher: 'Santuário de Santa Rita de Cássia',
-          page: 'Agenda e horários de missa',
-          url: 'https://www.santuariocassia.com.br/agenda',
-          kind: 'oficial',
-        },
-        PREFEITURA,
-      ],
+      confirm: 'Agenda de celebrações e visitação ao santuário: confirme com a paróquia, na Praça Santa Rita — o contato está na página da Arquidiocese.',
+      sources: [ARQUIDIOCESE_SANTUARIO, PREFEITURA],
     },
     {
       id: 'museu-delfim-moreira',
@@ -107,7 +111,8 @@ export const SANTA_RITA_GUIDE: CityGuide = {
         'Pergunte pelas ações anuais feitas com o Ibram, como a Semana dos Museus e a Primavera dos Museus.',
         'Combine com a praça Santa Rita, que fica no caminho de entrada.',
       ],
-      confirm: 'Visitação e agendamento pelo telefone e e-mail publicados na página do museu.',
+      confirm:
+        'Visitação e agendamento pelo telefone e e-mail publicados na página do museu. As páginas da Prefeitura e do Ibram registram horários de abertura diferentes entre si, então confirme antes de sair.',
       sources: [
         {
           id: 'pmsrs-museu',
@@ -137,7 +142,7 @@ export const SANTA_RITA_GUIDE: CityGuide = {
         'Está no centro: encaixe a visita entre a praça e o museu.',
       ],
       confirm:
-        'Visita e consulta ao acervo: agende pelo telefone (35) 3471-9554 ou pelo e-mail centrodememoria@inatel.br. O espaço também é divulgado como “Espaço Memória Inatel”.',
+        'Visita e consulta ao acervo: agende pelo telefone (35) 3471-9554 ou pelo e-mail centrodememoria@inatel.br, publicados pelo Inatel e pelo CONARQ.',
       sources: [
         {
           id: 'inatel-centro-de-memoria',
@@ -188,7 +193,7 @@ export const SANTA_RITA_GUIDE: CityGuide = {
   review: {
     title: 'Curadoria inicial, revisão pendente',
     text:
-      'Esta lista foi montada a partir de páginas oficiais e fontes primárias e ainda vai passar pela revisão editorial da equipe com quem conhece Santa Rita do Sapucaí. Não é recomendação pessoal nem publicidade: é um ponto de partida para a conversa.',
+      'Esta lista foi montada a partir de páginas oficiais e fontes primárias e ainda vai passar pela revisão editorial da equipe com quem conhece Santa Rita do Sapucaí. Não é recomendação pessoal nem publicidade: é um ponto de partida para a conversa. As fontes foram conferidas em 25/09/2026 — município, título e destino de cada link — e nenhum horário, preço ou condição de visita é afirmado aqui de propósito: isso muda e quem publica são os próprios equipamentos.',
   },
 }
 

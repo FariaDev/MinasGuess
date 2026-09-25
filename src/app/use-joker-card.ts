@@ -8,8 +8,9 @@ import type { AppRuntime } from './runtime'
  *
  * The card belongs to the progress saved in this browser (or to the copy the
  * player restores) — the game has no accounts, so it cannot follow a person
- * across devices. `refresh` re-reads storage for the cases where another tab
- * or a restored copy changed the card behind our back.
+ * across devices. `refresh` re-reads storage for the cases where another tab or
+ * a restored copy changed the card behind our back, and every mutation is
+ * serialized across tabs (see `createJokerCardCommands`).
  */
 export function useJokerCard(runtime: AppRuntime, options: Readonly<{
   suppressPersistence: boolean
@@ -27,12 +28,11 @@ export function useJokerCard(runtime: AppRuntime, options: Readonly<{
     travel: runtime.travel,
     secrets: runtime.secrets,
     fetimonCount: () => runtime.fetimons.read().foundIds.length,
+    locks: runtime.locks,
   }))
 
-  const onUse = useCallback((cityId: string): JokerCardUseOutcome => {
-    // An explicit preview never writes: the card stays untouched there too.
-    if (suppressPersistence) return { status: 'already-used', cityName: null, unlockedSecretTitles: [] }
-    const result = commands.use(cityId)
+  const onUse = useCallback(async (cityId: string): Promise<JokerCardUseOutcome> => {
+    const result = await commands.use(cityId)
     setProgress(result.joker)
     onDiscovery(result)
     return {
@@ -40,14 +40,16 @@ export function useJokerCard(runtime: AppRuntime, options: Readonly<{
       cityName: result.cityName,
       unlockedSecretTitles: result.unlockedSecretTitles,
     }
-  }, [commands, onDiscovery, suppressPersistence])
+  }, [commands, onDiscovery])
 
   const refresh = useCallback(() => setProgress(runtime.jokerCards.read()), [runtime])
 
   return useMemo(() => ({
-    port: { progress, onUse },
+    // A preview route never writes: the chapter shows the card and explains why
+    // the spend is not offered, instead of answering with a spend that never was.
+    port: suppressPersistence ? { progress } : { progress, onUse },
     refresh,
-  }), [onUse, progress, refresh])
+  }), [onUse, progress, refresh, suppressPersistence])
 }
 
 export type AppJokerCard = ReturnType<typeof useJokerCard>

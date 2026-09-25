@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { JokerCardProgress, JokerCardUseStatus } from '../persistence/joker-card'
 import styles from './CollectionJokerCard.module.css'
 
@@ -11,7 +11,11 @@ export type JokerCardUseOutcome = Readonly<{
 
 export type CollectionJokerCardPort = Readonly<{
   progress: JokerCardProgress
-  onUse: (cityId: string) => JokerCardUseOutcome
+  /**
+   * Absent in a preview route: the chapter then explains that nothing is written
+   * there instead of answering with a spend that never happened.
+   */
+  onUse?: (cityId: string) => Promise<JokerCardUseOutcome>
 }>
 
 export type JokerCardCityOption = Readonly<{
@@ -25,8 +29,10 @@ export type JokerCardCityOption = Readonly<{
  *
  * It is the only place in the Collection that reveals the names of locked
  * cities: the Album keeps showing “Cidade não descoberta”, as before. Spending
- * the card needs an explicit confirmation and never touches matches, hits,
- * score or ranking.
+ * the card needs an explicit confirmation, runs one attempt at a time and never
+ * touches matches, hits, score or ranking. The progress prop is the single
+ * source of truth for what is shown: a restored copy can make the card
+ * available again while this chapter is on screen.
  */
 export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
   port: CollectionJokerCardPort
@@ -35,25 +41,45 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
 }>) {
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState<JokerCardUseOutcome | null>(null)
-  const [usedName, setUsedName] = useState<string | null>(null)
-  const lockedCities = cities.filter((city) => !city.discovered)
+  const pendingRef = useRef(false)
   const usedCityId = port.progress.usedCityId
   const usedCity = usedCityId ? cities.find((city) => city.id === usedCityId) ?? null : null
+  const lockedCities = cities.filter((city) => !city.discovered)
+  // A restored copy may have stamped the selected city behind our back.
+  const selectedCity = lockedCities.find((city) => city.id === selectedCityId) ?? null
+  const onUse = port.onUse
+
+  useEffect(() => {
+    if (usedCityId !== null) return
+    // The card is available again (a restored copy or a refused spend): the
+    // selector is what matters, so drop the previous answer.
+    setOutcome(null)
+    setConfirming(false)
+  }, [usedCityId])
 
   const startConfirmation = () => {
-    if (!selectedCityId) return
+    if (!selectedCity) return
     setOutcome(null)
     setConfirming(true)
   }
 
-  const confirm = () => {
-    if (!selectedCityId) return
-    const result = port.onUse(selectedCityId)
-    setConfirming(false)
-    setOutcome(result)
-    if (result.status === 'used') setUsedName(result.cityName)
-    if (result.status !== 'used') setSelectedCityId(null)
+  const confirm = async () => {
+    if (!selectedCity || !onUse || pendingRef.current) return
+    // One attempt at a time: the browser lock serializes across tabs, and this
+    // guard keeps a double click from queueing the same city twice.
+    pendingRef.current = true
+    setPending(true)
+    try {
+      const result = await onUse(selectedCity.id)
+      setOutcome(result)
+      setConfirming(false)
+      if (result.status !== 'used') setSelectedCityId(null)
+    } finally {
+      pendingRef.current = false
+      setPending(false)
+    }
   }
 
   const cancel = () => {
@@ -61,9 +87,8 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
     setOutcome(null)
   }
 
-  const isUsed = usedCityId !== null || usedName !== null
-  const selectedName = cities.find((city) => city.id === selectedCityId)?.name ?? null
-  const message = outcome ? outcomeMessage(outcome, selectedName) : null
+  const isUsed = usedCityId !== null
+  const message = outcome ? outcomeMessage(outcome, selectedCity?.name ?? null) : null
 
   return <section className={styles.chapter} aria-labelledby="collection-joker-title" data-testid="collection-joker">
     <div className={styles.heading}>
@@ -88,14 +113,19 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
 
     {isUsed ? <div className={styles.result} data-testid="collection-joker-used">
       <p>
-        <strong>Usada em {usedCity?.name ?? usedName}.</strong> O carimbo, o Caderno e o
-        compartilhamento dessa cidade já estão liberados na Coleção.
+        <strong>{usedCity ? `Usada em ${usedCity.name}.` : 'Usada em uma cidade fora do catálogo atual.'}</strong> O
+        carimbo, o Caderno e o compartilhamento dessa cidade já estão liberados na Coleção.
       </p>
-      {usedCityId && onOpenCity ? <button
+      {usedCity && onOpenCity ? <button
         className={styles.textButton}
-        onClick={(event) => onOpenCity(usedCityId, event.currentTarget)}
+        onClick={(event) => onOpenCity(usedCity.id, event.currentTarget)}
         type="button"
-      >Abrir caderno de {usedCity?.name ?? usedName}</button> : null}
+      >Abrir caderno de {usedCity.name}</button> : null}
+    </div> : !onUse ? <div className={styles.preview} data-testid="collection-joker-preview">
+      <p>
+        <strong>Prévia de revisão.</strong> A carta aparece como no jogo, mas esta tela é uma
+        prévia: usar a Carta Coringa aqui não grava nada neste navegador.
+      </p>
     </div> : lockedCities.length === 0 ? <div className={styles.result} data-testid="collection-joker-complete">
       <p>
         <strong>Todas as cidades já foram descobertas.</strong> A carta continua guardada, sem
@@ -111,7 +141,7 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
           {lockedCities.map((city, index) => <label className={styles.option} data-joker-city={city.id} key={city.id}>
             <input
               checked={selectedCityId === city.id}
-              disabled={confirming}
+              disabled={confirming || pending}
               name="joker-city"
               onChange={() => {
                 setSelectedCityId(city.id)
@@ -128,24 +158,30 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
 
       {confirming ? <div className={styles.confirm} data-testid="collection-joker-confirm-panel">
         <p>
-          Gastar a Carta Coringa em <strong>{selectedName}</strong>? A carta é única neste
+          Gastar a Carta Coringa em <strong>{selectedCity?.name}</strong>? A carta é única neste
           progresso e não volta atrás.
         </p>
         <div className={styles.actions}>
-          <button className={styles.confirmButton} onClick={confirm} type="button">Confirmar e carimbar</button>
-          <button className={styles.textButton} onClick={cancel} type="button">Cancelar</button>
+          <button
+            aria-busy={pending}
+            className={styles.confirmButton}
+            disabled={pending}
+            onClick={() => { void confirm() }}
+            type="button"
+          >{pending ? 'Carimbando…' : 'Confirmar e carimbar'}</button>
+          <button className={styles.textButton} disabled={pending} onClick={cancel} type="button">Cancelar</button>
         </div>
       </div> : <div className={styles.actions}>
         <button
           className={styles.primaryButton}
           data-testid="collection-joker-use"
-          disabled={selectedCityId === null}
+          disabled={!selectedCity}
           onClick={startConfirmation}
           type="button"
         >Usar Carta Coringa</button>
         <small className={styles.readyHint}>
-          {selectedCityId
-            ? `${selectedName} será descoberta e entra nas metas de cidades.`
+          {selectedCity
+            ? `${selectedCity.name} será descoberta e entra nas metas de cidades.`
             : 'Escolha uma cidade da lista para continuar.'}
         </small>
       </div>}
@@ -164,15 +200,20 @@ function outcomeMessage(outcome: JokerCardUseOutcome, selectedName: string | nul
   const secrets = outcome.unlockedSecretTitles.length > 0
     ? ` Segredo desbloqueado: ${outcome.unlockedSecretTitles.join(', ')}.`
     : ''
+  const city = outcome.cityName ?? selectedName ?? 'a cidade escolhida'
   switch (outcome.status) {
     case 'used':
-      return `Carta gasta: ${outcome.cityName ?? selectedName ?? 'cidade'} entrou na Coleção como carimbo completo.${secrets}`
+      return `Carta gasta: ${city} entrou na Coleção como carimbo completo.${secrets}`
     case 'already-used':
       return 'Esta carta já foi usada neste progresso. O carimbo veio da primeira vez.'
     case 'already-discovered':
-      return `${selectedName ?? 'Essa cidade'} já estava descoberta — a carta não foi gasta.`
+      return `${city} já estava descoberta — a carta não foi gasta.`
     case 'all-discovered':
       return 'Todas as cidades já estão descobertas — a carta continua guardada, sem gasto.'
+    case 'undo-failed':
+      return 'Não foi possível guardar a descoberta nem confirmar a devolução da carta. Recarregue a página antes de tentar de novo.'
+    case 'unsupported':
+      return 'Este navegador não oferece a trava entre abas que garante o uso único da carta. A carta não foi gasta: tente em um navegador atualizado.'
     default:
       return 'Não foi possível guardar a descoberta. A carta continua disponível: tente de novo.'
   }

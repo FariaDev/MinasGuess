@@ -1,64 +1,129 @@
 import { describe, expect, it } from 'vitest'
+import { createPersistedReader, writeJson, type PersistedReader, type StorageLike } from './storage'
+import { createSessionStorage } from './session-storage'
 import { createJokerCardRepository, JOKER_CARD_KEY } from './joker-card'
-import type { StorageLike } from './storage'
 
 const NOW = '2026-09-24T12:00:00.000Z'
-const CONTEXT = { discoveredCities: { varginha: 'Varginha' }, totalCities: 50 }
+const CATALOG = ['caxambu', 'baependi', 'varginha'] as const
+const CONTEXT = {
+  discoveredCities: { varginha: 'Varginha' },
+  catalogCityIds: CATALOG,
+} as const
 
 describe('Joker Card persistence', () => {
   it('is available from the first visit and spends only once', () => {
     const storage = memory()
-    const repository = createJokerCardRepository(storage, () => NOW)
+    const repository = createJokerCardRepository(storage, { now: () => NOW, nextToken: () => 'token-a' })
 
-    expect(repository.read()).toEqual({ version: 1, usedCityId: null, usedAt: null })
+    expect(repository.read()).toEqual({ version: 1, usedCityId: null, usedAt: null, usedToken: null })
     expect(repository.use('caxambu', CONTEXT)).toEqual({
       status: 'used',
-      progress: { version: 1, usedCityId: 'caxambu', usedAt: NOW },
+      progress: { version: 1, usedCityId: 'caxambu', usedAt: NOW, usedToken: 'token-a' },
+      token: 'token-a',
     })
     expect(repository.read().usedCityId).toBe('caxambu')
 
     // A second repository over the same storage still sees a spent card.
-    const reopened = createJokerCardRepository(storage, () => NOW)
-    expect(reopened.use('baependi', CONTEXT).status).toBe('already-used')
+    const reopened = createJokerCardRepository(storage, { now: () => NOW, nextToken: () => 'token-b' })
+    expect(reopened.use('baependi', CONTEXT)).toMatchObject({ status: 'already-used', token: null })
     expect(reopened.read().usedCityId).toBe('caxambu')
   })
 
   it('refuses a city that is already discovered without spending the card', () => {
-    const repository = createJokerCardRepository(memory(), () => NOW)
+    const repository = createJokerCardRepository(memory(), { now: () => NOW, nextToken: () => 'token-a' })
 
     expect(repository.use('varginha', CONTEXT)).toEqual({
       status: 'already-discovered',
-      progress: { version: 1, usedCityId: null, usedAt: null },
+      progress: { version: 1, usedCityId: null, usedAt: null, usedToken: null },
+      token: null,
     })
     expect(repository.read().usedCityId).toBeNull()
   })
 
-  it('informs a complete passport without spending the card', () => {
-    const repository = createJokerCardRepository(memory(), () => NOW)
+  it('counts only the cities of the catalog in force', () => {
+    const withStaleId = {
+      discoveredCities: { caxambu: 'Caxambu', varginha: 'Varginha', 'cidade-antiga': 'Cidade Antiga' },
+      catalogCityIds: CATALOG,
+    }
+    // One city of the catalog is still locked: the stale id does not fill it.
+    expect(createJokerCardRepository(memory(), { now: () => NOW }).use('baependi', withStaleId))
+      .toMatchObject({ status: 'used' })
 
-    const discovered = repository.use('caxambu', { discoveredCities: { caxambu: 'Caxambu' }, totalCities: 1 })
-    expect(discovered.status).toBe('already-discovered')
-
-    // Every city of the catalog is already stamped (the stale id keeps the
-    // count at the total), so the last locked name must not be spendable.
-    const allDiscovered = repository.use('pouso-alegre', {
-      discoveredCities: { caxambu: 'Caxambu', 'cidade-antiga': 'Cidade Antiga' },
-      totalCities: 2,
-    })
-    expect(allDiscovered.status).toBe('all-discovered')
-    expect(allDiscovered.progress.usedCityId).toBeNull()
+    // Only the ids of the catalog in force fill the passport: a request for an
+    // id that is not in it reports the complete passport instead of spending.
+    const complete = {
+      discoveredCities: { caxambu: 'Caxambu', baependi: 'Baependi', varginha: 'Varginha' },
+      catalogCityIds: CATALOG,
+    }
+    const repository = createJokerCardRepository(memory(), { now: () => NOW })
+    expect(repository.use('cidade-antiga', complete)).toMatchObject({ status: 'all-discovered', token: null })
     expect(repository.read().usedCityId).toBeNull()
   })
 
-  it('lets the first tab win when two tabs spend the same card', () => {
+  it('decides from the persisted value, never from the unsaved changes of this tab', () => {
+    // A refused write leaves the card looking spent in this tab, while the
+    // browser never received that record.
+    const backing = new RefusingBacking()
+    const persistence = createSessionStorage(backing)
+    writeJson(persistence.storage, JOKER_CARD_KEY, {
+      version: 1, usedCityId: 'caxambu', usedAt: NOW, usedToken: 'refused',
+    })
+    expect(JSON.parse(persistence.storage.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('caxambu')
+    expect(persistence.readPersisted(JOKER_CARD_KEY).value).toBeNull()
+
+    // With the browser accepting writes again, the shared truth decides.
+    backing.rejectWrites = false
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+    })
+
+    expect(repository.read().usedCityId).toBe('caxambu')
+    expect(repository.use('baependi', CONTEXT)).toMatchObject({ status: 'used' })
+    expect(JSON.parse(backing.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('baependi')
+  })
+
+  it('releases only the spend that carries its own token', () => {
     const storage = memory()
-    const tabA = createJokerCardRepository(storage, () => NOW)
-    const tabB = createJokerCardRepository(storage, () => NOW)
+    const repository = createJokerCardRepository(storage, { now: () => NOW, nextToken: () => 'token-a' })
+    expect(repository.use('caxambu', CONTEXT).status).toBe('used')
 
-    expect(tabA.use('caxambu', CONTEXT).status).toBe('used')
-    // Tab B still holds its own snapshot; the compare-and-set re-reads storage.
-    expect(tabB.use('baependi', CONTEXT).status).toBe('already-used')
+    // Another tab (or a restored copy) replaces the record: the undo of our
+    // attempt must adopt it instead of erasing a confirmed use.
+    writeJson(storage, JOKER_CARD_KEY, { version: 1, usedCityId: 'baependi', usedAt: NOW, usedToken: 'token-b' })
+
+    const released = repository.release('token-a')
+    expect(released.outcome).toBe('not-ours')
+    expect(released.progress.usedCityId).toBe('baependi')
+    expect(JSON.parse(storage.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('baependi')
+  })
+
+  it('keeps a record written before the token existed out of the undo path', () => {
+    const storage = memory({
+      [JOKER_CARD_KEY]: JSON.stringify({ version: 1, usedCityId: 'caxambu', usedAt: NOW }),
+    })
+    const repository = createJokerCardRepository(storage, { now: () => NOW })
+
+    const released = repository.release('token-a')
+    expect(released.outcome).toBe('not-ours')
     expect(JSON.parse(storage.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('caxambu')
+  })
+
+  it('clears its own spend and normalizes a card that is already available', () => {
+    const storage = memory()
+    const repository = createJokerCardRepository(storage, { now: () => NOW, nextToken: () => 'token-a' })
+    expect(repository.use('caxambu', CONTEXT).token).toBe('token-a')
+
+    expect(repository.release('token-a')).toEqual({
+      outcome: 'released',
+      progress: { version: 1, usedCityId: null, usedAt: null, usedToken: null },
+    })
+    expect(repository.use('baependi', CONTEXT).status).toBe('used')
+
+    // A card that is already available only needs the tab overlay normalized.
+    writeJson(storage, JOKER_CARD_KEY, { version: 1, usedCityId: null, usedAt: null, usedToken: null })
+    expect(repository.release('token-a')).toMatchObject({ outcome: 'released' })
   })
 
   it('reports a blocked write and keeps the card available', () => {
@@ -66,22 +131,42 @@ describe('Joker Card persistence', () => {
       getItem: () => null,
       setItem: () => { throw new Error('quota') },
     }
-    const repository = createJokerCardRepository(storage, () => NOW)
+    const repository = createJokerCardRepository(storage, { now: () => NOW })
 
     expect(repository.use('caxambu', CONTEXT)).toEqual({
       status: 'storage-failed',
-      progress: { version: 1, usedCityId: null, usedAt: null },
+      progress: { version: 1, usedCityId: null, usedAt: null, usedToken: null },
+      token: null,
     })
     expect(repository.read().usedCityId).toBeNull()
   })
 
-  it('releases a spent card when the discovery cannot be saved', () => {
-    const storage = memory()
-    const repository = createJokerCardRepository(storage, () => NOW)
+  it('never claims a spend the browser did not confirm', () => {
+    const dropped = memory()
+    const repository = createJokerCardRepository(dropped, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      // The write is accepted by the caller but the shared record stays empty.
+      persisted: createPersistedReader(memory()),
+    })
 
+    expect(repository.use('caxambu', CONTEXT)).toMatchObject({ status: 'storage-failed', token: null })
+  })
+
+  it('does not claim the card is back when the undo cannot be confirmed', () => {
+    const backing = memory()
+    const repository = createJokerCardRepository(backing, { now: () => NOW, nextToken: () => 'token-a' })
     expect(repository.use('caxambu', CONTEXT).status).toBe('used')
-    expect(repository.release()).toEqual({ version: 1, usedCityId: null, usedAt: null })
-    expect(repository.use('baependi', CONTEXT).status).toBe('used')
+
+    let readsAllowed = true
+    const guarded: PersistedReader = (key) => (readsAllowed
+      ? createPersistedReader(backing)(key)
+      : { ok: false, value: null })
+    readsAllowed = false
+    const guardedRepository = createJokerCardRepository(backing, { now: () => NOW, persisted: guarded })
+
+    expect(guardedRepository.release('token-a')).toMatchObject({ outcome: 'unconfirmed' })
+    expect(JSON.parse(backing.getItem(JOKER_CARD_KEY)!).usedCityId).toBe('caxambu')
   })
 
   it('ignores corrupt snapshots and reads a restored copy', () => {
@@ -91,8 +176,8 @@ describe('Joker Card persistence', () => {
     const restored = memory({
       [JOKER_CARD_KEY]: JSON.stringify({ version: 1, usedCityId: 'varginha', usedAt: NOW }),
     })
-    const repository = createJokerCardRepository(restored, () => NOW)
-    expect(repository.read()).toMatchObject({ usedCityId: 'varginha', usedAt: NOW })
+    const repository = createJokerCardRepository(restored, { now: () => NOW })
+    expect(repository.read()).toMatchObject({ usedCityId: 'varginha', usedAt: NOW, usedToken: null })
     repository.reset()
     expect(repository.read().usedCityId).toBe('varginha')
   })
@@ -103,5 +188,16 @@ function memory(initial: Readonly<Record<string, string>> = {}): StorageLike {
   return {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => { values.set(key, value) },
+  }
+}
+
+/** Backing storage that can refuse writes, like an exhausted quota. */
+class RefusingBacking implements StorageLike {
+  values = new Map<string, string>()
+  rejectWrites = true
+  getItem(key: string) { return this.values.get(key) ?? null }
+  setItem(key: string, value: string) {
+    if (this.rejectWrites) throw new Error('quota')
+    this.values.set(key, value)
   }
 }

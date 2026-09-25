@@ -1,15 +1,18 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { JokerCardProgress } from '../persistence/joker-card'
 import { CollectionJokerCard, type JokerCardUseOutcome } from './CollectionJokerCard'
 
 afterEach(cleanup)
 
-const available: JokerCardProgress = { version: 1, usedCityId: null, usedAt: null }
+const available: JokerCardProgress = { version: 1, usedCityId: null, usedAt: null, usedToken: null }
+const spent = (usedCityId: string): JokerCardProgress => ({
+  version: 1, usedCityId, usedAt: '2026-09-24T12:00:00.000Z', usedToken: 'token-a',
+})
 
 describe('Carta Coringa chapter', () => {
   it('lists locked names only and never spends without confirmation', () => {
-    const onUse = vi.fn(() => outcome('used'))
+    const onUse = vi.fn(async () => outcome('used'))
     render(<CollectionJokerCard
       cities={[
         { id: 'caxambu', name: 'Caxambu', discovered: true },
@@ -38,9 +41,9 @@ describe('Carta Coringa chapter', () => {
     expect(screen.queryByTestId('collection-joker-confirm-panel')).toBeNull()
   })
 
-  it('shows the spent card, the secret and the notebook of the stamped city', () => {
+  it('shows the spent card, the secret and the notebook of the stamped city', async () => {
     const onOpenCity = vi.fn()
-    const onUse = () => outcome('used', { cityName: 'Caxambu', unlockedSecretTitles: ['Dez carimbos no bolso'] })
+    const onUse = async () => outcome('used', { cityName: 'Caxambu', unlockedSecretTitles: ['Dez carimbos no bolso'] })
     const chapter = (progress: JokerCardProgress) => <CollectionJokerCard
       cities={[
         { id: 'caxambu', name: 'Caxambu', discovered: progress.usedCityId === 'caxambu' },
@@ -54,46 +57,109 @@ describe('Carta Coringa chapter', () => {
     fireEvent.click(screen.getByTestId('collection-joker-use'))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
 
-    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Usada')
+    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveAttribute('data-joker-status', 'used'))
     const message = screen.getByTestId('collection-joker-message')
-    expect(message).toHaveAttribute('data-joker-status', 'used')
     expect(message).toHaveTextContent('Caxambu')
     expect(message).toHaveTextContent('Segredo desbloqueado: Dez carimbos no bolso.')
 
     // The Collection re-reads the card, exactly like the app does after the command.
-    view.rerender(chapter({ version: 1, usedCityId: 'caxambu', usedAt: '2026-09-24T12:00:00.000Z' }))
+    view.rerender(chapter(spent('caxambu')))
+    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Usada')
     fireEvent.click(screen.getByRole('button', { name: 'Abrir caderno de Caxambu' }))
     expect(onOpenCity).toHaveBeenCalledWith('caxambu', expect.anything())
   })
 
-  it('keeps the card available when the attempt is refused', () => {
+  it('takes the visual state from the restored progress, not from its own memory', async () => {
+    const onUse = vi.fn(async () => outcome('used', { cityName: 'Caxambu' }))
+    const chapter = (progress: JokerCardProgress) => <CollectionJokerCard
+      cities={[
+        { id: 'caxambu', name: 'Caxambu', discovered: progress.usedCityId === 'caxambu' },
+        { id: 'varginha', name: 'Varginha', discovered: false },
+      ]}
+      port={{ progress, onUse }}
+    />
+    const view = render(chapter(available))
+
+    fireEvent.click(screen.getByText('Caxambu'))
+    fireEvent.click(screen.getByTestId('collection-joker-use'))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
+    // The app publishes the spent card as soon as the command answers.
+    view.rerender(chapter(spent('caxambu')))
+    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveAttribute('data-joker-status', 'used'))
+
+    // A copy restored without reloading brings the card back: the chapter must
+    // follow the restored progress instead of keeping its own "usada" state.
+    view.rerender(chapter(available))
+    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Disponível')
+    expect(screen.getByTestId('collection-joker-selector')).toBeVisible()
+    expect(screen.queryByTestId('collection-joker-message')).toBeNull()
+    expect(screen.queryByTestId('collection-joker-used')).toBeNull()
+    // The restored copy still locks the selected city, so the choice survives.
+    expect(screen.getByTestId('collection-joker-use')).toBeEnabled()
+  })
+
+  it('keeps the card available when the attempt is refused', async () => {
     const cases: readonly [JokerCardUseOutcome, string][] = [
       [outcome('already-used'), 'já foi usada'],
       [outcome('already-discovered'), 'já estava descoberta'],
       [outcome('all-discovered'), 'continua guardada'],
       [outcome('storage-failed'), 'continua disponível'],
+      [outcome('undo-failed'), 'Recarregue a página'],
+      [outcome('unsupported'), 'trava entre abas'],
     ]
     for (const [result, expected] of cases) {
       const view = render(<CollectionJokerCard
         cities={[{ id: 'varginha', name: 'Varginha', discovered: false }]}
-        port={{ progress: available, onUse: () => result }}
+        port={{ progress: available, onUse: async () => result }}
       />)
 
       fireEvent.click(screen.getByText('Varginha'))
       fireEvent.click(screen.getByTestId('collection-joker-use'))
       fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
 
+      await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveTextContent(expected))
       expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Disponível')
-      expect(screen.getByTestId('collection-joker-message')).toHaveTextContent(expected)
       view.unmount()
     }
   })
 
+  it('runs one attempt at a time even with a double click', async () => {
+    let resolveUse: (value: JokerCardUseOutcome) => void = () => undefined
+    const onUse = vi.fn(() => new Promise<JokerCardUseOutcome>((resolve) => { resolveUse = resolve }))
+    render(<CollectionJokerCard
+      cities={[{ id: 'varginha', name: 'Varginha', discovered: false }]}
+      port={{ progress: available, onUse }}
+    />)
+
+    fireEvent.click(screen.getByText('Varginha'))
+    fireEvent.click(screen.getByTestId('collection-joker-use'))
+    const confirm = screen.getByRole('button', { name: 'Confirmar e carimbar' })
+    fireEvent.click(confirm)
+    fireEvent.click(confirm)
+
+    expect(screen.getByRole('button', { name: 'Carimbando…' })).toBeDisabled()
+    resolveUse(outcome('used', { cityName: 'Varginha' }))
+    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveAttribute('data-joker-status', 'used'))
+    expect(onUse).toHaveBeenCalledOnce()
+    expect(onUse).toHaveBeenCalledWith('varginha')
+  })
+
+  it('never offers a spend in a preview route', () => {
+    render(<CollectionJokerCard
+      cities={[{ id: 'varginha', name: 'Varginha', discovered: false }]}
+      port={{ progress: available }}
+    />)
+
+    expect(screen.getByTestId('collection-joker-preview')).toHaveTextContent('não grava nada')
+    expect(screen.queryByTestId('collection-joker-selector')).toBeNull()
+    expect(screen.queryByTestId('collection-joker-use')).toBeNull()
+  })
+
   it('informs a complete passport without offering a selector', () => {
-    const onUse = vi.fn(() => outcome('all-discovered'))
+    const onUse = vi.fn(async () => outcome('all-discovered'))
     render(<CollectionJokerCard
       cities={[{ id: 'caxambu', name: 'Caxambu', discovered: true }]}
-      port={{ progress: { version: 1, usedCityId: 'caxambu', usedAt: '2026-09-24T12:00:00.000Z' }, onUse }}
+      port={{ progress: spent('caxambu'), onUse }}
     />)
 
     expect(screen.queryByTestId('collection-joker-selector')).toBeNull()
@@ -104,12 +170,30 @@ describe('Carta Coringa chapter', () => {
   it('keeps the card when there is no locked city left', () => {
     render(<CollectionJokerCard
       cities={[{ id: 'caxambu', name: 'Caxambu', discovered: true }]}
-      port={{ progress: available, onUse: vi.fn(() => outcome('all-discovered')) }}
+      port={{ progress: available, onUse: vi.fn(async () => outcome('all-discovered')) }}
     />)
 
     expect(screen.getByTestId('collection-joker-complete')).toHaveTextContent('Todas as cidades já foram descobertas')
     expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Disponível')
     expect(screen.queryByTestId('collection-joker-selector')).toBeNull()
+  })
+
+  it('ignores a selected city that the progress no longer offers', () => {
+    const chapter = (baependiDiscovered: boolean) => <CollectionJokerCard
+      cities={[
+        { id: 'varginha', name: 'Varginha', discovered: false },
+        { id: 'baependi', name: 'Baependi', discovered: baependiDiscovered },
+      ]}
+      port={{ progress: available, onUse: vi.fn(async () => outcome('used')) }}
+    />
+    const view = render(chapter(false))
+
+    fireEvent.click(screen.getByText('Baependi'))
+    expect(screen.getByTestId('collection-joker-use')).toBeEnabled()
+
+    // A restore stamps the selected city: the stale selection cannot spend.
+    view.rerender(chapter(true))
+    expect(screen.getByTestId('collection-joker-use')).toBeDisabled()
   })
 })
 

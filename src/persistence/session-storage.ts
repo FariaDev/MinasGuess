@@ -1,5 +1,5 @@
 import type { EnumerableStorage } from './backup-types'
-import type { StorageLike } from './storage'
+import type { PersistedRead, StorageLike } from './storage'
 
 const MINASGUESS_KEY_PREFIX = 'minasguess_'
 
@@ -46,6 +46,24 @@ export function createSessionStorage(backing: StorageLike | null) {
   return {
     storage,
     getSnapshot: (): PersistenceStatus => status,
+    /**
+     * Reads the value the browser really holds, ignoring unsaved changes kept
+     * by this tab. A single-use item needs the shared truth to decide: the
+     * pending queue of a tab that failed to write must never look like a
+     * confirmed write (nor like another tab's record).
+     */
+    readPersisted(key: string): PersistedRead {
+      if (!backing) return { ok: false, value: null }
+      try {
+        const value = backing.getItem(key)
+        if (value === null) observed.delete(key)
+        else observed.set(key, value)
+        return { ok: true, value }
+      } catch {
+        fail()
+        return { ok: false, value: null }
+      }
+    },
     subscribe(listener: () => void) {
       listeners.add(listener)
       return () => { listeners.delete(listener) }

@@ -77,4 +77,30 @@ describe('session progress when browser storage fails', () => {
     expect(session.getSnapshot()).toBe('available')
     expect(readJson(session.storage, 'minasguess_progress')).toEqual({ matches: 8 })
   })
+
+  it('reads the persisted value without the unsaved changes of this tab', () => {
+    const backing = new BrowserStorage()
+    writeJson(backing, 'minasguess_joker_card_v1', { usedCityId: null })
+    const session = createSessionStorage(backing)
+    expect(readJson(session.storage, 'minasguess_joker_card_v1')).toEqual({ usedCityId: null })
+
+    // A refused write stays visible for this tab and for the export...
+    backing.rejectWrites = true
+    expect(writeJson(session.storage, 'minasguess_joker_card_v1', { usedCityId: 'caxambu' })).toBe(false)
+    expect(readJson(session.storage, 'minasguess_joker_card_v1')).toEqual({ usedCityId: 'caxambu' })
+    expect(readJson(session.exportStorage(), 'minasguess_joker_card_v1')).toEqual({ usedCityId: 'caxambu' })
+    // ...but the shared truth is what the browser holds, so a single-use item
+    // can decide without trusting an unconfirmed write.
+    expect(session.readPersisted('minasguess_joker_card_v1')).toEqual({ ok: true, value: JSON.stringify({ usedCityId: null }) })
+  })
+
+  it('reports a failed persisted read instead of guessing which value the browser holds', () => {
+    const backing = new BrowserStorage()
+    const session = createSessionStorage(backing)
+    backing.rejectReads = true
+
+    expect(session.readPersisted('minasguess_joker_card_v1')).toEqual({ ok: false, value: null })
+    expect(session.getSnapshot()).toBe('failed')
+    expect(createSessionStorage(null).readPersisted('minasguess_joker_card_v1')).toEqual({ ok: false, value: null })
+  })
 })

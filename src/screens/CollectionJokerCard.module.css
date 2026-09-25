@@ -163,7 +163,9 @@
 .primaryButton:hover,
 .confirmButton:hover { box-shadow: 1px 1px 0 var(--ink); transform: translate(2px, 2px); }
 
-.primaryButton:disabled {
+.primaryButton:disabled,
+.confirmButton:disabled,
+.textButton:disabled {
   cursor: not-allowed;
   box-shadow: none;
   opacity: 0.55;
@@ -226,6 +228,19 @@
 }
 
 .result p { margin: 0; max-width: 46rem; line-height: 1.55; text-wrap: pretty; }
+
+/* Preview routes show the chapter without offering a spend that writes nothing. */
+.preview {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  border: 2px dashed color-mix(in oklch, var(--clay) 60%, transparent);
+  border-radius: 1rem;
+  padding: 1rem;
+  background: var(--paper);
+}
+
+.preview p { margin: 0; max-width: 46rem; line-height: 1.55; text-wrap: pretty; }
 
 .statusOk,
 .statusError {

@@ -14,10 +14,39 @@ export function capProcessedIds(ids: readonly string[], max = PROCESSED_RESULT_I
 export function readJson(storage: StorageLike | null | undefined, key: string): unknown {
   if (!storage) return null
   try {
-    const value = storage.getItem(key)
-    return value ? JSON.parse(value) : null
+    return parseJson(storage.getItem(key))
   } catch {
     return null
+  }
+}
+
+export function parseJson(value: string | null): unknown {
+  if (!value) return null
+  try {
+    return JSON.parse(value)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A read of the value the browser really holds, without the unsaved changes a
+ * session storage keeps for this tab. `ok: false` means the read itself failed:
+ * the caller must not assume either the old or the new value.
+ */
+export type PersistedRead = Readonly<{ ok: boolean; value: string | null }>
+
+export type PersistedReader = (key: string) => PersistedRead
+
+/** Default reader for repositories that own their storage directly. */
+export function createPersistedReader(storage: StorageLike | null | undefined): PersistedReader {
+  return (key) => {
+    if (!storage) return { ok: false, value: null }
+    try {
+      return { ok: true, value: storage.getItem(key) }
+    } catch {
+      return { ok: false, value: null }
+    }
   }
 }
 

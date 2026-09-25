@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createRankingRepository, customRankingStorageKey, type RankingAttempt } from './ranking'
+import { createSessionStorage } from './session-storage'
 import { createTravelStampRepository } from './travel-stamp'
-import type { StorageLike } from './storage'
+import { readJson, type StorageLike } from './storage'
 
 describe('local persistence adapters', () => {
   it('safely handles missing, malformed, and legacy ranking storage', () => {
@@ -97,6 +98,57 @@ describe('local persistence adapters', () => {
     })
   })
 
+  it('writes a refused attempt back so the passport keeps matching the browser', () => {
+    // The browser refuses the stamp: the tab keeps the discovery in its pending
+    // queue, and the undo is what makes screen, reads and export agree.
+    const backing = new RefusingTravelBacking()
+    const persistence = createSessionStorage(backing)
+    const repository = createTravelStampRepository(persistence.storage, 30, persistence.readPersisted)
+    const before = repository.read()
+    const granted = repository.discoverCity('caxambu', 'Caxambu')
+    expect(granted).toMatchObject({ isNew: true, persisted: false })
+    expect(repository.read().discoveredCities).toEqual({ caxambu: 'Caxambu' })
+    expect(backing.getItem('minasguess_travel_progress_v1')).toBeNull()
+
+    expect(repository.restore(before)).toEqual({ progress: before, persisted: false })
+    expect(repository.read().discoveredCities).toEqual({})
+    const exported = readJson(persistence.exportStorage(), 'minasguess_travel_progress_v1') as
+      | { discoveredCities: Record<string, string> }
+      | null
+    expect(exported?.discoveredCities).toEqual({})
+
+    // A later refusal is not a lost passport: the snapshot of the tab is the
+    // reference, and the write is retried by the next attempt.
+    expect(repository.discoverCity('caxambu', 'Caxambu')).toMatchObject({ isNew: true, persisted: false })
+  })
+
+  it('adopts a passport another tab moved instead of overwriting it', () => {
+    const storage = memory()
+    const repository = createTravelStampRepository(storage, 30)
+    const before = repository.read()
+    storage.setItem('minasguess_travel_progress_v1', JSON.stringify({
+      version: 1, partidasJogadas: 2, discoveredCities: { caxambu: 'Caxambu' }, processedResultIds: [],
+    }))
+
+    const restored = repository.restore(before)
+
+    expect(restored.persisted).toBe(false)
+    expect(restored.progress.discoveredCities).toEqual({ caxambu: 'Caxambu' })
+    expect(repository.read().partidasJogadas).toBe(2)
+    expect(JSON.parse(storage.getItem('minasguess_travel_progress_v1')!).discoveredCities).toEqual({ caxambu: 'Caxambu' })
+  })
+
+  it('reports an unconfirmed undo when the browser refuses the write', () => {
+    const values = new Map<string, string>()
+    const blocking: StorageLike = {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: () => { throw new Error('quota') },
+    }
+    const repository = createTravelStampRepository(blocking, 30)
+
+    expect(repository.restore(repository.read())).toEqual({ progress: repository.read(), persisted: false })
+  })
+
   it('does not fail when storage access throws', () => {
     const broken: StorageLike = { getItem: () => { throw new Error('no storage') }, setItem: () => { throw new Error('no storage') } }
     expect(createRankingRepository(broken).record(attempt('safe', 1, 1, 1)).entries[0]?.id).toBe('safe')
@@ -113,4 +165,14 @@ function attempt(id: string, score: number, hits: number, elapsed: number, date 
 function memory(seed: Record<string, string> = {}): StorageLike {
   const values = new Map(Object.entries(seed))
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) } }
+}
+
+/** Backing storage that refuses writes to the passport, like a full quota. */
+class RefusingTravelBacking implements StorageLike {
+  values = new Map<string, string>()
+  getItem(key: string) { return this.values.get(key) ?? null }
+  setItem(key: string, value: string) {
+    if (key === 'minasguess_travel_progress_v1') throw new Error('quota')
+    this.values.set(key, value)
+  }
 }

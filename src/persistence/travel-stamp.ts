@@ -1,5 +1,5 @@
 import type { RankingAttempt } from './ranking'
-import { capProcessedIds, readJson, type StorageLike, writeJson } from './storage'
+import { capProcessedIds, createPersistedReader, parseJson, readJson, type PersistedReader, type StorageLike, writeJson } from './storage'
 
 export const TRAVEL_PROGRESS_KEY = 'minasguess_travel_progress_v1'
 
@@ -24,7 +24,17 @@ export type TravelCityDiscovery = Readonly<{
   persisted: boolean
 }>
 
-export function createTravelStampRepository(storage: StorageLike | null | undefined, totalCities: number) {
+export type TravelRestore = Readonly<{
+  progress: TravelProgress
+  /** False when another tab already moved the passport (adopted) or the write was refused. */
+  persisted: boolean
+}>
+
+export function createTravelStampRepository(
+  storage: StorageLike | null | undefined,
+  totalCities: number,
+  persisted: PersistedReader = createPersistedReader(storage),
+) {
   let sessionProgress = normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
 
   const read = (): TravelProgress => {
@@ -82,7 +92,33 @@ export function createTravelStampRepository(storage: StorageLike | null | undefi
     return { progress: next, isNew: true, persisted: writeJson(storage, TRAVEL_PROGRESS_KEY, next) }
   }
 
-  return { read, reset, apply, discoverCity }
+  /**
+   * Writes a previous snapshot back when a write was refused, so the passport
+   * keeps showing what the browser really holds (and the exported copy keeps the
+   * same picture). It only touches the persisted record that still matches the
+   * snapshot: when another tab already moved the passport, that value wins and is
+   * adopted instead of being overwritten.
+   */
+  const restore = (snapshot: TravelProgress): TravelRestore => {
+    const truth = persisted(TRAVEL_PROGRESS_KEY)
+    const persistedProgress = normaliseProgress(parseJson(truth.value))
+    const adopt = truth.ok && !sameProgress(persistedProgress, snapshot)
+    const next = adopt ? persistedProgress : snapshot
+    sessionProgress = next
+    return { progress: next, persisted: !adopt && writeJson(storage, TRAVEL_PROGRESS_KEY, next) }
+  }
+
+  return { read, reset, apply, discoverCity, restore }
+}
+
+function sameProgress(first: TravelProgress, second: TravelProgress): boolean {
+  return first.partidasJogadas === second.partidasJogadas
+    && orderedCities(first.discoveredCities) === orderedCities(second.discoveredCities)
+    && JSON.stringify(first.processedResultIds) === JSON.stringify(second.processedResultIds)
+}
+
+function orderedCities(cities: Readonly<Record<string, string>>): string {
+  return JSON.stringify(Object.entries(cities).sort(([first], [second]) => (first < second ? -1 : first > second ? 1 : 0)))
 }
 
 function mergeProgress(first: TravelProgress, second: TravelProgress): TravelProgress {
