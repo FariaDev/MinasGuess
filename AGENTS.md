@@ -735,4 +735,73 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   confirmação dos contatos citados; a rodada humana em aparelhos reais segue
   como na `RELEASE_CHECKLIST.md`. Mudança local, sem publicação.
 
+## Registro 2026-09-25 — Revisão da Carta Coringa: trava entre abas, coerência e fontes
+
+- **Uso único de verdade**: o gasto roda inteiro dentro de uma seção exclusiva
+  da Web Locks API (`JOKER_CARD_LOCK_NAME` = `minasguess_joker_card_v1`,
+  consumida em `src/app/commands/joker-card.ts`): ler, decidir, gastar e
+  carimbar sem outra aba intercalar um read-then-write. O repositório sozinho
+  não serializa nada: sem a API o comando recusa com `unsupported` e **não
+  escreve**, sem fallback de leitura seguida de gravação. **Duas gravações
+  simultâneas da mesma chave por abas diferentes seguem last-write-wins e
+  continuam rastreadas na issue #8: este registro não fecha o caso geral.**
+- **Decisão pela verdade persistida**: `createSessionStorage.readPersisted` e
+  `PersistedReader`/`createPersistedReader` (`src/persistence/storage.ts`,
+  `session-storage.ts`) leem o que o navegador realmente tem, ignorando a fila
+  pendente da aba; `use`/`release` da carta e `restore` do carimbo usam essa
+  leitura. Quando o carimbo é recusado, o comando grava o snapshot de viagem de
+  volta (`TravelRestore.persisted`) e devolve a carta pelo token do gasto
+  (`usedToken`): carta gasta por outra aba — ou trazida por uma cópia
+  restaurada — é **adotada**, nunca apagada. Estados possíveis: `storage-failed`,
+  `undo-failed` (devolução não confirmada) e `already-used` (a outra ponta
+  venceu). Tela, leituras e cópia exportada mostram o mesmo quadro.
+- **Escopo do catálogo**: `all-discovered` conta apenas ids do catálogo em vigor
+  (`JokerCardContext.catalogCityIds`); ids antigos vindos de cópias não enchem
+  mais o passaporte nem gastam a carta.
+- **Restauração sem recarregar e prévia**: o capítulo deriva o que mostra da
+  propriedade `progress` (sem efeito de reset), então restaurar uma cópia
+  anterior ao uso devolve o seletor na hora. A prévia de revisão recebe a porta
+  sem `onUse` e explica “Prévia de revisão … não grava nada” em vez de responder
+  “já usada”. Um guarda de pendência e o botão “Carimbando…” impedem o clique
+  duplo.
+- **Guia**: o link do santuário deixou de apontar para Cássia, MG
+  (`santuariocassia.com.br`) e passa a ser a página da paróquia de Santa Rita do
+  Sapucaí na Arquidiocese de Pouso Alegre — o slug ainda diz “caldas” e isso
+  está comentado no arquivo; o sítio próprio do santuário não resolve e por isso
+  não é citado. A praça vira “Praça Santa Rita, S/N — Centro”, o texto da devoção
+  segue Prefeitura e Arquidiocese, os horários divergentes do museu entre
+  Prefeitura e Ibram ficam explícitos, o apelido “Espaço Memória Inatel” (não
+  verificável) sai e o texto de revisão registra a conferência de fontes em
+  25/09/2026 — município, título e destino de cada link — sem afirmar horário,
+  preço ou condição de visita. O teste do guia passa a exigir hosts oficiais e a
+  ausência do domínio de Cássia.
+- **Testes**: reprodutores para cada defeito, verificados vermelhos contra o
+  comportamento anterior (trava ausente, sem rollback do carimbo, contagem por
+  ids antigos e estado vindo da memória do componente). Unitários: decisão pela
+  verdade persistida, devolução por token, coerência com `createSessionStorage`
+  (tela, leituras e exportação) e prévia. E2E: duas abas confirmando no mesmo
+  instante com a trava segurada pelo teste, restauração sem recarregar e rota de
+  prévia.
+- **Validação (`npm run qa:local`, gate completo)**: `content:check`,
+  `audio:check`, `brand:check`, manifestos de runtime, `build` + `sw:check`,
+  `budget` (524,0 kB no total; entrada 217,2 kB), `offline:budget` (1,934 MB
+  restrito / 2,665 MB normal no pior caso), `cls:check` (mobile 0,0000 /
+  desktop 0,0150), `network:check` (561 kB normal / 375 kB restrito, crítico
+  4/2, preparados 14/5, Modos 104/96 ms), `offline:check` (1,81 MB restrito;
+  partida solo 2,29 MB; competição 2 planos) e `lint`. **516 unitários** em 80
+  arquivos e **360 E2E aprovados, 187 skips previstos, sem falhas**.
+- **Falhas de teste encontradas pelo gate (não do produto)**: o sweep de
+  acessibilidade media o guia durante a animação de entrada (a opacidade em
+  ~85% leva o contraste do “olho” de 6,34:1 para 4,49:1) e agora espera as
+  animações em curso antes do axe; o teste da divulgação mobile clicava no
+  centro da seção do manifesto, que pode cair no “Jogar agora” que a fecha, e
+  passa a mirar o título; o teste simultâneo contava as gravações antes de as
+  tentativas enfileiradas rodarem.
+- **Limitações**: a trava depende de Web Locks (sem ela a carta recusa com
+  mensagem em vez de arriscar uso duplo); o host `arquidiocesepa.org.br` não
+  respondeu da rede local na conferência final (a página foi verificada na mesma
+  rodada por busca); o caso geral de gravações simultâneas segue na issue #8; a
+  revisão editorial das fontes do guia continua pendente. Mudança local, sem
+  publicação.
+
 
