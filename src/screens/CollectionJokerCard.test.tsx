@@ -57,13 +57,12 @@ describe('Carta Coringa chapter', () => {
     fireEvent.click(screen.getByTestId('collection-joker-use'))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
 
+    // The app publishes the spent card as soon as the command answers.
+    view.rerender(chapter(spent('caxambu')))
     await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveAttribute('data-joker-status', 'used'))
     const message = screen.getByTestId('collection-joker-message')
     expect(message).toHaveTextContent('Caxambu')
     expect(message).toHaveTextContent('Segredo desbloqueado: Dez carimbos no bolso.')
-
-    // The Collection re-reads the card, exactly like the app does after the command.
-    view.rerender(chapter(spent('caxambu')))
     expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Usada')
     fireEvent.click(screen.getByRole('button', { name: 'Abrir caderno de Caxambu' }))
     expect(onOpenCity).toHaveBeenCalledWith('caxambu', expect.anything())
@@ -100,7 +99,6 @@ describe('Carta Coringa chapter', () => {
 
   it('keeps the card available when the attempt is refused', async () => {
     const cases: readonly [JokerCardUseOutcome, string][] = [
-      [outcome('already-used'), 'já foi usada'],
       [outcome('already-discovered'), 'já estava descoberta'],
       [outcome('all-discovered'), 'continua guardada'],
       [outcome('storage-failed'), 'continua disponível'],
@@ -123,6 +121,29 @@ describe('Carta Coringa chapter', () => {
     }
   })
 
+  it('adopts the card another tab spent and answers honestly', async () => {
+    const shared = outcome('already-used')
+    const chapter = (progress: JokerCardProgress) => <CollectionJokerCard
+      cities={[
+        { id: 'varginha', name: 'Varginha', discovered: false },
+        { id: 'baependi', name: 'Baependi', discovered: progress.usedCityId === 'baependi' },
+      ]}
+      port={{ progress, onUse: async () => shared }}
+    />
+    const view = render(chapter(available))
+
+    fireEvent.click(screen.getByText('Varginha'))
+    fireEvent.click(screen.getByTestId('collection-joker-use'))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
+
+    // The other tab's use is what the card now shows: the refusal never spends.
+    view.rerender(chapter(spent('baependi')))
+    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveTextContent('já foi usada'))
+    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Usada')
+    expect(screen.getByTestId('collection-joker-used')).toHaveTextContent('Baependi')
+    expect(screen.queryByTestId('collection-joker-selector')).toBeNull()
+  })
+
   it('runs one attempt at a time even with a double click', async () => {
     let resolveUse: (value: JokerCardUseOutcome) => void = () => undefined
     const onUse = vi.fn(() => new Promise<JokerCardUseOutcome>((resolve) => { resolveUse = resolve }))
@@ -139,7 +160,8 @@ describe('Carta Coringa chapter', () => {
 
     expect(screen.getByRole('button', { name: 'Carimbando…' })).toBeDisabled()
     resolveUse(outcome('used', { cityName: 'Varginha' }))
-    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveAttribute('data-joker-status', 'used'))
+    // The guard clears with one attempt and one button back.
+    await waitFor(() => expect(screen.getByTestId('collection-joker-use')).toBeEnabled())
     expect(onUse).toHaveBeenCalledOnce()
     expect(onUse).toHaveBeenCalledWith('varginha')
   })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { JokerCardProgress, JokerCardUseStatus } from '../persistence/joker-card'
 import styles from './CollectionJokerCard.module.css'
 
@@ -40,7 +40,12 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
   onOpenCity?: (cityId: string, trigger: HTMLButtonElement) => void
 }>) {
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null)
-  const [confirming, setConfirming] = useState(false)
+  /**
+   * City the player asked to confirm. It is only shown while that city is still
+   * the selected locked one, so a card restored (or spent) behind our back never
+   * leaves a stale question open.
+   */
+  const [asking, setAsking] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState<JokerCardUseOutcome | null>(null)
   const pendingRef = useRef(false)
@@ -50,19 +55,19 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
   // A restored copy may have stamped the selected city behind our back.
   const selectedCity = lockedCities.find((city) => city.id === selectedCityId) ?? null
   const onUse = port.onUse
-
-  useEffect(() => {
-    if (usedCityId !== null) return
-    // The card is available again (a restored copy or a refused spend): the
-    // selector is what matters, so drop the previous answer.
-    setOutcome(null)
-    setConfirming(false)
-  }, [usedCityId])
+  const confirming = asking !== null && asking === selectedCity?.id
+  // The card state is the single source of truth for what is shown: an answer
+  // only survives while it still matches it, so restoring a copy that predates
+  // the use brings the selector back — without a reload and without an effect.
+  const expectsUsedCard = outcome?.status === 'used' || outcome?.status === 'already-used'
+  const message = outcome !== null && expectsUsedCard === (usedCityId !== null)
+    ? outcomeMessage(outcome, selectedCity?.name ?? null)
+    : null
 
   const startConfirmation = () => {
     if (!selectedCity) return
     setOutcome(null)
-    setConfirming(true)
+    setAsking(selectedCity.id)
   }
 
   const confirm = async () => {
@@ -74,7 +79,7 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
     try {
       const result = await onUse(selectedCity.id)
       setOutcome(result)
-      setConfirming(false)
+      setAsking(null)
       if (result.status !== 'used') setSelectedCityId(null)
     } finally {
       pendingRef.current = false
@@ -83,12 +88,11 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
   }
 
   const cancel = () => {
-    setConfirming(false)
+    setAsking(null)
     setOutcome(null)
   }
 
   const isUsed = usedCityId !== null
-  const message = outcome ? outcomeMessage(outcome, selectedCity?.name ?? null) : null
 
   return <section className={styles.chapter} aria-labelledby="collection-joker-title" data-testid="collection-joker">
     <div className={styles.heading}>
