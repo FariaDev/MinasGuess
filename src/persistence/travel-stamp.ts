@@ -1,5 +1,15 @@
 import type { RankingAttempt } from './ranking'
-import { capProcessedIds, createPersistedReader, parseJson, readJson, type PersistedReader, type StorageLike, writeJson } from './storage'
+import {
+  capProcessedIds,
+  createPersistedReader,
+  noPendingDiscard,
+  parseJson,
+  readJson,
+  type PendingDiscard,
+  type PersistedReader,
+  type StorageLike,
+  writeJson,
+} from './storage'
 
 export const TRAVEL_PROGRESS_KEY = 'minasguess_travel_progress_v1'
 
@@ -34,6 +44,12 @@ export function createTravelStampRepository(
   storage: StorageLike | null | undefined,
   totalCities: number,
   persisted: PersistedReader = createPersistedReader(storage),
+  /**
+   * Drops an unsaved stamp of this tab when the browser contradicts it, so an
+   * adopted passport never comes back mixed with a refused attempt
+   * (see `createSessionStorage`).
+   */
+  discardPending: PendingDiscard = noPendingDiscard,
 ) {
   let sessionProgress = normaliseProgress(readJson(storage, TRAVEL_PROGRESS_KEY))
 
@@ -103,6 +119,12 @@ export function createTravelStampRepository(
     const truth = persisted(TRAVEL_PROGRESS_KEY)
     const persistedProgress = normaliseProgress(parseJson(truth.value))
     const adopt = truth.ok && !sameProgress(persistedProgress, snapshot)
+    if (adopt) {
+      // The confirmed passport replaces the snapshot: the refused stamp of this
+      // tab leaves the pending queue, so reads and the export adopt it whole
+      // instead of merging it back with an attempt the browser never took.
+      discardPending(TRAVEL_PROGRESS_KEY)
+    }
     const next = adopt ? persistedProgress : snapshot
     sessionProgress = next
     return { progress: next, persisted: !adopt && writeJson(storage, TRAVEL_PROGRESS_KEY, next) }

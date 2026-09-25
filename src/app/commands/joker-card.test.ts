@@ -6,7 +6,7 @@ import { createBackupPort } from '../../persistence/backup'
 import { createJokerCardRepository, JOKER_CARD_KEY, type JokerCardLocks } from '../../persistence/joker-card'
 import { createSecretsRepository } from '../../persistence/secrets'
 import { createSessionStorage } from '../../persistence/session-storage'
-import { createPersistedReader, type PersistedReader, type StorageLike } from '../../persistence/storage'
+import { createPersistedReader, type PendingDiscard, type PersistedReader, type StorageLike } from '../../persistence/storage'
 import { createTravelStampRepository, TRAVEL_PROGRESS_KEY } from '../../persistence/travel-stamp'
 import { createJokerCardCommands } from './joker-card'
 
@@ -166,6 +166,68 @@ describe('Carta Coringa command', () => {
     expect(storage.getItem(TRAVEL_PROGRESS_KEY)).toBeNull()
   })
 
+  it('keeps no spent card in the pending queue when the browser refuses the card key', async () => {
+    // The browser has no record at all: response, reads, screen and export must
+    // say the same thing, so the memory-only card never looks confirmed.
+    const backing = new SessionBacking()
+    backing.rejectCard = true
+    const persistence = createSessionStorage(backing)
+    const commands = commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+
+    const result = await commands.use('caxambu')
+
+    // Response: nothing was spent and nothing was stamped.
+    expect(result.status).toBe('storage-failed')
+    expect(result.cityName).toBeNull()
+    expect(result.joker.usedCityId).toBeNull()
+    expect(result.travel.discoveredCities).toEqual({})
+    // Read: the browser holds no card and no passport.
+    expect(persistence.storage.getItem(JOKER_CARD_KEY)).toBeNull()
+    expect(createJokerCardRepository(persistence.storage, { persisted: persistence.readPersisted }).read().usedCityId).toBeNull()
+    // Displayed state: the Collection publishes `result.joker` in its port and
+    // shows “Disponível” whenever `usedCityId` is null (see CollectionJokerCard).
+    expect(result.joker).toEqual({ version: 1, usedCityId: null, usedAt: null, usedToken: null })
+    // Export: the copy carries the same picture as the screen.
+    const exported = JSON.parse(createBackupPort(persistence.exportStorage())!.exportJson(NOW)).data
+    expect(exported[JOKER_CARD_KEY] ?? null).toBeNull()
+    expect(exported[TRAVEL_PROGRESS_KEY] ?? null).toBeNull()
+  })
+
+  it('adopts the passport another tab moved when the stamp is refused', async () => {
+    // The browser holds Baependi; the Caxambu stamp of this tab is refused, and
+    // another tab (a restored copy) replaces the passport in the same instant,
+    // before the command writes the snapshot back.
+    const browser = memory({ [TRAVEL_PROGRESS_KEY]: travelJson({ baependi: 'Baependi' }) })
+    const racing: StorageLike = {
+      getItem: (key) => browser.getItem(key),
+      setItem: (key, value) => {
+        if (key !== TRAVEL_PROGRESS_KEY) {
+          browser.setItem(key, value)
+          return
+        }
+        browser.setItem(TRAVEL_PROGRESS_KEY, travelJson({ 'ouro-fino': 'Ouro Fino' }))
+        throw new Error('quota')
+      },
+    }
+    const persistence = createSessionStorage(racing)
+    const commands = commandFor(persistence.storage, persistence.readPersisted, undefined, persistence.discardPending)
+
+    const result = await commands.use('caxambu')
+
+    // Response: the refused stamp is gone and the other passport was adopted.
+    expect(result.status).toBe('storage-failed')
+    expect(result.joker.usedCityId).toBeNull()
+    expect(result.travel.discoveredCities).toEqual({ 'ouro-fino': 'Ouro Fino' })
+    // Read: neither the refused Caxambu nor the old snapshot comes back.
+    expect(createTravelStampRepository(persistence.storage, content.cities.length, persistence.readPersisted)
+      .read().discoveredCities).toEqual({ 'ouro-fino': 'Ouro Fino' })
+    // Export: the copy carries the same picture as the screen.
+    const exported = JSON.parse(createBackupPort(persistence.exportStorage())!.exportJson(NOW)).data
+    expect(exported[TRAVEL_PROGRESS_KEY].discoveredCities).toEqual({ 'ouro-fino': 'Ouro Fino' })
+    // The other tab's write is still the persisted one.
+    expect(browser.getItem(TRAVEL_PROGRESS_KEY)).toContain('ouro-fino')
+  })
+
   it('keeps the card and the city coherent in a session storage that refused the stamp', async () => {
     const backing = new SessionBacking()
     const persistence = createSessionStorage(backing)
@@ -237,12 +299,18 @@ function commandFor(
   storage: StorageLike,
   persisted: PersistedReader = createPersistedReader(storage),
   locks: JokerCardLocks | null = sequentialLocks(),
+  discardPending: PendingDiscard = () => undefined,
 ) {
   let tokens = 0
   return createJokerCardCommands({
     content,
-    jokerCards: createJokerCardRepository(storage, { now: () => NOW, persisted, nextToken: () => `token-${++tokens}` }),
-    travel: createTravelStampRepository(storage, content.cities.length, persisted),
+    jokerCards: createJokerCardRepository(storage, {
+      now: () => NOW,
+      persisted,
+      nextToken: () => `token-${++tokens}`,
+      discardPending,
+    }),
+    travel: createTravelStampRepository(storage, content.cities.length, persisted, discardPending),
     secrets: createSecretsRepository(storage),
     fetimonCount: () => 0,
     locks,
@@ -296,9 +364,15 @@ function failingOn(blockedKey: string): StorageLike {
 class SessionBacking implements StorageLike {
   values = new Map<string, string>()
   rejectTravel = false
+  rejectCard = false
   getItem(key: string) { return this.values.get(key) ?? null }
   setItem(key: string, value: string) {
     if (this.rejectTravel && key === TRAVEL_PROGRESS_KEY) throw new Error('quota')
+    if (this.rejectCard && key === JOKER_CARD_KEY) throw new Error('quota')
     this.values.set(key, value)
   }
+}
+
+function travelJson(discoveredCities: Record<string, string>): string {
+  return JSON.stringify({ version: 1, partidasJogadas: 0, discoveredCities, processedResultIds: [] })
 }

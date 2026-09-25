@@ -1,4 +1,4 @@
-import { createPersistedReader, parseJson, readJson, type PersistedReader, type StorageLike, writeJson } from './storage'
+import { createPersistedReader, noPendingDiscard, parseJson, readJson, type PendingDiscard, type PersistedReader, type StorageLike, writeJson } from './storage'
 
 /**
  * The Joker Card is a local-progress item: it belongs to the browser snapshot
@@ -76,6 +76,11 @@ export type JokerCardRepositoryOptions = Readonly<{
   now?: () => string
   /** Value the browser holds, shared by every tab; defaults to this storage. */
   persisted?: PersistedReader
+  /**
+   * Drops an unsaved change of this tab when the browser contradicts it, so a
+   * refused spend never shows up as a confirmed one (see `createSessionStorage`).
+   */
+  discardPending?: PendingDiscard
   /** Injectable for deterministic tests. */
   nextToken?: () => string
 }>
@@ -95,6 +100,7 @@ export function createJokerCardRepository(
 ) {
   const now = options.now ?? (() => new Date().toISOString())
   const persisted = options.persisted ?? createPersistedReader(storage)
+  const discardPending = options.discardPending ?? noPendingDiscard
   const nextToken = options.nextToken ?? defaultToken
 
   /** What this tab shows: the persisted record plus its own unsaved changes. */
@@ -124,7 +130,10 @@ export function createJokerCardRepository(
     const token = nextToken()
     const next: JokerCardProgress = { version: JOKER_CARD_VERSION, usedCityId: cityId, usedAt: now(), usedToken: token }
     if (!writeJson(storage, JOKER_CARD_KEY, next)) {
-      // The card is only spent when the browser accepts it.
+      // The card is only spent when the browser accepts it: the refused record
+      // leaves no pending entry behind, because the tab (and the exported copy)
+      // would otherwise show a card the shared progress still has available.
+      discardPending(JOKER_CARD_KEY)
       return { status: 'storage-failed', progress: current, token: null }
     }
     const confirmed = readPersisted()
@@ -154,7 +163,13 @@ export function createJokerCardRepository(
       return { outcome: 'not-ours', progress: current }
     }
     const available = emptyProgress()
-    if (!writeJson(storage, JOKER_CARD_KEY, available)) return { outcome: 'unconfirmed', progress: available }
+    if (!writeJson(storage, JOKER_CARD_KEY, available)) {
+      // The browser refused the undo: the record stays used, so this tab cannot
+      // keep claiming the card came back — neither on screen nor in the export.
+      discardPending(JOKER_CARD_KEY)
+      const after = readPersisted()
+      return { outcome: 'unconfirmed', progress: after.ok ? after.progress : current }
+    }
     const confirmed = readPersisted()
     if (confirmed.ok && confirmed.progress.usedCityId === null) return { outcome: 'released', progress: available }
     return { outcome: 'unconfirmed', progress: read() }

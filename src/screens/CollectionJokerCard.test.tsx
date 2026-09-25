@@ -121,6 +121,26 @@ describe('Carta Coringa chapter', () => {
     }
   })
 
+  it('keeps the undo warning visible when the browser kept the card used', async () => {
+    // The undo could not be written: the card stays used in the browser, and
+    // the player still has to know the discovery was not saved.
+    const chapter = (progress: JokerCardProgress) => <CollectionJokerCard
+      cities={[{ id: 'caxambu', name: 'Caxambu', discovered: progress.usedCityId === 'caxambu' }]}
+      port={{ progress, onUse: async () => outcome('undo-failed') }}
+    />
+    const view = render(chapter(available))
+
+    fireEvent.click(screen.getByText('Caxambu'))
+    fireEvent.click(screen.getByTestId('collection-joker-use'))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar e carimbar' }))
+    // The app publishes the record the browser really holds: still used.
+    view.rerender(chapter(spent('caxambu')))
+
+    await waitFor(() => expect(screen.getByTestId('collection-joker-message')).toHaveTextContent('Recarregue a página'))
+    expect(screen.getByTestId('collection-joker-status')).toHaveTextContent('Usada')
+    expect(screen.getByTestId('collection-joker-used')).toHaveTextContent('Caxambu')
+  })
+
   it('adopts the card another tab spent and answers honestly', async () => {
     const shared = outcome('already-used')
     const chapter = (progress: JokerCardProgress) => <CollectionJokerCard

@@ -64,12 +64,21 @@ export function createAppRuntime(content: ContentManifest, overrides: AppDepende
   })
   const fetimons = createFetimonCollectionRepository(storage)
   // Repositories that must decide from the shared truth read the persisted
-  // value directly: the pending queue of this tab is not a confirmed write.
-  const travel = createTravelStampRepository(storage, content.cities.length, persistence.readPersisted)
+  // value directly, and they drop their own pending change when the browser
+  // contradicts it: a refused write cannot stay looking confirmed.
+  const travel = createTravelStampRepository(
+    storage,
+    content.cities.length,
+    persistence.readPersisted,
+    persistence.discardPending,
+  )
   const travelIntent = createTravelIntentRepository(storage)
   const achievements = createAchievementRepository(storage)
   const secrets = createSecretsRepository(storage)
-  const jokerCards = createJokerCardRepository(storage, { persisted: persistence.readPersisted })
+  const jokerCards = createJokerCardRepository(storage, {
+    persisted: persistence.readPersisted,
+    discardPending: persistence.discardPending,
+  })
   const locks = overrides.locks === undefined ? browserLocks() : overrides.locks
   const resetPersistenceCaches = () => {
     fetimons.reset()

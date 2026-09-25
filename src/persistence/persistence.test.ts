@@ -122,6 +122,39 @@ describe('local persistence adapters', () => {
     expect(repository.discoverCity('caxambu', 'Caxambu')).toMatchObject({ isNew: true, persisted: false })
   })
 
+  it('adopts a moved passport without resurrecting the refused attempt or the snapshot', () => {
+    // The browser holds Baependi, the Caxambu stamp of this tab is refused and
+    // another tab (a restored copy) replaces the passport with Ouro Fino before
+    // the undo runs.
+    const backing = new RefusingTravelBacking(travelJson({ baependi: 'Baependi' }))
+    const persistence = createSessionStorage(backing)
+    const repository = createTravelStampRepository(
+      persistence.storage,
+      30,
+      persistence.readPersisted,
+      persistence.discardPending,
+    )
+    const before = repository.read()
+    expect(before.discoveredCities).toEqual({ baependi: 'Baependi' })
+    expect(repository.discoverCity('caxambu', 'Caxambu')).toMatchObject({ isNew: true, persisted: false })
+    expect(repository.read().discoveredCities).toEqual({ baependi: 'Baependi', caxambu: 'Caxambu' })
+    backing.values.set('minasguess_travel_progress_v1', travelJson({ 'ouro-fino': 'Ouro Fino' }))
+
+    const restored = repository.restore(before)
+
+    // The passport another tab moved is adopted whole: neither the refused
+    // stamp nor the snapshot of this tab comes back.
+    expect(restored.persisted).toBe(false)
+    expect(restored.progress.discoveredCities).toEqual({ 'ouro-fino': 'Ouro Fino' })
+    expect(repository.read().discoveredCities).toEqual({ 'ouro-fino': 'Ouro Fino' })
+    const exported = readJson(persistence.exportStorage(), 'minasguess_travel_progress_v1') as
+      | { discoveredCities: Record<string, string> }
+      | null
+    expect(exported?.discoveredCities).toEqual({ 'ouro-fino': 'Ouro Fino' })
+    // The write of the other tab is still the persisted one.
+    expect(backing.values.get('minasguess_travel_progress_v1')).toContain('ouro-fino')
+  })
+
   it('adopts a passport another tab moved instead of overwriting it', () => {
     const storage = memory()
     const repository = createTravelStampRepository(storage, 30)
@@ -170,9 +203,16 @@ function memory(seed: Record<string, string> = {}): StorageLike {
 /** Backing storage that refuses writes to the passport, like a full quota. */
 class RefusingTravelBacking implements StorageLike {
   values = new Map<string, string>()
+  constructor(seed: string | null = null) {
+    if (seed) this.values.set('minasguess_travel_progress_v1', seed)
+  }
   getItem(key: string) { return this.values.get(key) ?? null }
   setItem(key: string, value: string) {
     if (key === 'minasguess_travel_progress_v1') throw new Error('quota')
     this.values.set(key, value)
   }
+}
+
+function travelJson(discoveredCities: Record<string, string>): string {
+  return JSON.stringify({ version: 1, partidasJogadas: 0, discoveredCities, processedResultIds: [] })
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPersistedReader, writeJson, type PersistedReader, type StorageLike } from './storage'
+import { createPersistedReader, readJson, writeJson, type PersistedReader, type StorageLike } from './storage'
 import { createSessionStorage } from './session-storage'
 import { createJokerCardRepository, JOKER_CARD_KEY } from './joker-card'
 
@@ -141,6 +141,51 @@ describe('Joker Card persistence', () => {
     expect(repository.read().usedCityId).toBeNull()
   })
 
+  it('keeps a refused spend out of the pending queue of the tab', () => {
+    // The browser refuses the card key: nothing was spent anywhere, and the
+    // overlay of this tab cannot show (nor export) a used card.
+    const backing = new QuotaBacking()
+    backing.rejectCards = true
+    const persistence = createSessionStorage(backing)
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+      discardPending: persistence.discardPending,
+    })
+
+    expect(repository.use('caxambu', CONTEXT)).toEqual({
+      status: 'storage-failed',
+      progress: { version: 1, usedCityId: null, usedAt: null, usedToken: null },
+      token: null,
+    })
+    expect(repository.read().usedCityId).toBeNull()
+    expect(persistence.storage.getItem(JOKER_CARD_KEY)).toBeNull()
+    expect(readJson(persistence.exportStorage(), JOKER_CARD_KEY)).toBeNull()
+  })
+
+  it('does not claim the card came back when the browser refuses the undo', () => {
+    const backing = new QuotaBacking()
+    const persistence = createSessionStorage(backing)
+    const repository = createJokerCardRepository(persistence.storage, {
+      now: () => NOW,
+      nextToken: () => 'token-a',
+      persisted: persistence.readPersisted,
+      discardPending: persistence.discardPending,
+    })
+    expect(repository.use('caxambu', CONTEXT).status).toBe('used')
+
+    backing.rejectCards = true
+    const released = repository.release('token-a')
+
+    // The browser still holds the spend: the tab shows and exports "usada",
+    // never a return that was not written.
+    expect(released).toMatchObject({ outcome: 'unconfirmed' })
+    expect(released.progress.usedCityId).toBe('caxambu')
+    expect(repository.read().usedCityId).toBe('caxambu')
+    expect(readJson(persistence.exportStorage(), JOKER_CARD_KEY)).toMatchObject({ usedCityId: 'caxambu' })
+  })
+
   it('never claims a spend the browser did not confirm', () => {
     const dropped = memory()
     const repository = createJokerCardRepository(dropped, {
@@ -198,6 +243,17 @@ class RefusingBacking implements StorageLike {
   getItem(key: string) { return this.values.get(key) ?? null }
   setItem(key: string, value: string) {
     if (this.rejectWrites) throw new Error('quota')
+    this.values.set(key, value)
+  }
+}
+
+/** Backing storage that refuses writes to the card alone. */
+class QuotaBacking implements StorageLike {
+  values = new Map<string, string>()
+  rejectCards = false
+  getItem(key: string) { return this.values.get(key) ?? null }
+  setItem(key: string, value: string) {
+    if (this.rejectCards && key === JOKER_CARD_KEY) throw new Error('quota')
     this.values.set(key, value)
   }
 }

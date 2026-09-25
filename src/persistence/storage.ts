@@ -38,6 +38,18 @@ export type PersistedRead = Readonly<{ ok: boolean; value: string | null }>
 
 export type PersistedReader = (key: string) => PersistedRead
 
+/**
+ * Forgets the unsaved change this tab keeps for a key, so reads and the export
+ * fall back to the value the browser really holds. Repositories call it when a
+ * confirmed persisted value contradicts the pending queue: after a refused
+ * write the queue must never look like a confirmed record (a spent Joker Card,
+ * a passport another tab already moved).
+ */
+export type PendingDiscard = (key: string) => void
+
+/** Repositories over a storage that keeps no pending queue have nothing to drop. */
+export const noPendingDiscard: PendingDiscard = () => undefined
+
 /** Default reader for repositories that own their storage directly. */
 export function createPersistedReader(storage: StorageLike | null | undefined): PersistedReader {
   return (key) => {

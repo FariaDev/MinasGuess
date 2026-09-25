@@ -94,6 +94,38 @@ describe('session progress when browser storage fails', () => {
     expect(session.readPersisted('minasguess_joker_card_v1')).toEqual({ ok: true, value: JSON.stringify({ usedCityId: null }) })
   })
 
+  it('forgets an unsaved change when the persisted value is the truth', () => {
+    const backing = new BrowserStorage()
+    writeJson(backing, 'minasguess_joker_card_v1', { usedCityId: null })
+    const session = createSessionStorage(backing)
+    backing.rejectWrites = true
+    expect(writeJson(session.storage, 'minasguess_joker_card_v1', { usedCityId: 'caxambu' })).toBe(false)
+    expect(readJson(session.storage, 'minasguess_joker_card_v1')).toEqual({ usedCityId: 'caxambu' })
+
+    session.discardPending('minasguess_joker_card_v1')
+
+    // Reads and the export fall back to the record the browser really holds...
+    expect(readJson(session.storage, 'minasguess_joker_card_v1')).toEqual({ usedCityId: null })
+    expect(readJson(session.exportStorage(), 'minasguess_joker_card_v1')).toEqual({ usedCityId: null })
+    // ...and the failed save stays reported: nothing was confirmed.
+    expect(session.getSnapshot()).toBe('failed')
+  })
+
+  it('keeps the last confirmed value when the browser cannot be read again', () => {
+    const backing = new BrowserStorage()
+    const session = createSessionStorage(backing)
+    expect(writeJson(session.storage, 'minasguess_progress', { matches: 2 })).toBe(true)
+    backing.rejectWrites = true
+    backing.rejectReads = true
+    expect(writeJson(session.storage, 'minasguess_progress', { matches: 3 })).toBe(false)
+
+    session.discardPending('minasguess_progress')
+
+    // A refused write is never promoted to the value the browser confirmed.
+    expect(readJson(session.storage, 'minasguess_progress')).toEqual({ matches: 2 })
+    expect(readJson(session.exportStorage(), 'minasguess_progress')).toEqual({ matches: 2 })
+  })
+
   it('reports a failed persisted read instead of guessing which value the browser holds', () => {
     const backing = new BrowserStorage()
     const session = createSessionStorage(backing)

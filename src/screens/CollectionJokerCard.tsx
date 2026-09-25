@@ -60,7 +60,10 @@ export function CollectionJokerCard({ port, cities, onOpenCity }: Readonly<{
   // only survives while it still matches it, so restoring a copy that predates
   // the use brings the selector back — without a reload and without an effect.
   const expectsUsedCard = outcome?.status === 'used' || outcome?.status === 'already-used'
-  const message = outcome !== null && expectsUsedCard === (usedCityId !== null)
+  // `undo-failed` is the one answer that describes an uncertain card: the tab
+  // could not confirm the return, so the warning must survive either state.
+  const cardStateMatches = outcome?.status === 'undo-failed' || expectsUsedCard === (usedCityId !== null)
+  const message = outcome !== null && cardStateMatches
     ? outcomeMessage(outcome, selectedCity?.name ?? null)
     : null
 

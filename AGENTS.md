@@ -714,14 +714,15 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   orçamento segue 4/2 JS/CSS com 14/5 preparados.
 - **Carta Coringa**: capítulo novo da Coleção (nome das cidades bloqueadas,
   nunca a foto) com confirmação explícita e sem gasto em cidade já descoberta
-  ou com o passaporte completo. A carta é única por progresso salvo e o gasto é
-  um compare-and-set em `src/persistence/joker-card.ts` — a segunda aba perde a
-  corrida e uma gravação de carimbo recusada devolve a carta
-  (`storage-failed`, não “usada”). O carimbo entra na rota e conta para as metas
-  de cidade, mas a descoberta por carta **não** é acerto: acertos, pontuação,
-  partidas jogadas, ranking e conquistas ficam intactos. A cópia `.json` da
-  Coleção carrega a carta junto (`minasguess_`) e não existe conta: a carta vale
-  para o progresso daquele navegador.
+  ou com o passaporte completo. A carta é única por progresso salvo e o gasto
+  roda inteiro numa seção exclusiva da Web Locks API: a revisão de 25/09/2026
+  substituiu a leitura seguida de gravação entregue nesta rodada (ver o registro
+  seguinte) — a trava serializa as abas e uma gravação de carimbo recusada
+  devolve a carta (`storage-failed`, não “usada”). O carimbo entra na rota e
+  conta para as metas de cidade, mas a descoberta por carta **não** é acerto:
+  acertos, pontuação, partidas jogadas, ranking e conquistas ficam intactos. A
+  cópia `.json` da Coleção carrega a carta junto (`minasguess_`) e não existe
+  conta: a carta vale para o progresso daquele navegador.
 - **Validação**: `qa:core` aprovado (494 unitários em 80 arquivos; `budget`
   520,0 kB contra o teto de 615 kB; `offline:budget` 1,931 MB restrito e
   2,661 MB normal; `cls:check` mobile 0,0000 / desktop 0,0150; `network:check`
@@ -803,5 +804,59 @@ Competição e preview explícito `?screen=result&preview=board` não usam a jor
   rodada por busca); o caso geral de gravações simultâneas segue na issue #8; a
   revisão editorial das fontes do guia continua pendente. Mudança local, sem
   publicação.
+
+## Registro 2026-09-25 — Fila pendente reconciliada com a verdade persistida
+
+- **Carta recusada**: quando o navegador recusava a gravação da própria carta,
+  `use()` respondia `storage-failed`, mas a fila pendente do
+  `createSessionStorage` continuava com o registro gasto: `jokerCards.read()` e
+  a cópia exportada mostravam a carta usada sem que o navegador tivesse registro
+  algum. Agora a tentativa recusada sai da fila e resposta, leitura, tela e
+  `.json` dizem a mesma coisa (carta disponível). A devolução recusada segue o
+  mesmo princípio no sentido oposto: o navegador continua com a carta gasta e a
+  tela e a exportação mostram “usada” — nunca uma devolução que não foi gravada.
+- **Passaporte movido durante a reversão**: com o carimbo recusado e outra aba
+  mexendo no passaporte antes de `restore()`, a adoção do valor persistido
+  deixava o carimbo recusado na fila pendente: `read()` e a exportação
+  ressuscitavam essa cidade (e o snapshot antigo) em vez de mostrar o passaporte
+  da outra aba. Agora adotar o valor persistido descarta a tentativa pendente —
+  leitura e `.json` adotam o passaporte inteiro, sem reintroduzir nada e sem
+  sobrescrever a mudança legítima da outra aba com um snapshot antigo.
+- **Mecânica**: `createSessionStorage.setItem` só marca o valor observado depois
+  de uma gravação confirmada (uma gravação recusada continua na fila, como desde
+  06/09, mas não é exportada como se o navegador a tivesse aceitado) e ganha
+  `discardPending(key)`, que relê o valor do navegador e descarta a alteração não
+  gravada; quando a releitura falha, o último valor confirmado é preservado.
+  `PendingDiscard` entra por injeção nos repositórios da carta e do carimbo
+  (`createJokerCardRepository`, `createTravelStampRepository`) e é ligado em
+  `runtime.ts`. `apply`/`discoverCity` sem reversão continuam preservando a fila
+  pendente, como promete a issue #9.
+- **Tela**: `undo-failed` é a única resposta que descreve uma carta incerta (a
+  devolução não foi confirmada), então o aviso “Recarregue a página …” continua
+  visível também quando o progresso mostra a carta usada; antes ele desaparecia
+  nesse caso.
+- **AGENTS.md**: o registro de 24/09/2026 da Carta Coringa ainda descrevia o
+  gasto como compare-and-set; a frase passou a apontar a seção exclusiva da Web
+  Locks API e a substituição registrada em 25/09/2026.
+- **Testes**: oito reprodutores novos, verificados vermelhos contra o
+  comportamento anterior — fila pendente da carta recusada no repositório, no
+  comando e na composição real da Coleção (`use-joker-card.test.tsx`, runtime +
+  porta), devolução recusada, adoção do passaporte movido no repositório e no
+  comando, `discardPending` com e sem releitura e o aviso de devolução não
+  confirmada na tela. O harness do comando da carta injeta `discardPending` como
+  o runtime.
+- **Validação (`npm run qa:local`, gate completo)**: `content:check`,
+  `audio:check`, `brand:check`, manifestos de runtime, `build` + `sw:check`
+  (fingerprint `3c6449860e29223a7ee8f4b0befafbe27f4c007f893ed62ef7f2a04589afadd7`),
+  `budget` (524,2 kB no total; entrada 217,2 kB), `offline:budget` (1,935 MB
+  restrito / 2,665 MB normal no pior caso), `cls:check` (mobile 0,0000 /
+  desktop 0,0150), `network:check` (561 kB normal / 375 kB restrito, crítico
+  4/2, preparados 14/5, Modos 100/96 ms), `offline:check` (1,84 MB restrito;
+  partida solo 2,37 MB; competição 2 planos) e `lint`. **525 unitários** em 81
+  arquivos e **360 E2E aprovados, 187 skips previstos, sem falhas**.
+- **Limitações**: a fila pendente continua guardando progresso não gravado de
+  `apply`/`discoverCity` enquanto nada o reconcilia (promessa da issue #9); o
+  caso geral de gravações simultâneas segue na issue #8; a revisão editorial do
+  guia continua pendente. Mudança local, sem publicação.
 
 
